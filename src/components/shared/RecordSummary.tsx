@@ -6,10 +6,12 @@ export function RecordSummary({
   category,
   note,
   date,
+  highlightDate = false,
 }: {
   category: string;
   note?: string | null;
   date?: string;
+  highlightDate?: boolean;
 }) {
   const details = [category, note?.trim(), date].filter(Boolean).join(" · ");
   return (
@@ -20,7 +22,11 @@ export function RecordSummary({
       <span className="min-w-0 truncate">
         {[category, note?.trim()].filter(Boolean).join(" · ")}
       </span>
-      {date && <span className="shrink-0">· {date}</span>}
+      {date && (
+        <span className="shrink-0">
+          · <span className={highlightDate ? "font-medium text-ink" : undefined}>{date}</span>
+        </span>
+      )}
     </span>
   );
 }
