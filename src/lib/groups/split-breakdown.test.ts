@@ -1,0 +1,73 @@
+import { expect, it } from "vitest";
+import type { GroupEntry, GroupSnapshot } from "./dto";
+import { estimateExpenseSplit, transactionSplitBreakdown } from "./split-breakdown";
+import { splitSnapshot } from "./split";
+
+const participants = [
+  { memberId: "alex", weight: 6000 },
+  { memberId: "taylor", weight: 4000 },
+];
+const data = {
+  members: [
+    { id: "alex", name: "Alex", status: "active" },
+    { id: "taylor", name: "Taylor", status: "active" },
+  ],
+  categories: [
+    { id: "dining", name: "Dining" },
+    { id: "coffee", name: "Coffee", parentId: "dining" },
+  ],
+  splitDefaults: { method: "equal", valid: true, participants: [] },
+  categorySplitRules: [{ categoryId: "dining", participants }],
+} as GroupSnapshot;
+const expense: GroupEntry = {
+  id: "coffee",
+  authorId: "alex",
+  payerId: "alex",
+  categoryId: "coffee",
+  kind: "expense",
+  amountCents: -10001,
+  merchant: "Coffee",
+  note: "",
+  occurredOn: "2026-12-01",
+  refundOf: null,
+  settlement: true,
+  splitMethod: "equal",
+  version: 0,
+  voidedAt: null,
+  shares: [],
+};
+const expectedShares = [
+  { ...participants[0], amountCents: 6001 },
+  { ...participants[1], amountCents: 4000 },
+];
+
+it("uses inherited percentages and allocates every cent for drafts and unsplit rows", () => {
+  const estimate = { kind: "estimated", shares: expectedShares };
+  expect(estimateExpenseSplit(data, expense)).toEqual(estimate);
+  expect(transactionSplitBreakdown(data, expense)).toEqual(estimate);
+});
+
+it("keeps saved shares after the expense and category rules change", () => {
+  const saved = {
+    ...expense,
+    amountCents: -9000,
+    splitResult: {
+      snapshot: splitSnapshot(expense, expectedShares),
+      review: "pending" as const,
+      reviewedVersion: 0,
+      calculatedAt: "2026-12-01T00:00:00Z",
+    },
+  };
+  expect(transactionSplitBreakdown({ ...data, categorySplitRules: [] }, saved)).toEqual({
+    kind: "saved",
+    shares: expectedShares,
+  });
+});
+
+it("suppresses estimates for invalid rules and ineligible drafts", () => {
+  const stale = { ...data, members: data.members.slice(0, 1) };
+  expect(estimateExpenseSplit(stale, expense)).toBeNull();
+  expect(estimateExpenseSplit(data, { ...expense, payerId: null })).toBeNull();
+  expect(estimateExpenseSplit(data, { ...expense, kind: "refund" })).toBeNull();
+  expect(estimateExpenseSplit(data, { ...expense, kind: "income" })).toBeNull();
+});

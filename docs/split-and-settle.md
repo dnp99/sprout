@@ -120,9 +120,9 @@ omit it rather than inventing a recorded time. Personal month headers also use
 the shared central calendar; exact-day transaction selection uses the existing
 date filters, while full-month selection and arrows clear them.
 
-The entry form contains no percentage, participant or include-in-settlement
-controls. Member-paid records become candidates in the Split workspace; saving
-them alone does not perform a split. The edit-only next-split review option is
+The entry form shows a read-only [Split preview](group-transactions.md#split-breakdown)
+for new member-paid expenses. Saving the original record makes it a candidate
+for calculation in the Split workspace. The edit-only next-split review option is
 shown only when a previously calculated financial record changes.
 
 

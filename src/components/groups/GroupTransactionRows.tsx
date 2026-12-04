@@ -13,11 +13,14 @@ import { useFormatters } from "@/i18n/useFormatters";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
 import { groupCategoryLabel } from "@/lib/groups/category-tree";
+import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
+import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
 import { buttonClass, primaryClass } from "./ui";
 
 export const GROUP_TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_90px_32px] items-center gap-2";
+  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_32px] items-center gap-2";
 export function GroupTransactionColumns({
   allSelected,
   toggleAll,
@@ -101,6 +104,15 @@ export function GroupTransactionRow({
   const payer = data.members.find((m) => m.id === entry.payerId)?.name ?? t("sharedFunds");
   const name = entry.merchant || t(entry.kind);
   const categoryName = groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized");
+  const breakdown = transactionSplitBreakdown(data, entry);
+  const splitControl = breakdown && !selecting && (
+    <GroupSplitPopover
+      breakdown={breakdown}
+      members={data.members}
+      desktop={desktop}
+      disabled={disabled}
+    />
+  );
   const merchant = (
     <span className="block min-w-0">
       <span className="flex min-w-0 items-center gap-2">
@@ -152,11 +164,14 @@ export function GroupTransactionRow({
           </span>
           <RecordedTime value={entry.createdAt} />
         </div>
-        <strong
-          className={`text-right tabular-nums ${entry.kind === "income" ? "text-green" : "text-ink"}`}
-        >
-          {fmt.money(entry.amountCents, { signed: true })}
-        </strong>
+        <div className="flex min-w-0 items-center justify-end gap-1">
+          {splitControl}
+          <strong
+            className={`min-w-0 break-words text-right tabular-nums ${entry.kind === "income" ? "text-green" : "text-ink"}`}
+          >
+            {fmt.money(entry.amountCents, { signed: true })}
+          </strong>
+        </div>
         <GroupRowActions
           entry={entry}
           disabled={disabled}
@@ -214,6 +229,7 @@ export function GroupTransactionRow({
           {fmt.money(entry.amountCents, { signed: true })}
         </strong>
       </button>
+      {splitControl}
       {!selecting && (
         <GroupRowActions
           entry={entry}
@@ -315,6 +331,7 @@ export function GroupTransactionDetail({
 }) {
   const t = useTranslations("groups"),
     fmt = useFormatters();
+  const breakdown = transactionSplitBreakdown(data, entry);
   const member = (id: string | null) =>
     data.members.find((m) => m.id === id)?.name ?? t("sharedFunds");
   return (
@@ -340,16 +357,11 @@ export function GroupTransactionDetail({
             {t("lastEdited")} · {new Date(entry.updatedAt).toLocaleString(fmt.locale)}
           </p>
         )}
-        {entry.shares.length > 0 && (
-          <div className="space-y-2 border-t border-edge pt-3">
+        {breakdown && (
+          <section className="border-t border-edge pt-3">
+            <GroupSplitBreakdown breakdown={breakdown} members={data.members} />
             <SplitBadge entry={entry} />
-            {entry.shares.map((share) => (
-              <div key={share.memberId} className="flex justify-between">
-                <span>{member(share.memberId)}</span>
-                <span>{fmt.money(share.amountCents)}</span>
-              </div>
-            ))}
-          </div>
+          </section>
         )}
         {!data.group.archivedAt && (
           <div className="flex gap-2">

@@ -9,9 +9,11 @@ import { groupToday } from "@/lib/groups/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { savedSplit } from "@/lib/groups/split";
+import { estimateExpenseSplit } from "@/lib/groups/split-breakdown";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
+import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import {
   TransactionEntryFields,
   TransactionEntryForm,
@@ -59,6 +61,15 @@ export function EntryForm({
       m.id === existing?.payerId ||
       existing?.shares.some((s) => s.memberId === m.id),
   );
+  const splitPreview =
+    !existing && category
+      ? estimateExpenseSplit(data, {
+          kind,
+          payerId: payer,
+          amountCents: cents,
+          categoryId: category,
+        })
+      : null;
   const splitChanged =
     existing &&
     savedSplit(existing) &&
@@ -234,6 +245,11 @@ export function EntryForm({
           </>
         }
       >
+        {splitPreview && (
+          <section className="rounded-[14px] border border-edge bg-card p-3">
+            <GroupSplitBreakdown breakdown={splitPreview} members={data.members} preview />
+          </section>
+        )}
         {splitChanged && (
           <div className="rounded-[10px] bg-track p-3">
             <label className="flex min-h-11 items-center gap-3 text-sm">

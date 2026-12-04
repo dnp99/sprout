@@ -24,6 +24,14 @@ Validation covers filter parsing, serialization, intersections, sorting, selecti
 
 Personal desktop row menus use equally sized, labelled Edit, Exclude and Delete actions with 44px touch targets. The popup uses viewport-bounded fixed placement and opens above its trigger when space below is insufficient. Scrolling the ledger or resizing dismisses it so it cannot remain detached from a record. Already-excluded records retain the disabled Exclude action. Mobile Personal cards continue to open the existing editor directly, without adding a second row menu. Regression tests exercise desktop and narrow viewport bounds, dismissal and the Edit callback.
 
+## Split breakdown
+
+The Group Add transaction form shows a read-only Split preview below the Date and Paid by row once a member-paid expense has a valid amount and category. The preview updates as the amount, category or payer changes. Effective percentages come from the selected category, its parent or the group default. The same integer-cent allocator powers Split & settle, so the displayed shares add up to the entered amount. Invalid membership rules suppress the estimate until repaired.
+
+The icon beside the amount opens the member breakdown on desktop and mobile. On desktop, hover or keyboard focus previews it and clicking keeps it open. On mobile, tapping the 44px icon opens it independently of the row. The popover opens below the icon when space permits and dismisses with Escape, an outside tap or ledger scrolling. Full transaction details show the same shares.
+
+Member-paid expenses awaiting calculation show Estimated split. Calculated transactions, including refunds, show Saved split from the historical result. A later edit or category rule change leaves those saved shares intact until Split & settle replaces them. Income, uncalculated refunds and expenses paid from shared funds have no estimate. Saving the expense only records the transaction.
+
 ## Pagination and month counts
 
 Desktop paging shares the totals footer: month count and filtered-match count on the left, compact range/arrows in the middle, visible cash total on the right. A single-page result (zero to 50 records) has no pagination controls. Mobile fixes the labelled compact pager directly above the measured bottom navigation, making it reachable throughout the list. A 56px pager strip has reserved page space; the floating Add action moves above it. Paging continues to use 50 records, disables unavailable/busy directions and retains cross-page selection. The desktop list returns to its top when a page is requested. Mobile scrolls the first transaction into view with clearance based on the measured sticky header. Single-page results have neither the pager nor its additional reserved spacing.
