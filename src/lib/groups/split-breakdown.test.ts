@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { GroupEntry, GroupSnapshot } from "./dto";
+import type { GroupEntry } from "./dto";
 import { estimateExpenseSplit, transactionSplitBreakdown } from "./split-breakdown";
 import { splitSnapshot } from "./split";
 
@@ -9,16 +9,16 @@ const participants = [
 ];
 const data = {
   members: [
-    { id: "alex", name: "Alex", status: "active" },
-    { id: "taylor", name: "Taylor", status: "active" },
+    { id: "alex", name: "Alex", status: "active", role: "owner", userId: null },
+    { id: "taylor", name: "Taylor", status: "active", role: "member", userId: null },
   ],
   categories: [
-    { id: "dining", name: "Dining" },
-    { id: "coffee", name: "Coffee", parentId: "dining" },
+    { id: "dining", name: "Dining", emoji: "🍽️", color: "", archived: false },
+    { id: "coffee", name: "Coffee", parentId: "dining", emoji: "☕", color: "", archived: false },
   ],
   splitDefaults: { method: "equal", valid: true, participants: [] },
   categorySplitRules: [{ categoryId: "dining", participants }],
-} as GroupSnapshot;
+} satisfies Parameters<typeof estimateExpenseSplit>[0];
 const expense: GroupEntry = {
   id: "coffee",
   authorId: "alex",

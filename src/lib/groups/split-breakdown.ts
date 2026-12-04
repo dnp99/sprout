@@ -9,11 +9,15 @@ import {
 } from "./split";
 
 export type SplitBreakdown = { kind: "estimated" | "saved"; shares: GroupShare[] };
+type SplitRuleSnapshot = Pick<
+  GroupSnapshot,
+  "members" | "categories" | "splitDefaults" | "categorySplits" | "categorySplitRules"
+>;
 
 /** Drafts use the same inherited weights and cent allocation as Split & settle.
  * Invalid membership rules cannot produce an estimate that looks actionable. */
 export function estimateExpenseSplit(
-  data: GroupSnapshot,
+  data: SplitRuleSnapshot,
   expense: Pick<GroupEntry, "kind" | "payerId" | "amountCents" | "categoryId">,
 ): SplitBreakdown | null {
   const amount = Math.abs(expense.amountCents);
@@ -38,7 +42,7 @@ export function estimateExpenseSplit(
 
 /** Historical results must survive category rule changes and edits to the record. */
 export function transactionSplitBreakdown(
-  data: GroupSnapshot,
+  data: SplitRuleSnapshot,
   entry: GroupEntry,
 ): SplitBreakdown | null {
   if (entry.voidedAt) return null;
