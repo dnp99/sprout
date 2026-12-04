@@ -65,7 +65,7 @@ export function GroupTransactionColumns({
             if (!disabled) onSort(key);
           }}
           title={t("sortBy", { column: label.toLowerCase() })}
-          className={key === "amount" ? "justify-end" : ""}
+          className={key === "amount" ? "justify-end pr-9" : ""}
         />
       ))}
     </div>
@@ -164,13 +164,14 @@ export function GroupTransactionRow({
           </span>
           <RecordedTime value={entry.createdAt} />
         </div>
-        <div className="flex min-w-0 items-center justify-end gap-1">
-          {splitControl}
+        {/* Keep amounts aligned even when a record has no split control. */}
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_32px] items-center gap-1">
           <strong
             className={`min-w-0 break-words text-right tabular-nums ${entry.kind === "income" ? "text-green" : "text-ink"}`}
           >
             {fmt.money(entry.amountCents, { signed: true })}
           </strong>
+          {splitControl}
         </div>
         <GroupRowActions
           entry={entry}

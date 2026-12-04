@@ -210,6 +210,8 @@ it.each([false, true])("opens row shares independently of details (desktop: %s)"
   const trigger = container.querySelector<HTMLButtonElement>(
     'button[aria-label="splitBreakdown"]',
   )!;
+  const amount = trigger.closest("article")!.querySelector("strong")!;
+  expect(amount.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   act(() => trigger.click());
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(container.textContent).toContain("splitEstimated");
