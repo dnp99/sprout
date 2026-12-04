@@ -90,12 +90,16 @@ export function TransactionCategoryPicker(props: Props) {
           });
           setOpen(true);
         }}
-        className={`${props.className} flex items-center justify-between gap-2 text-left`}
+        className={`${props.className} transaction-category-trigger flex items-center justify-between gap-2 text-left`}
       >
         <span className="truncate">
           {selected ? categoryLabel(props.categories, selected) : props.placeholder}
         </span>
-        <ChevronDown size={16} className="shrink-0" aria-hidden="true" />
+        <ChevronDown
+          size={16}
+          className={`shrink-0 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
       </button>
       {open &&
         createPortal(
@@ -214,7 +218,7 @@ function CategoryDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title}
-        className={`flex flex-col border-edge bg-card text-ink shadow-2xl ${desktop ? "fixed overflow-hidden rounded-[14px] border" : "h-full w-full max-w-[440px] border-l"}`}
+        className={`flex flex-col border-edge bg-card text-ink shadow-2xl ${desktop ? "transaction-category-popover fixed overflow-hidden rounded-[14px] border" : "h-full w-full max-w-[440px] border-l"}`}
         style={{
           ...(desktop
             ? position

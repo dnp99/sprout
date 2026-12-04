@@ -85,6 +85,28 @@ it("keeps allocation controls out of original entry creation", () => {
   expect(container.querySelector('select[aria-label="splitMethod"]')).toBeNull();
   expect(container.textContent).not.toContain("includeSettlement");
 });
+it("previews the category split live and clears it for shared funds", () => {
+  const run = vi.fn();
+  render(
+    <EntryForm data={data} existing={null} refund={null} run={run} busy={false} onDone={vi.fn()} />,
+  );
+  select("category", "food");
+  expect(container.textContent).not.toContain("splitDraftPreview");
+  const amount = container.querySelector('input[aria-label="amount"]')!;
+  const enterDigit = (key: string) =>
+    act(() => amount.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+  for (const digit of "10000") enterDigit(digit);
+  expect(container.textContent).toContain("splitDraftPreview");
+  expect(container.textContent).toContain("$75.00");
+  expect(container.textContent).toContain("$25.00");
+  enterDigit("0");
+  expect(container.textContent).toContain("$750.00");
+
+  select("paidBy", "");
+  expect(container.textContent).not.toContain("splitDraftPreview");
+  expect(run).not.toHaveBeenCalled();
+});
+
 it("offers optional review when a calculated record's category changes", () => {
   const existing = {
     id: "entry",

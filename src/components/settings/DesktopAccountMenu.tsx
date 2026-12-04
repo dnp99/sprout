@@ -9,6 +9,9 @@ import { Modal } from "@/components/ui/overlays";
 import { AccountSettings } from "./AccountSettings";
 import { accountSections as sections, type AccountSection } from "./account-sections";
 
+const menuItemClassName =
+  "flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] font-medium hover:bg-track focus-visible:bg-track focus-visible:outline-none";
+
 /** Account access stays separate from ledger Settings and never navigates away
  * from an active group. Existing account forms and the logout route own changes. */
 export function DesktopAccountMenu({ compact = false }: { compact?: boolean }) {
@@ -85,14 +88,14 @@ export function DesktopAccountMenu({ compact = false }: { compact?: boolean }) {
                   setOpen(false);
                   setSection(id);
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] font-medium hover:bg-track focus-visible:bg-track focus-visible:outline-none"
+                className={menuItemClassName}
               >
                 <Icon size={16} strokeWidth={2} />
                 {t(label)}
               </button>
             ))}
             <div className="mt-1 border-t border-edge pt-1">
-              <LogoutAction menu />
+              <LogoutAction menuItemClassName={menuItemClassName} />
             </div>
           </div>
         )}

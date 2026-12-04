@@ -12,7 +12,7 @@ The shared domain search applies filters and sorting before server pagination. W
 
 ## Records and selection
 
-Desktop columns are Merchant, Category, Paid by, Date and Amount, with checkboxes and a row action menu. Mobile cards retain category, payer, recorded time and amount. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view and row menu. Archived groups remain read-only.
+Desktop columns are Merchant, Category, Paid by, Date and Amount, with checkboxes and a row action menu. Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view and row menu. Archived groups remain read-only.
 
 Desktop selection begins with table checkboxes; bulk controls appear inside the table header. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
 
@@ -23,6 +23,14 @@ Validation covers filter parsing, serialization, intersections, sorting, selecti
 ## Personal row-menu consistency
 
 Personal desktop row menus use equally sized, labelled Edit, Exclude and Delete actions with 44px touch targets. The popup uses viewport-bounded fixed placement and opens above its trigger when space below is insufficient. Scrolling the ledger or resizing dismisses it so it cannot remain detached from a record. Already-excluded records retain the disabled Exclude action. Mobile Personal cards continue to open the existing editor directly, without adding a second row menu. Regression tests exercise desktop and narrow viewport bounds, dismissal and the Edit callback.
+
+## Split breakdown
+
+The Group Add transaction form shows a read-only Split preview below the Date and Paid by row once a member-paid expense has a valid amount and category. The preview updates as the amount, category or payer changes. Effective percentages come from the selected category, its parent or the group default. The same integer-cent allocator powers Split & settle, so the displayed shares add up to the entered amount. Invalid membership rules suppress the estimate until repaired.
+
+The icon to the right of the amount opens the member breakdown on desktop and mobile. Desktop reserves that space across all records so amounts stay aligned. Hover or keyboard focus previews the breakdown on desktop and clicking keeps it open. On mobile, tapping the 44px icon opens it independently of the row. The popover opens below the icon when space permits and dismisses with Escape, an outside tap or ledger scrolling. Full transaction details show the same shares.
+
+Member-paid expenses awaiting calculation show Estimated split. Calculated transactions, including refunds, show Saved split from the historical result. A later edit or category rule change leaves those saved shares intact until Split & settle replaces them. Income, uncalculated refunds and expenses paid from shared funds have no estimate. Saving the expense only records the transaction.
 
 ## Pagination and month counts
 

@@ -285,4 +285,4 @@ Mobile transaction composer headers (Add and Edit, Personal and Groups) use
 `--primary-soft` to distinguish the fixed title/destination/Save area from the
 form. Title, subtitle, divider and Save retain their existing semantic ink,
 muted, edge and primary roles. The tint follows appearance and light/dark tokens;
-desktop modal headers are unchanged.
+desktop uses the shared neutral modal header surface and divider.

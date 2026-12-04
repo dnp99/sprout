@@ -120,9 +120,9 @@ omit it rather than inventing a recorded time. Personal month headers also use
 the shared central calendar; exact-day transaction selection uses the existing
 date filters, while full-month selection and arrows clear them.
 
-The entry form contains no percentage, participant or include-in-settlement
-controls. Member-paid records become candidates in the Split workspace; saving
-them alone does not perform a split. The edit-only next-split review option is
+The entry form shows a read-only [Split preview](group-transactions.md#split-breakdown)
+for new member-paid expenses. Saving the original record makes it a candidate
+for calculation in the Split workspace. The edit-only next-split review option is
 shown only when a previously calculated financial record changes.
 
 
@@ -159,3 +159,44 @@ members requires the same audit reason regardless of role. Recording respects du
 after a successful server write. Reversal requires a reason and preserves the
 original history. Errors retain dialog drafts and reasons. Server permissions,
 accounting, integer cents, revision checks and idempotency remain unchanged.
+
+## Shares on each record
+
+Each record can show a read-only breakdown below its payer and status. Included
+records use the same projected allocation as the review dialog, including the
+rounding and caps for linked partial refunds. A result that matches the current
+saved shares stays labelled **Saved split**. Rows awaiting a decision or keeping
+the previous result show historical shares when available. New estimates use
+the effective category rule and require valid member weights.
+
+The signed-in member appears first. On a wide record the summary shows up to
+three shares in columns. Narrow records, including mobile, show two shares by
+default. The **more** control expands the remaining names and amounts inline and
+can collapse them again without changing the record's inclusion. The layout
+uses the row's available width so the Period sidebar and long names can coexist
+with the breakdown.
+
+## Record table and review controls
+
+The Split expenses toolbar groups the selected period, search, payer/category
+filters and bulk actions. The period button focuses the inline date controls in
+the desktop side panel or opens a date draft on mobile. On narrow layouts,
+Split rules follows the records. The search focus
+indicator follows the rounded container, including the search icon.
+
+Desktop records use a bordered table with column headings and hairline
+separators. Wide tables show member shares in their own column. When the
+available table width shrinks, the share breakdown sits below the record's
+metadata. Phones use the same data as cards inside a single bordered list.
+Expanded shares, linked records and previous-result review actions remain
+inside their record divider. The included state uses a theme-aware fill.
+
+The desktop table footer combines the selection count, net selected amount and
+Review split action. The mobile review bar stays reachable near the bottom and
+returns to document flow when the app detects a keyboard. Saved balances use a
+smaller summary when the signed-in member has no outstanding balance. An
+outstanding balance links to Payments even when there are unreviewed records.
+
+Wide rows use **Estimated** or **Saved** under the Split column heading. Desktop
+share amounts sit next to the member names, while mobile keeps the amounts
+aligned along the right edge of the breakdown.

@@ -200,6 +200,10 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   takes opacity and blur from `--modal-backdrop-opacity` and
   `--modal-backdrop-blur`, keeping desktop and mobile dialogs equally legible
   in both themes. Do not introduce per-dialog backdrop opacity or blur values.
+- **Standard modal headers** keep the title, optional subtitle, and 44px close
+  button in a fixed row above the scrolling body. Use a theme-aware header
+  surface and a hairline divider so both remain visible when the body scrolls.
+  Confirmation prompts use explicit Cancel and Confirm actions.
 
 ## 5) Icons
 

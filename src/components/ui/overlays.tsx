@@ -61,7 +61,7 @@ export function Modal({
         style={{ maxWidth: width }}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="modal-header flex shrink-0 items-center justify-between px-6 pt-4 pb-2">
+        <header className="modal-header flex shrink-0 items-center justify-between bg-track px-6 py-3">
           <div className="min-w-0 flex-1">
             <div className="text-[17px] font-bold text-ink">{title}</div>
             {subtitle && (
@@ -73,13 +73,13 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="-mr-2.5 flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted transition hover:bg-track/60 hover:text-ink"
+            className="-mr-2.5 flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted transition hover:bg-card hover:text-ink"
           >
             <X size={18} strokeWidth={2} />
           </button>
-        </div>
+        </header>
         {headerAfter}
-        <div className="modal-body no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">
+        <div className="modal-body no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-6 pb-6 pt-4">
           {children}
         </div>
       </div>

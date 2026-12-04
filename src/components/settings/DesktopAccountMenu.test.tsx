@@ -27,6 +27,7 @@ it("offers account sections and the existing logout route, including in a collap
   expect(items).toHaveLength(5);
   expect(document.activeElement).toBe(items[0]);
   expect(items[4].getAttribute("href")).toBe("/logout");
+  expect(items[4].className).toBe(`${items[0].className} text-danger`);
   act(() => items[0].dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true })));
   expect(document.activeElement).toBe(items[4]);
   act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));

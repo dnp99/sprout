@@ -196,6 +196,32 @@ it("opens mobile record details with explicit edit access", () => {
   expect(onEdit).toHaveBeenCalledWith(data.entries[0]);
 });
 
+it.each([false, true])("opens row shares independently of details (desktop: %s)", (desktop) => {
+  capture.desktop = desktop;
+  const data = fixture(1);
+  data.members = [
+    { id: "alex", name: "Alex", status: "active", role: "owner", userId: null },
+    { id: "taylor", name: "Taylor", status: "active", role: "member", userId: null },
+  ];
+  data.splitDefaults = { method: "equal", valid: true, participants: [] };
+  data.entries[0].payerId = "alex";
+  start(data);
+
+  const trigger = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="splitBreakdown"]',
+  )!;
+  const amount = trigger.closest("article")!.querySelector("strong")!;
+  expect(amount.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  act(() => trigger.click());
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  expect(container.textContent).toContain("splitEstimated");
+  expect(container.textContent).toContain("Taylor");
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+
+  act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+});
+
 it("toggles mobile rows in selection mode instead of opening a record", () => {
   start(fixture(2));
   click("select");

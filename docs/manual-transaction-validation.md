@@ -23,6 +23,11 @@ still prefill a draft. Personal income shows the category picker in addition to
 its optional income source; the chosen category is retained in the saved row.
 Income classification and budget accounting still follow transaction kind.
 
+The shared desktop category picker has a higher-contrast perimeter and a
+separate header surface so the dropdown stays visible over the transaction
+dialog. The open trigger retains a focus-colored edge and points its chevron
+up. Invalid category inputs retain their validation styling.
+
 ## Server enforcement
 
 - `POST /api/transactions` enables the manual category policy through

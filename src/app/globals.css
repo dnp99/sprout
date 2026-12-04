@@ -123,6 +123,14 @@ body {
   -webkit-backdrop-filter: blur(var(--modal-backdrop-blur));
   backdrop-filter: blur(var(--modal-backdrop-blur));
 }
+.modal-header {
+  /* Some appearances use transparent card borders. The dialog still needs
+     a visible divider where its fixed header meets the scrolling content. */
+  border-block-end: 1px solid color-mix(in srgb, var(--fg) 20%, var(--card));
+}
+@media (forced-colors: active) {
+  .modal-header { border-block-end-color: CanvasText; }
+}
 
 /* Elegant interprets the artwork's ivory, forest, olive and ochre as semantic
  * roles. Pale panel tints preserve readable data without copying photo shadows. */

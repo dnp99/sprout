@@ -1,0 +1,81 @@
+import { allocate } from "./accounting";
+import type { GroupEntry, GroupShare, GroupSnapshot, SplitSnapshot } from "./dto";
+import {
+  equalWeights,
+  resolveWeights,
+  savedSplit,
+  snapshotSplitRules,
+  validWeights,
+} from "./split";
+
+export type SplitBreakdown = { kind: "estimated" | "saved"; shares: GroupShare[] };
+type SplitRuleSnapshot = Pick<
+  GroupSnapshot,
+  "members" | "categories" | "splitDefaults" | "categorySplits" | "categorySplitRules"
+>;
+
+function validCategoryWeights(data: SplitRuleSnapshot, categoryId: string | null) {
+  const active = data.members.filter((member) => member.status === "active").map(({ id }) => id);
+  const baseline =
+    data.splitDefaults.method === "equal"
+      ? equalWeights(data.members)
+      : data.splitDefaults.participants;
+  const weights = resolveWeights(categoryId, data.categories, snapshotSplitRules(data), baseline);
+  return validWeights(baseline, active) && validWeights(weights, active) ? weights : null;
+}
+
+/** Drafts use the same inherited weights and cent allocation as Split & settle.
+ * Invalid membership rules cannot produce an estimate that looks actionable. */
+export function estimateExpenseSplit(
+  data: SplitRuleSnapshot,
+  expense: Pick<GroupEntry, "kind" | "payerId" | "amountCents" | "categoryId">,
+): SplitBreakdown | null {
+  const amount = Math.abs(expense.amountCents);
+  if (expense.kind !== "expense" || !expense.payerId || !Number.isSafeInteger(amount) || !amount)
+    return null;
+
+  const weights = validCategoryWeights(data, expense.categoryId);
+  return weights ? { kind: "estimated", shares: allocate(amount, weights) } : null;
+}
+
+/** Historical results must survive category rule changes and edits to the record. */
+export function transactionSplitBreakdown(
+  data: SplitRuleSnapshot,
+  entry: GroupEntry,
+): SplitBreakdown | null {
+  if (entry.voidedAt) return null;
+  const saved = savedSplit(entry);
+  if (saved) {
+    const { shares } = saved.snapshot;
+    return shares.length ? { kind: "saved", shares } : null;
+  }
+  return estimateExpenseSplit(data, entry);
+}
+
+/** The workspace already calculates linked families together. Use those results
+ * so a partial refund shows the same cent allocation as the review step. */
+export function settlementRowBreakdown(
+  data: SplitRuleSnapshot,
+  entry: GroupEntry,
+  family: GroupEntry[],
+  projected?: SplitSnapshot,
+): SplitBreakdown | null {
+  const saved = savedSplit(entry);
+  const previous = saved?.snapshot.shares;
+  if (projected && family.every(({ categoryId }) => validCategoryWeights(data, categoryId))) {
+    const unchanged =
+      saved?.review === "current" &&
+      previous?.length === projected.shares.length &&
+      projected.shares.every((share) =>
+        previous.some(
+          (old) =>
+            old.memberId === share.memberId &&
+            old.amountCents === share.amountCents &&
+            old.weight === share.weight,
+        ),
+      );
+    return { kind: unchanged ? "saved" : "estimated", shares: projected.shares };
+  }
+  if (previous) return { kind: "saved", shares: previous };
+  return projected ? null : estimateExpenseSplit(data, entry);
+}
