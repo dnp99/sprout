@@ -10,6 +10,28 @@
   outline: 2px solid var(--primary-outline);
   outline-offset: 2px;
 }
+/* The desktop menu sits over a dialog with the same card fill. Give it its
+   own edge and header so it remains distinguishable in every appearance. */
+.transaction-category-popover {
+  border-color: color-mix(in srgb, var(--fg) 46%, var(--card));
+}
+.transaction-category-popover > header {
+  background: var(--muted-bg);
+}
+@media (min-width: 1024px) {
+  :root[data-visual-theme] .transaction-category-trigger[aria-expanded="true"]:not([aria-invalid="true"]) {
+    border-color: var(--focus-ring, var(--primary-outline));
+    outline: 2px solid var(--focus-ring, var(--primary-outline));
+    outline-offset: -2px;
+  }
+}
+@media (forced-colors: active) {
+  .transaction-category-popover { border-color: CanvasText; }
+  :root[data-visual-theme] .transaction-category-trigger[aria-expanded="true"]:not([aria-invalid="true"]) {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+}
 @media (min-width: 1280px) {
   .transaction-dialog {
     --transaction-dialog-width: 560px;
