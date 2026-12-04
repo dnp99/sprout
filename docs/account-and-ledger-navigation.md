@@ -270,8 +270,9 @@ provide touch targets of at least 44px. Both appearances share this geometry.
 
 Desktop account access uses a bottom **Account** menu with a user icon and no
 avatar, name, or greeting in the rail. Profile, Appearance, Security, and
-Notifications open the existing account panels; Log out is separated below a
-divider and uses the existing logout route. Collapsed rails retain the Account
+Notifications open the existing account panels. Log out uses the same full-width
+menu row layout and hover and keyboard focus fills, with danger ink below a
+divider. It goes directly to the existing logout route. Collapsed rails retain the Account
 icon. Mobile keeps its avatar above the ledger context switch, paired with the
 page title on tabs and the greeting on Home.
 
