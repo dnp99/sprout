@@ -14,7 +14,7 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-function render(mobileSheet = false) {
+function render(mobileSheet = false, separateMonth = false, period: "month" | "6m" = "month") {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -24,7 +24,8 @@ function render(mobileSheet = false) {
     root.render(
       <ReportPeriodControl
         mobileSheet={mobileSheet}
-        period="month"
+        period={period}
+        separateMonth={separateMonth}
         month="2026-10"
         onChange={change}
       />,
@@ -43,6 +44,12 @@ it("reopens the active Month button and offers month selection without days", ()
   expect(container.querySelector('input[type="month"]')?.getAttribute("value")).toBe("2026-10");
   expect(container.querySelector('input[type="date"]')).toBeNull();
   expect(container.querySelector('[role="dialog"]')).not.toBeNull();
+});
+it("activates Month immediately when the report provides a separate month selector", () => {
+  const change = render(false, true, "6m");
+  click("periodMonthShort");
+  expect(change).toHaveBeenCalledWith("month", "2026-10");
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
 });
 it("opts Group into a modal sheet while preserving the staged period and Apply", () => {
   const change = render(true);

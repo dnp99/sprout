@@ -168,8 +168,8 @@ export function TransactionFilterEditor({
               from={draft.from}
               to={draft.to}
               month={config.month}
-              defaultMonth={draft.scope === "month"}
-              onChange={(from, to) => patch({ from, to, scope: "all" })}
+              monthScope={config.defaultMonth ? draft.scope : undefined}
+              onChange={(from, to, scope = "all") => patch({ from, to, scope })}
             />
             <p className="mt-2 text-meta text-muted">
               {t("dateScopeHint", {

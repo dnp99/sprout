@@ -4,10 +4,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { GroupCashFlowReport } from "./GroupCashFlowReport";
 import { GroupSpendingReport } from "./GroupSpendingReport";
 import { GroupReportRows } from "./GroupReportCards";
+import { GroupMobileTrends } from "./GroupMobileTrends";
+import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { Transaction } from "@/lib/types";
 import { downloadTextFile } from "@/lib/download";
 
 vi.mock("@/lib/download", () => ({ downloadTextFile: vi.fn() }));
+vi.mock("./GroupDetailedSpendingInsights", () => ({ GroupDetailedSpendingInsights: () => null }));
 
 const personal = vi.hoisted(() => ({ cashFlowMonthKey: "2025-01", categories: [], set: vi.fn() }));
 vi.mock("@/state/store", () => ({
@@ -20,6 +23,7 @@ vi.mock("@/i18n/useFormatters", () => ({
     money: (v: number) => `${v} cents`,
     monthKey: (v: string) => v,
     shortMonthKey: (v: string) => v.slice(5),
+    txnSearchDate: (v: string) => v.slice(0, 10),
   }),
 }));
 const rows = [
@@ -89,6 +93,79 @@ it("preserves monthly chart drill-down and all four spending KPIs", () => {
     [...container.querySelectorAll<HTMLButtonElement>(".soft-chart button")].at(-1)!.click(),
   );
   expect(drill).toHaveBeenLastCalledWith("2026-10");
+});
+
+it("steps through Spending months and jumps directly from the month picker", () => {
+  const pick = vi.fn();
+  render(
+    <GroupMobileTrends
+      data={{ recurring: [] } as unknown as GroupSnapshot}
+      source={{
+        month: "2026-10",
+        categories: [],
+        payers: [],
+        transactions: rows.map((row) => ({ ...row, payerId: null })),
+        onMonthChange: pick,
+        loading: false,
+      }}
+      controls={{
+        view: "spending",
+        period: "month",
+        onViewChange: vi.fn(),
+        onPeriodChange: vi.fn(),
+      }}
+    />,
+  );
+  const month = container.querySelector('[role="group"][aria-label="chooseMonth"]')!;
+  act(() => month.querySelector<HTMLButtonElement>('[aria-label="Previous month"]')!.click());
+  expect(pick).toHaveBeenLastCalledWith("2026-09");
+  act(() => month.querySelector<HTMLButtonElement>("[aria-expanded]")!.click());
+  const october = container.querySelector('[role="dialog"] [aria-label="2026-10"]')!;
+  expect(october.getAttribute("aria-pressed")).toBe("true");
+  act(() =>
+    container.querySelector<HTMLButtonElement>('[role="dialog"] [aria-label="2026-07"]')!.click(),
+  );
+  expect(pick).toHaveBeenLastCalledWith("2026-07", undefined);
+});
+
+it("shows the same category total and its signed transactions for the selected period", () => {
+  const buy = { ...rows[0], amountCents: -15000 };
+  const transactions: Transaction[] = [
+    buy,
+    { ...buy, id: "b", merchant: "Maple Produce", amountCents: -10000 },
+    { ...buy, id: "c", merchant: "Market credit", amountCents: 5000, kind: "reimbursement" },
+    { ...buy, id: "d", merchant: "Outside month", occurredAt: "2026-09-30T12:00:00Z" },
+    { ...buy, id: "e", merchant: "Excluded", excludeFromBudget: true },
+    { ...buy, id: "f", merchant: "Other category", categoryName: "Dining" },
+    { ...buy, id: "g", merchant: "Paycheck", isIncome: true, amountCents: 25000 },
+  ];
+  render(
+    <GroupSpendingReport
+      transactions={transactions}
+      period="month"
+      month="2026-10"
+      onDrillMonth={vi.fn()}
+    />,
+  );
+  const category = [
+    ...container.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]'),
+  ].find((button) => button.textContent?.startsWith("Food"))!;
+  expect(category.textContent).toContain("20000 cents");
+  act(() => category.click());
+  const dialog = container.querySelector('[role="dialog"]')!;
+  expect(dialog.getAttribute("aria-label")).toBe("Food");
+  expect(dialog.textContent).toContain("20000 cents");
+  expect(dialog.textContent).toContain("Market credit");
+  expect(dialog.textContent).toContain("refund");
+  expect(dialog.textContent).toContain("-15000 cents");
+  expect(dialog.textContent).toContain("2026-10-02");
+  expect(dialog.textContent).not.toMatch(/Outside month|Excluded|Other category|Paycheck/);
+  expect(dialog.querySelectorAll("li")).toHaveLength(3);
+  act(() => dialog.querySelector<HTMLButtonElement>('button[aria-label="close"]')!.click());
+  const income = container.querySelector<HTMLButtonElement>("[data-group-report-kpis] button")!;
+  act(() => income.click());
+  expect(container.querySelector('[role="dialog"]')?.textContent).toContain("Paycheck");
+  expect(container.querySelector('[role="dialog"]')?.querySelectorAll("li")).toHaveLength(1);
 });
 it("keeps all long-list rows accessible through progressive disclosure", () => {
   render(

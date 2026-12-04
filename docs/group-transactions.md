@@ -6,6 +6,14 @@ Group Transactions follows Personal’s responsive browsing hierarchy and shared
 
 The default scope is the selected month. Searching switches to all dates; clearing search restores the month scope. Explicit date bounds continue to apply. Filters intersect transaction type (All, Expenses, Income, Refunds or Uncategorized), category, payer, date and absolute amount bounds. Group has no Personal Excluded flag. Amount bounds are parsed to integer cents before reaching the domain filter and validated again by the server.
 
+The header navigates whole months. Choosing a month there returns to the
+selected-month scope, clears explicit date bounds and leaves other filters
+in place. Choosing a day in the header narrows that month to the day.
+The Filters panel offers **Selected month**, **All dates**, a day or a custom
+range. Applied dates are visible as a removable chip above the ledger.
+Browsing a period or opening a breakdown in Trends leaves Transactions'
+month and filters where the user set them.
+
 Desktop exposes type chips and Paid by directly. Mobile exposes All, Expenses and Income; advanced filters contain Refunds, Uncategorized, Paid by, category, amount and sorting. Both use the shared date-scope controls. Sorting supports merchant, category, payer, date and signed amount. Category search and ordering use category labels; payer ordering uses member names.
 
 The shared domain search applies filters and sorting before server pagination. When the authorized full reporting ledger is available, the client uses the same helper for immediate filtering, category counts and totals across all matching records, rather than only the visible page. Pages contain 50 records.

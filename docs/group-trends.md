@@ -28,6 +28,21 @@ full-month totals must agree, including refunds and boundary dates.
 Cash Flow retains a six-month chart window and a separately focused month for
 its KPIs and breakdowns; Spending's period selector must not aggregate it.
 
+In Spending, **Month** switches to the monthly report immediately. The adjacent
+month control steps backward/forward and opens a month/year picker from its
+label. These date changes, including chart drill-down, stay in Trends. Each
+group starts on the current month and remembers its Trends month while the
+Group workspace is open. Transactions and the other Group tabs keep their
+separate ledger month.
+
+Spending's four summary cards and **By category** rows open a transaction
+breakdown in place. It shows the report range and the contributing records
+with dates, categories, notes and signed amounts. Income lists income records.
+Spending and category totals include refunds as credits against the expense.
+Net and Transactions list all records counted in the report. Category
+breakdowns match the same full category path used by the report, and all
+breakdowns use the complete authorized report history for the selected window.
+
 ## Responsive report hierarchy
 
 Group Trends now mounts one responsive report tree on both surfaces. The mode

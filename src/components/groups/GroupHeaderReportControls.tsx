@@ -58,7 +58,7 @@ export function GroupHeaderReportControls({
             onMonthChange={onMonthChange}
             onSelect={(value, selectedDate) => {
               onMonthChange(value);
-              onDateChange(selectedDate);
+              if (tab === "transactions") onDateChange(selectedDate);
             }}
           />
         </div>
