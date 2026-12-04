@@ -39,7 +39,14 @@ export function GroupSplitBreakdown({
       data-expanded={compactFor ? expanded : undefined}
     >
       <p className="text-label font-semibold text-ink">
-        {t(preview ? "splitDraftPreview" : estimated ? "splitEstimated" : "splitSaved")}
+        <span className={compactFor ? "split-share-label-full" : undefined}>
+          {t(preview ? "splitDraftPreview" : estimated ? "splitEstimated" : "splitSaved")}
+        </span>
+        {compactFor && (
+          <span className="split-share-label-short text-muted">
+            {t(estimated ? "splitEstimatedShort" : "splitSavedShort")}
+          </span>
+        )}
       </p>
       {!shares.length && <p className="mt-1 text-meta text-muted">{t("splitNoMemberShares")}</p>}
       <ul id={id} className={`mt-2 text-body ${compactFor ? "split-share-grid" : "space-y-1.5"}`}>

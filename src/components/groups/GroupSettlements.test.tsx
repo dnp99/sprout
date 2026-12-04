@@ -175,6 +175,7 @@ it("keeps linked refund decisions together across filters and waits for preview 
   render(<GroupSettlements data={fixture()} month="2026-10" run={run} busy={false} />);
   expect(button("Review split · 1 included").disabled).toBe(true);
   click("Needs review · 1");
+  click("Bulk actions");
   click("Include shown records");
   click("Payments");
   click("Split expenses");
@@ -259,6 +260,7 @@ it("preserves decisions across period changes and invalidates preview approval o
   const run = vi.fn();
   render(<GroupSettlements data={data} month="2026-10" run={run} busy={false} />);
   click("Needs review · 1");
+  click("Bulk actions");
   click("Include shown records");
   click("All · 3");
   const skipped = container.querySelector<HTMLInputElement>(
@@ -386,4 +388,30 @@ it("shows six member shares with a disclosure independent of inclusion", () => {
   expect(toggle.getAttribute("aria-expanded")).toBe("true");
   expect(toggle.textContent).toContain("Show fewer");
   expect(row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+});
+
+it("keeps status, shares, and filters tied to the records table", () => {
+  const data = fixture();
+  data.entries = [entry("Coffee"), entry("Lunch", { payerId: "b" })];
+  render(<GroupSettlements data={data} month="2026-10" run={vi.fn()} busy={false} />);
+
+  const table = container.querySelector('[role="table"]')!;
+  expect(
+    [...table.querySelectorAll('[role="columnheader"]')].map((cell) => cell.textContent),
+  ).toEqual(["Include", "Expense", "Date", "Paid by", "Split", "Amount"]);
+  expect(table.querySelectorAll("[data-split-record]")).toHaveLength(2);
+  expect(
+    table.querySelector('[data-split-record="Coffee"] .split-cell-shares')?.textContent,
+  ).toContain("Estimated split");
+  const filters = button("Filters");
+  act(() => filters.click());
+  const payer = container.querySelector<HTMLSelectElement>('select[aria-label="Paid by"]')!;
+  act(() => {
+    payer.value = "b";
+    payer.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(table.querySelector('[data-split-record="Coffee"]')).toBeNull();
+  expect(table.querySelector('[data-split-record="Lunch"]')).not.toBeNull();
+  act(() => filters.click());
+  expect(filters.getAttribute("aria-expanded")).toBe("false");
 });

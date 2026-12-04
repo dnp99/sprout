@@ -175,3 +175,28 @@ default. The **more** control expands the remaining names and amounts inline and
 can collapse them again without changing the record's inclusion. The layout
 uses the row's available width so the Period sidebar and long names can coexist
 with the breakdown.
+
+## Record table and review controls
+
+The Split expenses toolbar groups the selected period, search, payer/category
+filters and bulk actions. The period button focuses the inline date controls in
+the desktop side panel or opens a date draft on mobile. On narrow layouts,
+Split rules follows the records. The search focus
+indicator follows the rounded container, including the search icon.
+
+Desktop records use a bordered table with column headings and hairline
+separators. Wide tables show member shares in their own column. When the
+available table width shrinks, the share breakdown sits below the record's
+metadata. Phones use the same data as cards inside a single bordered list.
+Expanded shares, linked records and previous-result review actions remain
+inside their record divider. The included state uses a theme-aware fill.
+
+The desktop table footer combines the selection count, net selected amount and
+Review split action. The mobile review bar stays reachable near the bottom and
+returns to document flow when the app detects a keyboard. Saved balances use a
+smaller summary when the signed-in member has no outstanding balance. An
+outstanding balance links to Payments even when there are unreviewed records.
+
+Wide rows use **Estimated** or **Saved** under the Split column heading. Desktop
+share amounts sit next to the member names, while mobile keeps the amounts
+aligned along the right edge of the breakdown.

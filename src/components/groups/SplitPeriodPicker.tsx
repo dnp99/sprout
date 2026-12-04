@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { CalendarDays } from "lucide-react";
+import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -7,7 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { monthRange, weekRange, type SplitRange } from "@/lib/groups/split-range";
 import { Field, GroupDialog, inputClass, buttonClass, primaryClass } from "./ui";
 
-function SplitPeriodFields({
+export function SplitPeriodFields({
   month,
   months,
   ranges,
@@ -170,34 +172,43 @@ function SplitPeriodFields({
   );
 }
 
-/** Phones edit a draft period before applying; desktop keeps the same fields
- * inline. Neither presentation remounts the record decision model. */
-export function SplitPeriodPicker(props: Parameters<typeof SplitPeriodFields>[0]) {
+/** The toolbar reveals the desktop fields or opens a date draft on mobile. */
+export function SplitPeriodPicker({
+  onRevealInline,
+  ...props
+}: Parameters<typeof SplitPeriodFields>[0] & { onRevealInline: () => boolean }) {
   const t = useTranslations("groups");
   const [draft, setDraft] = useState<SplitRange[] | null>(null);
   const valid = !!draft?.length && draft.every((r) => r.from && r.to && r.from <= r.to);
+  const fmt = useFormatters();
+  const [first] = props.ranges;
+  const monthKey = first?.from.slice(0, 7);
+  const formatDate = (value: string) => fmt.txnSearchDate(`${value}T12:00:00`);
   const summary =
-    props.ranges.length === 1
-      ? `${props.ranges[0].from} – ${props.ranges[0].to}`
-      : t("splitPeriodsSelected", { count: props.ranges.length });
+    props.ranges.length !== 1
+      ? t("splitPeriodsSelected", { count: props.ranges.length })
+      : !first.from || !first.to
+        ? t("splitChangePeriod")
+        : monthKey &&
+            first.from === monthRange(monthKey).from &&
+            first.to === monthRange(monthKey).to
+          ? fmt.shortMonthYear(new Date(`${monthKey}-01T12:00:00Z`))
+          : `${formatDate(first.from)} – ${formatDate(first.to)}`;
   return (
     <>
-      <div className="split-period-compact">
-        <p className="text-meta font-semibold text-muted">{t("splitPeriod")}</p>
-        <button
-          type="button"
-          data-period-open
-          disabled={props.disabled}
-          className={`${buttonClass} mt-1 w-full flex-wrap justify-between text-left`}
-          onClick={() => setDraft(props.ranges.map((r) => ({ ...r })))}
-        >
-          <span className="min-w-0 break-words">{summary}</span>
-          <span className="text-primary">{t("splitChangePeriod")}</span>
-        </button>
-      </div>
-      <div className="split-period-inline">
-        <SplitPeriodFields {...props} />
-      </div>
+      <button
+        type="button"
+        data-period-open
+        disabled={props.disabled}
+        className={`${buttonClass} split-period-trigger min-w-0 text-left`}
+        aria-label={`${t("splitPeriod")} · ${summary}`}
+        onClick={() => {
+          if (!onRevealInline()) setDraft(props.ranges.map((r) => ({ ...r })));
+        }}
+      >
+        <CalendarDays size={16} strokeWidth={2} className="shrink-0" aria-hidden />
+        <span className="min-w-0 break-words">{summary}</span>
+      </button>
       {draft && (
         <GroupDialog
           title={t("splitPeriod")}

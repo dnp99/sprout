@@ -29,36 +29,41 @@ export function SettlementBalances({
   const fresh = entries.filter((e) => splitRecordStatus(e) === "new").length;
   const pending = entries.filter((e) => splitRecordStatus(e) === "changed").length;
   return (
-    <section className="rounded-[14px] border border-edge bg-card px-4 py-3 sm:px-5">
+    <section
+      className={`rounded-[14px] border border-edge bg-card px-4 sm:px-5 ${own ? "py-3" : "py-2"}`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <p className="text-meta font-medium text-muted">
             {t("splitSavedBalanceTitle")} · {t("splitAllDates")}
           </p>
-          <h2 className="mt-1 text-[22px] font-bold tabular-nums">
+          <h2 className={`mt-1 font-bold tabular-nums ${own ? "text-[22px]" : "text-body"}`}>
             {own
               ? t(own > 0 ? "youAreOwed" : "youOwe", { amount: money(own) })
               : t(fresh || pending ? "splitNoSavedDebt" : "splitSavedSettled")}
           </h2>
         </div>
-        {fresh + pending > 0 ? (
-          <button className={`${buttonClass} text-left`} disabled={busy} onClick={onReview}>
-            <span>
-              {t("splitAttentionCounts", { fresh, pending })}
-              <span className="block text-meta font-normal text-muted">
-                {t("splitReviewAllDates")}
+        <div className="flex flex-wrap items-center gap-2">
+          {fresh + pending > 0 && (
+            <button className={`${buttonClass} text-left`} disabled={busy} onClick={onReview}>
+              <span>
+                {t("splitAttentionCounts", { fresh, pending })}
+                <span className={own ? "block text-meta font-normal text-muted" : "sr-only"}>
+                  {t("splitReviewAllDates")}
+                </span>
               </span>
-            </span>
-            <ArrowRight size={16} strokeWidth={2} aria-hidden />
-          </button>
-        ) : own !== 0 ? (
-          <button className={buttonClass} onClick={onPayments}>
-            {t("paymentsView")}
-            <ArrowRight size={16} strokeWidth={2} aria-hidden />
-          </button>
-        ) : null}
+              <ArrowRight size={16} strokeWidth={2} aria-hidden />
+            </button>
+          )}
+          {own !== 0 && (
+            <button className={buttonClass} onClick={onPayments}>
+              {t("paymentsView")}
+              <ArrowRight size={16} strokeWidth={2} aria-hidden />
+            </button>
+          )}
+        </div>
       </div>
-      <details className="mt-2">
+      <details className={own ? "mt-2" : undefined}>
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-meta font-medium text-muted">
           {t("balances")}
           <ChevronDown size={16} strokeWidth={2} aria-hidden />

@@ -1,44 +1,190 @@
-/* Split and Payments share responsive placement and the existing theme tokens.
-   Container width matters: a desktop rail must not squeeze either column. */
+/* Fit the workspace to the space inside the app rail. */
 .settlement-workspace { container-type: inline-size; }
 .split-workspace { display: grid; gap: 16px; align-items: start; }
 .split-workspace[hidden] { display: none; }
 .split-support, .split-main { min-width: 0; }
+.split-main { container: split-records / inline-size; }
 .split-period-inline { display: none; }
-.split-period-compact { display: block; }
 @container (min-width: 900px) {
-  .split-workspace { grid-template-columns: minmax(0, 1fr) 300px; }
+  .split-workspace { grid-template-columns: minmax(0, 1fr) 280px; }
   .split-support { grid-column: 2; grid-row: 1; }
   .split-main { grid-column: 1; grid-row: 1; }
   .split-period-inline { display: block; }
-  .split-period-compact { display: none; }
 }
-/* The entire message belongs inside the sticky surface. Content after the last
-   row remains in flow so neither errors nor the last record hide beneath it. */
-.split-review-bar { scroll-margin-block: 16px; }
+
+.split-record-toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.split-period-trigger { max-width: 100%; }
+.split-record-search { flex: 1 1 170px; }
+.split-toolbar-filter, .split-toolbar-bulk { position: relative; flex: 0 0 auto; }
+.split-toolbar-filter-panel { display: grid; flex: 1 0 100%; gap: 8px; }
+@container split-records (min-width: 440px) {
+  .split-toolbar-filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container split-records (max-width: 479px) {
+  .split-record-search { flex-basis: 100%; order: -1; }
+}
+.split-toolbar-popover {
+  position: absolute;
+  z-index: 20;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  display: grid;
+  width: min(240px, calc(100vw - 48px));
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+@container split-records (max-width: 600px) {
+  .split-toolbar-bulk { position: static; }
+}
+
+/* The search outline follows the entire compound control, including its icon. */
+:root[data-visual-theme] .split-main .split-record-toolbar .split-record-search input:is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.split-record-search:focus-within {
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .split-record-search:focus-within { outline-color: Highlight; }
+}
+
+.split-record-grid {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, auto);
+  grid-template-areas:
+    "include expense amount"
+    ". date date"
+    ". payer payer"
+    ". shares shares";
+  align-items: start;
+  gap: 4px 8px;
+  padding: 10px 12px;
+}
+.split-cell-include { grid-area: include; }
+.split-cell-expense { grid-area: expense; }
+.split-cell-date { grid-area: date; }
+.split-cell-payer { grid-area: payer; }
+.split-cell-shares { grid-area: shares; }
+.split-cell-amount { grid-area: amount; }
+.split-cell-shares:empty { display: none; }
+.split-record .split-cell-shares:not(:empty) { margin-block-start: 6px; }
+.split-record-head, .split-record-head .split-cell-shares {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  white-space: nowrap;
+}
+.split-payer-wide { display: none; }
+.split-record-table { background: var(--card); }
+.split-record + .split-record { border-block-start: 1px solid var(--border); }
 .split-record { scroll-margin-block: 100px; }
-@media (max-width: 1023px) {
-  :root[data-app-keyboard-open="true"] .split-review-bar { position: static; }
+.split-record:last-child { border-end-start-radius: 13px; border-end-end-radius: 13px; }
+.split-record:first-child { border-start-start-radius: 13px; border-start-end-radius: 13px; }
+.split-record[data-included="true"] { background: color-mix(in srgb, var(--primary-soft) 28%, var(--card)); }
+@media (hover: hover) {
+  .split-record:hover { background: var(--track); }
+}
+@container split-records (min-width: 550px) {
+  .split-record-grid {
+    grid-template-columns: 52px minmax(100px, 1.4fr) minmax(80px, 0.85fr) minmax(72px, 0.85fr) 84px;
+    grid-template-areas: "include expense date payer amount" ". shares shares shares shares";
+    gap: 6px 12px;
+  }
+  .split-record-head {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: 10px 12px;
+    background: var(--track);
+    border-block-end: 1px solid var(--border);
+    border-start-start-radius: 13px;
+    border-start-end-radius: 13px;
+  }
+  .split-record-head .split-cell-include { text-align: center; }
+  .split-record .split-cell-include { display: flex; justify-content: center; }
+  .split-record:first-child { border-start-start-radius: 0; border-start-end-radius: 0; }
+  .split-payer-compact { display: none; }
+  .split-payer-wide { display: inline; }
+}
+@container split-records (min-width: 820px) {
+  .split-record-grid {
+    grid-template-columns: 56px minmax(112px, 1fr) minmax(86px, 0.6fr) minmax(78px, 0.6fr) minmax(215px, 1.65fr) 90px;
+    grid-template-areas: "include expense date payer shares amount";
+  }
+  .split-record-head .split-cell-shares {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .split-record .split-cell-shares:not(:empty) { margin-block-start: 0; }
 }
 
-.split-record-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.split-record-search { flex: 1 1 100%; }
-@container (min-width: 900px) {
-  .split-record-heading > h2 { flex: 1; }
-  .split-record-search { flex: 0 1 240px; }
+.split-review-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 10;
+  display: grid;
+  gap: 8px;
+  scroll-margin-block: 16px;
+}
+.split-review-action { width: 100%; }
+:root[data-app-keyboard-open="true"] .split-review-bar { position: static; }
+@container split-records (min-width: 550px) {
+  .split-review-bar { position: static; grid-template-columns: 1fr auto; align-items: center; }
+  .split-record-table:has(+ .split-review-bar),
+  .split-record-table:has(+ .split-review-bar) .split-record:last-child {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .split-record-table + .split-review-bar {
+    margin-top: 0;
+    border-block-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  .split-review-action { grid-column: 2; grid-row: 1; width: auto; }
+  .split-review-bar [role="alert"] { grid-column: 1 / -1; }
+  .split-review-bar > button:not(.split-review-action) { justify-self: start; }
 }
 
-/* Measure the record's own space so the period sidebar and long names do not
-   force a desktop-sized breakdown into a narrow list column. */
+/* Collection size adapts to the available area. Wide table cells can show a
+   third share while keeping the breakdown together inside the record. */
 .split-share-compact { container: split-share / inline-size; }
 .split-share-grid { display: grid; gap: 6px 16px; }
 .split-share-compact[data-expanded="false"] .split-share-grid > :nth-child(n + 3),
-.split-share-more-wide { display: none; }
+.split-share-more-wide,
+.split-share-label-short { display: none; }
 @container split-share (min-width: 420px) {
   .split-share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container split-share (min-width: 620px) {
   .split-share-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .split-share-compact[data-expanded="false"] .split-share-grid > :nth-child(3) { display: flex; }
+  .split-share-more-wide { display: inline; }
+  .split-share-more-compact,
+  .split-share-toggle[data-three-shares="true"] { display: none; }
+}
+@container split-records (min-width: 550px) {
+  .split-share-grid > li { justify-content: flex-start; column-gap: 8px; }
+}
+@container split-records (min-width: 820px) {
+  .split-share-label-full { display: none; }
+  .split-share-label-short { display: inline; }
   .split-share-compact[data-expanded="false"] .split-share-grid > :nth-child(3) { display: flex; }
   .split-share-more-wide { display: inline; }
   .split-share-more-compact,
