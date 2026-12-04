@@ -358,3 +358,32 @@ it("confirms closing a changed payment draft and retains it after cancellation",
     "12.34",
   );
 });
+
+it("shows six member shares with a disclosure independent of inclusion", () => {
+  const data = fixture();
+  const names = ["Alex", "Taylor", "Casey", "Jordan", "Morgan", "Sam"];
+  data.members = names.map((name, index) => ({
+    id: String.fromCharCode(97 + index),
+    name,
+    role: "member",
+    status: "active",
+    userId: null,
+  }));
+  data.group.memberId = "f";
+  data.entries = [entry("Coffee")];
+  render(<GroupSettlements data={data} month="2026-10" run={vi.fn()} busy={false} />);
+
+  const row = container.querySelector('[data-split-record="Coffee"]')!;
+  const toggle = row.querySelector<HTMLButtonElement>("button[aria-controls]")!;
+  const list = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  expect(row.textContent).toContain("Estimated split");
+  expect(list.children).toHaveLength(6);
+  expect(list.firstElementChild?.textContent).toContain("Sam");
+  expect(toggle.textContent).toContain("4 more");
+  expect(toggle.textContent).toContain("3 more");
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  act(() => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(toggle.textContent).toContain("Show fewer");
+  expect(row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+});

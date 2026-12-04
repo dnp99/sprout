@@ -27,3 +27,20 @@
   .split-record-heading > h2 { flex: 1; }
   .split-record-search { flex: 0 1 240px; }
 }
+
+/* Measure the record's own space so the period sidebar and long names do not
+   force a desktop-sized breakdown into a narrow list column. */
+.split-share-compact { container: split-share / inline-size; }
+.split-share-grid { display: grid; gap: 6px 16px; }
+.split-share-compact[data-expanded="false"] .split-share-grid > :nth-child(n + 3),
+.split-share-more-wide { display: none; }
+@container split-share (min-width: 420px) {
+  .split-share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container split-share (min-width: 620px) {
+  .split-share-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .split-share-compact[data-expanded="false"] .split-share-grid > :nth-child(3) { display: flex; }
+  .split-share-more-wide { display: inline; }
+  .split-share-more-compact,
+  .split-share-toggle[data-three-shares="true"] { display: none; }
+}

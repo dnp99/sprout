@@ -6,7 +6,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatMoney } from "@/lib/format";
 import { savedSplit } from "@/lib/groups/split";
 import { splitRecordStatus, type SplitDecision } from "@/lib/groups/split-workspace";
-import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
+import { settlementRowBreakdown } from "@/lib/groups/split-breakdown";
+import type { GroupEntry, GroupSnapshot, SplitSnapshot } from "@/lib/groups/dto";
+import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { SplitBadge } from "./SplitBadge";
 
 /** Routine inclusion stays compact; changed debt needs the previous financial
@@ -16,6 +18,7 @@ export function SplitRecordRow({
   data,
   family,
   decision,
+  projected,
   onChange,
   disabled,
 }: {
@@ -23,6 +26,7 @@ export function SplitRecordRow({
   data: GroupSnapshot;
   family: GroupEntry[];
   decision: SplitDecision;
+  projected?: SplitSnapshot;
   onChange: (value: SplitDecision) => void;
   disabled: boolean;
 }) {
@@ -35,6 +39,12 @@ export function SplitRecordRow({
     data.members.find((m) => m.id === id)?.name ?? t(id ? "formerMember" : "sharedFunds");
   const saved = savedSplit(entry);
   const changed = saved && saved.review !== "current";
+  const breakdown = settlementRowBreakdown(
+    data,
+    entry,
+    family,
+    decision === "include" ? projected : undefined,
+  );
   return (
     <article data-split-record={entry.id} className="split-record py-3">
       <div className="flex items-start gap-3">
@@ -71,6 +81,15 @@ export function SplitRecordRow({
             </span>
             {decision === "exclude" && <span>{t(saved ? "splitKeepShort" : "splitSkipped")}</span>}
           </div>
+          {breakdown && (
+            <section className="mt-3 rounded-[14px] border border-edge bg-card px-3 py-2">
+              <GroupSplitBreakdown
+                breakdown={breakdown}
+                members={data.members}
+                compactFor={data.group.memberId}
+              />
+            </section>
+          )}
           {changed && (
             <div className="mt-3 rounded-[10px] bg-track p-3">
               <p className="text-meta font-medium">

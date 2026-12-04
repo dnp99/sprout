@@ -159,3 +159,19 @@ members requires the same audit reason regardless of role. Recording respects du
 after a successful server write. Reversal requires a reason and preserves the
 original history. Errors retain dialog drafts and reasons. Server permissions,
 accounting, integer cents, revision checks and idempotency remain unchanged.
+
+## Shares on each record
+
+Each record can show a read-only breakdown below its payer and status. Included
+records use the same projected allocation as the review dialog, including the
+rounding and caps for linked partial refunds. A result that matches the current
+saved shares stays labelled **Saved split**. Rows awaiting a decision or keeping
+the previous result show historical shares when available. New estimates use
+the effective category rule and require valid member weights.
+
+The signed-in member appears first. On a wide record the summary shows up to
+three shares in columns. Narrow records, including mobile, show two shares by
+default. The **more** control expands the remaining names and amounts inline and
+can collapse them again without changing the record's inclusion. The layout
+uses the row's available width so the Period sidebar and long names can coexist
+with the breakdown.

@@ -236,6 +236,7 @@ export function GroupSplitWorkspace({
                 data={data}
                 family={model.families.get(e.id)!}
                 decision={model.decision(e)}
+                projected={model.preview.get(e.id)}
                 onChange={(value) => model.choose([e], value)}
                 disabled={busy || !!data.group.archivedAt}
               />
