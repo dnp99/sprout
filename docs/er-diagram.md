@@ -249,9 +249,10 @@ leaves or is deleted. See [groups.md](groups.md).
 | `group_members`                | UUID PK, group FK (cascade), nullable user FK (set null), name, role, status, timestamps; unique group/user; partial unique group for active owner                                         |
 | `group_invites`                | UUID PK, group FK (cascade), unique token hash, creator member FK, optional reactivation member FK, expires/used/revoked timestamps                                                        |
 | `group_categories`             | UUID PK, group FK (cascade), nullable parent self-FK, name, emoji, accent, archived, timestamps; group/parent index; no self-parent                                                        |
+| `group_income_sources`         | UUID PK, group FK (cascade), name; unique group plus case-insensitive name                                                                                                                  |
 | `group_budgets`                | UUID PK, group FK (cascade), month, nonnegative pool cents, timestamps; unique group/month                                                                                                 |
 | `group_budget_allocations`     | UUID PK, budget FK (cascade), category FK, nonnegative cents; unique budget/category                                                                                                       |
-| `group_entries`                | UUID PK, group FK (cascade), author/payer member FKs, category FK, kind, signed amount, merchant/note, date, refund_of, settlement flag, split method, version, void timestamp, timestamps |
+| `group_entries`                | UUID PK, group FK (cascade), author/payer member FKs, category FK, nullable income-source FK (set null), kind, signed amount, merchant/note, date, refund_of, settlement flag, split method, version, void timestamp, timestamps |
 | `group_entry_shares`           | UUID PK, entry FK (cascade), member FK, nonnegative amount cents/weight; unique entry/member                                                                                               |
 | `group_repayments`             | UUID PK, group FK (cascade), sender/recipient/recorder/reverser member FKs, positive cents, date/note, reversal timestamp/reason, created timestamp                                        |
 | `group_activity`               | UUID PK, group FK (cascade), actor member FK, action/entity UUID, JSON detail, timestamp                                                                                                   |
@@ -279,6 +280,7 @@ users ──< group_members >── groups ──< group_categories
                               └────< group_split_defaults
 users ──< group_invite_attempts
 group_categories ──< group_categories (two levels, same-group parent validated)
+groups ──< group_income_sources ──< group_entries (income only)
 group_categories ── group_category_splits ──< group_category_split_weights >── group_members
 ```
 

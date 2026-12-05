@@ -57,6 +57,9 @@ export function GroupBulkActions({
     [targetError, setTargetError] = useState("");
   const generation = useRef(0);
   const archived = !!data.group.archivedAt;
+  const records = data.reportEntries ?? data.entries;
+  const incomeIds = new Set(records.filter((row) => row.kind === "income").map((row) => row.id));
+  const canCategorize = !archived && !selection.some(({ id }) => incomeIds.has(id));
   const inlineReason = !requiresDeleteConfirmation(selection.length);
   async function loadTarget(id: string) {
     const seq = ++generation.current;
@@ -117,14 +120,16 @@ export function GroupBulkActions({
           >
             {t("bulkDate")}
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={() => openEditor("category")}
-          >
-            {txns("setCategory")}
-          </button>
+          {canCategorize && (
+            <button
+              type="button"
+              disabled={busy}
+              className={buttonClass}
+              onClick={() => openEditor("category")}
+            >
+              {txns("setCategory")}
+            </button>
+          )}
           <IconAction
             action="delete"
             className="rounded-[10px] border border-edge bg-card text-danger hover:bg-track"
@@ -156,7 +161,7 @@ export function GroupBulkActions({
             disabled={busy}
             onClear={onClear}
           >
-            {!archived && (
+            {canCategorize && (
               <button
                 type="button"
                 disabled={busy}

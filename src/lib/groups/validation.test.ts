@@ -48,6 +48,21 @@ it("allows empty shared descriptions while preserving length and type checks", (
   }
   for (const merchant of [42, "a".repeat(121)])
     expect(() => parseOperation({ ...draft, entry: { ...draft.entry, merchant } })).toThrow();
+  expect(
+    parseOperation({ ...draft, entry: { ...draft.entry, incomeSourceId: id } }).operation,
+  ).toMatchObject({ entry: { incomeSourceId: id } });
+  expect(() =>
+    parseOperation({ ...draft, entry: { ...draft.entry, kind: "expense", incomeSourceId: id } }),
+  ).toThrow("Only income");
+});
+
+it("validates a new group income source name", () => {
+  const draft = { mutationId: id, revision: 0, type: "incomeSource" };
+  expect(parseOperation({ ...draft, name: " Freelance " }).operation).toEqual({
+    type: "incomeSource",
+    name: "Freelance",
+  });
+  expect(() => parseOperation({ ...draft, name: " " })).toThrow();
 });
 
 it("validates category split scopes and inheritance without allowing an inherited group default", () => {

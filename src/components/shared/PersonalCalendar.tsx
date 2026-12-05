@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
 import { EverydayCalendar, type CalendarCardLayout } from "./EverydayCalendar";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
@@ -8,6 +9,7 @@ import { expenseContributionCents } from "@/lib/transactions/reimbursement";
 import { monthSearchBounds } from "@/lib/search-dates";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { groupToday } from "@/lib/groups/navigation";
+import { transactionLabel } from "@/lib/transactions/label";
 
 /** The calendar reads the complete personal ledger, never the table's search
  * results. Existing add/edit flows remain the single mutation path. */
@@ -25,6 +27,7 @@ export function PersonalCalendar({
   onMonthChange?: (month: string) => void;
 }) {
   const transactions = useStore((s) => s.transactions);
+  const t = useTranslations("txns");
   const loading = useStore((s) => s.transactionsLoading);
   const set = useStore((s) => s.set);
   const goMobile = useStore((s) => s.goMobile);
@@ -45,7 +48,7 @@ export function PersonalCalendar({
         date: occurredAtInputValue(row.occurredAt),
         name: row.merchant,
         emoji: row.emoji,
-        category: row.categoryName,
+        category: transactionLabel(row, t("unassignedIncome")),
         amountCents: row.amountCents,
         spendingCents: row.excludeFromBudget ? 0 : expenseContributionCents(row),
         incomeCents: !row.excludeFromBudget && row.isIncome ? row.amountCents : 0,

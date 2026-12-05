@@ -14,6 +14,7 @@ import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { AddIncomeSourceField } from "@/components/shared/AddIncomeSourceField";
 import {
   TransactionEntryFields,
   TransactionEntryForm,
@@ -43,6 +44,7 @@ export function EntryForm({
   onRefund?: (entry: GroupEntry) => void;
 }) {
   const requiredText = useTranslations("transactionRequirements");
+  const entry = useTranslations("addFlow");
   const t = useTranslations("groups"),
     [kind, setKind] = useState(existing?.kind ?? (refund ? "refund" : "expense"));
   const [cents, setCents] = useState(existing ? Math.abs(existing.amountCents) : 0),
@@ -51,6 +53,10 @@ export function EntryForm({
     [date, setDate] = useState(existing?.occurredOn ?? initialDate ?? groupToday());
   const [payer, setPayer] = useState(existing ? (existing.payerId ?? "") : data.group.memberId),
     [category, setCategory] = useState(existing?.categoryId ?? refund?.categoryId ?? "");
+  const [sourceId, setSourceId] = useState(existing?.incomeSourceId ?? "");
+  const income = kind === "income";
+  const categoryId = income ? null : category || null;
+  const newEntryIssues = transactionRequiredIssues({ amountCents: cents, categoryId, income });
   const settlement = existing?.settlement ?? true;
   const [includeNextSplit, setIncludeNextSplit] = useState(true);
   const [reason, setReason] = useState(""),
@@ -62,7 +68,7 @@ export function EntryForm({
       existing?.shares.some((s) => s.memberId === m.id),
   );
   const splitPreview =
-    !existing && category
+    !existing && !income && category
       ? estimateExpenseSplit(data, {
           kind,
           payerId: payer,
@@ -81,9 +87,8 @@ export function EntryForm({
   const save = async () => {
     if (busy || data.group.archivedAt) return;
     setError("");
-    const issues = transactionRequiredIssues({ amountCents: cents, categoryId: category });
     // Shared fields render required errors beside their controls.
-    if (!existing && issues.length) return;
+    if (!existing && newEntryIssues.length) return;
     if (!cents || cents < 0) {
       setError(t("validAmount"));
       return;
@@ -99,7 +104,8 @@ export function EntryForm({
           merchant,
           note,
           occurredOn: date,
-          categoryId: category || null,
+          categoryId,
+          ...(income && { incomeSourceId: sourceId || null }),
           payerId: payer || null,
           refundOf: refund?.id ?? existing?.refundOf ?? null,
           settlement: settlement && !!payer,
@@ -120,11 +126,7 @@ export function EntryForm({
         void save();
       }}
       disabled={
-        busy ||
-        !cents ||
-        (!existing &&
-          transactionRequiredIssues({ amountCents: cents, categoryId: category }).length > 0) ||
-        !!data.group.archivedAt
+        busy || !cents || (!existing && newEntryIssues.length > 0) || !!data.group.archivedAt
       }
       busy={busy}
       editing={!!existing}
@@ -168,25 +170,43 @@ export function EntryForm({
     >
       <TransactionEntryFields
         amountCents={cents}
-        income={kind === "income"}
+        income={income}
         onAmountKey={(key) => setCents((value) => appendAmountKey(value, key))}
         onAmountChange={setCents}
         merchant={merchant}
         onMerchantChange={setMerchant}
         date={date}
         onDateChange={setDate}
-        categoryId={category}
-        onCategoryChange={setCategory}
-        categoryRequired={!existing}
+        categoryId={income ? sourceId : category}
+        onCategoryChange={income ? setSourceId : setCategory}
+        categoryRequired={!existing && !income}
+        categoryFieldLabel={income ? entry("incomeSource") : undefined}
+        categoryPlaceholder={income ? entry("unassignedIncome") : undefined}
         categoryDisabled={kind === "refund"}
-        categories={orderGroupCategories(data.categories)
-          .filter((c) => !c.archived || c.id === category)
-          .map((c) => ({
-            id: c.id,
-            name: c.name,
-            parentId: c.parentId,
-            emoji: c.emoji,
-          }))}
+        categories={
+          income
+            ? (data.incomeSources ?? [])
+            : orderGroupCategories(data.categories)
+                .filter((c) => !c.archived || c.id === category)
+                .map((c) => ({
+                  id: c.id,
+                  name: c.name,
+                  parentId: c.parentId,
+                  emoji: c.emoji,
+                }))
+        }
+        afterCategory={
+          income &&
+          !data.group.archivedAt && (
+            <AddIncomeSourceField
+              disabled={busy}
+              onCreate={async (name) => {
+                const result = await run({ type: "incomeSource", name });
+                if (result?.id) setSourceId(result.id);
+              }}
+            />
+          )
+        }
         note={note}
         onNoteChange={setNote}
         noteMaxLength={1000}

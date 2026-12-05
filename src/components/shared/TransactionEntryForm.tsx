@@ -45,7 +45,9 @@ export function TransactionEntryFields({
   categories,
   categoryRequired = true,
   categoryFieldLabel,
+  categoryPlaceholder,
   categoryDisabled = false,
+  afterCategory,
   note,
   onNoteChange,
   noteMaxLength = 280,
@@ -74,7 +76,9 @@ export function TransactionEntryFields({
   categories: TransactionCategoryOption[];
   categoryRequired?: boolean;
   categoryFieldLabel?: string;
+  categoryPlaceholder?: string;
   categoryDisabled?: boolean;
+  afterCategory?: ReactNode;
   note: string;
   onNoteChange: (value: string) => void;
   noteMaxLength?: number;
@@ -269,7 +273,9 @@ export function TransactionEntryFields({
             value={categoryId}
             disabled={categoryDisabled || !categories.length}
             onChange={onCategoryChange}
-            placeholder={t(categoryRequired ? "chooseCategory" : "uncategorized")}
+            placeholder={
+              categoryPlaceholder ?? t(categoryRequired ? "chooseCategory" : "uncategorized")
+            }
             className={transactionInputClass}
           />
         </TransactionField>
@@ -278,6 +284,7 @@ export function TransactionEntryFields({
             {requiredText("categoryRequired")}
           </p>
         )}
+        {afterCategory}
       </div>
       <div>
         {compactLayout ? (

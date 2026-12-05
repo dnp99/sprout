@@ -203,7 +203,7 @@ export interface AppActions {
   saveIncomeSource: (
     input: { name: string; emoji: string; expectedMonthlyCents: number },
     id?: string,
-  ) => Promise<void>;
+  ) => Promise<string>;
   removeIncomeSource: (id: string) => Promise<void>;
   saveBusiness: (input: BusinessInput, id?: string) => Promise<void>;
   removeBusiness: (id: string) => Promise<void>;

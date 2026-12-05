@@ -6,6 +6,13 @@ Group Transactions follows Personal’s responsive browsing hierarchy and shared
 
 The default scope is the selected month. Searching switches to all dates; clearing search restores the month scope. Explicit date bounds continue to apply. Filters intersect transaction type (All, Expenses, Income, Refunds or Uncategorized), category, payer, date and absolute amount bounds. Group has no Personal Excluded flag. Amount bounds are parsed to integer cents before reaching the domain filter and validated again by the server.
 
+Each group owns its income sources. Active members can add one from an income
+entry form in a writable group. Names are case-insensitively unique within the
+group. The source is optional and appears in transaction rows, the calendar,
+Income filters and Trends. Older income without a source stays unassigned.
+Group imports and copies into another group also start unassigned. Expense
+category changes apply to expenses and their refunds.
+
 The header navigates whole months. Choosing a month there returns to the
 selected-month scope, clears explicit date bounds and leaves other filters
 in place. Choosing a day in the header narrows that month to the day.

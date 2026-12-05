@@ -3,6 +3,7 @@
 import { EverydayCalendar, type CalendarCardLayout } from "@/components/shared/EverydayCalendar";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { useTranslations } from "next-intl";
+import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
 
 /** Calendar rows are returned independently of the 50-row ledger page so day
  * and history totals never silently omit older records in a busy household. */
@@ -28,6 +29,7 @@ export function GroupCalendar({
   onViewAll: () => void;
 }) {
   const t = useTranslations("groups");
+  const txns = useTranslations("txns");
   const entries = data.calendarEntries ?? [];
   return (
     <EverydayCalendar
@@ -38,15 +40,20 @@ export function GroupCalendar({
       disabled={busy}
       onMonthChange={onMonthChange}
       records={entries.map((row) => {
-        const category = data.categories.find((item) => item.id === row.categoryId);
+        const income = row.kind === "income";
+        const category = income
+          ? undefined
+          : data.categories.find((item) => item.id === row.categoryId);
         return {
           id: row.id,
           createdAt: row.createdAt,
           note: row.note,
           date: row.occurredOn,
           name: row.merchant || t(row.kind),
-          emoji: category?.emoji ?? "🏷️",
-          category: category?.name ?? t("uncategorized"),
+          emoji: category?.emoji ?? (income ? "💰" : "🏷️"),
+          category: income
+            ? (groupIncomeSourceName(data, row) ?? txns("unassignedIncome"))
+            : (category?.name ?? t("uncategorized")),
           payerLabel: `${t("paidBy")}: ${data.members.find((member) => member.id === row.payerId)?.name ?? t("sharedFunds")}`,
           amountCents: row.amountCents,
           spendingCents: row.kind === "income" ? 0 : -row.amountCents,

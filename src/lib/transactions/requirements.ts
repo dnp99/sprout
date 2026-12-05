@@ -15,10 +15,12 @@ export const transactionRequiredMessages: Record<TransactionRequiredIssue, strin
 export function transactionRequiredIssues({
   amountCents,
   categoryId,
+  income = false,
   signedAmount = false,
 }: {
   amountCents: unknown;
   categoryId: unknown;
+  income?: boolean;
   signedAmount?: boolean;
 }): TransactionRequiredIssue[] {
   const issues: TransactionRequiredIssue[] = [];
@@ -27,6 +29,7 @@ export function transactionRequiredIssues({
     (!signedAmount && typeof amountCents === "number" && amountCents < 0)
   )
     issues.push("amountRequired");
-  if (typeof categoryId !== "string" || !categoryId.trim()) issues.push("categoryRequired");
+  if (!income && (typeof categoryId !== "string" || !categoryId.trim()))
+    issues.push("categoryRequired");
   return issues;
 }

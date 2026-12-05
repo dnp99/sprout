@@ -37,6 +37,7 @@ export function GroupSearch({
           .replace(/[^\d.,]/g, "")
           .replace(fmt.locale === "fr-CA" ? /\./g : /,/g, "");
   const primary = filters.kind === "expense" || filters.kind === "income" ? filters.kind : "all";
+  const income = primary === "income";
   return (
     <TransactionFilterControl
       disabled={disabled}
@@ -77,12 +78,15 @@ export function GroupSearch({
       config={{
         month,
         multipleCategories: true,
+        categoryLabel: income ? t("incomeSource") : undefined,
         defaultMonth: true,
         categories: [
-          { value: "uncategorized", label: t("uncategorized") },
-          ...orderGroupCategories(data.categories)
-            .filter((o) => !o.archived || groupCategoryIds(filters).includes(o.id))
-            .map((o) => ({ value: o.id, label: groupCategoryLabel(data.categories, o.id) })),
+          { value: "uncategorized", label: t(income ? "unassignedIncome" : "uncategorized") },
+          ...(income
+            ? (data.incomeSources ?? []).map((source) => ({ value: source.id, label: source.name }))
+            : orderGroupCategories(data.categories)
+                .filter((o) => !o.archived || groupCategoryIds(filters).includes(o.id))
+                .map((o) => ({ value: o.id, label: groupCategoryLabel(data.categories, o.id) }))),
         ],
         payers: [
           { value: "", label: g("allMembers") },
@@ -97,7 +101,7 @@ export function GroupSearch({
                 ? t(dir === "desc" ? "newest" : "oldest")
                 : key === "amount"
                   ? t(dir === "desc" ? "highest" : "lowest")
-                  : `${key === "payer" ? g("paidBy") : t(key === "merchant" ? "colMerchant" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
+                  : `${key === "payer" ? g("paidBy") : t(key === "merchant" ? "colMerchant" : income ? "incomeSource" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
           })),
         ),
         quick: [

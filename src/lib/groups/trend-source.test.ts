@@ -3,6 +3,8 @@ import { groupTrendSource } from "./trend-source";
 import type { GroupEntry, GroupSnapshot } from "./dto";
 import { ALL_CATEGORIES, buildOverviewInsights } from "@/lib/overview-insights";
 import { buildTrendsReport } from "@/lib/reports";
+import { incomeByCategory } from "@/lib/cash-flow";
+import { searchLedger } from "./search";
 
 const entry = (id: string, day: string, cents: number, extra = {}) =>
   ({
@@ -27,6 +29,30 @@ const snapshot = (reportEntries?: GroupEntry[]) =>
 const source = (rows?: GroupEntry[]) =>
   groupTrendSource(snapshot(rows), { sharedFunds: "Shared funds", uncategorized: "Uncategorized" });
 afterEach(() => vi.useRealTimers());
+
+it("uses a shared income source in Cash Flow and ledger filters without reading legacy expense labels", () => {
+  const rows = [
+    entry("labeled", "2026-10-02", 2000, { kind: "income", incomeSourceId: "source" }),
+    entry("legacy", "2026-10-03", 500, { kind: "income" }),
+  ];
+  const data = { ...snapshot(rows), incomeSources: [{ id: "source", name: "Freelance" }] };
+  const labels = {
+    sharedFunds: "Shared funds",
+    uncategorized: "Uncategorized",
+    unassignedIncome: "Unassigned income",
+  };
+  const result = groupTrendSource(data, labels);
+  expect(incomeByCategory(result.transactions, "2026-10")).toEqual([
+    expect.objectContaining({ name: "Freelance", cents: 2000 }),
+    expect.objectContaining({ name: "Income", cents: 500 }),
+  ]);
+  expect(
+    searchLedger(rows, "2026-10", { kind: "income", category: "source" }, data).map(
+      (row) => row.id,
+    ),
+  ).toEqual(["labeled"]);
+  expect(searchLedger(rows, "2026-10", { kind: "income", category: "food" }, data)).toEqual([]);
+});
 
 it("waits for the full report history instead of reporting paginated totals", () => {
   expect(source()).toMatchObject({ loading: true, transactions: [] });

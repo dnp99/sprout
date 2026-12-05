@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { PersonalCalendar } from "./PersonalCalendar";
+vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 const capture = vi.hoisted(() => ({
   props: {} as { month: string; onMonthChange: (month: string) => void; onViewAll: () => void },
   set: vi.fn(),

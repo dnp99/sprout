@@ -13,6 +13,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
 import { groupCategoryLabel } from "@/lib/groups/category-tree";
+import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
 import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { GroupSplitPopover } from "./GroupSplitPopover";
@@ -38,7 +39,7 @@ export function GroupTransactionColumns({
     g = useTranslations("groups");
   const columns = [
     ["merchant", t("colMerchant")],
-    ["category", t("colCategory")],
+    ["category", t(filters.kind === "income" ? "incomeSource" : "colCategory")],
     ["payer", g("paidBy")],
     ["date", t("colDate")],
     ["amount", t("colAmount")],
@@ -99,11 +100,16 @@ export function GroupTransactionRow({
   selectionDisabled?: boolean;
 }) {
   const t = useTranslations("groups"),
+    txns = useTranslations("txns"),
     fmt = useFormatters();
-  const category = data.categories.find((c) => c.id === entry.categoryId);
+  const income = entry.kind === "income";
+  const category = income ? undefined : data.categories.find((c) => c.id === entry.categoryId);
   const payer = data.members.find((m) => m.id === entry.payerId)?.name ?? t("sharedFunds");
   const name = entry.merchant || t(entry.kind);
-  const categoryName = groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized");
+  const categoryName = income
+    ? (groupIncomeSourceName(data, entry) ?? txns("unassignedIncome"))
+    : groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized");
+  const icon = category?.emoji ?? (income ? "💰" : "🏷️");
   const breakdown = transactionSplitBreakdown(data, entry);
   const splitControl = breakdown && !selecting && (
     <GroupSplitPopover
@@ -152,7 +158,7 @@ export function GroupTransactionRow({
           {merchant}
         </button>
         <span className="flex min-w-0 items-center gap-2" title={categoryName}>
-          <EntitySymbol emoji={category?.emoji ?? "🏷️"} color={category?.color} size={16} />
+          <EntitySymbol emoji={icon} color={category?.color} size={16} />
           <span className="truncate">{categoryName}</span>
         </span>
         <span className="truncate text-muted" title={payer}>
@@ -205,7 +211,7 @@ export function GroupTransactionRow({
         aria-label={selecting ? t("bulkSelectRecord", { name }) : `${t("recordDetails")}: ${name}`}
       >
         <span className="transaction-row-icon shrink-0">
-          <EntitySymbol emoji={category?.emoji ?? "🏷️"} color={category?.color} size={20} />
+          <EntitySymbol emoji={icon} color={category?.color} size={20} />
         </span>
         <span className="min-w-0 flex-1 text-body">
           {merchant}
@@ -332,6 +338,7 @@ export function GroupTransactionDetail({
   onRefund: () => void;
 }) {
   const t = useTranslations("groups"),
+    txns = useTranslations("txns"),
     fmt = useFormatters();
   const breakdown = transactionSplitBreakdown(data, entry);
   const member = (id: string | null) =>
@@ -345,7 +352,11 @@ export function GroupTransactionDetail({
         <p>
           {t(entry.kind)} · {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00`)}
         </p>
-        <p>{groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized")}</p>
+        <p>
+          {entry.kind === "income"
+            ? (groupIncomeSourceName(data, entry) ?? txns("unassignedIncome"))
+            : groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized")}
+        </p>
         <p>
           {t("paidBy")} · {member(entry.payerId)}
         </p>

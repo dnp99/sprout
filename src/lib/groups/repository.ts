@@ -27,6 +27,7 @@ import { GroupError } from "./validation";
 import type { GroupSnapshot, GroupListItem } from "./dto";
 import type { parseOperation } from "./validation";
 import { applyOperation } from "./operations";
+import { listGroupIncomeSources } from "./income-sources";
 
 /** Raw invitation codes must never be persisted with shared group data. */
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -207,6 +208,7 @@ export async function getGroup(
       .where(eq(groupCategories.groupId, groupId))
       .orderBy(groupCategories.sortOrder, groupCategories.createdAt);
     const { entries, repayments } = await ledger(tx, groupId);
+    const incomeSources = await listGroupIncomeSources(tx, groupId);
     const [budget] = await tx
       .select()
       .from(groupBudgets)
@@ -218,7 +220,7 @@ export async function getGroup(
           .where(eq(groupBudgetAllocations.budgetId, budget.id))
       : [];
     const balance = balances(calculatedEntries(entries), repayments);
-    const filtered = searchLedger(entries, month, filters, { categories, members });
+    const filtered = searchLedger(entries, month, filters, { categories, incomeSources, members });
     const calendarDates = new Set(calendarDays(month));
     const events = await tx
       .select()
@@ -250,6 +252,7 @@ export async function getGroup(
         userId: m.userId,
       })),
       categories,
+      incomeSources,
       merchantRules: await readGroupRules(tx, groupId),
       ...(await readGroupFeatures(tx, groupId)),
       ...splits,

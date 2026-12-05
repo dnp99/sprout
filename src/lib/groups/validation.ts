@@ -63,6 +63,7 @@ export interface EntryInput {
   note: string;
   occurredOn: string;
   categoryId: string | null;
+  incomeSourceId?: string | null;
   payerId: string | null;
   refundOf: string | null;
   settlement: boolean;
@@ -90,6 +91,7 @@ export type GroupOperation =
       participants: { memberId: string; weight: number }[];
     }
   | { type: "entry"; entry: EntryInput }
+  | { type: "incomeSource"; name: string }
   | { type: "void"; id: string; version: number; reason: string }
   | {
       type: "repayment";
@@ -231,6 +233,9 @@ export function parseOperation(value: unknown): {
       };
       break;
     }
+    case "incomeSource":
+      operation = { type: "incomeSource", name: text(o.name, 60) };
+      break;
     case "entry": {
       const e = object(o.entry);
       if (
@@ -246,6 +251,8 @@ export function parseOperation(value: unknown): {
       });
       if (new Set(participants.map((p) => p.memberId)).size !== participants.length)
         throw new GroupError("Duplicate participant.");
+      if (e.incomeSourceId != null && e.kind !== "income")
+        throw new GroupError("Only income can have an income source.");
       operation = {
         type: "entry",
         entry: {
@@ -257,6 +264,9 @@ export function parseOperation(value: unknown): {
           note: text(e.note ?? "", 1000, false),
           occurredOn: date(e.occurredOn),
           categoryId: e.categoryId ? id(e.categoryId) : null,
+          ...(e.incomeSourceId !== undefined && {
+            incomeSourceId: e.incomeSourceId === null ? null : id(e.incomeSourceId),
+          }),
           payerId: e.payerId ? id(e.payerId) : null,
           refundOf: e.refundOf ? id(e.refundOf) : null,
           settlement: bool(e.settlement),

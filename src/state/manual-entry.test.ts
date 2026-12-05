@@ -21,12 +21,13 @@ it("blocks a missing category even when Personal commitAdd is called directly", 
   await store.getState().commitAdd();
   expect(mocks.post).not.toHaveBeenCalled();
 });
-it("sends the selected category for Personal income and clears it on a fresh draft", async () => {
+it("sends only the selected income source for Personal income, even after picking an expense category", async () => {
   const store = createAppStore({
     addMode: "income",
     addMerchant: "Design project",
     addAmountCents: 2500,
     addCategoryId: "design",
+    addIncomeSourceId: "freelance",
     addNote: "Project deposit",
   });
   await store.getState().commitAdd();
@@ -34,11 +35,24 @@ it("sends the selected category for Personal income and clears it on a fresh dra
     expect.objectContaining({
       kind: "income",
       amountCents: 2500,
-      categoryId: "design",
+      categoryId: null,
+      incomeSourceId: "freelance",
       note: "Project deposit",
     }),
   );
   store.getState().resetAdd();
   expect(store.getState().addCategoryId).toBe("");
   expect(store.getState().addNote).toBe("");
+});
+
+it("saves unassigned Personal income without any expense category", async () => {
+  const store = createAppStore({ addMode: "income", addMerchant: "Interest", addAmountCents: 250 });
+  await store.getState().commitAdd();
+  expect(mocks.post).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "income",
+      categoryId: null,
+      incomeSourceId: null,
+    }),
+  );
 });

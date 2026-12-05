@@ -17,6 +17,7 @@ import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
+import { AddIncomeSourceField } from "./AddIncomeSourceField";
 
 /** Edit a transaction's merchant, amount, category and note (shared by the web
  *  modal and the mobile detail screen). Amount is edited as a positive dollar
@@ -39,6 +40,7 @@ export function EditTransactionForm({
     categories,
     businesses,
     incomeSources,
+    saveIncomeSource,
     transactions,
     updateTransaction,
     deleteTransaction,
@@ -47,6 +49,7 @@ export function EditTransactionForm({
       categories: s.categories,
       businesses: s.businesses,
       incomeSources: s.incomeSources,
+      saveIncomeSource: s.saveIncomeSource,
       transactions: s.transactions,
       updateTransaction: s.updateTransaction,
       deleteTransaction: s.deleteTransaction,
@@ -72,6 +75,19 @@ export function EditTransactionForm({
   useEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
+  const addSource = kind === "income" && (
+    <AddIncomeSourceField
+      disabled={busy}
+      onCreate={async (name) => {
+        setBusy(true);
+        try {
+          setIncomeSourceId(await saveIncomeSource({ name, emoji: "💰", expectedMonthlyCents: 0 }));
+        } finally {
+          setBusy(false);
+        }
+      }}
+    />
+  );
 
   // How many *other* transactions from this same merchant would change if we
   // applied the chosen category to all of them. Matched on the normalized
@@ -140,21 +156,24 @@ export function EditTransactionForm({
   const supportingFields = (
     <>
       {!sharedLayout && kind === "income" && (
-        <Field label={t("incomeSource")}>
-          <Select
-            aria-label={t("incomeSource")}
-            value={incomeSourceId}
-            onChange={(e) => setIncomeSourceId(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">{t("unassignedIncome")}</option>
-            {incomeSources.map((source) => (
-              <option data-icon={source.emoji} key={source.id} value={source.id}>
-                {source.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <div>
+          <Field label={t("incomeSource")}>
+            <Select
+              aria-label={t("incomeSource")}
+              value={incomeSourceId}
+              onChange={(e) => setIncomeSourceId(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">{t("unassignedIncome")}</option>
+              {incomeSources.map((source) => (
+                <option data-icon={source.emoji} key={source.id} value={source.id}>
+                  {source.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {addSource}
+        </div>
       )}
 
       <Field label={t("business")}>
@@ -258,6 +277,8 @@ export function EditTransactionForm({
           categories={kind === "income" ? incomeSources : categories}
           categoryRequired={false}
           categoryFieldLabel={kind === "income" ? t("incomeSource") : undefined}
+          categoryPlaceholder={kind === "income" ? t("unassignedIncome") : undefined}
+          afterCategory={addSource}
           note={note}
           onNoteChange={setNote}
           mode={kind}

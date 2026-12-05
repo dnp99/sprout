@@ -57,7 +57,10 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const validation = validateCreateTransaction(body, { requireCategory: true });
     if (!validation.ok) return badRequest("Invalid transaction.", validation.errors);
-    if (!(await userOwnsCategory(user.id, validation.value.categoryId!))) {
+    if (
+      validation.value.categoryId &&
+      !(await userOwnsCategory(user.id, validation.value.categoryId))
+    ) {
       return badRequest("Invalid transaction.", ["categoryId must be one of your categories"]);
     }
     if (

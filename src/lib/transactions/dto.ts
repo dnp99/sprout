@@ -46,7 +46,7 @@ export function toTransaction(
   return {
     id: row.id,
     merchant: row.merchant,
-    emoji: category?.emoji ?? (isIncome ? "💰" : "🧾"),
+    emoji: isIncome ? (incomeSource?.emoji ?? "💰") : (category?.emoji ?? "🧾"),
     categoryId: row.categoryId,
     kind:
       row.kind === "income" ||

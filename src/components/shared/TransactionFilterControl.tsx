@@ -32,7 +32,7 @@ export function TransactionFilterControl({
     applied,
     config,
     {
-      category: t("category"),
+      category: config.categoryLabel ?? t("category"),
       payer: g("paidBy"),
       min: t("min"),
       max: t("max"),

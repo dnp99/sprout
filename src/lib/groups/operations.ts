@@ -19,6 +19,7 @@ import { activity, owner, type GroupTx, type MemberRow } from "./context";
 import { GroupError, type GroupOperation } from "./validation";
 import { saveEntry, voidEntry } from "./entries";
 import { issueInvite } from "./repository";
+import { addGroupIncomeSource } from "./income-sources";
 
 type GroupRow = typeof groups.$inferSelect;
 /** Every operation runs after the actor and group have been locked/revalidated. */
@@ -43,6 +44,7 @@ export async function applyOperation(
   if (op.type === "merchantRule" || op.type === "merchantRuleDelete")
     return applyGroupRule(tx, groupId, actor.id, op);
   if (op.type === "entry") return saveEntry(tx, groupId, actor, op.entry, true);
+  if (op.type === "incomeSource") return addGroupIncomeSource(tx, groupId, op.name);
   if (op.type === "void") return voidEntry(tx, groupId, actor, op.id, op.version, op.reason);
   const members = await tx.select().from(groupMembers).where(eq(groupMembers.groupId, groupId));
   if (op.type === "repayment") {

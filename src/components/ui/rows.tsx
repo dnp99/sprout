@@ -12,6 +12,7 @@ import { ProgressBar } from "./ProgressBar";
 import { TxnTags } from "./TxnTags";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
+import { transactionLabel } from "@/lib/transactions/label";
 
 const INCOME_GREEN = "text-green";
 
@@ -59,7 +60,7 @@ export function TransactionCard({
           <span className="truncate text-sm font-bold text-ink">{txn.merchant}</span>
         </div>
         <RecordSummary
-          category={txn.categoryName}
+          category={transactionLabel(txn, t("unassignedIncome"))}
           note={txn.note}
           date={
             showDate

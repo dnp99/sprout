@@ -3,6 +3,7 @@ import type { GroupSnapshot } from "./dto";
 
 /** Financial dates and signed cents are retained when adapting shared reports. */
 export function groupFeatureTransactions(data: GroupSnapshot): Transaction[] {
+  const sourceNames = new Map(data.incomeSources?.map((source) => [source.id, source.name]));
   return (data.reportEntries ?? data.entries)
     .filter((e) => !e.voidedAt)
     .map((e) => {
@@ -10,9 +11,11 @@ export function groupFeatureTransactions(data: GroupSnapshot): Transaction[] {
       return {
         id: e.id,
         merchant: e.merchant,
-        emoji: category?.emoji ?? "🏷️",
+        emoji: e.kind === "income" ? "💰" : (category?.emoji ?? "🏷️"),
         categoryId: e.categoryId,
         categoryName: category?.name ?? "",
+        incomeSourceId: e.incomeSourceId,
+        incomeSourceName: sourceNames.get(e.incomeSourceId ?? "") ?? null,
         amountCents: e.amountCents,
         note: e.note,
         method: "",
