@@ -27,7 +27,7 @@ it("keeps desktop selection compact and opens one focused action dialog without 
       <GroupBulkActions
         compact
         onSelectMatches={matches}
-        data={{ group: { id: "g" }, categories: [] } as unknown as GroupSnapshot}
+        data={{ group: { id: "g" }, categories: [], entries: [] } as unknown as GroupSnapshot}
         selection={[
           { id: "a", version: 0 },
           { id: "b", version: 0 },

@@ -20,6 +20,7 @@ export interface FilterOption {
 }
 export interface FilterConfig {
   multipleCategories?: boolean;
+  categoryLabel?: string;
   categories: FilterOption[];
   payers?: FilterOption[];
   sorts: FilterOption[];
@@ -90,51 +91,55 @@ export function TransactionFilterEditor({
     >
       <div ref={scrollRef} className="transaction-filter-fields">
         <div className="space-y-4">
-          <fieldset className="min-w-0">
-            <legend className="mb-1.5 text-label text-muted">{t("category")}</legend>
-            <div
-              className={desktop ? undefined : "overflow-hidden rounded-[8px] border border-edge"}
-            >
+          {config.categories.length > 0 && (
+            <fieldset className="min-w-0">
+              <legend className="mb-1.5 text-label text-muted">
+                {config.categoryLabel ?? t("category")}
+              </legend>
               <div
-                ref={categoryRef}
-                className={`max-h-40 overflow-y-auto ${desktop ? "" : "transaction-filter-category-list"}`}
+                className={desktop ? undefined : "overflow-hidden rounded-[8px] border border-edge"}
               >
-                <div className="flex flex-col gap-1">
-                  {config.categories.map((o) => (
-                    <label
-                      key={o.value}
-                      className="flex min-h-11 min-w-0 items-center gap-2 rounded-[8px] px-2 text-body hover:bg-track"
-                    >
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 shrink-0 accent-[var(--primary)]"
-                        checked={draft.categories.includes(o.value)}
-                        onChange={(e) =>
-                          patch({
-                            categories: !config.multipleCategories
-                              ? e.target.checked
-                                ? [o.value]
-                                : []
-                              : e.target.checked
-                                ? [...draft.categories, o.value]
-                                : draft.categories.filter((id) => id !== o.value),
-                          })
-                        }
-                      />
-                      <span className="min-w-0 break-words">{o.label}</span>
-                    </label>
-                  ))}
+                <div
+                  ref={categoryRef}
+                  className={`max-h-40 overflow-y-auto ${desktop ? "" : "transaction-filter-category-list"}`}
+                >
+                  <div className="flex flex-col gap-1">
+                    {config.categories.map((o) => (
+                      <label
+                        key={o.value}
+                        className="flex min-h-11 min-w-0 items-center gap-2 rounded-[8px] px-2 text-body hover:bg-track"
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+                          checked={draft.categories.includes(o.value)}
+                          onChange={(e) =>
+                            patch({
+                              categories: !config.multipleCategories
+                                ? e.target.checked
+                                  ? [o.value]
+                                  : []
+                                : e.target.checked
+                                  ? [...draft.categories, o.value]
+                                  : draft.categories.filter((id) => id !== o.value),
+                            })
+                          }
+                        />
+                        <span className="min-w-0 break-words">{o.label}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
+                {!desktop && (
+                  <FilterScrollHint
+                    scrollRef={categoryRef}
+                    label={t("moreCategoriesBelow")}
+                    actionable
+                  />
+                )}
               </div>
-              {!desktop && (
-                <FilterScrollHint
-                  scrollRef={categoryRef}
-                  label={t("moreCategoriesBelow")}
-                  actionable
-                />
-              )}
-            </div>
-          </fieldset>
+            </fieldset>
+          )}
           {config.payers && choose(g("paidBy"), "payer", config.payers)}
           {config.sources && choose(t("selectIncomeSource"), "source", config.sources)}
           <fieldset>
@@ -168,8 +173,8 @@ export function TransactionFilterEditor({
               from={draft.from}
               to={draft.to}
               month={config.month}
-              defaultMonth={draft.scope === "month"}
-              onChange={(from, to) => patch({ from, to, scope: "all" })}
+              monthScope={config.defaultMonth ? draft.scope : undefined}
+              onChange={(from, to, scope = "all") => patch({ from, to, scope })}
             />
             <p className="mt-2 text-meta text-muted">
               {t("dateScopeHint", {

@@ -164,7 +164,7 @@ it("selects complete matching results up to the cap and retains them on filter c
   act(() => search.click());
   const scope = document.querySelector<HTMLSelectElement>('select[aria-label="searchScope"]')!;
   act(() => {
-    scope.value = "month";
+    scope.value = "range";
     scope.dispatchEvent(new Event("change", { bubbles: true }));
   });
   expect(onFiltersChange).not.toHaveBeenCalled();
@@ -173,7 +173,7 @@ it("selects complete matching results up to the cap and retains them on filter c
     expect.objectContaining({
       scope: "all",
       dateFrom: "2026-10-01",
-      dateTo: "2026-10-31",
+      dateTo: "2026-10-01",
     }),
   );
   expect(capture.selection).toHaveLength(200);

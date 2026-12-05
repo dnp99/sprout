@@ -129,6 +129,7 @@ export async function importGroup(
   const byName = categoryIdsByLabel(initial.categories);
   const rules = new Map(initial.rules.map((r) => [r.pattern, r.categoryId]));
   const resolved = input.rows.map((row) => {
+    if (row.kind === "income") return { row, categoryId: null };
     const explicit = resolveUserCategoryId(row.sourceCategory, byName);
     const key = resolveCategoryKey(row.sourceCategory, input.categoryMap);
     return {
@@ -143,13 +144,19 @@ export async function importGroup(
   });
   const ai = input.aiCategorize
     ? await categorizeMerchants(
-        [...new Set(resolved.filter((r) => !r.categoryId).map((r) => r.row.merchant))],
+        [
+          ...new Set(
+            resolved
+              .filter((r) => r.row.kind === "expense" && !r.categoryId)
+              .map((r) => r.row.merchant),
+          ),
+        ],
         initial.categories.map((c) => groupCategoryLabel(initial.categories, c.id)),
       )
     : new Map<string, string>();
   let aiCategorized = 0;
   for (const r of resolved)
-    if (!r.categoryId) {
+    if (r.row.kind === "expense" && !r.categoryId) {
       r.categoryId = byName.get(normalizeCategoryLabel(ai.get(r.row.merchant) ?? "")) ?? null;
       if (r.categoryId) aiCategorized++;
     }
@@ -201,7 +208,7 @@ export async function importGroup(
     const summary: ImportSummary = {
       imported: values.length,
       excluded: input.skipped,
-      uncategorized: values.filter((r) => !r.categoryId).length,
+      uncategorized: values.filter((r) => r.kind === "expense" && !r.categoryId).length,
       reconciled: resolved.length - values.length,
       accounts: 0,
       aiCategorized,

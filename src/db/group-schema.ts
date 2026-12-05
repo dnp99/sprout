@@ -120,6 +120,19 @@ export const groupBudgetAllocations = pgTable(
     check("group_allocation_nonnegative", sql`${t.amountCents} >= 0`),
   ],
 );
+/** Group labels belong to the ledger, independent of member-owned sources. */
+export const groupIncomeSources = pgTable(
+  "group_income_sources",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+  },
+  (t) => [uniqueIndex("group_income_source_name_idx").on(t.groupId, sql`lower(${t.name})`)],
+);
+
 export const groupEntries = pgTable(
   "group_entries",
   {
@@ -132,6 +145,9 @@ export const groupEntries = pgTable(
       .references(() => groupMembers.id),
     payerId: uuid("payer_id").references(() => groupMembers.id),
     categoryId: uuid("category_id").references(() => groupCategories.id),
+    incomeSourceId: uuid("income_source_id").references(() => groupIncomeSources.id, {
+      onDelete: "set null",
+    }),
     kind: text("kind").notNull(),
     amountCents: integer("amount_cents").notNull(),
     merchant: text("merchant").notNull(),
@@ -152,6 +168,7 @@ export const groupEntries = pgTable(
   (t) => [
     index("group_entries_date_idx").on(t.groupId, t.occurredOn),
     index("group_entries_refund_idx").on(t.refundOf),
+    check("group_income_source_kind", sql`${t.incomeSourceId} IS NULL OR ${t.kind} = 'income'`),
     check(
       "group_entry_sign",
       sql`(${t.kind} = 'expense' AND ${t.amountCents} < 0) OR (${t.kind} IN ('income', 'refund') AND ${t.amountCents} > 0)`,

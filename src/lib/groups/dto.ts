@@ -37,6 +37,7 @@ export interface GroupSplitResult {
   calculatedAt: string;
 }
 export interface GroupEntry {
+  incomeSourceId?: string | null;
   recurringItemId?: string | null;
   roundupSweptAt?: string | null;
   splitResult?: GroupSplitResult | null;
@@ -89,6 +90,7 @@ export interface GroupSnapshot {
   group: GroupListItem;
   members: GroupMember[];
   categories: GroupCategory[];
+  incomeSources?: { id: string; name: string }[];
   splitDefaults: GroupSplitDefault;
   categorySplitRules?: {
     categoryId: string;

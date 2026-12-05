@@ -13,13 +13,14 @@ import type { AddMode, Frequency } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
+import { AddIncomeSourceField } from "./AddIncomeSourceField";
 
 const MODES: AddMode[] = ["expense", "income", "reimbursement"];
 const FREQUENCIES: Frequency[] = ["Weekly", "Monthly", "Yearly"];
 
 /** Personal adapter: only account-specific choices live here. Common entry
  * fields and keypad are rendered by the same component as Group records. */
-export function AddForm() {
+export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: boolean) => void }) {
   const t = useTranslations("addFlow");
   const entry = useTranslations("transactionEntry");
   const state = useStore(
@@ -27,6 +28,8 @@ export function AddForm() {
       categories: s.categories,
       businesses: s.businesses,
       incomeSources: s.incomeSources,
+      saveIncomeSource: s.saveIncomeSource,
+      busy: s.addSubmitting,
       mode: s.addMode,
       cents: s.addAmountCents,
       merchant: s.addMerchant,
@@ -53,9 +56,34 @@ export function AddForm() {
       onMerchantChange={(addMerchant) => state.set({ addMerchant })}
       date={state.date || occurredAtInputValue(new Date())}
       onDateChange={(addOccurredAt) => state.set({ addOccurredAt })}
-      categoryId={state.categoryId}
-      categories={state.categories}
-      onCategoryChange={(addCategoryId) => state.set({ addCategoryId })}
+      categoryId={state.mode === "income" ? state.incomeSourceId : state.categoryId}
+      categories={state.mode === "income" ? state.incomeSources : state.categories}
+      onCategoryChange={(id) =>
+        state.set(state.mode === "income" ? { addIncomeSourceId: id } : { addCategoryId: id })
+      }
+      categoryRequired={state.mode !== "income"}
+      categoryFieldLabel={state.mode === "income" ? t("incomeSource") : undefined}
+      categoryPlaceholder={state.mode === "income" ? t("unassignedIncome") : undefined}
+      afterCategory={
+        state.mode === "income" && (
+          <AddIncomeSourceField
+            disabled={state.busy}
+            onCreate={async (name) => {
+              onSourceBusyChange?.(true);
+              try {
+                const id = await state.saveIncomeSource({
+                  name,
+                  emoji: "💰",
+                  expectedMonthlyCents: 0,
+                });
+                state.set({ addIncomeSourceId: id });
+              } finally {
+                onSourceBusyChange?.(false);
+              }
+            }}
+          />
+        )
+      }
       note={state.note}
       onNoteChange={(addNote) => state.set({ addNote })}
       mode={state.mode}
@@ -90,23 +118,6 @@ export function AddForm() {
         </>
       }
     >
-      {state.mode === "income" && (
-        <TransactionField label={t("incomeSource")}>
-          <Select
-            aria-label={t("incomeSource")}
-            value={state.incomeSourceId}
-            onChange={(event) => state.set({ addIncomeSourceId: event.target.value })}
-            className={transactionInputClass}
-          >
-            <option value="">{t("unassignedIncome")}</option>
-            {state.incomeSources.map((source) => (
-              <option data-icon={source.emoji} key={source.id} value={source.id}>
-                {source.name}
-              </option>
-            ))}
-          </Select>
-        </TransactionField>
-      )}
       <TransactionField label={t("business")}>
         <Select
           aria-label={t("business")}

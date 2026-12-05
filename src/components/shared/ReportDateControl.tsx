@@ -21,12 +21,14 @@ export function ReportDateControl({
   disabled = false,
   nextDisabled = false,
   directMonthPick = false,
+  monthOnly = false,
   className = "",
   mobileSheet = false,
 }: {
   disabled?: boolean;
   nextDisabled?: boolean;
   directMonthPick?: boolean;
+  monthOnly?: boolean;
   className?: string;
   mobileSheet?: boolean;
   month: string;
@@ -36,6 +38,7 @@ export function ReportDateControl({
   onSelect: (month: string, date?: string) => void;
 }) {
   const t = useTranslations("overview");
+  const trends = useTranslations("trends");
   const fmt = useFormatters();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -78,7 +81,7 @@ export function ReportDateControl({
             ? dateLabel(date, { year: "numeric", month: "short", day: "numeric" })
             : fmt.monthKey(month)
         }
-        ariaLabel={t("categoryPeriod")}
+        ariaLabel={t(monthOnly ? "chooseMonth" : "categoryPeriod")}
         onPrevious={() => {
           setOpen(false);
           onMonthChange(shiftMonthKey(month, -1));
@@ -107,14 +110,14 @@ export function ReportDateControl({
             ),
           });
           setView(month);
-          setStage(yearly ? "months" : "days");
+          setStage(yearly || monthOnly ? "months" : "days");
           setOpen(!open);
         }}
       />
       {open && (
         <ReportPickerSurface
           mobileSheet={mobileSheet}
-          title={t("chooseDate")}
+          title={t(monthOnly ? "chooseMonth" : "chooseDate")}
           onClose={close}
           className="report-date-popover absolute z-40 overflow-auto rounded-[14px] border border-edge p-3 text-ink shadow-lg"
           style={{
@@ -189,7 +192,7 @@ export function ReportDateControl({
                   aria-pressed={value === month}
                   className="report-date-cell min-h-11 rounded-[8px] text-[13px]"
                   onClick={() => {
-                    if (yearly || directMonthPick) choose(value);
+                    if (yearly || directMonthPick || monthOnly) choose(value);
                     else {
                       setView(value);
                       setStage("days");
@@ -226,12 +229,12 @@ export function ReportDateControl({
           <div className="mt-2 flex items-center justify-between border-t border-edge pt-2">
             <button
               type="button"
-              onClick={() => choose(today.slice(0, 7), yearly ? undefined : today)}
+              onClick={() => choose(today.slice(0, 7), yearly || monthOnly ? undefined : today)}
               className="min-h-11 rounded-[8px] px-2 text-[12px] font-semibold hover:bg-track"
             >
-              {t("dateToday")}
+              {monthOnly ? trends("thisMonth") : t("dateToday")}
             </button>
-            {!yearly && (
+            {!yearly && !monthOnly && (
               <button
                 type="button"
                 onClick={() => choose(view)}

@@ -6,20 +6,20 @@ import { Select } from "@/components/ui/Select";
 import { monthSearchBounds } from "@/lib/search-dates";
 import { localCalendarDate } from "@/lib/calendar";
 
-/** All dates is explicit. Month/day choices become the same inclusive bounds
- * used by both ledger filters, avoiding a second hidden month restriction. */
+/** Date filters produce inclusive bounds. Group can also follow the header
+ * month without creating a second, overriding date filter. */
 export function SearchDateScope({
   from = "",
   to = "",
   month,
   onChange,
-  defaultMonth = false,
+  monthScope,
 }: {
-  defaultMonth?: boolean;
+  monthScope?: "month" | "all";
   from?: string;
   to?: string;
   month: string;
-  onChange: (from: string, to: string) => void;
+  onChange: (from: string, to: string, scope?: "month" | "all") => void;
 }) {
   const t = useTranslations("groups");
   const overview = useTranslations("overview");
@@ -27,12 +27,12 @@ export function SearchDateScope({
   const bounds = from ? monthSearchBounds(from.slice(0, 7)) : null;
   const [mode, setMode] = useState(
     !from && !to
-      ? defaultMonth
-        ? "month"
+      ? monthScope === "month"
+        ? "selected"
         : "all"
       : from === to
         ? "day"
-        : from === bounds?.from && to === bounds.to
+        : monthScope === undefined && from === bounds?.from && to === bounds.to
           ? "month"
           : "range",
   );
@@ -47,6 +47,7 @@ export function SearchDateScope({
           const next = event.target.value;
           setMode(next);
           if (next === "all") onChange("", "");
+          else if (next === "selected") onChange("", "", "month");
           else if (next === "month") {
             const bounds = monthSearchBounds(from.slice(0, 7) || month);
             onChange(bounds.from, bounds.to);
@@ -57,7 +58,11 @@ export function SearchDateScope({
         }}
       >
         <option value="all">{t("allDates")}</option>
-        <option value="month">{overview("chooseMonth")}</option>
+        {monthScope === undefined ? (
+          <option value="month">{overview("chooseMonth")}</option>
+        ) : (
+          <option value="selected">{t("selectedMonth")}</option>
+        )}
         <option value="day">{overview("chooseDate")}</option>
         <option value="range">{txns("dateRange")}</option>
       </Select>

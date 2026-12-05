@@ -21,6 +21,10 @@ export function checkBulkEdit(
   selected: GroupEntry[],
   action: Extract<BulkAction, { action: "date" | "category" | "delete" }>,
 ) {
+  if (action.action === "category" && selected.some((entry) => entry.kind === "income"))
+    throw new GroupError(
+      "Income uses income sources. Select only expenses and refunds to set a category.",
+    );
   const ids = new Set(selected.map((e) => e.id));
   for (const refund of all.filter((e) => !e.voidedAt && e.refundOf)) {
     const original = all.find((e) => e.id === refund.refundOf && !e.voidedAt);
@@ -69,7 +73,10 @@ export function planGroupCopy(
       a.id.localeCompare(b.id),
   );
   for (const entry of ordered) {
-    const categoryName = sourceCategories.find((c) => c.id === entry.categoryId)?.name;
+    const categoryName =
+      entry.kind === "income"
+        ? undefined
+        : sourceCategories.find((c) => c.id === entry.categoryId)?.name;
     let categoryId = categoryName
       ? (paths.get(categoryKey(groupCategoryLabel(sourceCategories, entry.categoryId))) ??
         categories.get(categoryKey(categoryName)) ??
@@ -102,6 +109,7 @@ export function planGroupCopy(
       id: ids.get(entry.id)!,
       payerId: options.payerId,
       categoryId,
+      incomeSourceId: null,
       refundOf,
       settlement,
       splitMethod,

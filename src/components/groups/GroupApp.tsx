@@ -41,7 +41,6 @@ import { GroupImport } from "./GroupImport";
 import { GroupSettings } from "./GroupSettings";
 import { GroupSpendingInsights } from "./GroupSpendingInsights";
 import type { TrendPeriod } from "@/lib/reports";
-import { monthSearchBounds } from "@/lib/search-dates";
 import { GroupEntryDialog } from "./GroupEntryDialog";
 import { buttonClass, useGroupMutation } from "./ui";
 import type { GroupEntry } from "@/lib/groups/dto";
@@ -87,13 +86,15 @@ export function GroupApp() {
   const desktop = useDesktop();
   const mobileHeaderHidden = ["overview", "trends", "settings", "settlements"].includes(tab);
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
-  const storedFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
-  const ledgerFilters = storedFilters;
+  const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
   // Match the reviewed landing layout on every fresh Group visit, rather than
   // relying on a temporary selection made while capturing its preview.
   const [trendView, setTrendView] = useState<"cashflow" | "spending">("spending");
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>("month");
+  // Trends reads the full report history, so its month need not change the
+  // ledger snapshot, pagination, or the remembered Transactions month.
+  const [trendMonth, setTrendMonth] = useState(() => groupToday().slice(0, 7));
   const [month, setMonth] = useState(() => rememberedMonth ?? groupToday().slice(0, 7)),
     [page, setPage] = useState(0),
     [editing, setEditing] = useState<GroupEntry | null | undefined>(undefined),
@@ -162,17 +163,18 @@ export function GroupApp() {
     event.preventDefault();
     void navigate("/groups");
   };
-  const changeMonth = async (value: string) => {
+  const changeMonth = (value: string) => {
     if (busy) return;
     setEditing(undefined);
     setRefund(null);
     setLedgerDate(undefined);
     setMonth(value);
     if (tab === "transactions") {
-      const bounds = monthSearchBounds(value);
       setLedgerSearch({
         groupId: id,
-        filters: { ...ledgerFilters, scope: "all", dateFrom: bounds.from, dateTo: bounds.to },
+        // Header navigation returns to month browsing. Custom ranges are only
+        // applied through Filters and would otherwise override this month.
+        filters: { ...ledgerFilters, scope: "month", dateFrom: undefined, dateTo: undefined },
       });
     }
     setPage(0);
@@ -390,6 +392,8 @@ export function GroupApp() {
                     filters={ledgerFilters}
                     loading={loading}
                     onFiltersChange={(filters) => {
+                      if (filters.scope === "all" || filters.dateFrom || filters.dateTo)
+                        setLedgerDate(undefined);
                       setLedgerSearch({ groupId: id, filters });
                       setPage(0);
                     }}
@@ -416,8 +420,8 @@ export function GroupApp() {
                       onPeriodChange: setTrendPeriod,
                     }}
                     data={snapshot}
-                    month={month}
-                    onMonthChange={changeMonth}
+                    month={trendMonth}
+                    onMonthChange={setTrendMonth}
                   />
                 )}
                 {(tab === "goals" || tab === "bills" || tab === "budget") && (

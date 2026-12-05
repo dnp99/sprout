@@ -10,7 +10,13 @@ import { categoryLabel } from "@/lib/categories/labels";
 import { useFormatters } from "@/i18n/useFormatters";
 import { NO_BUSINESS } from "@/lib/businesses/activity";
 import { emptyFilterDraft, filterAmount, type FilterDraft } from "@/lib/transactions/filter-draft";
-import { TXN_SORTS, type TxnSort, type SortKey, type SortDir } from "@/lib/search";
+import {
+  TXN_SORTS,
+  UNASSIGNED_INCOME_SOURCE,
+  type TxnSort,
+  type SortKey,
+  type SortDir,
+} from "@/lib/search";
 import type { TxnFilter } from "@/lib/types";
 
 /** Personal adapters keep the existing responsive store fields and saved views;
@@ -60,7 +66,13 @@ export function TransactionFilters({
   const meta = TXN_SORTS.find((o) => o.value === sort) ?? TXN_SORTS[0];
   const applied: FilterDraft = {
     ...emptyFilterDraft,
-    categories: s.categoryIds.length ? s.categoryIds : s.category === "all" ? [] : [s.category],
+    categories: income
+      ? []
+      : s.categoryIds.length
+        ? s.categoryIds
+        : s.category === "all"
+          ? []
+          : [s.category],
     min: fmt.locale === "fr-CA" ? s.min.replace(".", ",") : s.min,
     max: fmt.locale === "fr-CA" ? s.max.replace(".", ",") : s.max,
     from: s.from,
@@ -117,10 +129,12 @@ export function TransactionFilters({
           multipleCategories: true,
           defaultMonth: mobile,
           month: resolveViewMonth(s.month, s.transactions),
-          categories: s.categories.map((c) => ({
-            value: c.id,
-            label: categoryLabel(s.categories, c),
-          })),
+          categories: income
+            ? []
+            : s.categories.map((c) => ({
+                value: c.id,
+                label: categoryLabel(s.categories, c),
+              })),
           sorts: sortKeys.flatMap((key) =>
             (["desc", "asc"] as const).map((dir) => ({
               value: `${key}:${dir}`,
@@ -145,6 +159,7 @@ export function TransactionFilters({
           sources: income
             ? [
                 { value: "all", label: t("allIncomeSources") },
+                { value: UNASSIGNED_INCOME_SOURCE, label: t("unassignedIncome") },
                 ...s.incomeSources.map((o) => ({ value: o.id, label: o.name })),
               ]
             : undefined,

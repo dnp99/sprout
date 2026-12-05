@@ -21,16 +21,18 @@ export function GroupSpendingInsights({
   mobileTrends?: GroupTrendControls;
 }) {
   const t = useTranslations("groups");
+  const txns = useTranslations("txns");
   const source = useMemo(() => {
     return {
       ...groupTrendSource(data, {
         sharedFunds: t("sharedFunds"),
         uncategorized: t("uncategorized"),
+        unassignedIncome: txns("unassignedIncome"),
       }),
       month,
       onMonthChange,
     };
-  }, [data, month, onMonthChange, t]);
+  }, [data, month, onMonthChange, t, txns]);
   if (!mobileTrends) return <OverviewSpendingInsights source={source} />;
   return (
     <GroupMobileTrends key={data.group.id} data={data} source={source} controls={mobileTrends} />
