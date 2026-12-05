@@ -21,8 +21,8 @@ vi.mock("@/state/store", () => ({
 }));
 vi.mock("@/components/settings/AccountSettings", () => ({ AccountSettings: () => null }));
 vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button>month</button> }));
-vi.mock("@/components/shared/TrendPeriodToggle", () => ({
-  TrendPeriodToggle: () => <button>period</button>,
+vi.mock("@/components/shared/SpendingPeriodControls", () => ({
+  PersonalSpendingPeriodControls: () => <button>period</button>,
 }));
 vi.mock("@/components/shared/CashFlowMonthStepper", () => ({
   CashFlowMonthStepper: () => <button>cashflow month</button>,

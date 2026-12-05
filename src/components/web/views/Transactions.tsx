@@ -58,6 +58,7 @@ export function Transactions() {
     webSortKey,
     webSortDir,
     webDateFrom,
+    webTxnSelectedMonth,
     webDateTo,
     webAmountMin,
     webAmountMax,
@@ -81,6 +82,7 @@ export function Transactions() {
       webSortKey: s.webSortKey,
       webSortDir: s.webSortDir,
       webDateFrom: s.webDateFrom,
+      webTxnSelectedMonth: s.webTxnSelectedMonth,
       webDateTo: s.webDateTo,
       webAmountMin: s.webAmountMin,
       webAmountMax: s.webAmountMax,
@@ -102,12 +104,15 @@ export function Transactions() {
   const [selected, setSelected] = useScopedSelection(businessId);
   const [categoriesCollapsed, setCategoriesCollapsed] = useState(false);
   const [incomeSourceId, setIncomeSourceId] = useState("all");
-  // All dates is the default. Both the search dialog and calendar write explicit
-  // bounds, so an empty query cannot silently restore a hidden month filter.
+  // Desktop starts with all dates. Choosing a month keeps browsing and search
+  // on that month until the user changes the scope.
   const dateFrom = webDateFrom || undefined;
   const dateTo = webDateTo || undefined;
   const transactionMonthKey =
-    businessId !== "all" && businessPeriod === "month" && !dateFrom && !dateTo
+    !dateFrom &&
+    !dateTo &&
+    ((businessId !== "all" && businessPeriod === "month") ||
+      (businessId === "all" && webTxnSelectedMonth))
       ? monthKey
       : undefined;
   const scopeRows = filterTransactions(
@@ -216,7 +221,7 @@ export function Transactions() {
   const selectedTransactions = transactions.filter((transaction) => selected.has(transaction.id));
 
   const t = useTranslations("txns");
-  const searchingAllDates = !dateFrom && !dateTo;
+  const searchingAllDates = !transactionMonthKey && !dateFrom && !dateTo;
   const selectionMode = selected.size > 0;
   const renderRow = (txn: Transaction, index: number) => (
     <DesktopTransactionRow

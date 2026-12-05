@@ -2,7 +2,7 @@
 
 import { DetailedSpendingAnalysis } from "@/components/overview/DetailedSpendingAnalysis";
 import { useMemo } from "react";
-import { ArrowDown, ArrowUp, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, TrendingUp } from "lucide-react";
 import { SpendingBarChart } from "@/components/shared/SpendingBarChart";
 import { DesktopEmpty } from "@/components/web/DesktopEmpty";
 import { CashFlow } from "./CashFlow";
@@ -13,6 +13,8 @@ import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
+import { useSpendingBreakdown } from "@/components/shared/useSpendingBreakdown";
+import { SpendingBreakdownDialog } from "@/components/shared/SpendingBreakdownDialog";
 
 export function Trends() {
   const { transactions, recurring, trendPeriod, trendMonthKey, trendView, set } = useStore(
@@ -28,12 +30,12 @@ export function Trends() {
   const t = useTranslations("trends");
   const fmt = useFormatters();
 
-  // The "month" period can be drilled into a specific month (by clicking a bar);
-  // every other period anchors to the latest month with data.
-  const report = useMemo(() => {
-    const anchor = trendPeriod === "month" && trendMonthKey ? trendMonthKey : undefined;
-    return buildTrendsReport(transactions, trendPeriod, anchor, fmt.locale);
-  }, [transactions, trendPeriod, trendMonthKey, fmt.locale]);
+  const month = trendMonthKey || latestMonthKey(transactions);
+  const report = useMemo(
+    () => buildTrendsReport(transactions, trendPeriod, month, fmt.locale),
+    [transactions, trendPeriod, month, fmt.locale],
+  );
+  const breakdown = useSpendingBreakdown(transactions, trendPeriod, month);
 
   if (transactions.length === 0) {
     return (
@@ -87,23 +89,27 @@ export function Trends() {
           <div className="grid grid-cols-4 gap-[13px]">
             <Stat
               label={t("totalIncome")}
+              onOpen={() => breakdown.open({ total: "income" })}
               value={formatMoney(report.incomeCents)}
               sub={report.rangeLabel}
               tone="pos"
             />
             <Stat
               label={t("totalSpending")}
+              onOpen={() => breakdown.open({ total: "spending" })}
               value={formatMoney(report.spendingCents)}
               sub={report.rangeLabel}
             />
             <Stat
               label={t("net")}
+              onOpen={() => breakdown.open({ total: "net" })}
               value={formatMoney(report.netCents, { signed: true })}
               sub={t("savedThisPeriod")}
               tone="primary"
             />
             <Stat
               label={t("transactions")}
+              onOpen={() => breakdown.open({ total: "transactions" })}
               value={report.txnCount.toLocaleString()}
               sub={t("acrossMonths", { count: report.monthsInWindow })}
             />
@@ -168,25 +174,36 @@ export function Trends() {
                 <div className="mt-3 text-[12.5px] text-muted">{t("noSpendingPeriod")}</div>
               ) : (
                 report.byCategory.slice(0, 5).map((c) => (
-                  <div key={c.name} className="mt-[11px]">
-                    <div className="flex justify-between text-[12.5px] font-semibold">
-                      <span>{c.name}</span>
-                      <span className="tabular-nums">
+                  <button
+                    key={c.name}
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => breakdown.open({ category: c.name })}
+                    className="mt-1 block min-h-11 w-full rounded-[8px] p-1 text-left hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <span className="flex items-start justify-between gap-2 text-[12.5px] font-semibold">
+                      <span className="min-w-0 break-words">{c.name}</span>
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         {formatMoney(c.cents)}
                         <span className="ml-1 font-medium text-muted">{Math.round(c.pct)}%</span>
+                        <ChevronRight
+                          size={14}
+                          className="shrink-0 text-muted"
+                          aria-hidden="true"
+                        />
                       </span>
-                    </div>
-                    <div className="mt-1.5 h-[7px] overflow-hidden rounded-full bg-track">
-                      <div
-                        className="progress-fill h-full rounded-full"
+                    </span>
+                    <span className="mt-1.5 block h-[7px] overflow-hidden rounded-full bg-track">
+                      <span
+                        className="progress-fill block h-full rounded-full"
                         style={{
                           width: `${c.pct}%`,
                           background:
                             "color-mix(in srgb, var(--primary) var(--progress-color-weight, 72%), var(--card))",
                         }}
                       />
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 ))
               )}
             </div>
@@ -241,6 +258,7 @@ export function Trends() {
               </div>
             </div>
           </div>
+          <SpendingBreakdownDialog report={report} breakdown={breakdown} />
         </div>
       )}
       <DetailedSpendingAnalysis />
@@ -254,24 +272,32 @@ function Stat({
   value,
   sub,
   tone,
+  onOpen,
 }: {
   label: string;
   value: string;
   sub: string;
   tone?: "pos" | "primary";
+  onOpen: () => void;
 }) {
   return (
-    <div
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onOpen}
       data-cozy-surface={tone === "pos" ? "mint" : tone === "primary" ? "peach" : "butter"}
-      className="rounded-[14px] border border-edge bg-card p-[13px_15px]"
+      className="rounded-[14px] border border-edge bg-card p-[13px_15px] text-left hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <div className="text-[10px] font-bold uppercase tracking-[.05em] text-muted">{label}</div>
-      <div
-        className={`mt-1 text-[22px] font-bold tracking-[-0.02em] tabular-nums ${tone === "pos" ? "text-green" : tone === "primary" ? "text-primary" : ""}`}
+      <span className="flex justify-between gap-1 text-[10px] font-bold uppercase tracking-[.05em] text-muted">
+        {label}
+        <ChevronRight size={14} className="shrink-0" aria-hidden="true" />
+      </span>
+      <span
+        className={`mt-1 block text-[22px] font-bold tracking-[-0.02em] tabular-nums ${tone === "pos" ? "text-green" : tone === "primary" ? "text-primary" : ""}`}
       >
         {value}
-      </div>
-      <div className="mt-px text-[10.5px] text-muted">{sub}</div>
-    </div>
+      </span>
+      <span className="mt-px block text-[10.5px] text-muted">{sub}</span>
+    </button>
   );
 }

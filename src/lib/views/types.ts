@@ -13,6 +13,7 @@ export interface ViewFilters {
   query?: string;
   dateFrom?: string;
   dateTo?: string;
+  dateScope?: "month" | "all";
   amountMin?: string;
   amountMax?: string;
   sortKey?: string;
@@ -53,5 +54,6 @@ export function sanitizeFilters(raw: unknown): ViewFilters {
     const ids = source.categoryIds.filter((id): id is string => typeof id === "string");
     if (ids.length > 0) out.categoryIds = ids;
   }
+  if (source.dateScope === "month" || source.dateScope === "all") out.dateScope = source.dateScope;
   return out;
 }

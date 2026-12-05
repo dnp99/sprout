@@ -6,7 +6,7 @@ import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { TrendPeriod } from "@/lib/reports";
 import type { OverviewSpendingInsights } from "@/components/shared/OverviewSpendingInsights";
 import { GroupDetailedSpendingInsights } from "./GroupDetailedSpendingInsights";
-import { ReportPeriodControl } from "@/components/shared/ReportPeriodControl";
+import { SpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
 import { ReportDateControl } from "@/components/shared/ReportDateControl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SkeletonRows } from "@/components/ui/Skeleton";
@@ -50,30 +50,14 @@ export function GroupMobileTrends({
           className="w-full lg:w-auto"
         />
         {view === "spending" ? (
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
-            {period === "month" && (
-              <ReportDateControl
-                mobileSheet
-                monthOnly
-                month={source.month}
-                yearly={false}
-                onMonthChange={source.onMonthChange}
-                onSelect={source.onMonthChange}
-              />
-            )}
-            <div className="w-full lg:w-auto">
-              <ReportPeriodControl
-                mobileSheet
-                separateMonth
-                period={period}
-                month={source.month}
-                onChange={(next, month) => {
-                  onPeriodChange(next);
-                  source.onMonthChange(month);
-                }}
-              />
-            </div>
-          </div>
+          <SpendingPeriodControls
+            month={source.month}
+            period={period}
+            onChange={(next, month) => {
+              onPeriodChange(next);
+              source.onMonthChange(month);
+            }}
+          />
         ) : (
           <ReportDateControl
             mobileSheet

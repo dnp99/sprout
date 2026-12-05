@@ -1,19 +1,17 @@
 # Transactions
 
-The desktop Transactions table is month-aware for every transaction-type view,
-and history-wide only for search or an explicit date range.
+Desktop Transactions starts across all dates. Selecting a month in the header
+or opening **View all** from the Overview calendar switches to that month
+without adding an explicit date range. Mobile starts in the selected month.
 
 ## Scope rules
 
-- With an empty search box, every transaction-type filter (`All`, `Expenses`,
-  `Income`, `Reimbursements`, `Uncategorized`, and `Excluded`) follows the
-  selected month in the page header.
-- Any non-empty merchant/category search spans the full transaction history
-  currently loaded in the client store, regardless of the selected month.
+- When browsing a month, every transaction-type filter shares the header month.
+- Merchant and category search honors the selected scope and any applied dates.
+  With **All dates**, it searches the full history currently loaded.
 - Active text-search results show month, day, and year on both web and mobile;
   ordinary month-scoped transaction rows keep the shorter relative date.
-- While search is active, the desktop month selector is disabled and reads
-  `Searching all dates`; clearing the query restores month navigation.
+- An all-date desktop search labels the month selector `Searching all dates`.
 - Desktop search is a compact 44px control. It shows an `All dates` scope badge
   and clear action while a query is active; `/` focuses it from outside an
   editable control, and `Escape` clears the current query.
@@ -76,13 +74,16 @@ footer calls this out so a reimbursement is never mistaken for income.
 
 ## Advanced filters and saved views
 
-The web Transactions toolbar and mobile Search support the same advanced
-dimensions: inclusive date bounds, amount-magnitude bounds in dollars, and an
-OR selection of category IDs. A date range takes precedence over the selected
-month; empty advanced fields preserve the normal month-scoped behavior.
+The web Transactions toolbar and mobile Filters support inclusive dates,
+amount bounds and category choices. Choose a day or the endpoints of a range
+in the shared calendar grid and review the dates before applying. A range can
+span months. Arrow keys move between days without selecting them. Applying
+dates creates a removable chip and takes precedence over the header month.
+Choose **Selected month** to follow the header and **All dates** to browse
+across months.
 
 Saved views are named server-side records containing the type, category,
-query, date, amount, and sort filters. The API sanitizes persisted JSON so
+query, date scope and bounds, amount, and sort filters. The API sanitizes persisted JSON so
 unknown keys and malformed values are ignored when a view is recalled. The
 Saved control uses an intrinsic-width popover boundary: its panel opens below
 the trigger's leading edge, rather than the far end of the full search toolbar.

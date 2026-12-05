@@ -6,7 +6,6 @@ import { useStore } from "@/state/store";
 import { EverydayCalendar, type CalendarCardLayout } from "./EverydayCalendar";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 import { expenseContributionCents } from "@/lib/transactions/reimbursement";
-import { monthSearchBounds } from "@/lib/search-dates";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { groupToday } from "@/lib/groups/navigation";
 import { transactionLabel } from "@/lib/transactions/label";
@@ -55,20 +54,21 @@ export function PersonalCalendar({
       }))}
       onEdit={(id) => (compact ? openTransaction(id) : set({ webEditTxnId: id }))}
       onViewAll={() => {
-        const bounds = monthSearchBounds(month);
         set({
           ...personalAdvancedReset(compact),
           viewMonthKey: month,
+          webTxnSelectedMonth: true,
+          mobileTxnAllDates: false,
           webTxnType: "all",
           webTxnQuickType: "all",
           mobileTxnScope: "all",
           searchType: "all",
           webTxnQuery: "",
           searchQuery: "",
-          webDateFrom: bounds.from,
-          webDateTo: bounds.to,
-          searchDateFrom: bounds.from,
-          searchDateTo: bounds.to,
+          webDateFrom: "",
+          webDateTo: "",
+          searchDateFrom: "",
+          searchDateTo: "",
         });
         if (compact) goMobile("history");
         else set({ webView: "transactions" });

@@ -5,6 +5,8 @@ import { filterAmount, resetFilterDraft, type FilterDraft } from "@/lib/transact
 import { SearchDialog } from "./SearchDialog";
 import { TransactionFilterEditor, type FilterConfig } from "./TransactionFilterEditor";
 import { transactionFilterChips } from "./TransactionFilterChips";
+import { formatShortDateYear } from "@/lib/format";
+import { validSearchDate } from "@/lib/search-dates";
 
 /** Ledger adapters own applied state; this control owns only an ephemeral draft. */
 export function TransactionFilterControl({
@@ -36,7 +38,11 @@ export function TransactionFilterControl({
       payer: g("paidBy"),
       min: t("min"),
       max: t("max"),
-      date: t("dateRange"),
+      date: t(applied.from && applied.from === applied.to ? "colDate" : "dateRange"),
+      formatDate: (value) =>
+        validSearchDate(value)
+          ? formatShortDateYear(new Date(`${value}T12:00:00`), fmt.locale)
+          : value,
       allDates: g("allDates"),
       sort: t("sortLabel"),
       business: b("filter"),

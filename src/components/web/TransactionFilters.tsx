@@ -56,6 +56,7 @@ export function TransactionFilters({
       from: s.webDateFrom,
       to: s.webDateTo,
       allDates: s.mobileTxnAllDates,
+      selectedMonth: s.webTxnSelectedMonth,
       primary: s.webTxnType,
       quick: mobile ? s.searchType : s.webTxnQuickType !== "all" ? s.webTxnQuickType : s.webTxnType,
       sortKey: s.webSortKey,
@@ -79,7 +80,7 @@ export function TransactionFilters({
     to: s.to,
     quick: ["reimbursement", "uncategorized", "excluded"].includes(s.quick) ? s.quick : "",
     sort: mobile ? `${meta.key}:${meta.dir}` : `${s.sortKey}:${s.sortDir}`,
-    scope: mobile && !s.allDates ? "month" : "all",
+    scope: (mobile ? !s.allDates : s.selectedMonth) ? "month" : "all",
     business: s.business,
     period: s.period,
     source: incomeSourceFilter,
@@ -105,6 +106,7 @@ export function TransactionFilters({
           }
         : {
             webAmountMin: draft.min.replace(",", "."),
+            webTxnSelectedMonth: draft.from || draft.to ? s.selectedMonth : draft.scope === "month",
             webAmountMax: draft.max.replace(",", "."),
             webTxnCategoryIds: draft.categories,
             webTxnType: s.primary === "expense" || s.primary === "income" ? s.primary : "all",
@@ -127,7 +129,7 @@ export function TransactionFilters({
         onQueryChange={(value) => s.set(mobile ? { searchQuery: value } : { webTxnQuery: value })}
         config={{
           multipleCategories: true,
-          defaultMonth: mobile,
+          defaultMonth: mobile || s.selectedMonth,
           month: resolveViewMonth(s.month, s.transactions),
           categories: income
             ? []

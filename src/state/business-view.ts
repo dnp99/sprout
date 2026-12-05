@@ -12,6 +12,7 @@ export function businessTransactionView(id: string): Partial<AppState> {
     webTxnQuickType: "all",
     webTxnQuery: "",
     webDateFrom: "",
+    webTxnSelectedMonth: false,
     webDateTo: "",
     webAmountMin: "",
     webAmountMax: "",

@@ -34,6 +34,8 @@ export function SavedViews({ mobile = false }: { mobile?: boolean }) {
       searchAmountMax: s.searchAmountMax,
       webTxnQuery: s.webTxnQuery,
       webDateFrom: s.webDateFrom,
+      webTxnSelectedMonth: s.webTxnSelectedMonth,
+      mobileTxnAllDates: s.mobileTxnAllDates,
       webDateTo: s.webDateTo,
       webAmountMin: s.webAmountMin,
       webAmountMax: s.webAmountMax,
@@ -79,6 +81,7 @@ export function SavedViews({ mobile = false }: { mobile?: boolean }) {
     query: mobile ? store.searchQuery : store.webTxnQuery,
     dateFrom: store.webDateFrom,
     dateTo: store.webDateTo,
+    dateScope: (mobile ? !store.mobileTxnAllDates : store.webTxnSelectedMonth) ? "month" : "all",
     amountMin: mobile ? store.searchAmountMin : store.webAmountMin,
     amountMax: mobile ? store.searchAmountMax : store.webAmountMax,
     sortKey: mobile ? undefined : store.webSortKey,
@@ -102,6 +105,7 @@ export function SavedViews({ mobile = false }: { mobile?: boolean }) {
         searchQuery: f.query ?? "",
         searchDateFrom: f.dateFrom ?? "",
         searchDateTo: f.dateTo ?? "",
+        mobileTxnAllDates: f.dateScope === "all",
         webDateFrom: f.dateFrom ?? "",
         webDateTo: f.dateTo ?? "",
         searchAmountMin: f.amountMin ?? "",
@@ -110,6 +114,7 @@ export function SavedViews({ mobile = false }: { mobile?: boolean }) {
     } else {
       store.set({
         webTxnType: f.type === "expense" || f.type === "income" ? f.type : "all",
+        webTxnSelectedMonth: f.dateScope === "month",
         webTxnQuickType: (f.quickType ??
           (["reimbursement", "uncategorized", "excluded"].includes(f.type ?? "")
             ? f.type

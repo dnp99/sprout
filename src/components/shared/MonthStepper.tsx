@@ -6,7 +6,6 @@ import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useFormatters } from "@/i18n/useFormatters";
 import { ReportDateControl } from "./ReportDateControl";
-import { monthSearchBounds } from "@/lib/search-dates";
 import { MonthSelector } from "@/components/shared/MonthSelector";
 
 /** Prev/next month selector bound to the store's `viewMonthKey`. The single
@@ -23,6 +22,7 @@ export function MonthStepper({
   defaultToCurrent = false,
   disabled: disabledProp = false,
   disabledLabel,
+  ledger = false,
 }: {
   className?: string;
   compact?: boolean;
@@ -34,21 +34,21 @@ export function MonthStepper({
   disabled?: boolean;
   /** Replaces the month while disabled so the active scope remains explicit. */
   disabledLabel?: string;
+  ledger?: boolean;
 }) {
-  const { transactions, viewMonthKey, set, webDateFrom, webDateTo, ledgerView } = useStore(
+  const { transactions, viewMonthKey, set, webDateFrom, webDateTo } = useStore(
     useShallow((s) => ({
       transactions: s.transactions,
       viewMonthKey: s.viewMonthKey,
       set: s.set,
       webDateFrom: s.webDateFrom,
       webDateTo: s.webDateTo,
-      ledgerView: s.webView === "transactions" || s.mobileScreen === "history",
     })),
   );
   const businessId = useStore((s) => s.txnBusinessId);
   const businessPeriod = useStore((s) => s.txnBusinessPeriod);
   const t = useTranslations("txns");
-  const businessAllDates = ledgerView && businessId !== "all" && businessPeriod === "all";
+  const businessAllDates = ledger && businessId !== "all" && businessPeriod === "all";
   const disabled = disabledProp || businessAllDates;
   const scopeLabel = businessAllDates ? t("allDates") : disabledLabel;
   const active =
@@ -59,15 +59,19 @@ export function MonthStepper({
   const fmt = useFormatters();
   const atCurrentMonth = active >= currentMonthKey();
   const chooseMonth = (value: string, date?: string) => {
-    const bounds = monthSearchBounds(value);
-    const from = ledgerView ? (date ?? bounds.from) : "";
-    const to = ledgerView ? (date ?? bounds.to) : "";
+    const bound = date ?? "";
     set({
       viewMonthKey: value,
-      mobileTxnAllDates: false,
-      webDateFrom: from,
-      webDateTo: to,
-      ...(ledgerView ? { searchDateFrom: from, searchDateTo: to } : {}),
+      ...(ledger
+        ? {
+            mobileTxnAllDates: false,
+            webTxnSelectedMonth: true,
+            webDateFrom: bound,
+            webDateTo: bound,
+            searchDateFrom: bound,
+            searchDateTo: bound,
+          }
+        : {}),
     });
   };
   const step = (delta: number) => chooseMonth(shiftMonthKey(active, delta));
@@ -81,7 +85,7 @@ export function MonthStepper({
     return (
       <ReportDateControl
         month={active}
-        date={ledgerView && webDateFrom === webDateTo ? webDateFrom || undefined : undefined}
+        date={ledger && webDateFrom === webDateTo ? webDateFrom || undefined : undefined}
         yearly={false}
         directMonthPick
         nextDisabled={atCurrentMonth}

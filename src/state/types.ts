@@ -114,6 +114,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
   // Advanced (popover) filters on the Transactions table. Dates are ISO
   // "YYYY-MM-DD"; amounts are raw dollar strings parsed to cents when filtering.
   webDateFrom: string;
+  webTxnSelectedMonth: boolean;
   webDateTo: string;
   webAmountMin: string;
   webAmountMax: string;

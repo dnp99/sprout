@@ -45,10 +45,11 @@ it.each([false, true])(
     expect(capture.set).toHaveBeenCalledWith(
       expect.objectContaining({
         viewMonthKey: "2028-02",
-        webDateFrom: "2028-02-01",
-        webDateTo: "2028-02-29",
-        searchDateFrom: "2028-02-01",
-        searchDateTo: "2028-02-29",
+        webTxnSelectedMonth: true,
+        webDateFrom: "",
+        webDateTo: "",
+        searchDateFrom: "",
+        searchDateTo: "",
         webTxnType: "all",
         webTxnQuickType: "all",
         mobileTxnScope: "all",

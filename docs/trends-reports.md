@@ -21,10 +21,11 @@ the app store as `trendPeriod` (default `"6m"`):
 | `12m`   | Last 12 months / 12 mo      | Trailing 12 months                          |
 | `ytd`   | Year to date / YTD          | January of the anchor's year → anchor month |
 
-The window is **anchored to the latest month with data** (not a live clock), so
-it tracks the seeded dataset and stays testable. Clicking/tapping a bar in the
-spending chart drills the report into that single month (sets `trendPeriod =
-"month"` + `trendMonthKey`); switching the period toggle clears `trendMonthKey`.
+Personal Spending initially anchors to the latest month with data. On mobile
+and desktop, Month exposes previous/next arrows and a month/year picker.
+Rolling periods can choose an ending month, and YTD can choose a year. A
+monthly chart bar opens that month. These controls set `trendPeriod` and
+`trendMonthKey` independently of the Transactions dates and filters.
 
 ## The report
 
@@ -99,8 +100,14 @@ netCents }[]` — drives the chart (income up / expense down with a net line, or
 
 ## UI
 
-- Shared [`TrendPeriodToggle`](../src/components/shared/TrendPeriodToggle.tsx) —
-  `compact` for mobile (short labels, full width), full labels for the web header.
+Tapping a Spending summary tile or category row opens its contributing
+transactions in place. The breakdown uses the same report window and
+exclusions as the number, showing merchant, date, signed amount and any note.
+Refunds and reimbursements reduce spending and remain visible in its details.
+Both ledgers reuse the breakdown selection and dialog.
+
+- Shared [`SpendingPeriodControls`](../src/components/shared/SpendingPeriodControls.tsx)
+  supplies month navigation and the period picker on mobile and desktop.
 - Web: [`views/Trends.tsx`](../src/components/web/views/Trends.tsx); the toggle
   lives in the app-shell header (`WebApp`). Mobile:
   [`screens/Trends.tsx`](../src/components/mobile/screens/Trends.tsx), a pushed

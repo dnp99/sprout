@@ -173,19 +173,16 @@ export function TransactionFilterEditor({
               from={draft.from}
               to={draft.to}
               month={config.month}
-              monthScope={config.defaultMonth ? draft.scope : undefined}
+              monthScope={draft.scope}
               onChange={(from, to, scope = "all") => patch({ from, to, scope })}
             />
-            <p className="mt-2 text-meta text-muted">
-              {t("dateScopeHint", {
-                scope:
-                  draft.from || draft.to
-                    ? `${draft.from} – ${draft.to}`
-                    : draft.scope === "all"
-                      ? g("allDates")
-                      : fmt.monthKey(config.month),
-              })}
-            </p>
+            {!draft.from && !draft.to && (
+              <p className="mt-2 text-meta text-muted">
+                {t("dateScopeHint", {
+                  scope: draft.scope === "all" ? g("allDates") : fmt.monthKey(config.month),
+                })}
+              </p>
+            )}
           </fieldset>
           <div className="space-y-1">
             {config.quick.map((o) => (

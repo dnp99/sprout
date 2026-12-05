@@ -4,7 +4,7 @@ import { DetailedSpendingAnalysis } from "@/components/overview/DetailedSpending
 import { MobileReportStat as MStat } from "@/components/shared/MobileReportStat";
 
 import { useMemo } from "react";
-import { ArrowDown, ArrowUp, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, TrendingUp } from "lucide-react";
 import { CashFlow } from "./CashFlow";
 import { SpendingBarChart } from "@/components/shared/SpendingBarChart";
 import { formatMoney } from "@/lib/format";
@@ -15,6 +15,9 @@ import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
+import { useSpendingBreakdown } from "@/components/shared/useSpendingBreakdown";
+import { SpendingBreakdownDialog } from "@/components/shared/SpendingBreakdownDialog";
+import { latestMonthKey } from "@/lib/trends";
 
 export function Trends() {
   const { transactions, recurring, trendPeriod, trendMonthKey, trendView, set } = useStore(
@@ -58,7 +61,6 @@ export function MobileTrendsReport({
   onDrillMonth,
   cashFlowScope,
   className = "px-4 pt-1.5",
-  anchorAllPeriods = false,
 }: {
   transactions: Transaction[];
   recurring: RecurringItem[];
@@ -69,16 +71,16 @@ export function MobileTrendsReport({
   onDrillMonth: (month: string) => void;
   cashFlowScope?: CashFlowScope;
   className?: string;
-  anchorAllPeriods?: boolean;
 }) {
   const t = useTranslations("trends");
   const fmt = useFormatters();
 
-  const report = useMemo(() => {
-    const anchor =
-      (anchorAllPeriods || trendPeriod === "month") && trendMonthKey ? trendMonthKey : undefined;
-    return buildTrendsReport(transactions, trendPeriod, anchor, fmt.locale);
-  }, [transactions, trendPeriod, trendMonthKey, fmt.locale, anchorAllPeriods]);
+  const month = trendMonthKey || latestMonthKey(transactions);
+  const report = useMemo(
+    () => buildTrendsReport(transactions, trendPeriod, month, fmt.locale),
+    [transactions, trendPeriod, month, fmt.locale],
+  );
+  const breakdown = useSpendingBreakdown(transactions, trendPeriod, month);
 
   const { chart } = report;
   const chartLabel =
@@ -124,14 +126,29 @@ export function MobileTrendsReport({
         <>
           {/* Summary stats */}
           <div className="mt-[11px] grid grid-cols-2 gap-2">
-            <MStat label={t("income")} value={formatMoney(report.incomeCents)} tone="pos" filled />
-            <MStat label={t("spending")} value={formatMoney(report.spendingCents)} />
+            <MStat
+              label={t("income")}
+              value={formatMoney(report.incomeCents)}
+              tone="pos"
+              filled
+              onOpen={() => breakdown.open({ total: "income" })}
+            />
+            <MStat
+              label={t("spending")}
+              value={formatMoney(report.spendingCents)}
+              onOpen={() => breakdown.open({ total: "spending" })}
+            />
             <MStat
               label={t("net")}
               value={formatMoney(report.netCents, { signed: true })}
               tone="primary"
+              onOpen={() => breakdown.open({ total: "net" })}
             />
-            <MStat label={t("transactions")} value={report.txnCount.toLocaleString()} />
+            <MStat
+              label={t("transactions")}
+              value={report.txnCount.toLocaleString()}
+              onOpen={() => breakdown.open({ total: "transactions" })}
+            />
           </div>
 
           {/* Spending chart */}
@@ -181,25 +198,32 @@ export function MobileTrendsReport({
                 {t("byCategoryLabel")} · {report.rangeLabel}
               </div>
               {report.byCategory.slice(0, 4).map((c) => (
-                <div key={c.name} className="mt-2.5">
-                  <div className="flex justify-between text-[11.5px] font-semibold">
-                    <span>{c.name}</span>
-                    <span className="tabular-nums">
+                <button
+                  key={c.name}
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => breakdown.open({ category: c.name })}
+                  className="mt-1 block min-h-11 w-full rounded-[8px] p-1 text-left hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="flex items-start justify-between gap-2 text-[11.5px] font-semibold">
+                    <span className="min-w-0 break-words">{c.name}</span>
+                    <span className="inline-flex items-center gap-1 tabular-nums">
                       {formatMoney(c.cents)}{" "}
                       <span className="font-medium text-muted">{Math.round(c.pct)}%</span>
+                      <ChevronRight size={14} className="shrink-0 text-muted" aria-hidden="true" />
                     </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-track">
-                    <div
-                      className="progress-fill h-full rounded-full"
+                  </span>
+                  <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-track">
+                    <span
+                      className="progress-fill block h-full rounded-full"
                       style={{
                         width: `${c.pct}%`,
                         background:
                           "color-mix(in srgb, var(--primary) var(--progress-color-weight, 72%), var(--card))",
                       }}
                     />
-                  </div>
-                </div>
+                  </span>
+                </button>
               ))}
             </div>
           )}
@@ -226,6 +250,7 @@ export function MobileTrendsReport({
             </div>
           )}
 
+          <SpendingBreakdownDialog report={report} breakdown={breakdown} />
           {/* Top movers */}
           {report.topMovers.length > 0 && (
             <div className="mt-[11px] rounded-[10px] border border-edge p-3">
