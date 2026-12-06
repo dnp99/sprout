@@ -23,6 +23,11 @@ export interface GroupLedgerFilters {
 export interface GroupLedgerLabels {
   categories?: { id: string; name: string; parentId?: string | null }[];
   members?: { id: string; name: string }[];
+  incomeSources?: { id: string; name: string }[];
+}
+/** Legacy income category IDs are retained in storage but never act as source IDs. */
+export function groupEntryClassificationId(entry: GroupEntry): string | null {
+  return entry.kind === "income" ? (entry.incomeSourceId ?? null) : entry.categoryId;
 }
 /** One adapter keeps legacy single filters and newer multi-selection consistent. */
 export function groupCategoryIds(filters: GroupLedgerFilters): string[] {
@@ -137,19 +142,27 @@ export function searchLedger(
 ) {
   const query = filters.query?.trim().toLowerCase() ?? "";
   const selectedCategories = new Set(groupCategoryIds(filters));
-  const categories = new Map(labels.categories?.map((row) => [row.id, row.name]));
+  const categories = new Map(
+    [...(labels.categories ?? []), ...(labels.incomeSources ?? [])].map((row) => [
+      row.id,
+      row.name,
+    ]),
+  );
+  const classification = (entry: GroupEntry) =>
+    categories.get(groupEntryClassificationId(entry) ?? "") ?? "";
   const payers = new Map(labels.members?.map((row) => [row.id, row.name]));
   return entries
     .filter((entry) => {
       const kind = filters.kind;
+      const classificationId = groupEntryClassificationId(entry);
       return (
         !entry.voidedAt &&
         (!filters.quick ||
-          (filters.quick === "refund" ? entry.kind === "refund" : !entry.categoryId)) &&
+          (filters.quick === "refund" ? entry.kind === "refund" : !classificationId)) &&
         (!kind ||
           kind === "all" ||
-          (kind === "uncategorized" ? !entry.categoryId : entry.kind === kind)) &&
-        (!selectedCategories.size || selectedCategories.has(entry.categoryId ?? "uncategorized")) &&
+          (kind === "uncategorized" ? !classificationId : entry.kind === kind)) &&
+        (!selectedCategories.size || selectedCategories.has(classificationId ?? "uncategorized")) &&
         (filters.dateFrom ||
           filters.dateTo ||
           filters.scope === "all" ||
@@ -163,7 +176,7 @@ export function searchLedger(
         (filters.amountMin === undefined || Math.abs(entry.amountCents) >= filters.amountMin) &&
         (filters.amountMax === undefined || Math.abs(entry.amountCents) <= filters.amountMax) &&
         (!query ||
-          `${entry.merchant}\n${entry.note}\n${categories.get(entry.categoryId ?? "") ?? ""}`
+          `${entry.merchant}\n${entry.note}\n${classification(entry)}`
             .toLowerCase()
             .includes(query))
       );
@@ -179,10 +192,7 @@ export function searchLedger(
       if (key === "date") return direction === "asc" ? -fallback : fallback;
       if (key === "amount") result = a.amountCents - b.amountCents;
       else if (key === "merchant") result = a.merchant.localeCompare(b.merchant);
-      else if (key === "category")
-        result = (categories.get(a.categoryId ?? "") ?? "").localeCompare(
-          categories.get(b.categoryId ?? "") ?? "",
-        );
+      else if (key === "category") result = classification(a).localeCompare(classification(b));
       else
         result = (payers.get(a.payerId ?? "") ?? "").localeCompare(
           payers.get(b.payerId ?? "") ?? "",

@@ -94,6 +94,10 @@ The shared add-transaction form gives the required merchant/source input an
 explicit localized accessible name. It follows the selected transaction type
 and stays available after typing, rather than relying on placeholder text.
 
+Personal income uses a single optional **Income source** field in Add and Edit.
+A custom source can be added in the form and is selected in the draft. The
+Income filter offers the same sources, including **Unassigned income**.
+
 ## Bulk actions
 
 On desktop, the category column becomes Income source when filtering income;

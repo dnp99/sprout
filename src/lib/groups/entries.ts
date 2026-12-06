@@ -10,6 +10,7 @@ import { activity, ledger, type GroupTx, type MemberRow } from "./context";
 import { reviewSplitEdit } from "./split-edits";
 import type { GroupShare } from "./dto";
 import { GroupError, type EntryInput } from "./validation";
+import { requireGroupIncomeSource } from "./income-sources";
 
 /** Resolve all foreign identities inside the authorized group before saving. */
 export async function saveEntry(
@@ -31,7 +32,14 @@ export async function saveEntry(
   const active = (id: string) => members.some((m) => m.id === id && m.status === "active");
   if (input.payerId && !active(input.payerId) && input.payerId !== old?.payerId)
     throw new GroupError("Choose a current payer.");
-  if (input.categoryId) {
+  const income = input.kind === "income";
+  const incomeSourceId = income
+    ? input.incomeSourceId === undefined
+      ? (old?.incomeSourceId ?? null)
+      : input.incomeSourceId
+    : null;
+  if (incomeSourceId) await requireGroupIncomeSource(tx, groupId, incomeSourceId);
+  if (!income && input.categoryId) {
     const [category] = await tx
       .select()
       .from(groupCategories)
@@ -43,7 +51,8 @@ export async function saveEntry(
     ? entries.find((e) => e.id === input.refundOf && !e.voidedAt && e.kind === "expense")
     : undefined;
   const shares: GroupShare[] = old?.shares ?? [];
-  let categoryId = input.categoryId,
+  // Keep old category data for historical records without using it as an income label.
+  let categoryId = income ? (old?.categoryId ?? null) : input.categoryId,
     settlement = input.settlement && !!input.payerId;
   // Explicit choices and edits win; only new unassigned expenses use shared rules.
   if (!old && input.kind === "expense" && !categoryId) {
@@ -82,7 +91,11 @@ export async function saveEntry(
   // Recurring/import flows retain their review policy. Manual creation validates
   // the resolved category, including a refund's inherited original category.
   if (!old && requireCategory) {
-    const issues = transactionRequiredIssues({ amountCents: input.amountCents, categoryId });
+    const issues = transactionRequiredIssues({
+      amountCents: input.amountCents,
+      categoryId,
+      income,
+    });
     if (issues.length) throw new GroupError(transactionRequiredMessages[issues[0]]);
   }
   const values = {
@@ -90,6 +103,7 @@ export async function saveEntry(
     authorId: old?.authorId ?? actor.id,
     payerId: input.payerId,
     categoryId,
+    incomeSourceId,
     kind: input.kind,
     amountCents: input.kind === "expense" ? -input.amountCents : input.amountCents,
     merchant: input.merchant,

@@ -75,6 +75,30 @@ it("focuses the live field with the desktop shortcut while keeping results visib
   expect(change).toHaveBeenCalledWith("");
 });
 
+it("lets Group filters follow the header month without generating date bounds", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const change = vi.fn();
+  act(() => root.render(<SearchDateScope month="2026-07" monthScope="month" onChange={change} />));
+  const select = container.querySelector("select")!;
+  expect(select.value).toBe("selected");
+  expect(container.querySelector("input")).toBeNull();
+  expect(change).not.toHaveBeenCalled();
+  const pick = (value: string) =>
+    act(() => {
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  pick("range");
+  expect(change).toHaveBeenLastCalledWith("2026-07-01", "2026-07-01");
+  expect(container.querySelectorAll('input[type="date"]')).toHaveLength(2);
+  pick("selected");
+  expect(change).toHaveBeenLastCalledWith("", "", "month");
+  expect(container.querySelector("input")).toBeNull();
+});
+
 it("keeps an applied filter visible and removable while the panel is closed", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");

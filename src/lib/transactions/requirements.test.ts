@@ -21,7 +21,7 @@ describe("shared manual transaction requirements", () => {
       transactionRequiredIssues({ amountCents, categoryId: "groceries", signedAmount: true }),
     ).toEqual([]);
   });
-  it.each(["expense", "income", "reimbursement"])(
+  it.each(["expense", "reimbursement"])(
     "requires categories for manual %s while preserving ingest",
     (kind) => {
       const input = {

@@ -19,7 +19,12 @@ import { MobileSelectionBar } from "@/components/shared/MobileSelectionBar";
 import { TransactionFilterRail } from "@/components/web/TransactionFilterRail";
 import { TransactionTotals } from "@/components/web/TransactionTotals";
 import { MAX_GROUP_BULK } from "@/lib/groups/bulk-validation";
-import { searchLedger, groupCategoryIds, withGroupCategoryIds } from "@/lib/groups/search";
+import {
+  searchLedger,
+  groupCategoryIds,
+  groupEntryClassificationId,
+  withGroupCategoryIds,
+} from "@/lib/groups/search";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { orderGroupCategories, groupCategoryLabel } from "@/lib/groups/category-tree";
@@ -89,7 +94,12 @@ export function GroupTransactions({
   }
   const selected = Object.entries(selection).map(([id, version]) => ({ id, version }));
   const source = data.reportEntries ?? data.entries;
-  const labels = { categories: data.categories, members: data.members };
+  const labels = {
+    categories: data.categories,
+    members: data.members,
+    incomeSources: data.incomeSources,
+  };
+  const income = filters.kind === "income";
   const searched = searchLedger(source, month, filters, labels);
   const matches = selectedDate
     ? searched.filter((entry) => entry.occurredOn === selectedDate)
@@ -145,8 +155,10 @@ export function GroupTransactions({
   const selectedCategories = groupCategoryIds(filters);
   const scopeRows = searchLedger(source, month, withGroupCategoryIds(filters, []), labels);
   const counts = new Map<string, number>();
-  for (const entry of scopeRows)
-    if (entry.categoryId) counts.set(entry.categoryId, (counts.get(entry.categoryId) ?? 0) + 1);
+  for (const entry of scopeRows) {
+    const id = groupEntryClassificationId(entry) ?? (income ? "uncategorized" : null);
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
   const totalCents = matches.reduce((sum, entry) => sum + entry.amountCents, 0);
   const spentCents = -matches
     .filter((entry) => entry.kind === "expense" || entry.kind === "refund")
@@ -203,28 +215,35 @@ export function GroupTransactions({
       {desktop && (
         <TransactionFilterRail
           mobile={!desktop}
-          title={t("categoriesLabel")}
-          description={t("chooseCategory")}
-          allLabel={t("allCategories")}
-          items={orderGroupCategories(data.categories)
-            .filter(
-              (row) =>
-                !row.archived ||
-                counts.has(row.id) ||
-                selectedCategories.includes(row.id) ||
-                data.categories.some(
-                  (child) =>
-                    child.parentId === row.id &&
-                    (counts.has(child.id) || selectedCategories.includes(child.id)),
-                ),
-            )
-            .map((row) => ({
-              id: row.id,
-              label: row.name,
-              accessibleLabel: groupCategoryLabel(data.categories, row.id),
-              parentId: row.parentId,
-              icon: <EntitySymbol emoji={row.emoji} color={row.color} size={16} />,
-            }))}
+          title={t(income ? "incomeSourcesLabel" : "categoriesLabel")}
+          description={t(income ? "chooseIncomeSource" : "chooseCategory")}
+          allLabel={t(income ? "allIncomeSources" : "allCategories")}
+          items={
+            income
+              ? [
+                  ...(data.incomeSources ?? []).map((row) => ({ id: row.id, label: row.name })),
+                  { id: "uncategorized", label: t("unassignedIncome") },
+                ].map((row) => ({ ...row, icon: <EntitySymbol emoji="💰" size={16} /> }))
+              : orderGroupCategories(data.categories)
+                  .filter(
+                    (row) =>
+                      !row.archived ||
+                      counts.has(row.id) ||
+                      selectedCategories.includes(row.id) ||
+                      data.categories.some(
+                        (child) =>
+                          child.parentId === row.id &&
+                          (counts.has(child.id) || selectedCategories.includes(child.id)),
+                      ),
+                  )
+                  .map((row) => ({
+                    id: row.id,
+                    label: row.name,
+                    accessibleLabel: groupCategoryLabel(data.categories, row.id),
+                    parentId: row.parentId,
+                    icon: <EntitySymbol emoji={row.emoji} color={row.color} size={16} />,
+                  }))
+          }
           selectedIds={selectedCategories}
           onSelectionChange={(ids) => changeFilters(withGroupCategoryIds(filters, ids))}
           activeId={filters.category ?? "all"}
@@ -235,8 +254,8 @@ export function GroupTransactions({
           }
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed(!collapsed)}
-          collapseLabel={t("collapseCategories")}
-          expandLabel={t("expandCategories")}
+          collapseLabel={t(income ? "collapseIncomeSources" : "collapseCategories")}
+          expandLabel={t(income ? "expandIncomeSources" : "expandCategories")}
         />
       )}
       <section className="flex min-h-0 min-w-0 flex-col gap-3 lg:h-full">

@@ -71,13 +71,6 @@ export function validateCreateTransaction(
 
   const categoryId =
     input.categoryId === undefined || input.categoryId === null ? null : String(input.categoryId);
-  if (
-    requireCategory &&
-    transactionRequiredIssues({ amountCents, categoryId, signedAmount: true }).includes(
-      "categoryRequired",
-    )
-  )
-    errors.push(transactionRequiredMessages.categoryRequired);
   const incomeSourceId =
     input.incomeSourceId === undefined || input.incomeSourceId === null
       ? null
@@ -95,6 +88,16 @@ export function validateCreateTransaction(
       kind = input.kind as TxnKind;
     }
   }
+  if (
+    requireCategory &&
+    transactionRequiredIssues({
+      amountCents,
+      categoryId,
+      income: kind === "income",
+      signedAmount: true,
+    }).includes("categoryRequired")
+  )
+    errors.push(transactionRequiredMessages.categoryRequired);
   if (incomeSourceId && kind !== "income")
     errors.push("incomeSourceId can only be assigned to income");
   if (kind === "reimbursement") {
@@ -123,7 +126,7 @@ export function validateCreateTransaction(
     value: {
       merchant,
       amountCents: amountCents as number,
-      categoryId,
+      categoryId: requireCategory && kind === "income" ? null : categoryId,
       incomeSourceId,
       businessId,
       note,

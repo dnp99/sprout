@@ -9,7 +9,7 @@ import { groupCategoryLabel } from "./category-tree";
  * Keep signed refunds and actual payer IDs identical in summary and detail. */
 export function groupTrendSource(
   data: GroupSnapshot,
-  labels: { uncategorized: string; sharedFunds: string },
+  labels: { uncategorized: string; sharedFunds: string; unassignedIncome?: string },
 ) {
   const categories: Category[] = data.categories.map((row) => ({
     ...row,
@@ -31,7 +31,9 @@ export function groupTrendSource(
     reportEntries: data.reportEntries ?? [],
   }).map((row) => ({
     ...row,
-    categoryName: groupCategoryLabel(data.categories, row.categoryId) || labels.uncategorized,
+    categoryName: row.isIncome
+      ? (row.incomeSourceName ?? labels.unassignedIncome ?? labels.uncategorized)
+      : groupCategoryLabel(data.categories, row.categoryId) || labels.uncategorized,
     payerId: payerById.get(row.id) ?? null,
   }));
   return { transactions, categories, payers, loading: !data.reportEntries };

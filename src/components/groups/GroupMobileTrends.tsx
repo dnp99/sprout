@@ -50,16 +50,29 @@ export function GroupMobileTrends({
           className="w-full lg:w-auto"
         />
         {view === "spending" ? (
-          <div className="w-full lg:w-auto">
-            <ReportPeriodControl
-              mobileSheet
-              period={period}
-              month={source.month}
-              onChange={(next, month) => {
-                onPeriodChange(next);
-                source.onMonthChange(month);
-              }}
-            />
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+            {period === "month" && (
+              <ReportDateControl
+                mobileSheet
+                monthOnly
+                month={source.month}
+                yearly={false}
+                onMonthChange={source.onMonthChange}
+                onSelect={source.onMonthChange}
+              />
+            )}
+            <div className="w-full lg:w-auto">
+              <ReportPeriodControl
+                mobileSheet
+                separateMonth
+                period={period}
+                month={source.month}
+                onChange={(next, month) => {
+                  onPeriodChange(next);
+                  source.onMonthChange(month);
+                }}
+              />
+            </div>
           </div>
         ) : (
           <ReportDateControl
@@ -89,6 +102,7 @@ export function GroupMobileTrends({
           </div>
           <div hidden={view !== "spending"} className="space-y-4">
             <GroupSpendingReport
+              key={`${period}:${source.month}`}
               transactions={source.transactions}
               period={period}
               month={source.month}

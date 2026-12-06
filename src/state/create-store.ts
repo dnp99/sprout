@@ -11,13 +11,10 @@ import {
   sweepRoundupsApi,
   createCategoryApi,
   createBusinessApi,
-  createIncomeSourceApi,
   deleteBusinessApi,
-  updateIncomeSourceApi,
   updateBusinessApi,
   updateCategoryApi,
   deleteCategoryApi,
-  deleteIncomeSourceApi,
   updateBudgetPoolApi,
   createGoal as apiCreateGoal,
   createRecurring as apiCreateRecurring,
@@ -50,6 +47,7 @@ import {
 import { createPersonalLoader } from "./personal-loader";
 import { businessLedgerSlice } from "./business-ledger";
 import { groupSlice } from "./groups";
+import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
 import type { AppState, AppStore } from "./types";
 
@@ -93,6 +91,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
     return {
       ...initialState(),
       ...groupSlice(set, get),
+      ...incomeSourceActions(set, get, load),
       ...businessLedgerSlice(set, get),
       ...seed,
 
@@ -163,10 +162,13 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         const magnitude = prev.addAmountCents;
         const merchant = prev.addMerchant.trim();
         // Use the same required-field policy as Group forms and both APIs.
-        const categoryId = prev.addCategoryId;
-        if (!merchant || transactionRequiredIssues({ amountCents: magnitude, categoryId }).length)
-          return;
         const isIncome = prev.addMode === "income";
+        const categoryId = isIncome ? null : prev.addCategoryId;
+        if (
+          !merchant ||
+          transactionRequiredIssues({ amountCents: magnitude, categoryId, income: isIncome }).length
+        )
+          return;
         const incomeSourceId = isIncome ? prev.addIncomeSourceId || null : null;
         const wasFirst = prev.transactions.length === 0;
         set({ addSubmitting: true, addSaveError: null });
@@ -249,17 +251,6 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
 
       removeCategory: async (id) => {
         await deleteCategoryApi(id);
-        await load();
-      },
-
-      saveIncomeSource: async (input, id) => {
-        if (id) await updateIncomeSourceApi(id, input);
-        else await createIncomeSourceApi(input);
-        await load();
-      },
-
-      removeIncomeSource: async (id) => {
-        await deleteIncomeSourceApi(id);
         await load();
       },
 

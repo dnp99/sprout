@@ -8,20 +8,22 @@ import { Popover } from "@/components/ui/Popover";
 import { TrendPeriodToggle } from "./TrendPeriodToggle";
 import { ReportPickerSurface } from "./ReportPickerSurface";
 
-/** Period buttons also reopen their month/year picker when already selected.
- * A rolling range is anchored by its ending month, never an invisible day cutoff. */
+/** Rolling periods choose an ending month or year. Full-month reports with
+ * separate month navigation can select the Month period immediately. */
 export function ReportPeriodControl({
   period,
   month,
   onChange,
   disabled = false,
   mobileSheet = false,
+  separateMonth = false,
 }: {
   period: TrendPeriod;
   month: string;
   onChange: (period: TrendPeriod, month: string) => void;
   disabled?: boolean;
   mobileSheet?: boolean;
+  separateMonth?: boolean;
 }) {
   const t = useTranslations("reportPeriod");
   const overview = useTranslations("overview");
@@ -54,6 +56,11 @@ export function ReportPeriodControl({
           compact
           period={period}
           onChange={(next) => {
+            if (separateMonth && next === "month") {
+              setOpen(false);
+              if (period !== "month") onChange(next, month);
+              return;
+            }
             setPickedPeriod(next);
             setDraft(next === "ytd" ? yearAnchor(Number(month.slice(0, 4))) : month);
             setOpen(true);

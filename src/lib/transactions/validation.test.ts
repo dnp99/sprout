@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest";
 import { validateCreateTransaction, validateUpdateTransaction } from "./validation";
 
 describe("validateCreateTransaction", () => {
+  it("drops expense categories from manual income and permits unassigned income", () => {
+    const policy = { requireCategory: true };
+    expect(
+      validateCreateTransaction(
+        {
+          merchant: "Design project",
+          amountCents: 2500,
+          kind: "income",
+          categoryId: "groceries",
+          incomeSourceId: "freelance",
+        },
+        policy,
+      ),
+    ).toMatchObject({ ok: true, value: { categoryId: null, incomeSourceId: "freelance" } });
+    expect(
+      validateCreateTransaction({ merchant: "Interest", amountCents: 250, kind: "income" }, policy),
+    ).toMatchObject({ ok: true, value: { categoryId: null, incomeSourceId: null } });
+  });
   it("accepts a well-formed expense", () => {
     const result = validateCreateTransaction({
       merchant: "Whole Foods",

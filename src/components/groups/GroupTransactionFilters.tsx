@@ -5,7 +5,7 @@ import { Select } from "@/components/ui/Select";
 import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
-import { GROUP_LEDGER_KINDS } from "@/lib/groups/search";
+import { GROUP_LEDGER_KINDS, withGroupCategoryIds } from "@/lib/groups/search";
 
 export type GroupFilterProps = {
   data: GroupSnapshot;
@@ -27,6 +27,13 @@ export function GroupTypeFilters({
   mobile = false,
 }: Omit<GroupFilterProps, "data"> & { mobile?: boolean }) {
   const t = useTranslations("txns");
+  function changeKind(kind: GroupLedgerFilters["kind"]) {
+    const next = { ...filters, kind };
+    // A category choice from the expense list can't carry over into the income list.
+    onChange(
+      (kind === "income") !== (filters.kind === "income") ? withGroupCategoryIds(next, []) : next,
+    );
+  }
   if (mobile)
     return (
       <TransactionScopeSwitch
@@ -38,7 +45,7 @@ export function GroupTypeFilters({
               : null
         }
         disabled={disabled}
-        onChange={(kind) => onChange({ ...filters, kind })}
+        onChange={changeKind}
       />
     );
   const kinds = GROUP_LEDGER_KINDS.filter(
@@ -53,7 +60,7 @@ export function GroupTypeFilters({
           disabled={disabled}
           aria-pressed={(filters.kind ?? "all") === kind}
           data-filter-kind={kind}
-          onClick={() => onChange({ ...filters, kind })}
+          onClick={() => changeKind(kind)}
           className={`cozy-type-chip whitespace-nowrap rounded-full px-[13px] py-[7px] text-[12px] transition ${(filters.kind ?? "all") === kind ? "bg-primary font-semibold text-onprimary" : "border border-edge bg-card font-medium text-muted hover:text-ink"}`}
         >
           <TransactionTypeIcon type={kind} />

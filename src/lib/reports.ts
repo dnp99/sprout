@@ -112,6 +112,14 @@ export function periodMonthKeys(period: TrendPeriod, anchorKey: string): string[
   }
 }
 
+/** Summary counts and transaction drill-downs share the same report window. */
+export function reportTransactionsForMonths(transactions: Transaction[], months: Iterable<string>) {
+  const keys = new Set(months);
+  return transactions.filter(
+    (row) => !row.excludeFromBudget && keys.has(monthKeyOf(row.occurredAt)),
+  );
+}
+
 /** Bucket spend/income by month for an explicit set of month keys (oldest
  *  first). Unlike {@link monthlyTrend} this accepts arbitrary key windows (e.g.
  *  a YTD span), not just a trailing count. */
@@ -255,11 +263,7 @@ export function buildTrendsReport(
   const spendingCents = buckets.reduce((sum, b) => sum + b.spentCents, 0);
   const incomeCents = buckets.reduce((sum, b) => sum + b.incomeCents, 0);
 
-  let txnCount = 0;
-  for (const t of transactions) {
-    if (t.excludeFromBudget) continue;
-    if (keySet.has(monthKeyOf(t.occurredAt))) txnCount += 1;
-  }
+  const txnCount = reportTransactionsForMonths(transactions, keys).length;
 
   // By category (share of window spend), largest first.
   const catMap = categorySpendForKeys(transactions, keySet);
