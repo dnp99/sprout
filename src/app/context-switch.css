@@ -84,3 +84,25 @@
   outline: 2px solid var(--primary-outline);
   outline-offset: -2px;
 }
+
+/* Tint only the Group header. The page and menu retain their palette surfaces. */
+.mobile-app-frame[data-ledger-context="group"] {
+  --group-ledger-header-tint: color-mix(in srgb, var(--bg) 82%, var(--primary) 18%);
+}
+
+@media (max-width: 1023px) {
+  [data-ledger-context="group"] .mobile-ledger-header {
+    background-color: var(--group-ledger-header-tint);
+  }
+}
+
+@media (min-width: 1024px) {
+  .group-ledger-desktop-header {
+    background-color: color-mix(in srgb, var(--header-bg) 86%, var(--primary) 14%);
+  }
+}
+
+.ledger-switch-badge[data-ledger-kind="group"]::before {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--border), var(--primary) 30%);
+}

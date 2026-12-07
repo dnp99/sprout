@@ -28,10 +28,12 @@ Group `EntryForm` keeps its local draft, payer/recipient selector, refund
 inheritance, split review, change reason and void/refund actions. It supplies
 these extras to the same renderer; group notes retain their 1000-character
 limit. `GroupApp` uses the same transaction dialog for new/edit/refund records.
-The modal header shows a compact person icon with Personal or a group icon with
-the group name beneath the title. This destination stays outside the scrolling
-form for new, edit and refund flows; no destination sentence appears in the body.
-Long group names truncate with the full name available on hover.
+The save action names its destination using **Saves to Personal** or the
+current group name. The text sits directly above the button in the pinned
+mobile header, desktop footer, and desktop Personal edit form. The button
+references the full caption via `aria-describedby`. On narrow screens long
+names can occupy two lines and remain available in full through the button
+description and caption tooltip.
 The amount display has no visible label,
 while its input keeps its accessible Amount label and required semantics.
 No category, payer, refund, split or permission logic moves into presentation.

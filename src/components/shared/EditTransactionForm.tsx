@@ -1,14 +1,18 @@
 "use client";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { appendAmountKey } from "@/lib/amount-entry";
-import { TransactionEntryForm, TransactionEntryFields } from "./TransactionEntryForm";
+import {
+  TransactionEntryForm,
+  TransactionEntryFields,
+  TransactionSaveDestination,
+} from "./TransactionEntryForm";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { categoryLabel } from "@/lib/categories/labels";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { Select } from "@/components/ui/Select";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { normalizeMerchant } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
@@ -109,6 +113,8 @@ export function EditTransactionForm({
   const categoryChanged = categoryId !== (txn.categoryId ?? "");
   // Reimbursements are individual repayments, never a merchant-wide category rule.
   const offerApply = kind === "expense" && categoryChanged && similarCount > 0;
+
+  const destinationId = useId();
 
   async function save() {
     const magnitude = parseMoneyInput(amount, locale) ?? 0;
@@ -382,7 +388,7 @@ export function EditTransactionForm({
       {budgetControl}
       {error && <div className="text-[13px] font-semibold text-primary-dark">{error}</div>}
 
-      <div className="mt-1 flex gap-2.5">
+      <div className="mt-1 flex items-end gap-2.5">
         <ConfirmAction
           type="button"
           onClick={() => void remove()}
@@ -391,14 +397,18 @@ export function EditTransactionForm({
         >
           Delete
         </ConfirmAction>
-        <button
-          type="button"
-          onClick={save}
-          disabled={busy}
-          className="flex-1 rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
-        >
-          {busy ? t("saving") : t("saveChanges")}
-        </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <TransactionSaveDestination id={destinationId} />
+          <button
+            type="button"
+            onClick={save}
+            aria-describedby={destinationId}
+            disabled={busy}
+            className="rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
+          >
+            {busy ? t("saving") : t("saveChanges")}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -17,7 +17,12 @@ import { revealTransactionField } from "@/hooks/useTransactionFieldVisibility";
 export const transactionInputClass =
   "transaction-entry-field min-h-11 w-full min-w-0 rounded-[10px] border border-edge px-3 py-2 text-control text-ink placeholder:text-muted focus:border-primary focus:outline-none";
 
-export { TransactionDialog, TransactionEntryForm, TransactionField } from "./TransactionEntryShell";
+export {
+  TransactionDialog,
+  TransactionEntryForm,
+  TransactionField,
+  TransactionSaveDestination,
+} from "./TransactionEntryShell";
 import { TransactionValidationAttempt, TransactionField } from "./TransactionEntryShell";
 
 export type TransactionCategoryOption = {

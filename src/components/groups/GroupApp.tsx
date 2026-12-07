@@ -256,7 +256,7 @@ export function GroupApp() {
         >
           {id && (
             <header
-              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:h-16 lg:flex-nowrap lg:px-[30px] lg:py-0`}
+              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} group-ledger-desktop-header sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:h-16 lg:flex-nowrap lg:px-[30px] lg:py-0`}
             >
               <div
                 className={`min-w-0 flex-1 hidden lg:block ${["overview", "trends", "budget", "goals"].includes(tab) ? "basis-full lg:basis-auto" : ""}`}

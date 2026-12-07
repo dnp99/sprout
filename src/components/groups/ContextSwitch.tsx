@@ -70,11 +70,13 @@ export function ContextSwitch({
   const open = position !== null;
   const section = contextSection(pathname, search.get("section"));
   const id = group ? pathname.split("/")[2] : undefined;
-  const currentName = groupName || list.find((item) => item.id === id)?.name || t("title");
+  const membership = list.find((item) => item.id === id);
+  const name = groupName || membership?.name;
+  const currentName = name || t("title");
   const label = group ? currentName : t("personal");
+  const namedGroup = Boolean(group && id && name);
   const Icon = group ? Users : UserRound;
-  const knownGroups =
-    id && !list.some((item) => item.id === id) ? [{ id, name: currentName }, ...list] : list;
+  const knownGroups = id && !membership ? [{ id, name: currentName }, ...list] : list;
   const entries: LedgerLink[] = [
     {
       key: "personal",
@@ -203,8 +205,11 @@ export function ContextSwitch({
       <button
         ref={trigger}
         type="button"
-        aria-label={t("switchLedger", { name: label })}
+        aria-label={t("switchLedger", {
+          name: namedGroup ? t("groupContext", { name: label }) : label,
+        })}
         title={label}
+        data-ledger-kind={group ? "group" : "personal"}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -223,7 +228,14 @@ export function ContextSwitch({
         <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+            <span className="min-w-0 flex-1 text-left leading-tight">
+              {namedGroup && (
+                <span aria-hidden="true" className="block text-meta leading-none text-muted">
+                  {t("groupSpace")}
+                </span>
+              )}
+              <span className="block truncate">{label}</span>
+            </span>
             <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
           </>
         )}

@@ -1014,6 +1014,7 @@
     "saveError": "Impossible d'enregistrer les modifications.",
     "deleteError": "Impossible de supprimer.",
     "saving": "Enregistrement…",
+    "savesTo": "Enregistre dans {name}",
     "saveChanges": "Enregistrer",
     "deleteTxnTitle": "Supprimer la transaction?",
     "cantUndo": "Cette action est irréversible.",

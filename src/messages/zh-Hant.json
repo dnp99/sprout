@@ -1014,6 +1014,7 @@
     "saveError": "無法儲存更改。",
     "deleteError": "無法刪除。",
     "saving": "正在儲存…",
+    "savesTo": "儲存至{name}",
     "saveChanges": "儲存更改",
     "deleteTxnTitle": "刪除交易？",
     "cantUndo": "此操作無法撤銷。",

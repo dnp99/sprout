@@ -25,6 +25,12 @@ technology and through tooltips.
 The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
 describes the menu routes, focus behavior and group management entry.
 
-Transaction dialog headers show a group icon and group name, or a person icon
-and Personal, beneath the title outside the scrolling form. These are destination cues, not changes to permission,
-recording, splitting or saving behavior. All text uses the existing four locales.
+Group adds a subtle tint to its mobile and desktop page headers. The switcher
+adds a visible **Group** label above the group name and retains the people
+icon. The tint and stronger badge use the current appearance’s semantic
+palette. The explicit label also identifies the ledger when the name is
+truncated.
+
+The [transaction save action](shared-transaction-entry.md) names the ledger
+immediately above the button. The cue uses the active transaction adapter’s
+destination and is translated in all four locales.

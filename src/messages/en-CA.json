@@ -1014,6 +1014,7 @@
     "saveError": "Couldn't save changes.",
     "deleteError": "Couldn't delete.",
     "saving": "Saving…",
+    "savesTo": "Saves to {name}",
     "saveChanges": "Save changes",
     "deleteTxnTitle": "Delete transaction?",
     "cantUndo": "This can't be undone.",

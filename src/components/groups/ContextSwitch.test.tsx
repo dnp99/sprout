@@ -25,7 +25,8 @@ vi.mock("next/link", () => ({
   }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) => <a {...props} />,
 }));
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string, fields?: { name: string }) => fields?.name ?? key,
+  useTranslations: () => (key: string, fields?: { name: string }) =>
+    key === "groupContext" ? `Group · ${fields?.name}` : (fields?.name ?? key),
 }));
 vi.mock("@/state/store", () => ({
   useStore: (selector: (state: unknown) => unknown) =>
@@ -82,7 +83,7 @@ it("shows the current group in a collapsed desktop rail before its list arrives"
   mocks.path = "/groups/maple/budget";
   mocks.list = [];
   act(() => root.render(<ContextSwitch group groupName="Maple House" desktop collapsed />));
-  expect(trigger().getAttribute("aria-label")).toBe("Maple House");
+  expect(trigger().getAttribute("aria-label")).toBe("Group · Maple House");
   await click(trigger());
   expect(menu()?.querySelector('[aria-current="page"]')).toBe(item("Maple House"));
   await click(item("personal"));
