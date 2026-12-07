@@ -201,3 +201,22 @@ it("keeps same-scope background refreshes silent and preserves cached rows on a 
   next(response(snapshot("a")));
   await navigation;
 });
+
+it("writes to the composer destination without replacing the open group's snapshot", async () => {
+  const s = store();
+  s.setState({ groupData: snapshot("open") as AppStore["groupData"] });
+  vi.mocked(fetch).mockResolvedValueOnce(response({ id: "saved" }));
+
+  await expect(
+    s.getState().saveGroup({ type: "incomeSource", name: "Wages" }, { id: "chosen", revision: 11 }),
+  ).resolves.toEqual({ id: "saved" });
+
+  const [path, request] = vi.mocked(fetch).mock.calls[0];
+  expect(path).toBe("/api/groups/chosen");
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    type: "incomeSource",
+    name: "Wages",
+    revision: 11,
+  });
+  expect(s.getState().groupData?.group.id).toBe("open");
+});

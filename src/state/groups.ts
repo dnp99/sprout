@@ -3,6 +3,8 @@ import type { GroupListItem, GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import type { AppStore } from "./types";
 
+export type GroupWriteTarget = Pick<GroupListItem, "id" | "revision">;
+
 export interface GroupState {
   groupMonths: Record<string, string>;
   groupList: GroupListItem[];
@@ -18,7 +20,10 @@ export interface GroupState {
     background?: boolean,
   ) => Promise<void>;
   clearGroup: () => void;
-  saveGroup: (operation: GroupOperation) => Promise<{ id?: string; token?: string }>;
+  saveGroup: (
+    operation: GroupOperation,
+    destination?: GroupWriteTarget,
+  ) => Promise<{ id?: string; token?: string }>;
 }
 export class GroupApiError extends Error {
   constructor(
@@ -147,17 +152,17 @@ export function groupSlice(
         });
       }
     },
-    saveGroup: async (operation) => {
-      const data = get().groupData;
-      if (!data || get().flowStep !== "done") throw new Error("Reload the selected group.");
+    saveGroup: async (operation, destination = get().groupData?.group) => {
+      // A composer can target a group without replacing the visible workspace snapshot.
+      if (!destination || get().flowStep !== "done") throw new Error("Reload the selected group.");
       const user = get().user.id,
-        signature = JSON.stringify({ id: data.group.id, operation });
+        signature = JSON.stringify({ id: destination.id, operation });
       if (!pending.has(signature))
-        pending.set(signature, { mutationId: crypto.randomUUID(), revision: data.group.revision });
+        pending.set(signature, { mutationId: crypto.randomUUID(), revision: destination.revision });
       const receipt = pending.get(signature)!;
       try {
         const result = await groupFetch<{ id?: string; token?: string }>(
-          `/api/groups/${data.group.id}`,
+          `/api/groups/${destination.id}`,
           { ...operation, mutationId: receipt.mutationId, revision: receipt.revision },
         );
         pending.delete(signature);

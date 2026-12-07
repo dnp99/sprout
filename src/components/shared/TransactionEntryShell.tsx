@@ -41,11 +41,13 @@ export function TransactionField({
 export function TransactionDialog({
   title,
   groupName,
+  ledgerSwitcher,
   onClose,
   children,
 }: {
   title?: string;
   groupName?: string;
+  ledgerSwitcher?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -68,6 +70,7 @@ export function TransactionDialog({
               />
             }
             title={title ?? t("addTransaction")}
+            subtitle={ledgerSwitcher}
             width="var(--transaction-dialog-width, 400px)"
             className="transaction-dialog"
             onClose={onClose}

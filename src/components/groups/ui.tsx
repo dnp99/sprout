@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
 import { Modal } from "@/components/ui/overlays";
 import { useStore } from "@/state/store";
-import { GroupApiError } from "@/state/groups";
+import { GroupApiError, type GroupWriteTarget } from "@/state/groups";
 import type { GroupOperation } from "@/lib/groups/validation";
 
 export const inputClass =
@@ -76,13 +76,13 @@ export function useGroupMutation(refresh: () => Promise<void>) {
       active.current = false;
     };
   }, []);
-  const run = async (operation: GroupOperation) => {
+  const run = async (operation: GroupOperation, destination?: GroupWriteTarget) => {
     if (lock.current) return null;
     lock.current = true;
     setBusy(true);
     setError(null);
     try {
-      const result = await save(operation);
+      const result = destination ? await save(operation, destination) : await save(operation);
       if (active.current) {
         await refresh();
         showToast(t("saved"));

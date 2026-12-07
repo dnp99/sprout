@@ -38,6 +38,7 @@ import { GroupImport } from "./GroupImport";
 import { GroupSettings } from "./GroupSettings";
 import { GroupSpendingInsights } from "./GroupSpendingInsights";
 import type { TrendPeriod } from "@/lib/reports";
+import { NewTransactionDialog } from "@/components/shared/NewTransactionDialog";
 import { GroupEntryDialog } from "./GroupEntryDialog";
 import { buttonClass, useGroupMutation } from "./ui";
 import type { GroupEntry } from "@/lib/groups/dto";
@@ -169,6 +170,17 @@ export function GroupApp() {
     event.preventDefault();
     void navigate("/groups");
   };
+  const resetAdd = useStore((s) => s.resetAdd);
+  const openAdd = () => {
+    resetAdd();
+    setRefund(null);
+    setEditing(null);
+  };
+  const closeEntry = () => {
+    if (busy) return;
+    setEditing(undefined);
+    setRefund(null);
+  };
   const changeMonth = (value: string) => {
     if (busy) return;
     setEditing(undefined);
@@ -288,10 +300,7 @@ export function GroupApp() {
             <ScrollRecordAction
               key={`${id}:${tab}`}
               disabled={!snapshot || busy || loading || !!snapshot.group.archivedAt}
-              onClick={() => {
-                setRefund(null);
-                setEditing(null);
-              }}
+              onClick={openAdd}
             />
           )}
           <main
@@ -366,10 +375,7 @@ export function GroupApp() {
                       setLedgerSearch({ groupId: id, filters });
                       setPage(0);
                     }}
-                    onAdd={() => {
-                      setRefund(null);
-                      setEditing(null);
-                    }}
+                    onAdd={openAdd}
                     onEdit={(e) => {
                       setRefund(null);
                       setEditing(e);
@@ -440,19 +446,22 @@ export function GroupApp() {
       </div>
       {settlementGuard.confirmation}
       {id && <GroupMobileNavigation id={id} tab={tab} busy={busy} onNavigate={navigate} />}
-      {editing !== undefined && snapshot && (
+      {editing === null && !refund && snapshot && (
+        <NewTransactionDialog
+          originGroup={snapshot}
+          originBusy={busy}
+          onGroupClose={closeEntry}
+          refreshGroup={refresh}
+        />
+      )}
+      {editing !== undefined && (editing || refund) && snapshot && (
         <GroupEntryDialog
           data={snapshot}
           editing={editing}
           refund={refund}
           run={run}
           busy={busy}
-          onClose={async () => {
-            if (!busy) {
-              setEditing(undefined);
-              setRefund(null);
-            }
-          }}
+          onClose={closeEntry}
           onRefund={(entry) => {
             setRefund(entry);
             setEditing(null);

@@ -157,3 +157,22 @@ it("keeps the menu closed while the ledger is busy", async () => {
   expect(menu()).toBeNull();
   expect(mocks.load).not.toHaveBeenCalled();
 });
+
+it("selects an Add destination in place without offering management or route navigation", async () => {
+  const onSelect = vi.fn();
+  act(() =>
+    root.render(<ContextSwitch selection={{ id: "maple", name: "Maple House", onSelect }} />),
+  );
+  await click(trigger());
+  expect(menu()?.querySelector('[aria-current="true"]')?.textContent).toBe("Maple House");
+  const options = Array.from(menu()?.querySelectorAll("button") ?? []);
+  expect(options.map((option) => option.textContent)).toEqual([
+    "personal",
+    "Maple House",
+    "Cedar House",
+  ]);
+  await click(options[2]);
+  expect(onSelect).toHaveBeenCalledWith("cedar", "Cedar House");
+  expect(mocks.push).not.toHaveBeenCalled();
+  expect(menu()).toBeNull();
+});

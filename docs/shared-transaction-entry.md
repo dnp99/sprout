@@ -21,8 +21,26 @@ label/calculator share a row and the input remains full-width below.
 store and adds optional income source, business and existing recurring controls.
 Personal notes now use `addNote`, pass to the existing API note field, keep the
 existing 280-character limit, and clear on successful save or reset.
-`PersonalTransactionDialog` supplies validation, saving and close behavior to
-both desktop AddModal and mobile Add.
+`NewTransactionDialog` supplies validation, saving and close behavior to
+Personal and Group Add on mobile and desktop.
+
+### Changing the destination while adding
+
+The Add transaction dialog uses the shared ledger switcher. Selecting a
+different ledger replaces the form’s ledger-specific choices in place while
+the originating workspace remains open behind the dialog. Amount in cents,
+date, merchant, note and compatible transaction direction carry across.
+Category, income source, business, recurring settings, and Group payer and
+split choices are set anew for the destination. A Personal reimbursement
+switches to Expense when moved to Group, with a visible notice explaining
+that a Group refund needs an existing transaction. A Group note over 280
+characters must be shortened before saving to Personal.
+
+Group choices come from the selected group’s own snapshot. Destination reads
+are cancelled on a new selection, and the form stays unavailable until the new
+snapshot loads. Group writes use the destination ID and revision through the
+existing mutation and retry path. Saving returns to the originating workspace;
+edits and refunds stay scoped to their existing ledger.
 
 Group `EntryForm` keeps its local draft, payer/recipient selector, refund
 inheritance, split review, change reason and void/refund actions. It supplies
