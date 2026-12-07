@@ -68,24 +68,19 @@ Today. Before any explicit day selection, the Today button selects the actual
 current day, including navigation back from a historical month. Recent
 transactions remains the initial agenda view.
 
-The sidebar group chooser uses Select's group-picker variant: a trigger-width
-popup of bold name rows, with no empty symbol slots or icon grid. Its portal
-explicitly uses the Group peach palette instead of inheriting the document's
-white card surface. Keyboard selection and accessible native/listbox semantics
-are unchanged; other value selectors retain their existing layout.
+The [ledger switcher](account-and-ledger-navigation.md#ledger-switcher) is a
+navigation menu with destination links.
 
 ### Compact vertical value menus
 
 All Select menus now use vertical rows in both palettes, superseding the Cozy
 icon grid. Empty icon placeholders are removed; real icons stay inline with
-their label. Popups use a smaller 180px minimum (the group picker matches its
-trigger), 5–6px outer padding and 44px minimum row targets. Positioning uses the
-actual option-count footprint so short upward-opening menus sit next to their
+their label. Popups use a 180px minimum, 5–6px outer padding and 44px minimum row targets.
+Positioning uses the actual option-count footprint so short upward-opening menus sit next to their
 trigger rather than leaving a gap. Long lists remain scrollable.
 
 Cozy menu/trigger fills are mint-tinted in Personal and peach-tinted in Groups,
-including portaled menus. Group names retain bold emphasis. No value, keyboard,
-native form or selection semantics are changed.
+including portaled menus. They retain native form and keyboard semantics.
 
 Spending comparison choices read Monthly, Monthly avg. and Yearly; a short
 description below the common controls preserves the exact baseline (previous

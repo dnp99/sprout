@@ -1,3 +1,3 @@
 "use client";
 
-export { PersonalTransactionDialog as AddModal } from "@/components/shared/PersonalTransactionDialog";
+export { NewTransactionDialog as AddModal } from "@/components/shared/NewTransactionDialog";

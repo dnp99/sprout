@@ -156,9 +156,9 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
           return amount === prev.addAmountCents ? prev : { addAmountCents: amount };
         }),
 
-      commitAdd: async () => {
+      commitAdd: async (options) => {
         const prev = get();
-        if (prev.addSubmitting) return;
+        if (prev.addSubmitting) return false;
         const magnitude = prev.addAmountCents;
         const merchant = prev.addMerchant.trim();
         // Use the same required-field policy as Group forms and both APIs.
@@ -168,7 +168,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
           !merchant ||
           transactionRequiredIssues({ amountCents: magnitude, categoryId, income: isIncome }).length
         )
-          return;
+          return false;
         const incomeSourceId = isIncome ? prev.addIncomeSourceId || null : null;
         const wasFirst = prev.transactions.length === 0;
         set({ addSubmitting: true, addSaveError: null });
@@ -200,9 +200,11 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             addBusinessId: "",
             addRecurring: false,
             addSubmitting: false,
-            // Return to whatever screen opened the Add flow, not always Home.
-            mobileScreen: prev.addReturnTo,
-            webAddOpen: false,
+            // A Personal save can originate inside a Group composer.
+            ...(!options?.preserveNavigation && {
+              mobileScreen: prev.addReturnTo,
+              webAddOpen: false,
+            }),
           }));
           // Refresh the summary/categories and reconcile with the full server
           // list without delaying the newly created row in the UI.
@@ -213,10 +215,12 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             mode: prev.addMode,
             first: String(wasFirst),
           });
+          return true;
         } catch {
           // Keep the form open with the captured values, so a transient failure
           // is visible and retryable instead of silently discarding the entry.
           set({ addSubmitting: false, addSaveError: "Couldn't save. Try again." });
+          return false;
         }
       },
 

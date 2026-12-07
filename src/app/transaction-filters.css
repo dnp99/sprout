@@ -53,6 +53,10 @@
   min-width: 0;
 }
 
+.transaction-date-cell[aria-current="date"]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px var(--primary-outline);
+}
+
 /* A persistent edge cue makes overflow discoverable even with OS overlay scrollbars.
    It is outside the scroller, so fields cannot obscure it or the action footer. */
 .transaction-filter-scroll-hint {

@@ -15,6 +15,7 @@ export function SearchDialog({
   placeholder,
   activeFilters = [],
   onClearAll,
+  onOpenFilters,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
@@ -23,6 +24,7 @@ export function SearchDialog({
   shortcut?: boolean;
   placeholder?: string;
   onClearAll?: () => void;
+  onOpenFilters?: () => void;
   activeFilters?: { id: string; label: string; onClear: () => void }[];
 }) {
   const t = useTranslations("txns");
@@ -96,6 +98,7 @@ export function SearchDialog({
             aria-haspopup="dialog"
             onClick={() => {
               trigger.current?.focus();
+              if (!filtersOpen) onOpenFilters?.();
               setFiltersOpen(!filtersOpen);
             }}
             className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-edge ${filtersOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}

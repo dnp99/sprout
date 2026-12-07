@@ -10,9 +10,11 @@ export interface ViewFilters {
   quickType?: string;
   categoryId?: string;
   categoryIds?: string[];
+  incomeSourceId?: string;
   query?: string;
   dateFrom?: string;
   dateTo?: string;
+  dateScope?: "month" | "all";
   amountMin?: string;
   amountMax?: string;
   sortKey?: string;
@@ -32,6 +34,7 @@ const FILTER_KEYS = [
   "type",
   "quickType",
   "categoryId",
+  "incomeSourceId",
   "query",
   "dateFrom",
   "dateTo",
@@ -53,5 +56,6 @@ export function sanitizeFilters(raw: unknown): ViewFilters {
     const ids = source.categoryIds.filter((id): id is string => typeof id === "string");
     if (ids.length > 0) out.categoryIds = ids;
   }
+  if (source.dateScope === "month" || source.dateScope === "all") out.dateScope = source.dateScope;
   return out;
 }

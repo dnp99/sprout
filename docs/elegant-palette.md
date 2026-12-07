@@ -97,12 +97,11 @@ hover. Selection, financial status, charts, forest navigation and gold accents
 retain their semantic colors. These rules apply to both ledgers and use the same
 light/dark theme tokens; Transactions keeps its separate gold totals footer.
 
-### Desktop group picker
+### Desktop ledger switcher
 
-The group picker trigger belongs to the forest navigation rail: it uses the
-rail's lighter surface and light ink, with a gold border on hover/open and a
-gold keyboard focus outline. Its portaled options retain the page card palette
-for legibility. The rail tokens provide the corresponding dark-mode colors.
+The [ledger switcher](account-and-ledger-navigation.md#ledger-switcher) uses
+the rail's lighter surface and rail ink. Its portaled options use the page
+card palette. The same roles provide the dark-mode colors.
 
 Desktop Overview calendar controls use neutral card surfaces and a soft forest
 selection, with the selected date in the theme's primary/on-primary colors.

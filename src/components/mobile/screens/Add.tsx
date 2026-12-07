@@ -1,8 +1,8 @@
 "use client";
 
-import { PersonalTransactionDialog } from "@/components/shared/PersonalTransactionDialog";
+import { NewTransactionDialog } from "@/components/shared/NewTransactionDialog";
 
 /** Mobile uses the same dialog, fields and numbered keypad as desktop/Groups. */
 export function Add() {
-  return <PersonalTransactionDialog mobile />;
+  return <NewTransactionDialog mobile />;
 }

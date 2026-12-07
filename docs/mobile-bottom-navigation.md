@@ -1,8 +1,9 @@
 # Phone bottom navigation
 
-Below 768px, Personal and Group share the phone rules in
-`src/app/mobile-navigation.css`, layered over the shared Navigation primitive.
-The 768–1023px tablet bottom bar and desktop rail retain their existing layout.
+Below 1024px, both ledgers render the same `LedgerMobileTabs` bar. Its edges
+align with the header and page body at the shared 16px inset. Phones below
+768px use the compact rules in `src/app/mobile-navigation.css`. Tablet labels
+and spacing use the existing taller Personal layout in both ledgers.
 All five destinations retain routes, accessible names, busy guards and active
 mapping (including Goals under Budget). Only the visible phone budget label uses
 the localized `nav.budgetsMobile` label; tablet keeps Budget & goals.
@@ -16,9 +17,9 @@ long translations can scroll the track instead of clipping. Keyboard focus
 remains on the complete target, whose minimum dimensions exceed 44×44px.
 Color transitions last 150ms only when reduced motion is not requested.
 
-Personal's wrapper applies the bottom safe-area inset once; Group's nav combines
-its 4px content padding with that inset once. ResizeObserver measures the actual
-navigation, pager and Add dock through `useMobileNavHeight`. The navigation
+The shared bar adds the bottom safe-area inset after its own content padding.
+ResizeObserver measures the actual navigation, pager and Add dock through
+`useMobileNavHeight`. The navigation
 measurement already includes the safe area, so floating offsets never add it a
 second time. Add is 16px above navigation, or above the pager when present.
 Scroller clearance reserves measured pager + Add height and two 16px gaps, so

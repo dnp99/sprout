@@ -167,6 +167,11 @@ it("selects complete matching results up to the cap and retains them on filter c
     scope.value = "range";
     scope.dispatchEvent(new Event("change", { bubbles: true }));
   });
+  act(() =>
+    document
+      .querySelector<HTMLButtonElement>('button[aria-label="Thursday, October 1, 2026"]')!
+      .click(),
+  );
   expect(onFiltersChange).not.toHaveBeenCalled();
   act(() => document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
   expect(onFiltersChange).toHaveBeenCalledWith(

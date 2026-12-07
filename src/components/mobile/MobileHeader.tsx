@@ -1,14 +1,13 @@
 "use client";
 
 import { TransactionTools } from "@/components/shared/TransactionTools";
-import { useShallow } from "zustand/react/shallow";
 import { MonthStepper } from "@/components/shared/MonthStepper";
 import { CashFlowMonthStepper } from "@/components/shared/CashFlowMonthStepper";
-import { TrendPeriodToggle } from "@/components/shared/TrendPeriodToggle";
+import { PersonalSpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
 import { useStore } from "@/state/store";
 import type { MobileScreen } from "@/lib/types";
 
-const PRIMARY_SCREENS = new Set<MobileScreen>(["home", "history", "categories", "trends", "bills"]);
+const PRIMARY_SCREENS = new Set<MobileScreen>(["home", "history", "trends", "bills"]);
 
 /** Whether `MobileHeader` renders chrome for this screen (vs. returning null).
  *  The layout uses it to avoid double top-padding under the header. */
@@ -18,13 +17,7 @@ export function hasMobileHeader(screen: MobileScreen): boolean {
 
 /** Period and utility controls live below the shared page/account identity. */
 export function MobileHeader({ screen }: { screen: MobileScreen }) {
-  const { trendPeriod, trendView, set } = useStore(
-    useShallow((s) => ({
-      trendPeriod: s.trendPeriod,
-      trendView: s.trendView,
-      set: s.set,
-    })),
-  );
+  const trendView = useStore((s) => s.trendView);
 
   if (!PRIMARY_SCREENS.has(screen)) return null;
 
@@ -35,26 +28,16 @@ export function MobileHeader({ screen }: { screen: MobileScreen }) {
   if (screen === "history")
     return (
       <header className="mobile-transaction-header px-4">
-        <MonthStepper compact />
+        <MonthStepper compact ledger />
         <TransactionTools mobile />
       </header>
     );
 
-  // Transactions, Budget, and both Trends views put their scoped time control
-  // in the same header position, keeping the view switch from shifting content.
   const action =
-    screen === "categories" ? (
-      <MonthStepper compact />
-    ) : screen === "trends" && trendView === "cashflow" ? (
+    screen === "trends" && trendView === "cashflow" ? (
       <CashFlowMonthStepper compact />
     ) : screen === "trends" ? (
-      <div className="w-full">
-        <TrendPeriodToggle
-          compact
-          period={trendPeriod}
-          onChange={(period) => set({ trendPeriod: period, trendMonthKey: "" })}
-        />
-      </div>
+      <PersonalSpendingPeriodControls />
     ) : screen === "bills" ? (
       <MonthStepper compact showToday defaultToCurrent />
     ) : null;

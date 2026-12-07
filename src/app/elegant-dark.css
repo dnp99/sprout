@@ -89,14 +89,8 @@
 ):not([aria-invalid="true"]) {
   border-color: var(--control-border);
 }
-:root.dark[data-visual-theme="elegant"] .group-sidebar #group-picker.themed-select-trigger {
-  border-color: var(--control-border);
-}
 
 :root.dark[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) .bg-card {
   --primary-soft: var(--elegant-secondary);
   --muted-bg: var(--elegant-secondary);
-}
-:root.dark[data-visual-theme="elegant"] .group-sidebar #group-picker.themed-select-trigger:is(:hover, [aria-expanded="true"]) {
-  border-color: var(--rail-accent);
 }

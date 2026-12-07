@@ -14,7 +14,7 @@ import { MonthStepper } from "@/components/shared/MonthStepper";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { MonthSelector } from "@/components/shared/MonthSelector";
 import { CashFlowMonthStepper } from "@/components/shared/CashFlowMonthStepper";
-import { TrendPeriodToggle } from "@/components/shared/TrendPeriodToggle";
+import { PersonalSpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
 import { AddModal } from "./AddModal";
 import { AddCategoryModal } from "./AddCategoryModal";
 import { EditBudgetModal } from "./EditBudgetModal";
@@ -49,9 +49,11 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
     webAddCategoryOpen,
     webEditBudgetOpen,
     webEditTxnId,
-    trendPeriod,
     trendView,
     webTxnQuery,
+    webTxnSelectedMonth,
+    webDateFrom,
+    webDateTo,
     locale,
     set,
   } = useStore(
@@ -61,9 +63,11 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
       webAddCategoryOpen: s.webAddCategoryOpen,
       webEditBudgetOpen: s.webEditBudgetOpen,
       webEditTxnId: s.webEditTxnId,
-      trendPeriod: s.trendPeriod,
       trendView: s.trendView,
       webTxnQuery: s.webTxnQuery,
+      webTxnSelectedMonth: s.webTxnSelectedMonth,
+      webDateFrom: s.webDateFrom,
+      webDateTo: s.webDateTo,
       locale: s.locale,
       set: s.set,
     })),
@@ -83,7 +87,12 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
   const title = webView === "settings" ? nav("settings") : t(webView);
 
   const scrollRowsWithinView = webView === "transactions";
-  const searchingAllDates = webView === "transactions" && webTxnQuery.trim().length > 0;
+  const searchingAllDates =
+    webView === "transactions" &&
+    webTxnQuery.trim().length > 0 &&
+    !webTxnSelectedMonth &&
+    !webDateFrom &&
+    !webDateTo;
 
   return (
     // The desktop experience is a viewport-bound app shell. Keeping it fixed
@@ -113,6 +122,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
               <MonthStepper
                 showToday={webView === "bills"}
                 defaultToCurrent={webView === "bills"}
+                ledger={webView === "transactions"}
                 disabled={loading || searchingAllDates}
                 disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
               />
@@ -120,10 +130,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
               trendView === "cashflow" ? (
                 <CashFlowMonthStepper />
               ) : (
-                <TrendPeriodToggle
-                  period={trendPeriod}
-                  onChange={(p) => set({ trendPeriod: p, trendMonthKey: "" })}
-                />
+                <PersonalSpendingPeriodControls />
               )
             ) : webView === "settings" ? null : (
               <MonthSelector label={periodLabel} />

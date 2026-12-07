@@ -1,10 +1,13 @@
 "use client";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { filterAmount, resetFilterDraft, type FilterDraft } from "@/lib/transactions/filter-draft";
 import { SearchDialog } from "./SearchDialog";
 import { TransactionFilterEditor, type FilterConfig } from "./TransactionFilterEditor";
 import { transactionFilterChips } from "./TransactionFilterChips";
+import { formatShortDateYear } from "@/lib/format";
+import { validSearchDate } from "@/lib/search-dates";
 
 /** Ledger adapters own applied state; this control owns only an ephemeral draft. */
 export function TransactionFilterControl({
@@ -15,6 +18,7 @@ export function TransactionFilterControl({
   onApply,
   disabled,
   shortcut = true,
+  savedViews,
 }: {
   applied: FilterDraft;
   config: FilterConfig;
@@ -23,6 +27,12 @@ export function TransactionFilterControl({
   onApply: (draft: FilterDraft) => void;
   disabled?: boolean;
   shortcut?: boolean;
+  savedViews?: {
+    onOpen: () => void;
+    list: (onClose: () => void) => ReactNode;
+    save: (draft: FilterDraft, valid: boolean) => ReactNode;
+    active?: { id: string; label: string; onClear: () => void };
+  };
 }) {
   const t = useTranslations("txns"),
     g = useTranslations("groups"),
@@ -36,7 +46,11 @@ export function TransactionFilterControl({
       payer: g("paidBy"),
       min: t("min"),
       max: t("max"),
-      date: t("dateRange"),
+      date: t(applied.from && applied.from === applied.to ? "colDate" : "dateRange"),
+      formatDate: (value) =>
+        validSearchDate(value)
+          ? formatShortDateYear(new Date(`${value}T12:00:00`), fmt.locale)
+          : value,
       allDates: g("allDates"),
       sort: t("sortLabel"),
       business: b("filter"),
@@ -57,7 +71,8 @@ export function TransactionFilterControl({
       onQueryChange={onQueryChange}
       shortcut={shortcut}
       disabled={disabled}
-      activeFilters={chips}
+      activeFilters={savedViews?.active ? [savedViews.active] : chips}
+      onOpenFilters={savedViews?.onOpen}
       onClearAll={() =>
         onApply({ ...resetFilterDraft(), scope: config.defaultMonth ? "month" : applied.scope })
       }
@@ -69,6 +84,8 @@ export function TransactionFilterControl({
           config={config}
           onApply={onApply}
           onClose={onClose}
+          savedViewList={savedViews?.list(onClose)}
+          saveViewFields={savedViews?.save}
         />
       )}
     </SearchDialog>

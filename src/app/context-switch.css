@@ -1,63 +1,121 @@
-/* Context identity has a dedicated palette: sidebar aliases may turn --primary
-   into rail ink, so ordinary CTA/rail tokens cannot reliably define contrast. */
-:root {
-  --context-switch-outer: #eef2f7;
-  --context-switch-selected: #1f2a44;
-  --context-switch-selected-ink: #ffffff;
-  --context-switch-idle-ink: #1f2a44;
-}
-:root[data-visual-theme="elegant"] {
-  --context-switch-outer: #fcf9ef;
-  --context-switch-selected: #345448;
-  --context-switch-selected-ink: #fcf9ef;
-  --context-switch-idle-ink: #345448;
-}
-:root[data-visual-theme="cozy"] {
-  --context-switch-outer: #fbf7ef;
-  --context-switch-selected: #47633d;
-  --context-switch-selected-ink: #fffdf8;
-  --context-switch-idle-ink: #354b35;
-  --context-switch-group-selected: #704315;
-}
-/* Keep a contrasting light companion in dark mode, rather than inheriting the
-   sidebar's dark surface. The palette identity and selected ink stay stable. */
-.context-switch.choice-track[data-layout="context"] {
-  --context-switch-surface: var(--context-switch-outer);
-  --context-switch-hover: color-mix(in srgb, var(--context-switch-selected) 12%, transparent);
-  --context-switch-focus: var(--context-switch-selected);
-  --choice-fill: var(--context-switch-selected);
-  --choice-ink: var(--context-switch-selected-ink);
-  --choice-idle: var(--context-switch-idle-ink);
-  --choice-shadow: none;
-  background: var(--context-switch-surface);
-  border-color: transparent;
-  color: var(--context-switch-idle-ink);
-}
-:root.dark .context-switch {
-  --context-switch-surface: color-mix(in srgb, var(--context-switch-outer) 90%, var(--context-switch-selected));
-}
-:root[data-visual-theme="cozy"] .context-switch[data-context="group"] {
-  --context-switch-selected: var(--context-switch-group-selected);
-  --context-switch-idle-ink: var(--context-switch-group-selected);
-}
-.context-switch .choice-item[data-layout="context"] {
+/* The phone trigger sits beside page identity, with the full row height
+   available as a hit target even though its pill is visually smaller. */
+.ledger-switch-trigger {
+  display: inline-flex;
   min-height: 44px;
-  color: var(--context-switch-idle-ink);
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--fg);
 }
-.context-switch .choice-item[data-active="true"] {
-  color: var(--context-switch-selected-ink);
-  background: transparent;
+
+/* Width is independent of the ledger name. Narrow headers can cap the wrapper
+   while retaining the full label in the tooltip and accessible trigger name. */
+.ledger-switch-mobile {
+  flex: 0 0 auto;
+  width: 124px;
 }
-.context-switch .choice-item:not([aria-disabled="true"]):not([data-active="true"]):hover {
-  background: var(--context-switch-hover);
-  color: var(--context-switch-idle-ink);
+
+.ledger-switch-badge {
+  display: inline-grid;
+  width: 100%;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  justify-items: center;
+  gap: 2px;
+  position: relative;
+  isolation: isolate;
+  padding-inline: 5px;
 }
-.context-switch .choice-item[data-active="true"]:not([aria-disabled="true"]):hover {
-  background: color-mix(in srgb, var(--context-switch-selected) 94%, var(--context-switch-selected-ink));
-  color: var(--context-switch-selected-ink);
+
+.ledger-switch-badge .ledger-switch-label {
+  width: 100%;
+  text-align: center;
 }
-:root[data-visual-theme] .context-switch .choice-item:focus-visible {
-  outline: 2px solid var(--context-switch-focus);
-  outline-offset: 2px;
+
+.ledger-switch-badge::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  background: var(--muted-bg);
+  content: "";
 }
-.context-switch .choice-item[aria-disabled="true"] { opacity: 0.5; }
+
+.ledger-switch-rail {
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  background: var(--rail-soft);
+}
+
+.ledger-switch-trigger[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.ledger-switch-option {
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: var(--fg);
+}
+
+.ledger-switch-option[aria-current] {
+  background: var(--muted-bg);
+  font-weight: 600;
+}
+
+.ledger-switch-manage {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+@media (hover: hover) {
+  .ledger-switch-badge:not([aria-disabled="true"]):hover::before {
+    background: var(--primary-soft);
+  }
+
+  .ledger-switch-rail:not([aria-disabled="true"]):hover {
+    background: var(--rail-hover);
+  }
+
+  .ledger-switch-option:hover {
+    background: var(--muted-bg);
+  }
+}
+
+.ledger-switch-trigger:focus-visible,
+.ledger-switch-option:focus-visible {
+  outline: 2px solid var(--primary-outline);
+  outline-offset: -2px;
+}
+
+.ledger-name {
+  overflow-wrap: anywhere;
+}
+
+/* Tint only the Group header. The page and menu retain their palette surfaces. */
+.mobile-app-frame[data-ledger-context="group"] {
+  --group-ledger-header-tint: color-mix(in srgb, var(--bg) 82%, var(--primary) 18%);
+}
+
+@media (max-width: 1023px) {
+  [data-ledger-context="group"] .mobile-ledger-header {
+    background-color: var(--group-ledger-header-tint);
+  }
+}
+
+@media (min-width: 1024px) {
+  .group-ledger-desktop-header {
+    background-color: color-mix(in srgb, var(--header-bg) 86%, var(--primary) 14%);
+  }
+}
+
+.ledger-switch-badge[data-ledger-kind="group"]::before {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--border), var(--primary) 30%);
+}

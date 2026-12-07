@@ -318,7 +318,7 @@ do `amount / 100` in a component.
 
 ## Group context
 
-Personal / Groups navigation shares one ContextSwitch. The responsive group
+Personal and Groups share the app-wide `ContextSwitch` ledger menu. The responsive group
 shell has a desktop sidebar and mobile bottom tabs, using the same header,
 MonthSelector, EntitySymbol, modal scrim and semantic tokens as personal views.
 Vibrant/Cozy and light/dark apply automatically. Group fields and actions retain
@@ -527,7 +527,7 @@ rows. See [ledger control parity](ledger-control-parity.md#week-first-records-an
 
 ### Account header and combined planning navigation
 
-The greeting/avatar now precede the Personal / Groups switch. The avatar opens
+The mobile ledger switcher sits beside page identity. The avatar opens
 global Account settings (profile, security, appearance and language); ledger
 Settings remains a separate navigation destination, at the far right on phones.
 Budget and Goals share one navigation slot with independent inner pages. Home
@@ -668,26 +668,14 @@ Local verification: all six appearance combinations at desktop width report no
 selected-segment box shadow, 999px calendar segment corners, and no resting
 selected-day outline with 16px day-cell corners. Keyboard focus rules remain.
 
-### Context-switch contrast tokens
+### Ledger switcher surfaces
 
-`context-switch.css` owns only the Personal/Groups switch palette. Its outer,
-selected, selected-ink, idle-ink, hover and focus roles are independent of sidebar
-aliases (which can redefine primary as light rail ink). Vibrant uses Mist/Navy,
-Elegant Ivory/Forest, and Cozy cream with forest Personal/brown Groups. Dark
-mode uses a lightly shaded outer companion with the same dark selected segment.
-The shared Navigation geometry, route guards, checkmark, link semantics, pending
-state and reduced-motion behavior remain unchanged. Expanded desktop retains its
-weighted segments; mobile keeps equal labeled segments. Collapsed sidebars keep
-the existing icon entry points rather than compressing two segments into 68px.
-
-Context-switch validation (November 5, 2026): 24 combinations of theme/mode,
-Personal/Groups, and expanded desktop/mobile were measured. Expanded desktop is
-203×54px in every theme; mobile height remains 54px. Selected text contrast is
-at least 6.62:1, inactive text 6.71:1, and active-versus-outer 5.47:1. Tested
-collapsed sidebar shortcuts, 320px/1024px breakpoints, Enter route activation,
-and a visible 2px keyboard focus ring. Existing disabled/guard/navigation tests,
-full unit suite (752 passing), lint and production build pass. No unrelated
-sidebar layout or domain data changes are part of this refinement.
+The mobile ledger trigger uses the semantic muted surface and a 44px hit
+target. The desktop trigger uses the sidebar's soft fill and hover roles, with
+an icon-only target in the collapsed rail. The popup uses the active ledger's
+card, text, edge and focus tokens. The active destination adds a checkmark and
+muted fill across all appearances and modes. See
+[ledger switcher](account-and-ledger-navigation.md#ledger-switcher).
 
 ### Mobile workspace behavior
 
@@ -698,12 +686,6 @@ reduced-motion-aware entrance effects are shared across all six theme modes.
 Existing colors, typography and card shapes remain authoritative. See
 [mobile PWA experience](mobile-pwa-experience.md) for implementation and device
 acceptance coverage.
-
-The Personal / Groups context switch keeps its weighted 70/30 layout on mobile
-as well as desktop: the active destination receives 70% and shows its label and
-checkmark, while the inactive destination receives 30% and shows its icon (its
-accessible name remains available). Do not override the mobile track or indicator
-to equal halves. The shared context track owns both proportions in every theme.
 
 ### Transaction field focus boundaries
 

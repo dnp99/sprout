@@ -2,16 +2,17 @@
 
 import { ReportDateControl } from "@/components/shared/ReportDateControl";
 import { ReportPeriodControl } from "@/components/shared/ReportPeriodControl";
-import type { GroupTrendControls } from "./GroupMobileTrends";
+import type { TrendPeriod } from "@/lib/reports";
 
 /** Trends owns one mode-aware toolbar in its report on both surfaces.
- * Planning and Transactions retain their existing shell controls. */
+ * Mobile Budget owns its month picker beside the workspace navigation. */
 export function GroupHeaderReportControls({
   tab,
   month,
   date,
   busy,
-  trends,
+  goalPeriod,
+  onGoalPeriodChange,
   onMonthChange,
   onDateChange,
 }: {
@@ -19,36 +20,34 @@ export function GroupHeaderReportControls({
   month: string;
   date?: string;
   busy: boolean;
-  trends: GroupTrendControls;
+  goalPeriod: TrendPeriod;
+  onGoalPeriodChange: (period: TrendPeriod) => void;
   onMonthChange: (month: string) => void;
   onDateChange: (date: string | undefined) => void;
 }) {
   // Split has its own multi-period picker; this header must not reset its drafts.
   if (tab === "settlements" || tab === "trends") return null;
-  const periodControl = ["trends", "budget", "goals"].includes(tab);
+  const goals = tab === "goals";
+  const planning = goals || tab === "budget";
   return (
     <div
-      className={`${tab === "overview" ? "hidden lg:flex" : "flex"} ${periodControl ? "w-full flex-wrap" : "w-auto shrink-0 flex-nowrap"} items-center justify-end gap-2 lg:w-auto lg:gap-2.5`}
+      className={`${tab === "overview" ? "hidden lg:flex" : "flex"} ${planning ? "w-full flex-wrap" : "w-auto shrink-0 flex-nowrap"} items-center justify-end gap-2 lg:w-auto lg:gap-2.5`}
     >
-      {periodControl && (
+      {goals && (
         <div className="w-full lg:hidden">
           <ReportPeriodControl
-            period={trends.period}
+            period={goalPeriod}
             month={month}
             disabled={busy}
             onChange={(period, anchor) => {
-              trends.onPeriodChange(period);
+              onGoalPeriodChange(period);
               onMonthChange(anchor);
             }}
           />
         </div>
       )}
-      {tab !== "settings" && tab !== "trends" && (
-        <div
-          className={
-            tab === "overview" || periodControl ? "hidden space-y-1 lg:block" : "space-y-1"
-          }
-        >
+      {tab !== "settings" && (
+        <div className={tab === "overview" || planning ? "hidden space-y-1 lg:block" : "space-y-1"}>
           <ReportDateControl
             month={month}
             date={tab === "transactions" ? date : undefined}

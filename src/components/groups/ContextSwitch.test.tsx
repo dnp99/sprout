@@ -2,10 +2,20 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ContextSwitch } from "./ContextSwitch";
-const mocks = vi.hoisted(() => ({ push: vi.fn(), load: vi.fn(), record: vi.fn() }));
+
+const mocks = vi.hoisted(() => ({
+  path: "/transactions",
+  query: "",
+  list: [
+    { id: "maple", name: "Maple House" },
+    { id: "cedar", name: "Cedar House" },
+  ],
+  push: vi.fn(),
+  load: vi.fn(async () => {}),
+}));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/transactions",
-  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => mocks.path,
+  useSearchParams: () => new URLSearchParams(mocks.query),
   useRouter: () => ({ push: mocks.push }),
 }));
 vi.mock("next/link", () => ({
@@ -14,19 +24,36 @@ vi.mock("next/link", () => ({
     ...props
   }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) => <a {...props} />,
 }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, fields?: { name: string }) =>
+    key === "groupContext" ? `Group · ${fields?.name}` : (fields?.name ?? key),
+}));
 vi.mock("@/state/store", () => ({
   useStore: (selector: (state: unknown) => unknown) =>
-    selector({ groupList: [{ id: "maple" }], loadGroupList: mocks.load }),
-}));
-vi.mock("@/lib/groups/context-switch-motion", () => ({
-  contextSwitchMotionOrigin: () => undefined,
-  recordContextSwitch: mocks.record,
+    selector({ groupList: mocks.list, loadGroupList: mocks.load }),
 }));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
+const trigger = () => container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!;
+const menu = () => document.querySelector('[role="menu"]');
+const item = (label: string) =>
+  [...document.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')].find(
+    (link) => link.textContent === label,
+  )!;
+const click = (node: HTMLElement) => act(async () => node.click());
+const press = (node: Element, key: string) =>
+  act(() =>
+    node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })),
+  );
+
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.path = "/transactions";
+  mocks.query = "";
+  mocks.list = [
+    { id: "maple", name: "Maple House" },
+    { id: "cedar", name: "Cedar House" },
+  ];
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -37,33 +64,55 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-it.each(["cancelled", "disabled"])(
-  "keeps %s navigation from moving or recording motion",
-  async (reason) => {
-    const guard = vi.fn(async () => false);
-    act(() =>
-      root.render(<ContextSwitch disabled={reason === "disabled"} beforeNavigate={guard} />),
-    );
-    await act(async () => {
-      container.querySelectorAll("a")[1].click();
-    });
-    expect(mocks.push).not.toHaveBeenCalled();
-    expect(mocks.record).not.toHaveBeenCalled();
-    expect(mocks.load).not.toHaveBeenCalled();
-    expect(guard).toHaveBeenCalledTimes(reason === "disabled" ? 0 : 1);
-  },
-);
-it("records an approved switch while preserving section routing and active-link semantics", async () => {
-  act(() => root.render(<ContextSwitch beforeNavigate={async () => true} />));
-  expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("personal");
-  await act(async () => {
-    container.querySelectorAll("a")[1].click();
-  });
-  expect(mocks.record).toHaveBeenCalledWith("personal", "group", "/groups/maple/transactions");
-  expect(mocks.push).toHaveBeenCalledWith("/groups/maple/transactions");
+
+it("loads named groups on open and switches directly to the equivalent section", async () => {
+  mocks.path = "/categories";
+  act(() => root.render(<ContextSwitch />));
   expect(mocks.load).not.toHaveBeenCalled();
+  expect(menu()).toBeNull();
+  await click(trigger());
+  expect(mocks.load).toHaveBeenCalledOnce();
+  expect(menu()?.querySelector('[aria-current="page"]')).toBe(item("personal"));
+  expect(item("manageGroups").getAttribute("href")).toBe("/groups?manage=1&section=categories");
+  await click(item("Cedar House"));
+  expect(mocks.push).toHaveBeenCalledWith("/groups/cedar/budget", { scroll: false });
+  expect(menu()).toBeNull();
 });
-it("locks an unresolved guard against duplicate clicks and leaves source motion still", async () => {
+
+it("keeps the Group trigger label compact and the full name accessible", () => {
+  mocks.path = "/groups/maple/budget";
+  const name = "Maple House with a very long shared ledger name";
+  act(() => root.render(<ContextSwitch group groupName={name} />));
+  expect(trigger().textContent).toBe("switchSpace");
+  expect(trigger().getAttribute("aria-label")).toBe(`Group · ${name}`);
+});
+
+it("shows the current group in a collapsed desktop rail before its list arrives", async () => {
+  mocks.path = "/groups/maple/budget";
+  mocks.list = [];
+  act(() => root.render(<ContextSwitch group groupName="Maple House" desktop collapsed />));
+  expect(trigger().getAttribute("aria-label")).toBe("Group · Maple House");
+  await click(trigger());
+  expect(menu()?.querySelector('[aria-current="page"]')).toBe(item("Maple House"));
+  await click(item("personal"));
+  expect(mocks.push).toHaveBeenCalledWith("/categories", { scroll: false });
+});
+
+it("moves between ledger links with the keyboard and restores focus on Escape", async () => {
+  act(() => root.render(<ContextSwitch />));
+  await click(trigger());
+  expect(document.activeElement).toBe(item("personal"));
+  press(item("personal"), "ArrowDown");
+  expect(document.activeElement).toBe(item("Maple House"));
+  press(item("Maple House"), "End");
+  expect(document.activeElement).toBe(item("manageGroups"));
+  press(item("manageGroups"), "Escape");
+  expect(menu()).toBeNull();
+  expect(document.activeElement).toBe(trigger());
+});
+
+it("preserves native modified links and waits for approval before a same-tab switch", async () => {
+  mocks.path = "/groups/maple/settlements";
   let resolve!: (value: boolean) => void;
   const guard = vi.fn(
     () =>
@@ -71,27 +120,59 @@ it("locks an unresolved guard against duplicate clicks and leaves source motion 
         resolve = done;
       }),
   );
-  act(() => root.render(<ContextSwitch beforeNavigate={guard} />));
-  const group = container.querySelectorAll("a")[1];
+  act(() => root.render(<ContextSwitch group beforeNavigate={guard} />));
+  await click(trigger());
+  const group = item("Cedar House");
+  const modified = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
+  group.href = "#cedar";
+  act(() => group.dispatchEvent(modified));
+  expect(modified.defaultPrevented).toBe(false);
+  expect(guard).not.toHaveBeenCalled();
   await act(async () => {
     group.click();
     group.click();
   });
-  expect(guard).toHaveBeenCalledTimes(1);
-  expect(container.querySelector("nav")?.getAttribute("aria-busy")).toBe("true");
-  expect(container.querySelector(".choice-navigation-track")?.getAttribute("data-index")).toBe("0");
-  await act(async () => resolve(true));
-  expect(mocks.push).toHaveBeenCalledTimes(1);
-  expect(mocks.record).toHaveBeenCalledTimes(1);
-});
-it("keeps modified links native without invoking discard guards or route pushes", () => {
-  const guard = vi.fn(async () => true);
-  act(() => root.render(<ContextSwitch beforeNavigate={guard} />));
-  const event = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
-  container.querySelectorAll("a")[1].href = "#groups";
-  act(() => container.querySelectorAll("a")[1].dispatchEvent(event));
-  expect(event.defaultPrevented).toBe(false);
-  expect(guard).not.toHaveBeenCalled();
+  expect(guard).toHaveBeenCalledOnce();
+  expect(trigger().getAttribute("aria-busy")).toBe("true");
   expect(mocks.push).not.toHaveBeenCalled();
-  expect(mocks.record).not.toHaveBeenCalled();
+  await act(async () => resolve(false));
+  expect(mocks.push).not.toHaveBeenCalled();
+  await click(trigger());
+  await click(item("personal"));
+  await act(async () => resolve(true));
+  expect(mocks.push).toHaveBeenCalledWith("/home", { scroll: false });
+});
+
+it("keeps a create or join path when the person has no groups", async () => {
+  mocks.list = [];
+  act(() => root.render(<ContextSwitch />));
+  await click(trigger());
+  expect(menu()?.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
+  expect(item("manageGroups").getAttribute("href")).toBe("/groups?manage=1&section=transactions");
+});
+
+it("keeps the menu closed while the ledger is busy", async () => {
+  act(() => root.render(<ContextSwitch disabled />));
+  await click(trigger());
+  expect(menu()).toBeNull();
+  expect(mocks.load).not.toHaveBeenCalled();
+});
+
+it("selects an Add destination in place without offering management or route navigation", async () => {
+  const onSelect = vi.fn();
+  act(() =>
+    root.render(<ContextSwitch selection={{ id: "maple", name: "Maple House", onSelect }} />),
+  );
+  await click(trigger());
+  expect(menu()?.querySelector('[aria-current="true"]')?.textContent).toBe("Maple House");
+  const options = Array.from(menu()?.querySelectorAll("button") ?? []);
+  expect(options.map((option) => option.textContent)).toEqual([
+    "personal",
+    "Maple House",
+    "Cedar House",
+  ]);
+  await click(options[2]);
+  expect(onSelect).toHaveBeenCalledWith("cedar", "Cedar House");
+  expect(mocks.push).not.toHaveBeenCalled();
+  expect(menu()).toBeNull();
 });

@@ -4,25 +4,29 @@ import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/overlays";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { Transaction } from "@/lib/types";
+import { transactionLabel } from "@/lib/transactions/label";
 
 /** Show the contributing ledger rows in place so the report and Transactions
  * each keep their own date and filter selections. */
-export function GroupReportTransactions({
+export function SpendingReportTransactions({
   title,
   range,
   total,
   rows,
   onClose,
+  groupLedger = false,
 }: {
   title: string;
   range: string;
   total: string;
   rows: Transaction[];
   onClose: () => void;
+  groupLedger?: boolean;
 }) {
   const fmt = useFormatters();
   const group = useTranslations("groups");
   const txns = useTranslations("txns");
+  const add = useTranslations("addFlow");
   return (
     <Modal title={title} subtitle={range} onClose={onClose} width={520}>
       <p className="mb-2 text-2xl font-bold tabular-nums text-ink">{total}</p>
@@ -35,10 +39,16 @@ export function GroupReportTransactions({
                 <p className="text-meta text-muted">
                   {fmt.txnSearchDate(`${row.occurredAt.slice(0, 10)}T12:00:00`)}
                   {" · "}
-                  {group(
-                    row.kind === "reimbursement" ? "refund" : row.isIncome ? "income" : "expense",
-                  )}
-                  {row.categoryName && ` · ${row.categoryName}`}
+                  {row.kind === "reimbursement" && groupLedger
+                    ? group("refund")
+                    : add(
+                        row.kind === "reimbursement"
+                          ? "reimbursement"
+                          : row.isIncome
+                            ? "income"
+                            : "expense",
+                      )}
+                  {` · ${transactionLabel(row, txns("unassignedIncome"))}`}
                 </p>
                 {row.note && <p className="whitespace-pre-wrap text-meta text-muted">{row.note}</p>}
               </div>

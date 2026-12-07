@@ -22,6 +22,14 @@ import {
   transactionInputClass as entryInputClass,
 } from "@/components/shared/TransactionEntryForm";
 
+type DraftFields = {
+  cents: number;
+  merchant: string;
+  note: string;
+  date: string;
+  kind: string;
+};
+
 type Run = (op: GroupOperation) => Promise<{ id?: string; token?: string } | null>;
 /** Original drafts are saved independently; financial edits may queue split review. */
 export function EntryForm({
@@ -33,6 +41,8 @@ export function EntryForm({
   onDone,
   initialDate,
   onRefund,
+  draft,
+  destinationNotice,
 }: {
   data: GroupSnapshot;
   existing: GroupEntry | null;
@@ -42,15 +52,27 @@ export function EntryForm({
   onDone: () => void;
   initialDate?: string;
   onRefund?: (entry: GroupEntry) => void;
+  destinationNotice?: string;
+  draft?: DraftFields & {
+    onChange: (patch: Partial<DraftFields>) => void;
+    onAmountKey: (key: string) => void;
+  };
 }) {
   const requiredText = useTranslations("transactionRequirements");
   const entry = useTranslations("addFlow");
-  const t = useTranslations("groups"),
-    [kind, setKind] = useState(existing?.kind ?? (refund ? "refund" : "expense"));
-  const [cents, setCents] = useState(existing ? Math.abs(existing.amountCents) : 0),
-    [merchant, setMerchant] = useState(existing?.merchant ?? refund?.merchant ?? ""),
-    [note, setNote] = useState(existing?.note ?? ""),
-    [date, setDate] = useState(existing?.occurredOn ?? initialDate ?? groupToday());
+  const t = useTranslations("groups");
+  const [localDraft, setLocalDraft] = useState<DraftFields>(() => ({
+    kind: existing?.kind ?? (refund ? "refund" : "expense"),
+    cents: existing ? Math.abs(existing.amountCents) : 0,
+    merchant: existing?.merchant ?? refund?.merchant ?? "",
+    note: existing?.note ?? "",
+    date: existing?.occurredOn ?? initialDate ?? groupToday(),
+  }));
+  const { kind, cents, merchant, note, date } = draft ?? localDraft;
+  const update = (patch: Partial<DraftFields>) => {
+    if (draft) draft.onChange(patch);
+    else setLocalDraft((previous) => ({ ...previous, ...patch }));
+  };
   const [payer, setPayer] = useState(existing ? (existing.payerId ?? "") : data.group.memberId),
     [category, setCategory] = useState(existing?.categoryId ?? refund?.categoryId ?? "");
   const [sourceId, setSourceId] = useState(existing?.incomeSourceId ?? "");
@@ -171,12 +193,19 @@ export function EntryForm({
       <TransactionEntryFields
         amountCents={cents}
         income={income}
-        onAmountKey={(key) => setCents((value) => appendAmountKey(value, key))}
-        onAmountChange={setCents}
+        onAmountKey={(key) => {
+          if (draft) draft.onAmountKey(key);
+          else
+            setLocalDraft((previous) => ({
+              ...previous,
+              cents: appendAmountKey(previous.cents, key),
+            }));
+        }}
+        onAmountChange={(cents) => update({ cents })}
         merchant={merchant}
-        onMerchantChange={setMerchant}
+        onMerchantChange={(merchant) => update({ merchant })}
         date={date}
-        onDateChange={setDate}
+        onDateChange={(date) => update({ date })}
         categoryId={income ? sourceId : category}
         onCategoryChange={income ? setSourceId : setCategory}
         categoryRequired={!existing && !income}
@@ -208,7 +237,7 @@ export function EntryForm({
           )
         }
         note={note}
-        onNoteChange={setNote}
+        onNoteChange={(note) => update({ note })}
         noteMaxLength={1000}
         mode={kind}
         modeOptions={
@@ -219,9 +248,14 @@ export function EntryForm({
               ]
             : undefined
         }
-        onModeChange={(value) => setKind(value as typeof kind)}
+        onModeChange={(kind) => update({ kind: kind as DraftFields["kind"] })}
         notice={
           <>
+            {destinationNotice && (
+              <p role="status" className="rounded-[10px] bg-track p-3 text-sm text-ink">
+                {destinationNotice}
+              </p>
+            )}
             {(refund || kind === "refund") && (
               <p className="rounded-[10px] bg-track p-3 text-sm text-muted">{t("refundHint")}</p>
             )}

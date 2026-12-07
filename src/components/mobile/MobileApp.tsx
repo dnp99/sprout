@@ -8,10 +8,8 @@ import { useMobileBackLayer } from "@/hooks/useMobileBackLayer";
 import { sectionForMobileScreen } from "@/lib/nav";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 
-import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MobileAccountHeader } from "./MobileAccountHeader";
-import { BudgetGoalsSwitch } from "@/components/shared/BudgetGoalsSwitch";
-import { ContextSwitch } from "@/components/groups/ContextSwitch";
+import { PersonalMobileBudgetControls } from "./PersonalMobileBudgetControls";
 
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { useShallow } from "zustand/react/shallow";
@@ -63,7 +61,6 @@ const SCREENS: Record<MobileScreen, () => React.ReactNode> = {
 
 /** Mobile phone experience: the active screen over a sticky tab bar. */
 export function MobileApp({ loading = false }: { loading?: boolean }) {
-  const navRef = useMobileNavHeight();
   const { mobileScreen, addReturnTo, txnReturnTo, selectedCategoryId, goMobile } = useStore(
     useShallow((s) => ({
       mobileScreen: s.mobileScreen,
@@ -107,12 +104,9 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
       data-ledger-context="personal"
       className="mobile-app-frame relative flex w-full max-w-app flex-col bg-bg"
     >
-      <div ref={viewportRef} data-mobile-scroll className="mobile-page-scroll no-scrollbar">
-        <div
-          className={`${backgroundScreen !== "home" && sectionForMobileScreen(backgroundScreen) ? "mobile-transactions-context" : ""} px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]`}
-        >
+      <div ref={viewportRef} data-mobile-scroll className="mobile-page-scroll">
+        <div className="mobile-ledger-header">
           <MobileAccountHeader screen={backgroundScreen} />
-          <ContextSwitch />
         </div>
         <MobileHeader screen={backgroundScreen} />
         {!isAddScreen && (backgroundScreen === "home" || backgroundScreen === "history") && (
@@ -131,23 +125,14 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
           className={`mobile-screen-enter pb-4 ${showHeader ? "" : "pt-4"}`}
         >
           {(backgroundScreen === "categories" || backgroundScreen === "goals") && (
-            <div className="px-4">
-              <BudgetGoalsSwitch
-                active={backgroundScreen === "goals" ? "goals" : "budget"}
-                onChange={(value) => goMobile(value === "goals" ? "goals" : "categories")}
-              />
-            </div>
+            <PersonalMobileBudgetControls
+              active={backgroundScreen === "categories" ? "budget" : "goals"}
+            />
           )}
           {loading ? <LoadingRegion /> : <Screen />}
         </main>
       </div>
-      {/* Keep the originating ledger visible beneath the shared entry dialog. */}
-      <div
-        ref={navRef}
-        className="mobile-bottom-nav relative z-40 shrink-0 border-t border-edge bg-bg pb-[env(safe-area-inset-bottom)]"
-      >
-        <TabBar screen={backgroundScreen} />
-      </div>
+      <TabBar screen={backgroundScreen} />
       {isAddScreen && !loading && <Add />}
       {isEditScreen && !loading && <TransactionDetail />}
     </div>

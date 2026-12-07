@@ -19,10 +19,17 @@ vi.mock("@/state/store", () => ({
       set: vi.fn(),
     }),
 }));
+vi.mock("@/components/groups/ContextSwitch", () => ({
+  ContextSwitch: ({ group }: { group?: boolean }) => (
+    <button type="button" aria-haspopup="menu">
+      {group ? "Switch" : "Personal"}
+    </button>
+  ),
+}));
 vi.mock("@/components/settings/AccountSettings", () => ({ AccountSettings: () => null }));
 vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button>month</button> }));
-vi.mock("@/components/shared/TrendPeriodToggle", () => ({
-  TrendPeriodToggle: () => <button>period</button>,
+vi.mock("@/components/shared/SpendingPeriodControls", () => ({
+  PersonalSpendingPeriodControls: () => <button>period</button>,
 }));
 vi.mock("@/components/shared/CashFlowMonthStepper", () => ({
   CashFlowMonthStepper: () => <button>cashflow month</button>,
@@ -54,14 +61,9 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
         group ? (
           <GroupAccountHeader
             section={section}
-            id="maple"
             name="Maple House"
-            groups={[
-              { id: "maple", name: "Maple House" },
-              { id: "cedar", name: "Cedar House" },
-            ]}
             disabled={false}
-            onChange={vi.fn()}
+            beforeNavigate={() => true}
           />
         ) : (
           <>
@@ -74,12 +76,11 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
     expect(host.querySelectorAll("h1")).toHaveLength(1);
     expect(host.querySelector("h1")?.textContent).toBe(`nav.${title}`);
     expect(host.querySelector(".account-greeting")).toBeNull();
-    expect(host.querySelector(".transaction-space-badge")).not.toBeNull();
+    const switchers = host.querySelectorAll('.transaction-page-identity [aria-haspopup="menu"]');
+    expect(switchers).toHaveLength(1);
+    expect(switchers[0].textContent).toBe(group ? "Switch" : "Personal");
+    expect(host.querySelector(".ledger-name")?.textContent).toBe(group ? "Maple House" : undefined);
     expect(host.querySelector('[aria-label="titles.settings"]')).not.toBeNull();
-    if (group)
-      expect(
-        host.querySelector('[role="combobox"][aria-label="groups.chooseGroup"]'),
-      ).not.toBeNull();
   }
 });
 it.each([false, true])("uses the compact Overview identity on Home (group=%s)", (group) => {
@@ -93,9 +94,8 @@ it.each([false, true])("uses the compact Overview identity on Home (group=%s)", 
         <GroupAccountHeader
           section="overview"
           name="Maple House"
-          groups={[]}
           disabled={false}
-          onChange={vi.fn()}
+          beforeNavigate={() => true}
         />
       ) : (
         <MobileAccountHeader screen={"home" as MobileScreen} />

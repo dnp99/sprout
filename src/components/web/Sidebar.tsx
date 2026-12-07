@@ -2,7 +2,6 @@
 
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
-import { Users } from "lucide-react";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
 
 import Link from "next/link";
@@ -81,17 +80,7 @@ export function Sidebar() {
       </button>
 
       <div className="mt-4">
-        {collapsed ? (
-          <Link
-            href="/groups"
-            aria-label="Groups"
-            className="flex min-h-11 items-center justify-center text-primary"
-          >
-            <Users size={17} />
-          </Link>
-        ) : (
-          <ContextSwitch />
-        )}
+        <ContextSwitch desktop collapsed={collapsed} />
       </div>
       <Navigation layout="rail" className="mt-[22px]" aria-label={t("overview")}>
         {NAV.map((item) => {

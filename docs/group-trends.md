@@ -152,12 +152,10 @@ expanded area. Supporting rows use smaller vertical padding, secondary inline
 percentages/visits and no repeated separators. View all remains available and
 resets on a period/month change rather than on a mode switch.
 
-The shared mobile frame really has a 440px cap. It does not constrain the
-requested 320–430px phone widths, but can produce a narrow column in larger
-emulated mobile viewports. Group Trends alone lifts that cap below 1024px;
-existing content padding and desktop widths remain unchanged. Native/PWA safe
-areas still require physical-device verification.
-
+Personal and Group Trends share the centered 440px mobile frame below 1024px.
+The header, first report controls and bottom navigation use the same 16px
+horizontal inset in both ledgers. The report controls begin 8px below the
+account header. Native/PWA safe areas still require physical-device verification.
 
 Polish validation: lint and the webpack production build/type check pass. The
 full unit suite passes 847 tests (50 environment/integration skips). New tests

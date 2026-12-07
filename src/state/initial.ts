@@ -85,6 +85,7 @@ export const initialState = (): Omit<
   webSortKey: "date",
   webSortDir: "desc",
   webDateFrom: "",
+  webTxnSelectedMonth: false,
   webDateTo: "",
   webAmountMin: "",
   webAmountMax: "",

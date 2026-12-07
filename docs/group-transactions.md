@@ -17,7 +17,9 @@ The header navigates whole months. Choosing a month there returns to the
 selected-month scope, clears explicit date bounds and leaves other filters
 in place. Choosing a day in the header narrows that month to the day.
 The Filters panel offers **Selected month**, **All dates**, a day or a custom
-range. Applied dates are visible as a removable chip above the ledger.
+range. The shared calendar grid previews a single date or both endpoints and
+can span months. Apply commits the draft, and applied dates are visible as a
+removable chip above the ledger.
 Browsing a period or opening a breakdown in Trends leaves Transactions'
 month and filters where the user set them.
 

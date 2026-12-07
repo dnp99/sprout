@@ -114,6 +114,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
   // Advanced (popover) filters on the Transactions table. Dates are ISO
   // "YYYY-MM-DD"; amounts are raw dollar strings parsed to cents when filtering.
   webDateFrom: string;
+  webTxnSelectedMonth: boolean;
   webDateTo: string;
   webAmountMin: string;
   webAmountMax: string;
@@ -174,7 +175,7 @@ export interface AppActions {
   openCategory: (id: string) => void;
   openTransaction: (id: string) => void;
   pressKey: (key: string) => void;
-  commitAdd: () => void;
+  commitAdd: (options?: { preserveNavigation: boolean }) => Promise<boolean>;
   resetAdd: () => void;
   toggleRecurring: (id: string) => void;
   /** Create an exact linked transaction for a scheduled bill/income occurrence. */

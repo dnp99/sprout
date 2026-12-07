@@ -179,11 +179,6 @@
   background: color-mix(in srgb, var(--panel-mint) 16%, var(--card));
 }
 
-/* Group names retain emphasis inside the shared compact list treatment. */
-.themed-select-popover[data-variant="group-picker"] .themed-select-option {
-  font-weight: 700;
-}
-
 .report-date-popover { background: var(--card); }
 .report-date-cell:hover { background: var(--primary-soft); }
 .report-date-cell[aria-pressed="true"] { background: var(--primary); color: var(--add-fg); }

@@ -7,7 +7,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { EntitySymbol } from "./EntitySymbol";
 
 type Option = { value: string; label: ReactNode; text: string; disabled: boolean; icon?: string };
-type Props = SelectHTMLAttributes<HTMLSelectElement> & { variant?: "default" | "group-picker" };
+type Props = SelectHTMLAttributes<HTMLSelectElement>;
 
 function textOf(node: ReactNode): string {
   return Children.toArray(node)
@@ -56,7 +56,6 @@ export function Select({
   id,
   style,
   onChange,
-  variant = "default",
   ...props
 }: Props) {
   const uid = useId();
@@ -80,10 +79,7 @@ export function Select({
   function show() {
     if (disabled || !trigger.current) return;
     const rect = trigger.current.getBoundingClientRect();
-    const width = Math.min(
-      Math.max(rect.width, variant === "group-picker" ? 0 : 180),
-      window.innerWidth - 24,
-    );
+    const width = Math.min(Math.max(rect.width, 180), window.innerWidth - 24);
     const below = window.innerHeight - rect.bottom - 20;
     const above = rect.top - 20;
     // Place against the real list footprint, so short menus opening upward
@@ -238,7 +234,6 @@ export function Select({
         createPortal(
           <div
             data-ledger-context={context}
-            data-variant={variant}
             ref={popup}
             className="themed-select-popover"
             style={{ position: "fixed", ...position, zIndex: 160 }}

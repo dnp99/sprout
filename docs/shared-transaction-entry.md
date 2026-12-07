@@ -21,17 +21,37 @@ label/calculator share a row and the input remains full-width below.
 store and adds optional income source, business and existing recurring controls.
 Personal notes now use `addNote`, pass to the existing API note field, keep the
 existing 280-character limit, and clear on successful save or reset.
-`PersonalTransactionDialog` supplies validation, saving and close behavior to
-both desktop AddModal and mobile Add.
+`NewTransactionDialog` supplies validation, saving and close behavior to
+Personal and Group Add on mobile and desktop.
+
+### Changing the destination while adding
+
+The Add transaction dialog uses the shared ledger switcher. Selecting a
+different ledger replaces the form’s ledger-specific choices in place while
+the originating workspace remains open behind the dialog. Amount in cents,
+date, merchant, note and compatible transaction direction carry across.
+Category, income source, business, recurring settings, and Group payer and
+split choices are set anew for the destination. A Personal reimbursement
+switches to Expense when moved to Group, with a visible notice explaining
+that a Group refund needs an existing transaction. A Group note over 280
+characters must be shortened before saving to Personal.
+
+Group choices come from the selected group’s own snapshot. Destination reads
+are cancelled on a new selection, and the form stays unavailable until the new
+snapshot loads. Group writes use the destination ID and revision through the
+existing mutation and retry path. Saving returns to the originating workspace;
+edits and refunds stay scoped to their existing ledger.
 
 Group `EntryForm` keeps its local draft, payer/recipient selector, refund
 inheritance, split review, change reason and void/refund actions. It supplies
 these extras to the same renderer; group notes retain their 1000-character
 limit. `GroupApp` uses the same transaction dialog for new/edit/refund records.
-The modal header shows a compact person icon with Personal or a group icon with
-the group name beneath the title. This destination stays outside the scrolling
-form for new, edit and refund flows; no destination sentence appears in the body.
-Long group names truncate with the full name available on hover.
+The save action names its destination using **Saves to Personal** or the
+current group name. The text sits directly above the button in the pinned
+mobile header, desktop footer, and desktop Personal edit form. The button
+references the full caption via `aria-describedby`. On narrow screens long
+names can occupy two lines and remain available in full through the button
+description and caption tooltip.
 The amount display has no visible label,
 while its input keeps its accessible Amount label and required semantics.
 No category, payer, refund, split or permission logic moves into presentation.

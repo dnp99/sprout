@@ -12,6 +12,7 @@ export function transactionFilterChips(
     min: string;
     max: string;
     date: string;
+    formatDate: (date: string) => string;
     allDates?: string;
     sort: string;
     business: string;
@@ -36,12 +37,16 @@ export function transactionFilterChips(
     );
   if (applied.min) add("min", `${labels.min}: ${applied.min}`, { min: "" });
   if (applied.max) add("max", `${labels.max}: ${applied.max}`, { max: "" });
-  if (applied.from || applied.to)
-    add("dates", `${labels.date}: ${applied.from} – ${applied.to}`, {
+  if (applied.from || applied.to) {
+    const from = applied.from && labels.formatDate(applied.from);
+    const to = applied.to && labels.formatDate(applied.to);
+    const range = from && to && from !== to ? `${from} – ${to}` : from || to;
+    add("dates", `${labels.date}: ${range}`, {
       from: "",
       to: "",
       scope: config.defaultMonth ? "month" : applied.scope,
     });
+  }
   if (!applied.from && !applied.to && config.defaultMonth && applied.scope === "all")
     add("scope", labels.allDates ?? labels.date, { scope: "month" });
   if (applied.sort !== emptyFilterDraft.sort)

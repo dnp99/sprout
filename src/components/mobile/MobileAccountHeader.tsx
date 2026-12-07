@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { AccountHeader } from "@/components/shared/AccountHeader";
-import { TransactionSpaceBadge } from "@/components/shared/TransactionSpaceBadge";
+import { ContextSwitch } from "@/components/groups/ContextSwitch";
 import type { MobileScreen } from "@/lib/types";
 
 const titles: Partial<Record<MobileScreen, string>> = {
@@ -12,6 +12,7 @@ const titles: Partial<Record<MobileScreen, string>> = {
   trends: "trends",
   settings: "settings",
   bills: "billsShort",
+  import: "import",
 };
 
 /** Primary tabs share Transactions' page identity, including Overview.
@@ -19,10 +20,12 @@ const titles: Partial<Record<MobileScreen, string>> = {
 export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const t = useTranslations("nav");
   const title = titles[screen];
+  const switcher = <ContextSwitch />;
   return (
     <AccountHeader
       identityTitle={title ? t(title) : undefined}
-      transactionContext={title ? <TransactionSpaceBadge /> : undefined}
+      transactionContext={title ? switcher : undefined}
+      ledgerContext={switcher}
     />
   );
 }

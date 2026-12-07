@@ -125,3 +125,89 @@ it("synchronizes Personal category/sort and preserves Group payer and primary ki
     webSortKey: "merchant",
   });
 });
+
+it("saves a phone draft without applying it, recalls it, and drops the name after edits", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  capture.store.setState({
+    categories: [
+      { id: "housing", name: "Housing", emoji: "house", parentId: null },
+    ] as AppStore["categories"],
+    txnCategory: "all",
+    searchQuery: "market",
+    searchCategoryIds: [],
+    searchType: "all",
+    searchAmountMin: "",
+    searchAmountMax: "",
+    mobileTxnScope: "all",
+    mobileTxnAllDates: false,
+    webDateFrom: "",
+    webDateTo: "",
+  });
+  const saved = {
+    id: "view-1",
+    name: "Market visits",
+    filters: { query: "market", categoryIds: ["housing"], dateScope: "month" },
+  };
+  let views: (typeof saved)[] = [];
+  const fetchViews = vi.fn(async (_url: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      views = [saved];
+      return { ok: true, json: async () => ({ view: saved }) };
+    }
+    return { ok: true, json: async () => ({ views }) };
+  });
+  vi.stubGlobal("fetch", fetchViews);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() => root.render(<TransactionFilters mobile />));
+
+  const findButton = (parent: ParentNode, label: string) =>
+    [...parent.querySelectorAll("button")].find((item) => item.textContent === label)!;
+  const dialog = () => document.querySelector('[role="dialog"]')!;
+  const open = async () => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!.click(),
+    );
+  };
+  const type = (input: HTMLInputElement, value: string) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  expect(findButton(container, "saved")).toBeUndefined();
+  await open();
+  expect(dialog().querySelector("h3")?.textContent).toBe("savedViews");
+  act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  act(() =>
+    type(
+      dialog().querySelector<HTMLInputElement>('[aria-label="saveViewPlaceholder"]')!,
+      "Market visits",
+    ),
+  );
+  await act(async () => findButton(dialog(), "saveView").click());
+  expect(JSON.parse(fetchViews.mock.calls[1][1]!.body as string)).toMatchObject({
+    name: "Market visits",
+    filters: { categoryIds: ["housing"], query: "market", dateScope: "month" },
+  });
+  expect(capture.store.getState().searchCategoryIds).toEqual([]);
+
+  act(() => findButton(dialog(), "Market visits").click());
+  expect(dialog()).toBeNull();
+  expect(capture.store.getState().searchCategoryIds).toEqual(["housing"]);
+  expect(findButton(container, "Market visits")).toBeDefined();
+  act(() => type(container.querySelector<HTMLInputElement>('input[type="search"]')!, "groceries"));
+  expect(findButton(container, "Market visits")).toBeUndefined();
+  expect(container.querySelector(".transaction-filter-chip")?.textContent).toContain("Housing");
+
+  await open();
+  act(() => findButton(dialog(), "Market visits").click());
+  act(() => findButton(container, "Market visits").click());
+  expect(capture.store.getState()).toMatchObject({
+    searchQuery: "",
+    searchCategoryIds: [],
+    txnCategory: "all",
+    mobileTxnScope: "all",
+    mobileTxnAllDates: false,
+  });
+});

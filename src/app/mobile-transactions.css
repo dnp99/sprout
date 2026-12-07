@@ -5,63 +5,22 @@
     gap: 8px;
     padding-bottom: 8px;
   }
-  .group-sidebar:has(.transaction-account-header) {
-    padding-inline: 16px;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
   .transaction-page-identity {
     display: flex;
     flex: 1;
     min-width: 0;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    gap: 8px;
   }
   .transaction-page-identity h1 {
-    flex-shrink: 0;
+    min-width: 0;
     max-width: 100%;
     overflow-wrap: break-word;
     font-size: 20px;
   }
-  .transaction-space-badge {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--muted-bg);
-    color: var(--muted);
-    font-size: var(--font-size-label);
-    font-weight: 500;
-  }
-  .transaction-space-badge:has(button) {
-    /* Paint a small identity pill while the transparent trigger extends beyond
-       it vertically to preserve a comfortable 44px touch/focus target. */
-    height: 28px;
-    max-width: 140px;
-    padding-block: 0;
-  }
-  .transaction-space-badge button {
-    height: 44px;
-    min-height: 44px;
-    min-width: 0;
-    max-width: 100%;
-    padding-inline: 0;
-  }
-  .transaction-space-badge button > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .mobile-transactions-context .context-switch {
-    padding: 1px;
-  }
-  .mobile-transactions-context .context-switch .choice-navigation-track {
-    gap: 2px;
+  .transaction-page-identity > .ledger-switch-mobile {
+    max-width: 46%;
+    margin-inline-start: auto;
   }
 
   /* Month and overflow share one row beneath the page identity and context switch. */
@@ -83,12 +42,12 @@
   .mobile-transaction-header > span {
     order: 1;
   }
-  .mobile-transaction-header .month-selector {
+  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector {
     border-color: var(--border);
     background: var(--card);
     font-size: var(--font-size-label);
   }
-  .mobile-transaction-header .month-selector > button {
+  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector > button {
     padding-inline: 8px;
   }
   [data-workspace="transactions"] .calendar-segments {

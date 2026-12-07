@@ -14,18 +14,24 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 ## Persistent context
 
-The Personal / Groups switch uses the same filled selected style and checkmark
-in either context, with `aria-current="page"` on the active link. The active side
-uses 70% with icon and label; the inactive side uses 30% with its icon and an
-accessible name, so color is never the only identifier.
+The ledger switcher sits immediately before the avatar in the mobile header
+and at the top of the desktop sidebar. It reads **Personal** in the personal ledger and **Switch**
+in a group. The full group name sits below the page title and can wrap. The compact desktop
+rail keeps the trigger's icon and full accessible name. The trigger opens the
+same menu in both shells, with a checkmark and `aria-current="page"` on the
+active ledger. The mobile trigger and popup rows keep a consistent size across
+ledger names. The mobile trigger centers its label between the icon and
+chevron, and Personal uses a filled person icon. Names in the menu truncate
+visually and remain available to
+assistive technology and through tooltips.
 
-`LedgerContextLabel` shows a group icon and **Group · Maple House** above Group
-page titles on mobile and desktop. Personal omits the redundant context line.
-The Group Home heading is **Overview**, with group identity in the context line.
-Long group names truncate without pushing month controls to another row and
-retain the full name in a tooltip. The multiple-group Home picker retains a
-44px target beside the title and uses the existing group route callback.
+The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
+describes the menu routes, focus behavior and group management entry.
 
-Transaction dialog headers show a group icon and group name, or a person icon
-and Personal, beneath the title outside the scrolling form. These are destination cues, not changes to permission,
-recording, splitting or saving behavior. All text uses the existing four locales.
+Group headers use a subtle tint, and the switcher uses a people icon with a
+stronger fill from the active appearance’s palette. The full name in the page
+header identifies the group even when a menu row truncates it.
+
+The [transaction save action](shared-transaction-entry.md) names the ledger
+immediately above the button. The cue uses the active transaction adapter’s
+destination and is translated in all four locales.

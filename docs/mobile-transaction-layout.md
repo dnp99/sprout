@@ -157,20 +157,13 @@ Mobile Group Transactions allows overflow through its unbounded page-content
 ancestor so sticky positioning follows document scrolling. Desktop keeps its
 bounded independent scroll layout.
 
-## Mobile greeting context
+## Ledger identity
 
-The account greeting includes a muted, icon-labeled Personal or Group identity
-beneath the name. Group headers show the current group name there and expose
-the existing route-based group chooser when multiple groups are available.
-All mobile and desktop Group section titles show only the section name,
-including Overview, Transactions, Budget/Goals, Trends, Import, and Settings.
-Desktop retains the current group name and route chooser in the sidebar. Account settings remain on the avatar.
+The shared [ledger switcher](account-and-ledger-navigation.md#ledger-switcher)
+sits beside the mobile page title and in the desktop sidebar. The group name
+appears below the page title. Mobile account settings remain on the avatar.
 
 ## Desktop title identity icons
-
-Personal and Group desktop brand rows both reserve 4px bottom padding before
-the 16px context-switch gap, keeping the switch at the same vertical position
-when changing ledgers, including collapsed rails.
 
 Desktop page headings prepend an 18px muted UserRound (Personal) or Users
 (Group) icon. The shared icon provides a localized screen-reader mode label,
@@ -181,22 +174,10 @@ Group desktop Trends places its reporting-period date picker in the main page
 header. Spending insights portals its existing stateful control into that slot,
 so yearly comparison presets and exact-day cutoffs remain tied to the report
 without a duplicate picker inside the card. Mobile retains its header period
-control. Transaction and Budget/Goals date controls are unchanged.
-
-The expanded desktop Group sidebar places its group picker directly below the
-Personal/Groups switch and above section navigation. It retains route-based
-switching, disabled state and the All groups entry; mobile and collapsed rails
-keep their existing controls.
-
-The expanded desktop group picker uses the sidebar's semantic soft fill and
-rail ink with a transparent resting border, rather than a white card. Hover
-uses rail hover; keyboard focus remains visible. Portaled options retain their
-separate card palette. Geometry and mobile group switching are unchanged.
+control. Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
 
 ## Production phone browsing refinement
 
-Both ledger context labels remain visible in an equal-width phone switch.
-Multiple Group destinations use the group name itself as the chooser trigger.
 Personal month-scoped browsing now applies the selected month to its rows and
 totals as well as its count; business custom-period browsing retains its period.
 The compact 44px selection toolbar keeps its existing selection and Actions

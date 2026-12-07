@@ -4,6 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { SearchDialog } from "./SearchDialog";
 import { SearchDateScope } from "./SearchDateScope";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("@/i18n/useFormatters", () => ({
+  useFormatters: () => ({ locale: "en-CA", monthKey: (value: string) => value }),
+}));
 vi.mock("@/components/ui/Select", () => ({
   Select: (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} />,
 }));
@@ -33,11 +36,11 @@ it("keeps search inline and opens date filters in a separate dialog", () => {
   const select = document.querySelector("select")!;
   expect(select.value).toBe("all");
   act(() => {
-    select.value = "month";
+    select.value = "selected";
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  expect(change).toHaveBeenCalledWith("2026-02-01", "2026-02-28");
-  expect(document.querySelector('input[type="month"]')).not.toBeNull();
+  expect(change).toHaveBeenCalledWith("", "", "month");
+  expect(document.querySelector('input[type="month"]')).toBeNull();
   act(() => document.querySelector<HTMLButtonElement>('button[aria-label="close"]')!.click());
   expect(container.querySelector("select")).toBeNull();
   expect(container.querySelector('input[type="search"]')).not.toBeNull();
@@ -92,8 +95,22 @@ it("lets Group filters follow the header month without generating date bounds", 
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
   pick("range");
-  expect(change).toHaveBeenLastCalledWith("2026-07-01", "2026-07-01");
-  expect(container.querySelectorAll('input[type="date"]')).toHaveLength(2);
+  expect(change).not.toHaveBeenCalled();
+  const click = (label: string) =>
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
+  click("Tuesday, July 7, 2026");
+  expect(change).toHaveBeenLastCalledWith("2026-07-07", "2026-07-07");
+  expect(container.textContent).toContain("pickEndDate");
+  click("Friday, July 3, 2026");
+  expect(change).toHaveBeenLastCalledWith("2026-07-03", "2026-07-07");
+  click("Next month");
+  expect(container.textContent).toContain("2026-08");
+  const august = container.querySelector<HTMLButtonElement>('button[data-date="2026-08-01"]')!;
+  act(() => {
+    august.focus();
+    august.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  });
+  expect(document.activeElement?.getAttribute("data-date")).toBe("2026-07-31");
   pick("selected");
   expect(change).toHaveBeenLastCalledWith("", "", "month");
   expect(container.querySelector("input")).toBeNull();

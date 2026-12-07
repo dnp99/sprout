@@ -8,19 +8,16 @@ import { GroupMobileNavigation } from "./GroupMobileNavigation";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import { GroupAccountHeader } from "./GroupAccountHeader";
-import { BudgetGoalsSwitch } from "@/components/shared/BudgetGoalsSwitch";
+import { MobileBudgetControls } from "@/components/shared/MobileBudgetControls";
 import { GroupSectionTitle } from "./GroupHeaderTitle";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import { ChevronLeft, ChevronRight, Users, ArrowRightLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRightLeft } from "lucide-react";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { Sprout, Home, TrendingUp, LayoutGrid, FileUp, Target } from "lucide-react";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
-import { Select } from "@/components/ui/Select";
-
-import { groupContextPath } from "@/lib/groups/context-navigation";
 import { groupToday } from "@/lib/groups/navigation";
 import { GroupHeaderReportControls } from "./GroupHeaderReportControls";
 import Link from "next/link";
@@ -41,6 +38,7 @@ import { GroupImport } from "./GroupImport";
 import { GroupSettings } from "./GroupSettings";
 import { GroupSpendingInsights } from "./GroupSpendingInsights";
 import type { TrendPeriod } from "@/lib/reports";
+import { NewTransactionDialog } from "@/components/shared/NewTransactionDialog";
 import { GroupEntryDialog } from "./GroupEntryDialog";
 import { buttonClass, useGroupMutation } from "./ui";
 import type { GroupEntry } from "@/lib/groups/dto";
@@ -70,13 +68,13 @@ export function GroupApp() {
   const nav = useTranslations("nav");
   const t = useTranslations("groups"),
     data = useStore((s) => s.groupData),
-    list = useStore((s) => s.groupList),
     error = useStore((s) => s.groupError),
     loading = useStore((s) => s.groupLoading);
   const tabLabel = (section: string) => (section === "settlements" ? t(section) : nav(section));
   const activeTab = ["bills", "settlements"].includes(tab) ? "transactions" : tab;
   const load = useStore((s) => s.loadGroup),
     loadList = useStore((s) => s.loadGroupList);
+  const listedGroupName = useStore((s) => s.groupList.find((group) => group.id === id)?.name);
   const rememberedMonth = useStore((s) => (id ? s.groupMonths[id] : undefined));
   const [ledgerSearch, setLedgerSearch] = useState<{
     groupId: string | undefined;
@@ -84,7 +82,9 @@ export function GroupApp() {
   }>({ groupId: id, filters: emptyLedgerFilters });
   // Payer identities belong to a group; never carry one into a different group.
   const desktop = useDesktop();
-  const mobileHeaderHidden = ["overview", "trends", "settings", "settlements"].includes(tab);
+  const mobileHeaderHidden = ["overview", "trends", "budget", "settings", "settlements"].includes(
+    tab,
+  );
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
   const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
@@ -149,19 +149,37 @@ export function GroupApp() {
     };
   }, [refresh, editing, busy, tab]);
   const snapshot = data?.group.id === id ? data : null;
-  const navigate = async (target: string) => {
-    if (busy || !(await settlementGuard.beforeLeave())) return;
+  const groupName = id ? snapshot?.group.name || listedGroupName : undefined;
+  // Never mount the editable budget for a new month with the previous snapshot.
+  const budgetLoading =
+    !desktop && tab === "budget" && (rememberedMonth !== month || (loading && !busy));
+  const prepareNavigation = async () => {
+    if (busy || !(await settlementGuard.beforeLeave())) return false;
     settlementGuard.setDirty(false);
     if (!desktop) abandonMobileHistoryLayers();
     setEditing(undefined);
     setRefund(null);
     setPage(0);
-    router.push(target, { scroll: false });
+    return true;
+  };
+  const navigate = async (target: string) => {
+    if (await prepareNavigation()) router.push(target, { scroll: false });
   };
   const openDirectory: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     void navigate("/groups");
+  };
+  const resetAdd = useStore((s) => s.resetAdd);
+  const openAdd = () => {
+    resetAdd();
+    setRefund(null);
+    setEditing(null);
+  };
+  const closeEntry = () => {
+    if (busy) return;
+    setEditing(undefined);
+    setRefund(null);
   };
   const changeMonth = (value: string) => {
     if (busy) return;
@@ -186,7 +204,7 @@ export function GroupApp() {
     >
       <div ref={mobileViewportRef} data-mobile-scroll className="mobile-page-scroll lg:contents">
         <aside
-          className={`group-sidebar relative border-b border-edge bg-bg p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:flex lg:shrink-0 lg:flex-col lg:bg-sidebar lg:border-b-0 lg:border-r lg:py-5 ${collapsed ? "lg:w-[68px] lg:px-2" : "lg:w-[232px] lg:px-[14px]"}`}
+          className={`group-sidebar mobile-ledger-header relative border-b border-edge bg-bg p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:flex lg:shrink-0 lg:flex-col lg:bg-sidebar lg:border-b-0 lg:border-r lg:py-5 ${collapsed ? "lg:w-[68px] lg:px-2" : "lg:w-[232px] lg:px-[14px]"}`}
         >
           <button
             type="button"
@@ -199,62 +217,27 @@ export function GroupApp() {
           <Link
             href="/groups"
             onClick={openDirectory}
-            className="mb-4 hidden items-center gap-2 px-2 pb-1 text-lg font-bold tracking-[-0.01em] text-primary lg:flex"
+            className={`mb-4 hidden items-center pb-1 text-lg font-bold tracking-[-0.01em] text-primary lg:flex ${collapsed ? "justify-center" : "gap-2 px-2"}`}
           >
             <Sprout size={22} strokeWidth={2} /> {!collapsed && "Sprout"}
           </Link>
           <div className="lg:hidden">
             <GroupAccountHeader
               section={tab}
-              id={id}
-              name={snapshot?.group.name}
-              groups={list}
+              name={groupName}
               disabled={busy}
-              onChange={(next) => navigate(groupContextPath(next, tab))}
+              beforeNavigate={prepareNavigation}
             />
           </div>
-          <div
-            className={`${tab !== "overview" ? "mobile-transactions-context" : ""} ${collapsed ? "lg:hidden" : ""}`}
-          >
-            <ContextSwitch group disabled={busy} beforeNavigate={settlementGuard.beforeLeave} />
-          </div>
-          {collapsed && (
-            <Link
-              href="/groups"
-              onClick={openDirectory}
-              aria-label={t("title")}
-              className="hidden min-h-11 items-center justify-center text-primary lg:flex"
-            >
-              <Users size={17} />
-            </Link>
-          )}
-          {/* The mobile header owns the group title; keep the picker in the desktop rail. */}
-          <div className={`mt-3 hidden ${collapsed ? "" : "lg:block"}`}>
-            <label className="sr-only" htmlFor="group-picker">
-              {t("chooseGroup")}
-            </label>
-            <Select
-              id="group-picker"
-              variant="group-picker"
-              aria-label={t("chooseGroup")}
+          <div className="hidden lg:block">
+            <ContextSwitch
+              group
+              groupName={groupName}
+              desktop
+              collapsed={collapsed}
               disabled={busy}
-              value={id ?? ""}
-              onChange={(e) =>
-                navigate(
-                  e.target.value
-                    ? groupContextPath(e.target.value, tab)
-                    : `/groups?manage=1&section=${encodeURIComponent(tab)}`,
-                )
-              }
-              className="min-h-11 w-full rounded-[10px] border border-edge bg-card px-2 text-sm font-bold"
-            >
-              <option value="">{t("allGroups")}</option>
-              {list.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </Select>
+              beforeNavigate={prepareNavigation}
+            />
           </div>
           {id && (
             <Navigation
@@ -287,13 +270,13 @@ export function GroupApp() {
         >
           {id && (
             <header
-              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:h-16 lg:flex-nowrap lg:px-[30px] lg:py-0`}
+              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} group-ledger-desktop-header sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:min-h-16 lg:flex-nowrap lg:px-[30px] lg:py-2`}
             >
               <div
                 className={`min-w-0 flex-1 hidden lg:block ${["overview", "trends", "budget", "goals"].includes(tab) ? "basis-full lg:basis-auto" : ""}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <GroupSectionTitle section={tab} />
+                  <GroupSectionTitle section={tab} name={groupName} />
                 </div>
               </div>
               {tab === "transactions" && (
@@ -306,12 +289,8 @@ export function GroupApp() {
                 month={month}
                 date={ledgerDate}
                 busy={busy}
-                trends={{
-                  view: trendView,
-                  period: trendPeriod,
-                  onViewChange: setTrendView,
-                  onPeriodChange: setTrendPeriod,
-                }}
+                goalPeriod={trendPeriod}
+                onGoalPeriodChange={setTrendPeriod}
                 onMonthChange={changeMonth}
                 onDateChange={setLedgerDate}
               />
@@ -321,16 +300,13 @@ export function GroupApp() {
             <ScrollRecordAction
               key={`${id}:${tab}`}
               disabled={!snapshot || busy || loading || !!snapshot.group.archivedAt}
-              onClick={() => {
-                setRefund(null);
-                setEditing(null);
-              }}
+              onClick={openAdd}
             />
           )}
           <main
             key={tab}
             data-workspace={tab}
-            className="mobile-screen-enter space-y-4 p-4 lg:px-[30px] lg:pb-[26px] lg:pt-4"
+            className="mobile-screen-enter group-workspace space-y-4 p-4 lg:px-[30px] lg:pb-[26px] lg:pt-4"
           >
             {id && tab === "settlements" && (
               <GroupTransactionsBack
@@ -339,10 +315,12 @@ export function GroupApp() {
               />
             )}
             {id && !desktop && (tab === "budget" || tab === "goals") && (
-              <BudgetGoalsSwitch
-                active={tab === "goals" ? "goals" : "budget"}
+              <MobileBudgetControls
+                active={tab}
+                month={month}
+                onMonthChange={changeMonth}
                 disabled={busy}
-                onChange={(value) => navigate(`/groups/${id}/${value}`)}
+                onSectionChange={(value) => navigate(`/groups/${id}/${value}`)}
               />
             )}
             {!id ? (
@@ -354,7 +332,7 @@ export function GroupApp() {
                   {t("reload")}
                 </button>
               </div>
-            ) : !snapshot ? (
+            ) : !snapshot || budgetLoading ? (
               <LoadingRegion />
             ) : (
               <>
@@ -397,10 +375,7 @@ export function GroupApp() {
                       setLedgerSearch({ groupId: id, filters });
                       setPage(0);
                     }}
-                    onAdd={() => {
-                      setRefund(null);
-                      setEditing(null);
-                    }}
+                    onAdd={openAdd}
                     onEdit={(e) => {
                       setRefund(null);
                       setEditing(e);
@@ -426,14 +401,14 @@ export function GroupApp() {
                 )}
                 {(tab === "goals" || tab === "bills" || tab === "budget") && (
                   <GroupPeriodPlanning
-                    key={`${id}:${tab}:${month}:${desktop ? "desktop" : trendPeriod}`}
+                    key={`${id}:${tab}:${month}`}
                     data={snapshot}
                     month={month}
                     tab={tab}
                     run={run}
                     busy={busy}
                     mobile={!desktop}
-                    period={desktop ? "month" : trendPeriod}
+                    period={!desktop && tab === "goals" ? trendPeriod : "month"}
                   />
                 )}
                 {tab === "settlements" && (
@@ -471,19 +446,22 @@ export function GroupApp() {
       </div>
       {settlementGuard.confirmation}
       {id && <GroupMobileNavigation id={id} tab={tab} busy={busy} onNavigate={navigate} />}
-      {editing !== undefined && snapshot && (
+      {editing === null && !refund && snapshot && (
+        <NewTransactionDialog
+          originGroup={snapshot}
+          originBusy={busy}
+          onGroupClose={closeEntry}
+          refreshGroup={refresh}
+        />
+      )}
+      {editing !== undefined && (editing || refund) && snapshot && (
         <GroupEntryDialog
           data={snapshot}
           editing={editing}
           refund={refund}
           run={run}
           busy={busy}
-          onClose={async () => {
-            if (!busy) {
-              setEditing(undefined);
-              setRefund(null);
-            }
-          }}
+          onClose={closeEntry}
           onRefund={(entry) => {
             setRefund(entry);
             setEditing(null);

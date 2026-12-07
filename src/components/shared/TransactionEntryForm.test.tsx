@@ -9,7 +9,10 @@ import {
 } from "./TransactionEntryForm";
 import { appendAmountKey } from "@/lib/amount-entry";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { name?: string }) =>
+    key === "savesTo" ? `Saves to ${values?.name}` : key,
+}));
 vi.mock("@/state/store", () => ({
   useStore: (selector: (state: { locale: string }) => unknown) => selector({ locale: "en-CA" }),
 }));
@@ -83,24 +86,37 @@ it.each(
   );
 });
 
-it.each([undefined, "Maple House"])("keeps mobile Save in the sheet header for %s", (groupName) => {
-  const submit = vi.fn();
-  render(
-    <TransactionDialog groupName={groupName} onClose={vi.fn()}>
-      <TransactionEntryForm onSubmit={submit} disabled={false} busy={false}>
-        <input aria-label="merchant" defaultValue="Market" required />
-      </TransactionEntryForm>
-    </TransactionDialog>,
-  );
-  const save = container.querySelector<HTMLButtonElement>(
-    ".transaction-mobile-header-action button",
-  )!;
-  expect(save).not.toBeNull();
-  expect(save.form).toBe(container.querySelector("form"));
-  expect(container.querySelector(".transaction-entry-scroll")?.contains(save)).toBe(false);
-  act(() => save.click());
-  expect(submit).toHaveBeenCalledOnce();
-});
+it.each(
+  [false, true].flatMap((desktop) =>
+    [undefined, "Maple House"].map((groupName) => ({ desktop, groupName })),
+  ),
+)(
+  "keeps the save destination beside the actual submit control ($groupName, desktop=$desktop)",
+  ({ groupName, desktop }) => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: desktop,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const submit = vi.fn();
+    render(
+      <TransactionDialog groupName={groupName} onClose={vi.fn()}>
+        <TransactionEntryForm onSubmit={submit} disabled={false} busy={false}>
+          <input aria-label="merchant" defaultValue="Market" required />
+        </TransactionEntryForm>
+      </TransactionDialog>,
+    );
+    const host = desktop ? ".transaction-entry-actions" : ".transaction-mobile-header-action";
+    const save = container.querySelector<HTMLButtonElement>(`${host} button[type="submit"]`)!;
+    const destination = document.getElementById(save.getAttribute("aria-describedby")!);
+    expect(destination?.textContent).toBe(`Saves to ${groupName ?? "personal"}`);
+    expect(save.previousElementSibling).toBe(destination);
+    expect(save.form).toBe(container.querySelector("form"));
+    expect(container.querySelector(".transaction-entry-scroll")?.contains(save)).toBe(false);
+    act(() => save.click());
+    expect(submit).toHaveBeenCalledOnce();
+  },
+);
 
 it("marks required fields after a submit attempt and clears outlines/messages on correction", () => {
   function Draft() {

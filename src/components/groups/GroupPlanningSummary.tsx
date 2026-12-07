@@ -9,11 +9,9 @@ import type { GroupSnapshot } from "@/lib/groups/dto";
 export function GroupPlanningSummary({
   data,
   section,
-  budgetLabel,
 }: {
   data: GroupSnapshot;
   section: "budget" | "goals";
-  budgetLabel?: string;
 }) {
   const t = useTranslations("mobileReports");
   const goals = data.goals ?? [];
@@ -21,7 +19,7 @@ export function GroupPlanningSummary({
     section === "budget"
       ? [
           {
-            label: budgetLabel ?? t("budget"),
+            label: t("budget"),
             value: formatMoney(data.budget.poolCents),
             filled: true,
           },

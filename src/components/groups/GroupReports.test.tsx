@@ -125,7 +125,7 @@ it("steps through Spending months and jumps directly from the month picker", () 
   act(() =>
     container.querySelector<HTMLButtonElement>('[role="dialog"] [aria-label="2026-07"]')!.click(),
   );
-  expect(pick).toHaveBeenLastCalledWith("2026-07", undefined);
+  expect(pick).toHaveBeenLastCalledWith("2026-07");
 });
 
 it("shows the same category total and its signed transactions for the selected period", () => {
