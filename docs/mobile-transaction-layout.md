@@ -181,7 +181,7 @@ Group desktop Trends places its reporting-period date picker in the main page
 header. Spending insights portals its existing stateful control into that slot,
 so yearly comparison presets and exact-day cutoffs remain tied to the report
 without a duplicate picker inside the card. Mobile retains its header period
-control. Transaction and Budget/Goals date controls are unchanged.
+control. Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
 
 The expanded desktop Group sidebar places its group picker directly below the
 Personal/Groups switch and above section navigation. It retains route-based

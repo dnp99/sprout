@@ -8,7 +8,7 @@ import { GroupMobileNavigation } from "./GroupMobileNavigation";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import { GroupAccountHeader } from "./GroupAccountHeader";
-import { BudgetGoalsSwitch } from "@/components/shared/BudgetGoalsSwitch";
+import { MobileBudgetControls } from "@/components/shared/MobileBudgetControls";
 import { GroupSectionTitle } from "./GroupHeaderTitle";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
@@ -84,7 +84,9 @@ export function GroupApp() {
   }>({ groupId: id, filters: emptyLedgerFilters });
   // Payer identities belong to a group; never carry one into a different group.
   const desktop = useDesktop();
-  const mobileHeaderHidden = ["overview", "trends", "settings", "settlements"].includes(tab);
+  const mobileHeaderHidden = ["overview", "trends", "budget", "settings", "settlements"].includes(
+    tab,
+  );
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
   const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
@@ -149,6 +151,9 @@ export function GroupApp() {
     };
   }, [refresh, editing, busy, tab]);
   const snapshot = data?.group.id === id ? data : null;
+  // Never mount the editable budget for a new month with the previous snapshot.
+  const budgetLoading =
+    !desktop && tab === "budget" && (rememberedMonth !== month || (loading && !busy));
   const navigate = async (target: string) => {
     if (busy || !(await settlementGuard.beforeLeave())) return;
     settlementGuard.setDirty(false);
@@ -306,12 +311,8 @@ export function GroupApp() {
                 month={month}
                 date={ledgerDate}
                 busy={busy}
-                trends={{
-                  view: trendView,
-                  period: trendPeriod,
-                  onViewChange: setTrendView,
-                  onPeriodChange: setTrendPeriod,
-                }}
+                goalPeriod={trendPeriod}
+                onGoalPeriodChange={setTrendPeriod}
                 onMonthChange={changeMonth}
                 onDateChange={setLedgerDate}
               />
@@ -339,10 +340,12 @@ export function GroupApp() {
               />
             )}
             {id && !desktop && (tab === "budget" || tab === "goals") && (
-              <BudgetGoalsSwitch
-                active={tab === "goals" ? "goals" : "budget"}
+              <MobileBudgetControls
+                active={tab}
+                month={month}
+                onMonthChange={changeMonth}
                 disabled={busy}
-                onChange={(value) => navigate(`/groups/${id}/${value}`)}
+                onSectionChange={(value) => navigate(`/groups/${id}/${value}`)}
               />
             )}
             {!id ? (
@@ -354,7 +357,7 @@ export function GroupApp() {
                   {t("reload")}
                 </button>
               </div>
-            ) : !snapshot ? (
+            ) : !snapshot || budgetLoading ? (
               <LoadingRegion />
             ) : (
               <>
@@ -426,14 +429,14 @@ export function GroupApp() {
                 )}
                 {(tab === "goals" || tab === "bills" || tab === "budget") && (
                   <GroupPeriodPlanning
-                    key={`${id}:${tab}:${month}:${desktop ? "desktop" : trendPeriod}`}
+                    key={`${id}:${tab}:${month}`}
                     data={snapshot}
                     month={month}
                     tab={tab}
                     run={run}
                     busy={busy}
                     mobile={!desktop}
-                    period={desktop ? "month" : trendPeriod}
+                    period={!desktop && tab === "goals" ? trendPeriod : "month"}
                   />
                 )}
                 {tab === "settlements" && (

@@ -1625,9 +1625,7 @@
     "choosePeriod": "選擇統計期間",
     "endingMonth": "結束月份",
     "apply": "套用",
-    "budgetHint": "期間彙總為唯讀。選擇 Month 可編輯單月預算。",
     "goalsHint": "按目標截止月份篩選，無截止日期的目標保留顯示。進度為目前累計金額，並非期間新增儲蓄。",
-    "pool": "預算總額",
     "range": "{start} – {end}"
   },
   "businessActivity": {

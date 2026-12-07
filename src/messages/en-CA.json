@@ -1625,9 +1625,7 @@
     "choosePeriod": "Choose reporting period",
     "endingMonth": "Ending month",
     "apply": "Apply",
-    "budgetHint": "Period totals are read-only. Choose Month to edit a monthly budget.",
     "goalsHint": "Goals are filtered by due month; undated goals stay visible. Progress shows current saved amounts, not historical contributions.",
-    "pool": "Budget pool",
     "range": "{start} – {end}"
   },
   "businessActivity": {

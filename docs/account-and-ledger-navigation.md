@@ -195,9 +195,9 @@ period selection behavior and desktop styling are unchanged.
 
 ### Group mobile Trends report parity
 
-Group mobile time controls now follow [Group report periods](group-report-periods.md)
-on both Trends modes and Budget & Goals. This supersedes the mode-specific
-month picker described below.
+Group mobile Trends and Goals use [reporting periods](group-report-periods.md).
+Personal and Group mobile Budget show the same month picker below the Budget /
+Goals switch.
 
 Group Trends reuses Personal's `MobileTrendsReport` and mobile Cash Flow body:
 Cash flow / Spending switch, two-column summary tiles, charts, breakdowns,

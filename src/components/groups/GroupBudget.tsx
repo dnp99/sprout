@@ -18,15 +18,11 @@ export function GroupBudget({
   month,
   run,
   busy,
-  readOnly = false,
-  periodLabel,
 }: {
   data: GroupSnapshot;
   month: string;
   run: (op: GroupOperation) => Promise<unknown>;
   busy: boolean;
-  readOnly?: boolean;
-  periodLabel?: string;
 }) {
   const t = useTranslations("groups"),
     locale = useStore((s) => s.locale),
@@ -40,8 +36,7 @@ export function GroupBudget({
       ),
     ),
     [error, setError] = useState("");
-  const editable = !data.group.archivedAt && !readOnly;
-  const periodText = useTranslations("reportPeriod");
+  const editable = !data.group.archivedAt;
   const save = async () => {
     if (!editable) return;
     try {
@@ -88,11 +83,7 @@ export function GroupBudget({
   };
   return (
     <div className="group-planning-report">
-      <GroupPlanningSummary
-        data={data}
-        section="budget"
-        budgetLabel={readOnly ? periodText("pool") : undefined}
-      />
+      <GroupPlanningSummary data={data} section="budget" />
       <Panel className="mobile-report-panel">
         <form
           onSubmit={(e) => {
@@ -103,7 +94,7 @@ export function GroupBudget({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[11.5px] font-medium text-muted lg:text-base lg:font-bold lg:text-ink">
-              {t("budget")} · {periodLabel ?? month}
+              {t("budget")} · {month}
             </h2>
             {editable && (
               <button type="button" onClick={() => void copy()} className={buttonClass}>
@@ -111,11 +102,9 @@ export function GroupBudget({
               </button>
             )}
           </div>
-          <p className="text-xs text-muted">
-            {readOnly ? periodText("budgetHint") : t("budgetHint")}
-          </p>
+          <p className="text-xs text-muted">{t("budgetHint")}</p>
           <fieldset disabled={!editable || busy} className="space-y-4">
-            <Field label={readOnly ? periodText("pool") : t("monthlyPool")}>
+            <Field label={t("monthlyPool")}>
               <input
                 inputMode="decimal"
                 value={pool}

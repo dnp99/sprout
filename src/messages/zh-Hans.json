@@ -1625,9 +1625,7 @@
     "choosePeriod": "选择统计期间",
     "endingMonth": "结束月份",
     "apply": "应用",
-    "budgetHint": "期间汇总为只读。选择 Month 可编辑单月预算。",
     "goalsHint": "按目标截止月份筛选，无截止日期的目标保留显示。进度为当前累计金额，并非期间新增储蓄。",
-    "pool": "预算总额",
     "range": "{start} – {end}"
   },
   "businessActivity": {

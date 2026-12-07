@@ -10,7 +10,7 @@ import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MobileAccountHeader } from "./MobileAccountHeader";
-import { BudgetGoalsSwitch } from "@/components/shared/BudgetGoalsSwitch";
+import { PersonalMobileBudgetControls } from "./PersonalMobileBudgetControls";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
 
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
@@ -131,12 +131,9 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
           className={`mobile-screen-enter pb-4 ${showHeader ? "" : "pt-4"}`}
         >
           {(backgroundScreen === "categories" || backgroundScreen === "goals") && (
-            <div className="px-4">
-              <BudgetGoalsSwitch
-                active={backgroundScreen === "goals" ? "goals" : "budget"}
-                onChange={(value) => goMobile(value === "goals" ? "goals" : "categories")}
-              />
-            </div>
+            <PersonalMobileBudgetControls
+              active={backgroundScreen === "categories" ? "budget" : "goals"}
+            />
           )}
           {loading ? <LoadingRegion /> : <Screen />}
         </main>

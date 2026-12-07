@@ -83,12 +83,12 @@
   .mobile-transaction-header > span {
     order: 1;
   }
-  .mobile-transaction-header .month-selector {
+  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector {
     border-color: var(--border);
     background: var(--card);
     font-size: var(--font-size-label);
   }
-  .mobile-transaction-header .month-selector > button {
+  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector > button {
     padding-inline: 8px;
   }
   [data-workspace="transactions"] .calendar-segments {

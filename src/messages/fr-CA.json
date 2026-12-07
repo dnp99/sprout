@@ -1625,9 +1625,7 @@
     "choosePeriod": "Choisir la période",
     "endingMonth": "Mois de fin",
     "apply": "Appliquer",
-    "budgetHint": "Les totaux de la période sont en lecture seule. Choisissez Mois pour modifier un budget mensuel.",
     "goalsHint": "Objectifs filtrés par échéance; ceux sans date restent visibles. La progression indique les montants actuels, pas les cotisations historiques.",
-    "pool": "Budget total",
     "range": "{start} – {end}"
   },
   "businessActivity": {
