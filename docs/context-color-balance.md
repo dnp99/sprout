@@ -14,8 +14,8 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 ## Persistent context
 
-The ledger switcher sits beside the mobile page title and at the top of the
-desktop sidebar. It reads **Personal** in the personal ledger and **Switch**
+The ledger switcher sits immediately before the avatar in the mobile header
+and at the top of the desktop sidebar. It reads **Personal** in the personal ledger and **Switch**
 in a group. The full group name sits below the page title and can wrap. The compact desktop
 rail keeps the trigger's icon and full accessible name. The trigger opens the
 same menu in both shells, with a checkmark and `aria-current="page"` on the

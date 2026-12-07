@@ -20,6 +20,7 @@
   }
   .transaction-page-identity > .ledger-switch-mobile {
     max-width: 46%;
+    margin-inline-start: auto;
   }
 
   /* Month and overflow share one row beneath the page identity and context switch. */
