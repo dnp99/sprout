@@ -2,7 +2,6 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountHeader } from "./AccountHeader";
-import { TransactionSpaceBadge } from "./TransactionSpaceBadge";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/state/store", () => ({
   useStore: (select: (s: unknown) => unknown) =>
@@ -29,15 +28,13 @@ it.each([undefined, "nav.trends"])(
       root.render(
         <AccountHeader
           identityTitle={identityTitle}
-          transactionContext={
-            <TransactionSpaceBadge group name="Maple House with a long shared name" />
-          }
+          transactionContext={<button type="button">Maple House with a long shared name</button>}
         />,
       ),
     );
     expect(container.querySelector("h1")?.textContent).toBe(identityTitle ?? "nav.transactions");
     expect(container.querySelector(".account-greeting")).toBeNull();
-    expect(container.querySelector(".transaction-space-badge")?.getAttribute("title")).toBe(
+    expect(container.querySelector(".transaction-page-identity button")?.textContent).toBe(
       "Maple House with a long shared name",
     );
     act(() =>

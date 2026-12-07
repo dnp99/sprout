@@ -11,7 +11,6 @@ import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MobileAccountHeader } from "./MobileAccountHeader";
 import { PersonalMobileBudgetControls } from "./PersonalMobileBudgetControls";
-import { ContextSwitch } from "@/components/groups/ContextSwitch";
 
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { useShallow } from "zustand/react/shallow";
@@ -108,11 +107,8 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
       className="mobile-app-frame relative flex w-full max-w-app flex-col bg-bg"
     >
       <div ref={viewportRef} data-mobile-scroll className="mobile-page-scroll no-scrollbar">
-        <div
-          className={`${backgroundScreen !== "home" && sectionForMobileScreen(backgroundScreen) ? "mobile-transactions-context" : ""} px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]`}
-        >
+        <div className="px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
           <MobileAccountHeader screen={backgroundScreen} />
-          <ContextSwitch />
         </div>
         <MobileHeader screen={backgroundScreen} />
         {!isAddScreen && (backgroundScreen === "home" || backgroundScreen === "history") && (

@@ -13,14 +13,11 @@ import { GroupSectionTitle } from "./GroupHeaderTitle";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import { ChevronLeft, ChevronRight, Users, ArrowRightLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRightLeft } from "lucide-react";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { Sprout, Home, TrendingUp, LayoutGrid, FileUp, Target } from "lucide-react";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
-import { Select } from "@/components/ui/Select";
-
-import { groupContextPath } from "@/lib/groups/context-navigation";
 import { groupToday } from "@/lib/groups/navigation";
 import { GroupHeaderReportControls } from "./GroupHeaderReportControls";
 import Link from "next/link";
@@ -70,7 +67,6 @@ export function GroupApp() {
   const nav = useTranslations("nav");
   const t = useTranslations("groups"),
     data = useStore((s) => s.groupData),
-    list = useStore((s) => s.groupList),
     error = useStore((s) => s.groupError),
     loading = useStore((s) => s.groupLoading);
   const tabLabel = (section: string) => (section === "settlements" ? t(section) : nav(section));
@@ -154,14 +150,17 @@ export function GroupApp() {
   // Never mount the editable budget for a new month with the previous snapshot.
   const budgetLoading =
     !desktop && tab === "budget" && (rememberedMonth !== month || (loading && !busy));
-  const navigate = async (target: string) => {
-    if (busy || !(await settlementGuard.beforeLeave())) return;
+  const prepareNavigation = async () => {
+    if (busy || !(await settlementGuard.beforeLeave())) return false;
     settlementGuard.setDirty(false);
     if (!desktop) abandonMobileHistoryLayers();
     setEditing(undefined);
     setRefund(null);
     setPage(0);
-    router.push(target, { scroll: false });
+    return true;
+  };
+  const navigate = async (target: string) => {
+    if (await prepareNavigation()) router.push(target, { scroll: false });
   };
   const openDirectory: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -204,62 +203,27 @@ export function GroupApp() {
           <Link
             href="/groups"
             onClick={openDirectory}
-            className="mb-4 hidden items-center gap-2 px-2 pb-1 text-lg font-bold tracking-[-0.01em] text-primary lg:flex"
+            className={`mb-4 hidden items-center pb-1 text-lg font-bold tracking-[-0.01em] text-primary lg:flex ${collapsed ? "justify-center" : "gap-2 px-2"}`}
           >
             <Sprout size={22} strokeWidth={2} /> {!collapsed && "Sprout"}
           </Link>
           <div className="lg:hidden">
             <GroupAccountHeader
               section={tab}
-              id={id}
               name={snapshot?.group.name}
-              groups={list}
               disabled={busy}
-              onChange={(next) => navigate(groupContextPath(next, tab))}
+              beforeNavigate={prepareNavigation}
             />
           </div>
-          <div
-            className={`${tab !== "overview" ? "mobile-transactions-context" : ""} ${collapsed ? "lg:hidden" : ""}`}
-          >
-            <ContextSwitch group disabled={busy} beforeNavigate={settlementGuard.beforeLeave} />
-          </div>
-          {collapsed && (
-            <Link
-              href="/groups"
-              onClick={openDirectory}
-              aria-label={t("title")}
-              className="hidden min-h-11 items-center justify-center text-primary lg:flex"
-            >
-              <Users size={17} />
-            </Link>
-          )}
-          {/* The mobile header owns the group title; keep the picker in the desktop rail. */}
-          <div className={`mt-3 hidden ${collapsed ? "" : "lg:block"}`}>
-            <label className="sr-only" htmlFor="group-picker">
-              {t("chooseGroup")}
-            </label>
-            <Select
-              id="group-picker"
-              variant="group-picker"
-              aria-label={t("chooseGroup")}
+          <div className="hidden lg:block">
+            <ContextSwitch
+              group
+              groupName={snapshot?.group.name}
+              desktop
+              collapsed={collapsed}
               disabled={busy}
-              value={id ?? ""}
-              onChange={(e) =>
-                navigate(
-                  e.target.value
-                    ? groupContextPath(e.target.value, tab)
-                    : `/groups?manage=1&section=${encodeURIComponent(tab)}`,
-                )
-              }
-              className="min-h-11 w-full rounded-[10px] border border-edge bg-card px-2 text-sm font-bold"
-            >
-              <option value="">{t("allGroups")}</option>
-              {list.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </Select>
+              beforeNavigate={prepareNavigation}
+            />
           </div>
           {id && (
             <Navigation

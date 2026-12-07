@@ -49,7 +49,9 @@ checkboxes and dropdown options retain their own appropriate semantics.
 ## Page navigation
 
 `ui/Navigation.tsx` exports `Navigation` and `NavigationItem` for Personal/Group
-desktop rails, shared mobile bottom navigation, Budget/Goals and Personal/Groups. It owns active state (`aria-current="page"`), accessible
+desktop rails, shared mobile bottom navigation and Budget/Goals. The separate
+[ledger switcher](account-and-ledger-navigation.md#ledger-switcher) uses
+route links inside its menu. Navigation owns active state (`aria-current="page"`), accessible
 labels, icon/label layout, collapsed-rail titles and keyboard focus styling.
 The existing routing callbacks and secondary-page active mappings remain at
 the call sites. Navigation never uses tab-panel height reservation or automatic

@@ -273,8 +273,7 @@ avatar, name, or greeting in the rail. Profile, Appearance, Security, and
 Notifications open the existing account panels. Log out uses the same full-width
 menu row layout and hover and keyboard focus fills, with danger ink below a
 divider. It goes directly to the existing logout route. Collapsed rails retain the Account
-icon. Mobile keeps its avatar above the ledger context switch, paired with the
-page title on tabs and the greeting on Home.
+icon. Mobile places the avatar beside the page title and ledger switcher.
 
 ### Mobile calendar amount labels
 
@@ -285,12 +284,9 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 
 ## Shared palette, explicit context
 
-Both ledgers retain the same selected visual theme and mode. Personal page
-headers omit a redundant context line because the switch already identifies the
-mode. Group headers retain Group · Maple House to identify the current group.
-The context switch marks its selected link with a fill, checkmark and
-`aria-current`. Group Home uses Overview as its section title, with its existing
-multi-group route picker beside the header. See [context-color-balance.md](context-color-balance.md).
+Both ledgers share the selected visual theme and mode. The ledger switcher
+names the current space directly in the shared mobile account header or desktop
+rail. See [context color balance](context-color-balance.md).
 
 ### Mobile tab label spacing
 
@@ -309,22 +305,27 @@ Personal mobile Add opens the [shared transaction dialog](shared-transaction-ent
 over its originating screen, matching Group entry and retaining the active tab
 beneath the modal. Both modes share the numbered keypad and field layout.
 
-### Context switch motion
+## Ledger switcher
 
-The active Personal / Groups option occupies 70% of the available track and the
-inactive option 30%, excluding the 4px gap. A shared pill slides between sides
-and the columns resize over 200ms, showing only the active label and selected
-checkmark. Both palettes and screen sizes share this geometry; semantic theme
-tokens supply color. Reduced-motion preference snaps directly to the result.
+The mobile page-title badge and desktop sidebar use the same
+`ContextSwitch`. The menu lists Personal, every available group by name, and
+**Create / join group**. Group membership refreshes when the menu opens;
+Personal and the group directory remain available if that request fails. The
+menu is portaled to avoid clipping and retains the trigger's ledger theme.
 
-Because the two ledger shells remount across routes, a short-lived in-memory
-marker hands the previous side to the destination. It expires after one second,
-is not persisted, is scoped to the destination pathname, and never delays
-navigation or changes ledger state. Initial
-visits do not animate. Disabled/cancelled navigation and modified/new-tab clicks
-do not record motion. Route mapping and existing navigation guards stay intact.
+Links pass through the shared context route mapping. Budget, Goals,
+Transactions, Trends and other equivalent sections carry over to the
+destination ledger. Group-only Split & settle opens Personal Home when
+switching to Personal. The group directory retains the intended destination
+section when creating or joining a group. The selected ledger carries a
+checkmark and `aria-current="page"`.
 
-The inactive context displays only its icon; the active context displays its icon, label and checkmark. Both links retain translated accessible names and hover titles. This 70/30 layout is shared across mobile, desktop and both appearances.
+The trigger has a 44px minimum target in both shells. Arrow keys, Home and End
+move between menu items; Escape returns focus to the trigger. Outside clicks
+and viewport movement dismiss the menu. Group selections use the same
+settlement draft guard and navigation cleanup as sidebar and bottom navigation.
+Modified links retain native browser behavior. The avatar and desktop Account
+menu continue to open account settings independently.
 
 ## Category management in ledger settings
 
@@ -512,16 +513,11 @@ motion, keyboard behavior and actual device limitations.
 
 ## Mobile tab identity
 
-Mobile Personal and Group tabs share the Transactions account-header treatment:
-one page title, a bounded Personal/group badge (with the group chooser when
-needed), and the account avatar above the context switch. Budget, Goals, Trends
-and Settings use their own page names. Home/Group Overview retains “Hi, [name]”
-and ledger context instead of a page title. Existing detail/editor navigation is
-unchanged. Month/report tools remain below the identity; duplicated mobile
-section titles and empty Group header rows are removed. Desktop section titles
-and account menus retain their existing layout. Long titles/badges can wrap
-inside the identity without pushing the 44px account button beyond a 320px phone.
-The shared treatment applies in every appearance and light/dark mode.
+Mobile Personal and Group tabs share one page title, a bounded ledger switcher,
+and a 44px account avatar. Budget, Goals, Trends and Settings use their own page
+names and keep their existing month/report tools below the identity. On compact
+phones, the current ledger name truncates while the avatar remains visible.
+Detail and editor navigation continues to use its own back and title controls.
 
 The [Overview dashboard redesign](overview-dashboard.md) supersedes the earlier
 Home greeting: mobile Overview now uses its compact title, space badge and avatar.
@@ -529,7 +525,5 @@ Its full spending analysis remains available through Trends; Overview shows a
 preview. Personal calendar View all supplies explicit bounds for the displayed
 month, clearing unrelated filters without changing Trends state.
 
-Vibrant desktop active navigation labels and icons reuse
-`--context-switch-outer`, matching the Personal/Group switch's light track in
-both ledgers and modes. The selected surface, inactive items and mobile tabs
-retain their existing roles; other palettes keep their contrasting rail ink.
+Vibrant desktop active navigation labels and icons use the high-contrast
+`--rail-ink` across both ledgers and modes.

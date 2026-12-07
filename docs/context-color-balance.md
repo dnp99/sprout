@@ -14,17 +14,14 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 ## Persistent context
 
-The Personal / Groups switch uses the same filled selected style and checkmark
-in either context, with `aria-current="page"` on the active link. The active side
-uses 70% with icon and label; the inactive side uses 30% with its icon and an
-accessible name, so color is never the only identifier.
+The ledger switcher shows **Personal** or the active group’s name beside the
+mobile page title and at the top of the desktop sidebar. The compact desktop
+rail keeps the trigger's icon and full accessible name. The trigger opens the
+same menu in both shells, with a checkmark and `aria-current="page"` on the
+active ledger. Long names truncate on the trigger and wrap within the menu.
 
-`LedgerContextLabel` shows a group icon and **Group · Maple House** above Group
-page titles on mobile and desktop. Personal omits the redundant context line.
-The Group Home heading is **Overview**, with group identity in the context line.
-Long group names truncate without pushing month controls to another row and
-retain the full name in a tooltip. The multiple-group Home picker retains a
-44px target beside the title and uses the existing group route callback.
+The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
+describes the menu routes, focus behavior and group management entry.
 
 Transaction dialog headers show a group icon and group name, or a person icon
 and Personal, beneath the title outside the scrolling form. These are destination cues, not changes to permission,

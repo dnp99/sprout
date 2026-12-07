@@ -7,16 +7,13 @@ calendar months. Vibrant/Cozy and System/Light/Dark apply to both contexts.
 
 ## Screens and navigation
 
-The Personal / Groups switch opens `/groups`, where a user can create or join
-multiple groups. `/groups/[id]` is Overview; `/transactions`, `/budget`,
-`/settlements`, and `/settings` are group child paths. One responsive shell uses
-sidebar navigation on desktop and bottom tabs on mobile. Group routes bypass
-personal section synchronization and never replace personal store payloads.
-
-On mobile, the group name is a plain, wrapping page heading above the month
-controls. The group picker stays in the desktop rail; mobile users switch via
-the quiet Manage groups navigation link. Personal / Groups uses a soft active
-navigation tint so filled primary buttons remain identifiable as actions.
+The [ledger switcher](account-and-ledger-navigation.md#ledger-switcher) lists
+Personal and existing groups by name. Its **Create / join group** link opens the
+directory at `/groups`. `/groups/[id]` is Overview; `/transactions`,
+`/budget`, `/settlements`, and `/settings` are group child paths. One
+responsive Group shell uses sidebar navigation on desktop and bottom tabs on
+mobile. Group routes bypass personal section synchronization and never
+replace personal store payloads.
 
 An invitation link preserves its code through login in session storage, then
 scrubs it from the URL. Joining requires preview and explicit acceptance of
@@ -181,7 +178,7 @@ editable screens and open dialogs pause polling to retain their draft revision.
 A conflict preserves input and reloads data for review before retry. Offline
 writes/caching and sockets are not supported.
 
-The group picker resets draft context on group navigation. Entry dialogs warn
+The ledger switcher uses the group's guarded route navigation. Entry dialogs warn
 before explicit navigation or page unload. Other form drafts live in their
 screen component and are discarded when navigating away. Group dates are stored
 as date-only values; client defaults use the device's local date. Shared
@@ -234,7 +231,7 @@ section snapshot until the next render; pushing it would race the incoming URL
 and cause repeated navigation between personal sections.
 
 Context switching preserves the functional section (personal /categories maps
-to group /budget). A multi-group chooser carries ?section through group selection.
+to group /budget). The directory carries the intended section when creating or joining a group.
 Group Goals and other unimplemented tools display an explicit unavailable
 state, never personal figures or a silent overview fallback.
 

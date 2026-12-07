@@ -8,15 +8,10 @@ including each light/dark variant. No accounting, API or permission rules change
 
 ## Structure and shared components
 
-- `AccountHeader` accepts an optional Transactions identity slot. The existing
-  avatar still opens account settings locally. `TransactionSpaceBadge` supplies a
-  bounded icon/name pill; Group keeps its existing chooser when multiple groups
-  are available. Other pages retain their greeting and context subtitle.
-  The group chooser paints a 28px-high pill capped at 140px wide, with a
-  transparent 44px-high trigger centered over it. Long names truncate while
-  the full name stays accessible and the dropdown keeps its touch target.
-- `ContextSwitch` keeps route guards, weighted selection and motion; only the
-  Transactions wrapper reduces its surrounding padding while retaining 44px links.
+- `AccountHeader` pairs the title with the shared
+  [ledger switcher](account-and-ledger-navigation.md#ledger-switcher). The
+  current ledger has a bounded title badge and a 44px trigger. The adjacent
+  avatar opens account settings.
 - `MobileHeader` and the Group header place the existing month picker and tools
   actions on one row. Import and Group Split are direct 44px icon buttons, each
   with its translated label as a native tooltip (`title`) and accessible name.

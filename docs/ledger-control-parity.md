@@ -12,7 +12,7 @@ ledger permissions and accounting rules remain separate.
   icons and the same label sizes. Group Bills, Import and Settings remain
   accessible from More; settlement and group administration stay secondary.
 - Desktop group navigation follows the same common sequence as Personal. Its
-  group picker and group-only administration follow the common navigation, so
+  ledger switcher and group-only administration follow the common navigation, so
   extra tools do not shift the common destinations.
 - Both headers use `QuickAddButton`; phones show its icon and desktop shows its
   translated Add transaction label. The Group header uses the shared 64px desktop
