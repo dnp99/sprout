@@ -10,10 +10,15 @@ export function ConfirmAction({
   href,
   onClick,
   children,
+  portalContainer,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { href?: string }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  href?: string;
+  portalContainer?: (trigger: HTMLButtonElement) => HTMLElement | null;
+}) {
   const t = useTranslations("destructiveAction");
   const [pending, setPending] = useState<MouseEvent<HTMLButtonElement> | true | null>(null);
+  const [container, setContainer] = useState<HTMLElement | null>(null);
   const label =
     props["aria-label"] ?? props.title ?? (typeof children === "string" ? children : t("delete"));
   return (
@@ -39,6 +44,7 @@ export function ConfirmAction({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            setContainer(portalContainer?.(event.currentTarget) ?? null);
             setPending(event);
           }}
         >
@@ -65,7 +71,8 @@ export function ConfirmAction({
               }}
             />
           </div>,
-          document.body,
+          // Nested overlays can keep confirmation above their own content and in theme.
+          container ?? document.body,
         )}
     </>
   );

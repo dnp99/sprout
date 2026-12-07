@@ -82,12 +82,10 @@ dates creates a removable chip and takes precedence over the header month.
 Choose **Selected month** to follow the header and **All dates** to browse
 across months.
 
-Saved views are named server-side records containing the type, category,
-query, date scope and bounds, amount, and sort filters. The API sanitizes persisted JSON so
-unknown keys and malformed values are ignored when a view is recalled. The
-Saved control uses an intrinsic-width popover boundary: its panel opens below
-the trigger's leading edge, rather than the far end of the full search toolbar.
-The same positioning and viewport-width cap apply on desktop and mobile.
+Saved views are named server-side records containing transaction search and
+filter criteria. Desktop opens them from the Saved toolbar control. Mobile
+opens them from [the Filters sheet](transaction-filters.md#saved-views-on-mobile).
+The API sanitizes the persisted filter JSON before saving.
 
 ## Add-form accessibility
 

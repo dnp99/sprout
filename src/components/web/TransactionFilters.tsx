@@ -1,10 +1,16 @@
 "use client";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { ReimbursementInfo } from "@/components/shared/ReimbursementInfo";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
 import { SavedViews } from "./SavedViews";
+import { SavedViewList, SaveViewFields } from "./SavedViewFields";
+import { useSavedViews } from "./useSavedViews";
+import { mobileViewFilters, readMobileView } from "@/lib/views/mobile";
+import type { SavedView } from "@/lib/views/types";
+import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import { resolveViewMonth } from "@/lib/trends";
 import { categoryLabel } from "@/lib/categories/labels";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -56,6 +62,7 @@ export function TransactionFilters({
       from: s.webDateFrom,
       to: s.webDateTo,
       allDates: s.mobileTxnAllDates,
+      mobileScope: s.mobileTxnScope,
       selectedMonth: s.webTxnSelectedMonth,
       primary: s.webTxnType,
       quick: mobile ? s.searchType : s.webTxnQuickType !== "all" ? s.webTxnQuickType : s.webTxnType,
@@ -64,6 +71,9 @@ export function TransactionFilters({
       set: s.set,
     })),
   );
+  const collection = useSavedViews();
+  const [recalled, setRecalled] = useState<{ id: string; signature: string } | null>(null);
+  const month = resolveViewMonth(s.month, s.transactions);
   const meta = TXN_SORTS.find((o) => o.value === sort) ?? TXN_SORTS[0];
   const applied: FilterDraft = {
     ...emptyFilterDraft,
@@ -83,9 +93,19 @@ export function TransactionFilters({
     scope: (mobile ? !s.allDates : s.selectedMonth) ? "month" : "all",
     business: s.business,
     period: s.period,
-    source: incomeSourceFilter,
+    source: income ? incomeSourceFilter : "all",
   };
-  const apply = (draft: FilterDraft) => {
+  // Relative saved month filters follow the month selector. Its next manual
+  // change ends the active view just as a direct filter edit does.
+  const signature = (draft: FilterDraft, query: string, scope: TransactionScope) =>
+    JSON.stringify([mobileViewFilters(draft, query, scope), month]);
+  const stillApplied = recalled?.signature === signature(applied, s.query, s.mobileScope);
+  const active = stillApplied
+    ? collection.views.find((view) => view.id === recalled.id)
+    : undefined;
+  if (recalled && !stillApplied) setRecalled(null);
+
+  const apply = (draft: FilterDraft, options?: { query: string; scope: TransactionScope }) => {
     const [key, dir] = draft.sort.split(":");
     s.set({
       txnBusinessId: draft.business,
@@ -95,8 +115,9 @@ export function TransactionFilters({
       webDateTo: draft.to,
       ...(mobile
         ? {
-            searchAmountMin: draft.min.replace(",", "."),
-            searchAmountMax: draft.max.replace(",", "."),
+            ...(options && { searchQuery: options.query, mobileTxnScope: options.scope }),
+            searchAmountMin: draft.min.trim().replace(",", "."),
+            searchAmountMax: draft.max.trim().replace(",", "."),
             searchCategoryIds: draft.categories,
             searchCategoryId: draft.categories.length === 1 ? draft.categories[0] : "all",
             searchType: (draft.quick || "all") as TxnFilter,
@@ -118,19 +139,57 @@ export function TransactionFilters({
     if (mobile) onSort?.(TXN_SORTS.find((o) => o.key === key && o.dir === dir)?.value ?? "newest");
     onIncomeSourceChange?.(draft.source);
   };
+  const recall = (view: SavedView, onClose: () => void) => {
+    const { draft, query, scope } = readMobileView(view.filters, applied.sort);
+    apply(draft, { query, scope });
+    setRecalled({ id: view.id, signature: signature(draft, query, scope) });
+    onClose();
+  };
   const sortKeys = mobile ? ["date", "amount"] : ["date", "amount", "merchant", "category"];
   return (
     <div className="min-w-0 flex-1">
       <TransactionFilterControl
         applied={applied}
         onApply={apply}
+        savedViews={
+          mobile
+            ? {
+                onOpen: () => void collection.load(),
+                list: (onClose) => (
+                  <SavedViewList
+                    collection={collection}
+                    onRecall={(view) => recall(view, onClose)}
+                    mobile
+                  />
+                ),
+                save: (draft, valid) => (
+                  <SaveViewFields
+                    collection={collection}
+                    filters={() => mobileViewFilters(draft, s.query, s.mobileScope)}
+                    valid={valid}
+                    mobile
+                  />
+                ),
+                active: active
+                  ? {
+                      id: active.id,
+                      label: active.name,
+                      onClear: () => {
+                        setRecalled(null);
+                        apply({ ...emptyFilterDraft, scope: "month" }, { query: "", scope: "all" });
+                      },
+                    }
+                  : undefined,
+              }
+            : undefined
+        }
         query={s.query}
         shortcut={!mobile}
         onQueryChange={(value) => s.set(mobile ? { searchQuery: value } : { webTxnQuery: value })}
         config={{
           multipleCategories: true,
           defaultMonth: mobile || s.selectedMonth,
-          month: resolveViewMonth(s.month, s.transactions),
+          month,
           categories: income
             ? []
             : s.categories.map((c) => ({
@@ -167,9 +226,11 @@ export function TransactionFilters({
             : undefined,
         }}
       />
-      <div className="mt-2">
-        <SavedViews mobile={mobile} />
-      </div>
+      {!mobile && (
+        <div className="mt-2">
+          <SavedViews collection={collection} />
+        </div>
+      )}
       {mobile && s.quick === "reimbursement" && <ReimbursementInfo compact className="mt-2" />}
     </div>
   );

@@ -30,6 +30,22 @@ filters, separately from the primary `kind`. Legacy refund/uncategorized kinds
 remain supported. No Personal control reads or writes Group filters. Switching
 between groups retains the existing Group workspace state ownership.
 
+## Saved views on mobile
+
+Personal Transactions lists **Saved views** at the top of the Filters sheet.
+Selecting a view discards any uncommitted sheet edits, applies the saved search
+and filters, and closes the sheet. **Save current view** below the filter fields
+saves the valid draft and current search without applying the draft. Saved views
+can be renamed or deleted from the list, with confirmation before deletion.
+
+After recall, the view name replaces the individual applied chips. Editing the
+applied search, selected month, transaction type, or filters restores the usual
+chips. Removing the named chip clears that view's criteria and returns to the
+selected month and All transactions. The month itself remains relative to the
+ledger's month selector. New mobile views include the selected sort and income
+source. Older views fall back to the existing sort and all income sources when
+those fields are absent. Desktop uses its toolbar Saved control.
+
 ## Meaning and synchronization
 
 Refunds preserve each ledger's existing classification, including Personal's

@@ -10,6 +10,7 @@ export interface ViewFilters {
   quickType?: string;
   categoryId?: string;
   categoryIds?: string[];
+  incomeSourceId?: string;
   query?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -33,6 +34,7 @@ const FILTER_KEYS = [
   "type",
   "quickType",
   "categoryId",
+  "incomeSourceId",
   "query",
   "dateFrom",
   "dateTo",

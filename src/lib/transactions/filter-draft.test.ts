@@ -37,6 +37,7 @@ describe("shared filter drafts", () => {
         max: "Maximum",
         payer: "Paid by",
         date: "Dates",
+        formatDate: (value) => value,
         sort: "Sort",
         business: "Business",
         source: "Source",

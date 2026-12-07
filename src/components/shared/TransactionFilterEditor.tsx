@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useTransactionFieldVisibility } from "@/hooks/useTransactionFieldVisibility";
@@ -39,11 +39,15 @@ export function TransactionFilterEditor({
   config,
   onApply,
   onClose,
+  savedViewList,
+  saveViewFields,
 }: {
   applied: FilterDraft;
   config: FilterConfig;
   onApply: (draft: FilterDraft) => void;
   onClose: () => void;
+  savedViewList?: ReactNode;
+  saveViewFields?: (draft: FilterDraft, valid: boolean) => ReactNode;
 }) {
   const t = useTranslations("txns"),
     g = useTranslations("groups"),
@@ -91,6 +95,7 @@ export function TransactionFilterEditor({
     >
       <div ref={scrollRef} className="transaction-filter-fields">
         <div className="space-y-4">
+          {savedViewList}
           {config.categories.length > 0 && (
             <fieldset className="min-w-0">
               <legend className="mb-1.5 text-label text-muted">
@@ -214,6 +219,7 @@ export function TransactionFilterEditor({
               {t("invalidFilterRange")}
             </p>
           )}
+          {saveViewFields?.(draft, valid)}
         </div>
       </div>
       <FilterScrollHint scrollRef={scrollRef} />
