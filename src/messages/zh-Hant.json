@@ -1165,6 +1165,7 @@
     "context": "財務空間",
     "personal": "個人",
     "title": "群組",
+    "switchSpace": "切換",
     "switchLedger": "切換財務空間，目前為：{name}",
     "loadingLedgers": "正在載入群組…",
     "loadLedgersFailed": "無法載入群組。請重新開啟切換選單再試一次。",

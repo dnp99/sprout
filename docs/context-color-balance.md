@@ -14,22 +14,21 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 ## Persistent context
 
-The ledger switcher shows **Personal** or the active group’s name beside the
-mobile page title and at the top of the desktop sidebar. The compact desktop
+The ledger switcher sits beside the mobile page title and at the top of the
+desktop sidebar. It reads **Personal** in the personal ledger and **Switch**
+in a group. The full group name sits below the page title and can wrap. The compact desktop
 rail keeps the trigger's icon and full accessible name. The trigger opens the
 same menu in both shells, with a checkmark and `aria-current="page"` on the
 active ledger. The mobile trigger and popup rows keep a consistent size across
-ledger names. Long names truncate visually and remain available to assistive
-technology and through tooltips.
+ledger names. Names in the menu truncate visually and remain available to
+assistive technology and through tooltips.
 
 The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
 describes the menu routes, focus behavior and group management entry.
 
-Group adds a subtle tint to its mobile and desktop page headers. The switcher
-adds a visible **Group** label above the group name and retains the people
-icon. The tint and stronger badge use the current appearance’s semantic
-palette. The explicit label also identifies the ledger when the name is
-truncated.
+Group headers use a subtle tint, and the switcher uses a people icon with a
+stronger fill from the active appearance’s palette. The full name in the page
+header identifies the group even when a menu row truncates it.
 
 The [transaction save action](shared-transaction-entry.md) names the ledger
 immediately above the button. The cue uses the active transaction adapter’s

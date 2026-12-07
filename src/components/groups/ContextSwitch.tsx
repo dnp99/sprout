@@ -228,13 +228,8 @@ export function ContextSwitch({
         <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1 text-left leading-tight">
-              {namedGroup && (
-                <span aria-hidden="true" className="block text-meta leading-none text-muted">
-                  {t("groupSpace")}
-                </span>
-              )}
-              <span className="block truncate">{label}</span>
+            <span className="min-w-0 flex-1 truncate text-left">
+              {group ? t("switchSpace") : label}
             </span>
             <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
           </>

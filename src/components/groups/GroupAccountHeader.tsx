@@ -4,7 +4,7 @@ import { AccountHeader } from "@/components/shared/AccountHeader";
 import { useTranslations } from "next-intl";
 import { ContextSwitch } from "./ContextSwitch";
 
-/** The group badge is also the shared app-wide ledger switcher. */
+/** Keep the full group name in page identity, where it can wrap. */
 export function GroupAccountHeader({
   name,
   disabled,
@@ -23,6 +23,7 @@ export function GroupAccountHeader({
   return (
     <AccountHeader
       identityTitle={title}
+      identitySubtitle={name}
       transactionContext={
         <ContextSwitch group groupName={name} disabled={disabled} beforeNavigate={beforeNavigate} />
       }

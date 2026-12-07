@@ -1165,6 +1165,7 @@
     "context": "Financial space",
     "personal": "Personal",
     "title": "Groups",
+    "switchSpace": "Switch",
     "switchLedger": "Switch financial space, current: {name}",
     "loadingLedgers": "Loading groups…",
     "loadLedgersFailed": "Could not load groups. Reopen the switcher to try again.",

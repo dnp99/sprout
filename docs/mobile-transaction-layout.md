@@ -160,8 +160,8 @@ bounded independent scroll layout.
 ## Ledger identity
 
 The shared [ledger switcher](account-and-ledger-navigation.md#ledger-switcher)
-names the current space beside mobile page titles and in the desktop sidebar.
-Mobile account settings remain on the avatar.
+sits beside the mobile page title and in the desktop sidebar. The group name
+appears below the page title. Mobile account settings remain on the avatar.
 
 ## Desktop title identity icons
 

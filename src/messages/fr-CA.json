@@ -1165,6 +1165,7 @@
     "context": "Espace financier",
     "personal": "Personnel",
     "title": "Groupes",
+    "switchSpace": "Changer",
     "switchLedger": "Changer d’espace financier, espace actuel : {name}",
     "loadingLedgers": "Chargement des groupes…",
     "loadLedgersFailed": "Impossible de charger les groupes. Rouvrez le sélecteur pour réessayer.",

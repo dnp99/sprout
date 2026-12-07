@@ -73,6 +73,7 @@ export function GroupApp() {
   const activeTab = ["bills", "settlements"].includes(tab) ? "transactions" : tab;
   const load = useStore((s) => s.loadGroup),
     loadList = useStore((s) => s.loadGroupList);
+  const listedGroupName = useStore((s) => s.groupList.find((group) => group.id === id)?.name);
   const rememberedMonth = useStore((s) => (id ? s.groupMonths[id] : undefined));
   const [ledgerSearch, setLedgerSearch] = useState<{
     groupId: string | undefined;
@@ -147,6 +148,7 @@ export function GroupApp() {
     };
   }, [refresh, editing, busy, tab]);
   const snapshot = data?.group.id === id ? data : null;
+  const groupName = id ? snapshot?.group.name || listedGroupName : undefined;
   // Never mount the editable budget for a new month with the previous snapshot.
   const budgetLoading =
     !desktop && tab === "budget" && (rememberedMonth !== month || (loading && !busy));
@@ -210,7 +212,7 @@ export function GroupApp() {
           <div className="lg:hidden">
             <GroupAccountHeader
               section={tab}
-              name={snapshot?.group.name}
+              name={groupName}
               disabled={busy}
               beforeNavigate={prepareNavigation}
             />
@@ -218,7 +220,7 @@ export function GroupApp() {
           <div className="hidden lg:block">
             <ContextSwitch
               group
-              groupName={snapshot?.group.name}
+              groupName={groupName}
               desktop
               collapsed={collapsed}
               disabled={busy}
@@ -256,13 +258,13 @@ export function GroupApp() {
         >
           {id && (
             <header
-              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} group-ledger-desktop-header sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:h-16 lg:flex-nowrap lg:px-[30px] lg:py-0`}
+              className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} group-ledger-desktop-header sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:min-h-16 lg:flex-nowrap lg:px-[30px] lg:py-2`}
             >
               <div
                 className={`min-w-0 flex-1 hidden lg:block ${["overview", "trends", "budget", "goals"].includes(tab) ? "basis-full lg:basis-auto" : ""}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <GroupSectionTitle section={tab} />
+                  <GroupSectionTitle section={tab} name={groupName} />
                 </div>
               </div>
               {tab === "transactions" && (

@@ -79,6 +79,14 @@ it("loads named groups on open and switches directly to the equivalent section",
   expect(menu()).toBeNull();
 });
 
+it("keeps the Group trigger label compact and the full name accessible", () => {
+  mocks.path = "/groups/maple/budget";
+  const name = "Maple House with a very long shared ledger name";
+  act(() => root.render(<ContextSwitch group groupName={name} />));
+  expect(trigger().textContent).toBe("switchSpace");
+  expect(trigger().getAttribute("aria-label")).toBe(`Group · ${name}`);
+});
+
 it("shows the current group in a collapsed desktop rail before its list arrives", async () => {
   mocks.path = "/groups/maple/budget";
   mocks.list = [];

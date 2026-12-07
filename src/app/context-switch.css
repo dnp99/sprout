@@ -85,6 +85,10 @@
   outline-offset: -2px;
 }
 
+.ledger-name {
+  overflow-wrap: anywhere;
+}
+
 /* Tint only the Group header. The page and menu retain their palette surfaces. */
 .mobile-app-frame[data-ledger-context="group"] {
   --group-ledger-header-tint: color-mix(in srgb, var(--bg) 82%, var(--primary) 18%);

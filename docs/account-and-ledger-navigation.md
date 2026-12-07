@@ -285,8 +285,8 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 ## Shared palette, explicit context
 
 Both ledgers share the selected visual theme and mode. The ledger switcher
-names the current space directly in the shared mobile account header or desktop
-rail. See [context color balance](context-color-balance.md).
+shows a people icon and **Switch** for Group. The full group name appears below
+the page title. See [context color balance](context-color-balance.md).
 
 ### Mobile tab label spacing
 
@@ -516,8 +516,9 @@ motion, keyboard behavior and actual device limitations.
 
 Mobile Personal and Group tabs share one page title, a bounded ledger switcher,
 and a 44px account avatar. Budget, Goals, Trends and Settings use their own page
-names and keep their existing month/report tools below the identity. On compact
-phones, the current ledger name truncates while the avatar remains visible.
+names and keep their existing month/report tools below the identity. A long
+group name wraps below the page title without widening the switcher or moving
+the avatar off the title row.
 Detail and editor navigation continues to use its own back and title controls.
 
 The [Overview dashboard redesign](overview-dashboard.md) supersedes the earlier
