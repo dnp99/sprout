@@ -20,7 +20,9 @@ in a group. The full group name sits below the page title and can wrap. The comp
 rail keeps the trigger's icon and full accessible name. The trigger opens the
 same menu in both shells, with a checkmark and `aria-current="page"` on the
 active ledger. The mobile trigger and popup rows keep a consistent size across
-ledger names. Names in the menu truncate visually and remain available to
+ledger names. The mobile trigger centers its label between the icon and
+chevron, and Personal uses a filled person icon. Names in the menu truncate
+visually and remain available to
 assistive technology and through tooltips.
 
 The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)

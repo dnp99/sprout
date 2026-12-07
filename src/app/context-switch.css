@@ -14,14 +14,23 @@
    while retaining the full label in the tooltip and accessible trigger name. */
 .ledger-switch-mobile {
   flex: 0 0 auto;
-  width: 112px;
+  width: 124px;
 }
 
 .ledger-switch-badge {
+  display: inline-grid;
   width: 100%;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  justify-items: center;
+  gap: 2px;
   position: relative;
   isolation: isolate;
-  padding-inline: 10px;
+  padding-inline: 5px;
+}
+
+.ledger-switch-badge .ledger-switch-label {
+  width: 100%;
+  text-align: center;
 }
 
 .ledger-switch-badge::before {

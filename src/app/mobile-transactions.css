@@ -19,7 +19,7 @@
     font-size: 20px;
   }
   .transaction-page-identity > .ledger-switch-mobile {
-    max-width: 42%;
+    max-width: 46%;
   }
 
   /* Month and overflow share one row beneath the page identity and context switch. */

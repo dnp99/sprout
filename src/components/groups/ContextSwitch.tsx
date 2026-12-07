@@ -225,10 +225,16 @@ export function ContextSwitch({
         }}
         className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
       >
-        <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+        <Icon
+          size={16}
+          strokeWidth={2}
+          fill={group ? "none" : "currentColor"}
+          aria-hidden="true"
+          className="shrink-0"
+        />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1 truncate text-left">
+            <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
               {group ? t("switchSpace") : label}
             </span>
             <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
@@ -259,7 +265,13 @@ export function ContextSwitch({
                 onClick={(event) => void navigate(event, entry)}
                 className={`ledger-switch-option text-label ${entry.key === "manage" ? "ledger-switch-manage" : ""}`}
               >
-                <entry.icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+                <entry.icon
+                  size={16}
+                  strokeWidth={2}
+                  fill={entry.key === "personal" ? "currentColor" : "none"}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
                 <span className="min-w-0 flex-1 truncate" title={entry.label}>
                   {entry.label}
                 </span>
