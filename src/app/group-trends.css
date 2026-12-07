@@ -37,11 +37,6 @@
   }
 }
 
-/* Only the Group report lifts the shared 440px phone-shell cap. Actual phone
-   widths retain the existing 16px page padding; desktop geometry is untouched. */
-@media (max-width: 1023px) {
-  .mobile-app-frame:has(.group-trends) { max-width: none; }
-}
 @media (min-width: 1024px) {
   .group-trends { --group-spending-plot-height: 140px; }
 }

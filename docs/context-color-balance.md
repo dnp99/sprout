@@ -18,7 +18,9 @@ The ledger switcher shows **Personal** or the active group’s name beside the
 mobile page title and at the top of the desktop sidebar. The compact desktop
 rail keeps the trigger's icon and full accessible name. The trigger opens the
 same menu in both shells, with a checkmark and `aria-current="page"` on the
-active ledger. Long names truncate on the trigger and wrap within the menu.
+active ledger. The mobile trigger and popup rows keep a consistent size across
+ledger names. Long names truncate visually and remain available to assistive
+technology and through tooltips.
 
 The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
 describes the menu routes, focus behavior and group management entry.

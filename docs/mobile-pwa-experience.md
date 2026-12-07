@@ -24,8 +24,10 @@ mounted every matching transaction, making initial rendering grow with history.
 `src/app/mobile-app.css` defines `.mobile-app-frame`: a fixed, flex-column frame
 sized by the visual viewport, with `100dvh` fallback. Each ledger has exactly one
 `[data-mobile-scroll]` page scroller. Context and page content scroll together;
-`.mobile-bottom-nav` is a separate, non-scrolling flex sibling. Group's wrapper
-uses `lg:contents` so the desktop flex layout stays intact.
+`.mobile-bottom-nav` is a separate flex sibling. Both shells use the same
+440px maximum width, 16px page inset and bottom-navigation component. Inline
+safe areas apply at the frame level so page and navigation edges stay aligned.
+Group's wrapper uses `lg:contents` for its desktop flex layout.
 
 Page screens should not add another vertical overflow region. Horizontal tables,
 segments, menus and modal field regions retain their own purposeful scrolling.

@@ -10,7 +10,15 @@
   color: var(--fg);
 }
 
+/* Width is independent of the ledger name. Narrow headers can cap the wrapper
+   while retaining the full label in the tooltip and accessible trigger name. */
+.ledger-switch-mobile {
+  flex: 0 0 auto;
+  width: 112px;
+}
+
 .ledger-switch-badge {
+  width: 100%;
   position: relative;
   isolation: isolate;
   padding-inline: 10px;

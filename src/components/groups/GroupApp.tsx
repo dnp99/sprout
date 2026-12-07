@@ -190,7 +190,7 @@ export function GroupApp() {
     >
       <div ref={mobileViewportRef} data-mobile-scroll className="mobile-page-scroll lg:contents">
         <aside
-          className={`group-sidebar relative border-b border-edge bg-bg p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:flex lg:shrink-0 lg:flex-col lg:bg-sidebar lg:border-b-0 lg:border-r lg:py-5 ${collapsed ? "lg:w-[68px] lg:px-2" : "lg:w-[232px] lg:px-[14px]"}`}
+          className={`group-sidebar mobile-ledger-header relative border-b border-edge bg-bg p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:flex lg:shrink-0 lg:flex-col lg:bg-sidebar lg:border-b-0 lg:border-r lg:py-5 ${collapsed ? "lg:w-[68px] lg:px-2" : "lg:w-[232px] lg:px-[14px]"}`}
         >
           <button
             type="button"
@@ -295,7 +295,7 @@ export function GroupApp() {
           <main
             key={tab}
             data-workspace={tab}
-            className="mobile-screen-enter space-y-4 p-4 lg:px-[30px] lg:pb-[26px] lg:pt-4"
+            className="mobile-screen-enter group-workspace space-y-4 p-4 lg:px-[30px] lg:pb-[26px] lg:pt-4"
           >
             {id && tab === "settlements" && (
               <GroupTransactionsBack

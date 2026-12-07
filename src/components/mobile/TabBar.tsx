@@ -1,6 +1,4 @@
 "use client";
-import { Navigation } from "@/components/ui/Navigation";
-
 import { LedgerMobileTabs } from "@/components/shared/LedgerMobileTabs";
 import type { MobileScreen } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -24,11 +22,5 @@ export function TabBar({ screen }: { screen?: MobileScreen }) {
   );
   const activeTab = tabForScreen(screen ?? mobileScreen);
 
-  return (
-    // The sticky bottom region (and its top border) is provided by MobileApp so
-    // an optional action bar can sit above this nav in the same pinned area.
-    <Navigation layout="mobile" className="px-2 pb-3.5 pt-2">
-      <LedgerMobileTabs active={activeTab} onSelect={(tab) => goMobile(tab.screen)} />
-    </Navigation>
-  );
+  return <LedgerMobileTabs active={activeTab} onSelect={(tab) => goMobile(tab.screen)} />;
 }

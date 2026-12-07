@@ -1,10 +1,8 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
-import { Navigation } from "@/components/ui/Navigation";
 import { LedgerMobileTabs } from "@/components/shared/LedgerMobileTabs";
 
-/** Keep measured bottom chrome outside the mobile page's scrolling region. */
+/** Translate shared tab selections into routes for the current group. */
 export function GroupMobileNavigation({
   id,
   tab,
@@ -16,22 +14,13 @@ export function GroupMobileNavigation({
   busy: boolean;
   onNavigate: (target: string) => void;
 }) {
-  const ref = useMobileNavHeight();
   const t = useTranslations("groups");
   return (
-    <Navigation
-      layout="mobile"
-      ref={ref}
-      aria-label={t("groupNavigation")}
-      className="mobile-bottom-nav relative z-30 mx-auto w-full max-w-app shrink-0 border-t border-edge bg-card px-2 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-2 lg:hidden"
-    >
-      <LedgerMobileTabs
-        active={tab}
-        disabled={busy}
-        onSelect={(item) =>
-          onNavigate(`/groups/${id}${item.id === "overview" ? "" : `/${item.id}`}`)
-        }
-      />
-    </Navigation>
+    <LedgerMobileTabs
+      active={tab}
+      disabled={busy}
+      label={t("groupNavigation")}
+      onSelect={(item) => onNavigate(`/groups/${id}${item.id === "overview" ? "" : `/${item.id}`}`)}
+    />
   );
 }

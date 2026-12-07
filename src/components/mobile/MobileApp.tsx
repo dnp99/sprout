@@ -8,7 +8,6 @@ import { useMobileBackLayer } from "@/hooks/useMobileBackLayer";
 import { sectionForMobileScreen } from "@/lib/nav";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 
-import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MobileAccountHeader } from "./MobileAccountHeader";
 import { PersonalMobileBudgetControls } from "./PersonalMobileBudgetControls";
 
@@ -62,7 +61,6 @@ const SCREENS: Record<MobileScreen, () => React.ReactNode> = {
 
 /** Mobile phone experience: the active screen over a sticky tab bar. */
 export function MobileApp({ loading = false }: { loading?: boolean }) {
-  const navRef = useMobileNavHeight();
   const { mobileScreen, addReturnTo, txnReturnTo, selectedCategoryId, goMobile } = useStore(
     useShallow((s) => ({
       mobileScreen: s.mobileScreen,
@@ -106,8 +104,8 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
       data-ledger-context="personal"
       className="mobile-app-frame relative flex w-full max-w-app flex-col bg-bg"
     >
-      <div ref={viewportRef} data-mobile-scroll className="mobile-page-scroll no-scrollbar">
-        <div className="px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <div ref={viewportRef} data-mobile-scroll className="mobile-page-scroll">
+        <div className="mobile-ledger-header">
           <MobileAccountHeader screen={backgroundScreen} />
         </div>
         <MobileHeader screen={backgroundScreen} />
@@ -134,13 +132,7 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
           {loading ? <LoadingRegion /> : <Screen />}
         </main>
       </div>
-      {/* Keep the originating ledger visible beneath the shared entry dialog. */}
-      <div
-        ref={navRef}
-        className="mobile-bottom-nav relative z-40 shrink-0 border-t border-edge bg-bg pb-[env(safe-area-inset-bottom)]"
-      >
-        <TabBar screen={backgroundScreen} />
-      </div>
+      <TabBar screen={backgroundScreen} />
       {isAddScreen && !loading && <Add />}
       {isEditScreen && !loading && <TransactionDetail />}
     </div>

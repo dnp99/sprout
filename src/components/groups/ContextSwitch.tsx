@@ -253,7 +253,9 @@ export function ContextSwitch({
                 className={`ledger-switch-option text-label ${entry.key === "manage" ? "ledger-switch-manage" : ""}`}
               >
                 <entry.icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-                <span className="min-w-0 flex-1 break-words">{entry.label}</span>
+                <span className="min-w-0 flex-1 truncate" title={entry.label}>
+                  {entry.label}
+                </span>
                 {entry.active && (
                   <Check size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
                 )}
