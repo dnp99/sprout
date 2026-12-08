@@ -116,7 +116,12 @@ it("steps through Spending months and jumps directly from the month picker", () 
       }}
     />,
   );
-  const month = container.querySelector('[role="group"][aria-label="chooseMonth"]')!;
+  const toolbar = container.querySelector(".trends-toolbar")!;
+  const modes = toolbar.querySelectorAll('[aria-label="reportMode"] button');
+  expect([...modes].map((button) => button.textContent)).toEqual(["cashflow", "spending"]);
+  const month = toolbar.querySelector(
+    '.trends-toolbar-dates [role="group"][aria-label="chooseMonth"]',
+  )!;
   act(() => month.querySelector<HTMLButtonElement>('[aria-label="Previous month"]')!.click());
   expect(pick).toHaveBeenLastCalledWith("2026-09");
   act(() => month.querySelector<HTMLButtonElement>("[aria-expanded]")!.click());

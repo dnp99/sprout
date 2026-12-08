@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonalTrendsToolbar } from "@/components/shared/TrendsToolbar";
 import { DetailedSpendingAnalysis } from "@/components/overview/DetailedSpendingAnalysis";
 import { useMemo } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, TrendingUp } from "lucide-react";
@@ -39,15 +40,18 @@ export function Trends() {
 
   if (transactions.length === 0) {
     return (
-      <DesktopEmpty icon={TrendingUp} title={t("emptyTitle")} description={t("emptyBodyWeb")}>
-        <button
-          type="button"
-          onClick={() => set({ webView: "import" })}
-          className="rounded-[10px] border border-edge px-5 py-[11px] text-[13px] font-semibold"
-        >
-          {t("importPast")}
-        </button>
-      </DesktopEmpty>
+      <div className="pt-4">
+        <PersonalTrendsToolbar />
+        <DesktopEmpty icon={TrendingUp} title={t("emptyTitle")} description={t("emptyBodyWeb")}>
+          <button
+            type="button"
+            onClick={() => set({ webView: "import" })}
+            className="rounded-[10px] border border-edge px-5 py-[11px] text-[13px] font-semibold"
+          >
+            {t("importPast")}
+          </button>
+        </DesktopEmpty>
+      </div>
     );
   }
 
@@ -61,25 +65,8 @@ export function Trends() {
   const drillMonth = (key: string) => set({ trendPeriod: "month", trendMonthKey: key });
 
   return (
-    <div className="flex flex-col">
-      {/* Keep report mode controls with the right-aligned report actions.
-          Cash flow's Export CSV sits directly below this control. */}
-      <div className="mt-4 flex justify-end">
-        <div className="report-mode-switch flex w-fit items-center gap-1 rounded-[12px] border border-edge bg-card p-1">
-          {(["spending", "cashflow"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => set({ trendView: v })}
-              className={`rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
-                trendView === v ? "bg-primary text-onprimary" : "text-muted hover:text-ink"
-              }`}
-            >
-              {v === "spending" ? t("spending") : t("cashflow")}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="flex flex-col pt-4">
+      <PersonalTrendsToolbar />
 
       {trendView === "cashflow" ? (
         <CashFlow transactions={transactions} recurring={recurring} />

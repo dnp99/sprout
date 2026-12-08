@@ -153,15 +153,19 @@ Actions uses a centered Lucide chevron with the same 44px control height as
 Select all and Done. The overlay remains outside normal layout. Both mobile
 ledgers share this header; desktop presentation is unchanged.
 
-Mobile Group Transactions allows overflow through its unbounded page-content
-ancestor so sticky positioning follows document scrolling. Desktop keeps its
+Mobile Transactions uses the same month-and-tools row directly below the
+account header in both ledgers. It scrolls with the page in both modes, and
+each ledger supplies its own date state and tools. Group's page-content allows
+the selection header to follow the mobile page scroller. Desktop keeps its
 bounded independent scroll layout.
 
 ## Ledger identity
 
 The shared [ledger switcher](account-and-ledger-navigation.md#ledger-switcher)
-sits beside the mobile page title and in the desktop sidebar. The group name
-appears below the page title. Mobile account settings remain on the avatar.
+sits beside the mobile avatar and in the desktop sidebar. The mobile badge
+shows the active ledger and expands in place into the full-width Personal /
+Groups toggle. Desktop shows the group name below the page title. Mobile
+account settings remain on the avatar.
 
 ## Desktop title identity icons
 

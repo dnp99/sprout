@@ -14,23 +14,21 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 ## Persistent context
 
-The ledger switcher sits immediately before the avatar in the mobile header
-and at the top of the desktop sidebar. It reads **Personal** in the personal ledger and **Switch**
-in a group. The full group name sits below the page title and can wrap. The compact desktop
-rail keeps the trigger's icon and full accessible name. The trigger opens the
-same menu in both shells, with a checkmark and `aria-current="page"` on the
-active ledger. The mobile trigger and popup rows keep a consistent size across
-ledger names. The mobile trigger centers its label between the icon and
-chevron, and Personal uses a filled person icon. Names in the menu truncate
-visually and remain available to
-assistive technology and through tooltips.
+The mobile ledger badge sits immediately before the avatar and shows **Personal**
+or the current group name. It centers the label between the icon and chevron,
+and Personal uses a filled person icon. Tapping it expands to a full-width
+**Personal / Groups** toggle while preserving the header height. The desktop
+switcher sits at the top of the sidebar and reads **Personal** or **Switch**.
+The desktop Group name sits below the page title and can wrap. The compact
+desktop rail keeps the trigger's icon and full accessible name. The mobile
+badge and menu rows keep a consistent size across names. Truncated names remain
+available to assistive technology and through tooltips.
 
 The [account and ledger navigation guide](account-and-ledger-navigation.md#ledger-switcher)
 describes the menu routes, focus behavior and group management entry.
 
 Group headers use a subtle tint, and the switcher uses a people icon with a
-stronger fill from the active appearance’s palette. The full name in the page
-header identifies the group even when a menu row truncates it.
+stronger fill from the active appearance’s palette.
 
 The [transaction save action](shared-transaction-entry.md) names the ledger
 immediately above the button. The cue uses the active transaction adapter’s

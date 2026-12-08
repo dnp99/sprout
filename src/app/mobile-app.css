@@ -3,6 +3,7 @@
 @media (max-width: 1023px) {
   .mobile-app-frame {
     --mobile-page-gutter: 1rem;
+    --mobile-nav-clearance: 0px;
     position: fixed;
     inset-inline: 0;
     top: var(--app-viewport-top, 0px);
@@ -15,6 +16,9 @@
     overflow: hidden;
     isolation: isolate;
   }
+  .mobile-app-frame:has(> .mobile-bottom-nav) {
+    --mobile-nav-clearance: var(--mobile-nav-height, calc(78px + env(safe-area-inset-bottom)));
+  }
   .mobile-page-scroll {
     flex: 1 1 0%;
     min-height: 0;
@@ -22,7 +26,9 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: auto;
-    scroll-padding-block: 16px;
+    /* Content can pass behind the nav while scrolling and clear it at the end. */
+    padding-bottom: var(--mobile-nav-clearance);
+    scroll-padding-block: 16px calc(16px + var(--mobile-nav-clearance));
     scrollbar-width: none;
   }
   .mobile-page-scroll::-webkit-scrollbar {
@@ -53,25 +59,7 @@
     padding-bottom: 80px;
   }
   .mobile-page-scroll [data-mobile-bottom-action] {
-    bottom: 12px;
-  }
-  .mobile-bottom-nav {
-    position: relative;
-    z-index: 40;
-    flex-shrink: 0;
-    margin-inline: var(--mobile-page-gutter);
-    padding: 8px 0 calc(14px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-    border-radius: 0;
-    background: var(--bg);
-    /* Keep full labels available when a translation or larger text needs room. */
-    overflow-x: auto;
-  }
-  .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
-    grid-template-columns: repeat(5, minmax(min-content, 1fr));
-  }
-  .mobile-bottom-nav .choice-item {
-    min-width: 44px;
+    bottom: calc(12px + var(--mobile-nav-clearance));
   }
   .mobile-page-scroll .record-row {
     min-height: 64px;
@@ -88,6 +76,9 @@
   }
   .mobile-app-frame .mobile-transaction-pagination {
     bottom: calc(var(--mobile-nav-height, 80px) + var(--app-viewport-bottom, 0px));
+  }
+  :root[data-app-keyboard-open="true"] .mobile-app-frame {
+    --mobile-nav-clearance: 0px;
   }
   :root[data-app-keyboard-open="true"] .mobile-bottom-nav,
   :root[data-app-keyboard-open="true"] .mobile-app-frame .record-action-dock,

@@ -2,7 +2,7 @@
 import { useMobilePageScroll } from "@/hooks/useMobilePageScroll";
 import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { usePageScrollReset } from "@/hooks/usePageScrollReset";
-import { TransactionTools } from "@/components/shared/TransactionTools";
+import { MobileTransactionControls } from "@/components/shared/MobileTransactionControls";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { GroupMobileNavigation } from "./GroupMobileNavigation";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
@@ -82,9 +82,14 @@ export function GroupApp() {
   }>({ groupId: id, filters: emptyLedgerFilters });
   // Payer identities belong to a group; never carry one into a different group.
   const desktop = useDesktop();
-  const mobileHeaderHidden = ["overview", "trends", "budget", "settings", "settlements"].includes(
-    tab,
-  );
+  const mobileHeaderHidden = [
+    "overview",
+    "trends",
+    "budget",
+    "goals",
+    "settings",
+    "settlements",
+  ].includes(tab);
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
   const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
@@ -197,6 +202,17 @@ export function GroupApp() {
     }
     setPage(0);
   };
+  const mobileTransactions = tab === "transactions" && !desktop;
+  const headerReportControls = (
+    <GroupHeaderReportControls
+      tab={tab}
+      month={month}
+      date={ledgerDate}
+      busy={busy}
+      onMonthChange={changeMonth}
+      onDateChange={setLedgerDate}
+    />
+  );
   return (
     <div
       data-ledger-context="group"
@@ -268,7 +284,14 @@ export function GroupApp() {
           ref={viewportRef}
           className="group-page-content min-w-0 flex-1 overflow-y-auto pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0"
         >
-          {id && (
+          {id && mobileTransactions && (
+            <MobileTransactionControls
+              monthControl={headerReportControls}
+              groupId={id}
+              disabled={busy}
+            />
+          )}
+          {id && !mobileTransactions && (
             <header
               className={`${mobileHeaderHidden ? "" : "mobile-transaction-header"} group-ledger-desktop-header sticky top-0 z-20 ${mobileHeaderHidden ? "hidden lg:flex" : "flex"} flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-4 py-3.5 backdrop-blur lg:min-h-16 lg:flex-nowrap lg:px-[30px] lg:py-2`}
             >
@@ -279,21 +302,7 @@ export function GroupApp() {
                   <GroupSectionTitle section={tab} name={groupName} />
                 </div>
               </div>
-              {tab === "transactions" && (
-                <span className="order-last lg:hidden">
-                  <TransactionTools mobile groupId={id} disabled={busy} />
-                </span>
-              )}
-              <GroupHeaderReportControls
-                tab={tab}
-                month={month}
-                date={ledgerDate}
-                busy={busy}
-                goalPeriod={trendPeriod}
-                onGoalPeriodChange={setTrendPeriod}
-                onMonthChange={changeMonth}
-                onDateChange={setLedgerDate}
-              />
+              {headerReportControls}
             </header>
           )}
           {id && (tab === "overview" || (!desktop && tab === "transactions")) && (
@@ -407,8 +416,6 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
-                    mobile={!desktop}
-                    period={!desktop && tab === "goals" ? trendPeriod : "month"}
                   />
                 )}
                 {tab === "settlements" && (

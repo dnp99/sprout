@@ -1633,7 +1633,6 @@
     "choosePeriod": "Choose reporting period",
     "endingMonth": "Ending month",
     "apply": "Apply",
-    "goalsHint": "Goals are filtered by due month; undated goals stay visible. Progress shows current saved amounts, not historical contributions.",
     "range": "{start} – {end}"
   },
   "businessActivity": {

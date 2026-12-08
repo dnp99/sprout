@@ -13,8 +13,6 @@ import { useShallow } from "zustand/react/shallow";
 import { MonthStepper } from "@/components/shared/MonthStepper";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { MonthSelector } from "@/components/shared/MonthSelector";
-import { CashFlowMonthStepper } from "@/components/shared/CashFlowMonthStepper";
-import { PersonalSpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
 import { AddModal } from "./AddModal";
 import { AddCategoryModal } from "./AddCategoryModal";
 import { EditBudgetModal } from "./EditBudgetModal";
@@ -49,7 +47,6 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
     webAddCategoryOpen,
     webEditBudgetOpen,
     webEditTxnId,
-    trendView,
     webTxnQuery,
     webTxnSelectedMonth,
     webDateFrom,
@@ -63,7 +60,6 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
       webAddCategoryOpen: s.webAddCategoryOpen,
       webEditBudgetOpen: s.webEditBudgetOpen,
       webEditTxnId: s.webEditTxnId,
-      trendView: s.trendView,
       webTxnQuery: s.webTxnQuery,
       webTxnSelectedMonth: s.webTxnSelectedMonth,
       webDateFrom: s.webDateFrom,
@@ -78,9 +74,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
   const View = VIEWS[webView];
   const viewportRef = usePageScrollReset(webView);
 
-  // Transactions, Budget, and Bills are month-scoped: the header shows a month stepper.
-  // Spending Trends shows a reporting-period toggle; Cash flow has its own
-  // fixed six-month window, so it deliberately does not expose this control.
+  // Trends keeps its own report controls together below the page title.
   const monthScoped = webView === "transactions" || webView === "categories" || webView === "bills";
   const periodLabel = formatMonthYear(new Date(), locale);
 
@@ -126,13 +120,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
                 disabled={loading || searchingAllDates}
                 disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
               />
-            ) : webView === "trends" ? (
-              trendView === "cashflow" ? (
-                <CashFlowMonthStepper />
-              ) : (
-                <PersonalSpendingPeriodControls />
-              )
-            ) : webView === "settings" ? null : (
+            ) : webView === "trends" || webView === "settings" || webView === "goals" ? null : (
               <MonthSelector label={periodLabel} />
             )}
           </div>

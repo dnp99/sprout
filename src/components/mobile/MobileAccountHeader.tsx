@@ -20,7 +20,7 @@ const titles: Partial<Record<MobileScreen, string>> = {
 export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const t = useTranslations("nav");
   const title = titles[screen];
-  const switcher = <ContextSwitch />;
+  const switcher = <ContextSwitch inlineHeader={Boolean(title)} />;
   return (
     <AccountHeader
       identityTitle={title ? t(title) : undefined}

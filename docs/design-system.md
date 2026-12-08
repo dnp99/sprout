@@ -17,10 +17,9 @@ four desktop/two-column mobile KPIs, readable primary plots, supporting insights
 and progressively disclosed comparison analysis. Semantic chart roles and
 opt-in mobile picker sheets preserve Personal's existing report presentation.
 
-Phone bottom tabs below 768px use the [compact phone navigation](mobile-bottom-navigation.md):
-equal icon-only primary pills, single-line localized Budgets label, 68px normal
-content height and measured floating-action/pagination clearance. Tablet and
-desktop navigation retain their existing presentation.
+Mobile bottom tabs below 1024px use the [floating navigation pill](mobile-bottom-navigation.md).
+The active capsule encloses both the icon and label. Its measured height
+reserves clearance for floating actions and pagination.
 
 Transactions category filters use the [shared rail and mobile sheet](transactions-category-rail.md):
 fixed search/reset controls, a bounded quiet hierarchy, whole-row expansion and
@@ -30,7 +29,7 @@ Entry-form pickers keep their existing layout.
 
 Mobile Transactions uses the [compact ledger layout](mobile-transactions.md):
 single-row account/page identity, shared type/search controls, divided totals,
-compact record rows and an icon-sized active bottom-navigation highlight. These
+compact record rows and a shared floating bottom navigation. These
 layout overrides stop at the existing 1024px `lg` boundary and use the active
 theme's semantic tokens.
 

@@ -4,7 +4,7 @@ import { AccountHeader } from "@/components/shared/AccountHeader";
 import { useTranslations } from "next-intl";
 import { ContextSwitch } from "./ContextSwitch";
 
-/** Keep the full group name in page identity, where it can wrap. */
+/** Mobile names the selected group in the compact ledger switcher. */
 export function GroupAccountHeader({
   name,
   disabled,
@@ -23,9 +23,14 @@ export function GroupAccountHeader({
   return (
     <AccountHeader
       identityTitle={title}
-      identitySubtitle={name}
       transactionContext={
-        <ContextSwitch group groupName={name} disabled={disabled} beforeNavigate={beforeNavigate} />
+        <ContextSwitch
+          group
+          inlineHeader
+          groupName={name}
+          disabled={disabled}
+          beforeNavigate={beforeNavigate}
+        />
       }
     />
   );

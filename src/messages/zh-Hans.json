@@ -1633,7 +1633,6 @@
     "choosePeriod": "选择统计期间",
     "endingMonth": "结束月份",
     "apply": "应用",
-    "goalsHint": "按目标截止月份筛选，无截止日期的目标保留显示。进度为当前累计金额，并非期间新增储蓄。",
     "range": "{start} – {end}"
   },
   "businessActivity": {

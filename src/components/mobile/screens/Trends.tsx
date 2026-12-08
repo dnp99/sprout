@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonalTrendsToolbar } from "@/components/shared/TrendsToolbar";
 import { DetailedSpendingAnalysis } from "@/components/overview/DetailedSpendingAnalysis";
 import { MobileReportStat as MStat } from "@/components/shared/MobileReportStat";
 
@@ -33,13 +34,15 @@ export function Trends() {
 
   return (
     <>
+      <div className="px-4 pt-2">
+        <PersonalTrendsToolbar compact />
+      </div>
       <MobileTrendsReport
         transactions={transactions}
         recurring={recurring}
         trendPeriod={trendPeriod}
         trendMonthKey={trendMonthKey}
         trendView={trendView}
-        onViewChange={(trendView) => set({ trendView })}
         onDrillMonth={(trendMonthKey) => set({ trendPeriod: "month", trendMonthKey })}
       />
       <div className="px-4">
@@ -49,15 +52,13 @@ export function Trends() {
   );
 }
 
-/** Both ledgers render the same mobile report; the caller owns selection and
- * ledger data so changing Group reports cannot mutate Personal report state. */
+/** Personal report content follows the mode selected in the shared toolbar. */
 export function MobileTrendsReport({
   transactions,
   recurring,
   trendPeriod,
   trendMonthKey,
   trendView,
-  onViewChange,
   onDrillMonth,
   cashFlowScope,
   className = "px-4 pt-1.5",
@@ -67,7 +68,6 @@ export function MobileTrendsReport({
   trendPeriod: TrendPeriod;
   trendMonthKey: string;
   trendView: "cashflow" | "spending";
-  onViewChange: (view: "cashflow" | "spending") => void;
   onDrillMonth: (month: string) => void;
   cashFlowScope?: CashFlowScope;
   className?: string;
@@ -94,22 +94,6 @@ export function MobileTrendsReport({
 
   return (
     <div className={className}>
-      {/* Cash flow ⇄ Spending mode toggle (plan 012). */}
-      <div className="flex items-center gap-1 rounded-[10px] border border-edge bg-card p-1">
-        {(["cashflow", "spending"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => onViewChange(v)}
-            className={`min-h-11 flex-1 rounded-[8px] py-1.5 text-[13px] font-semibold transition ${
-              trendView === v ? "bg-primary text-onprimary" : "text-muted"
-            }`}
-          >
-            {v === "cashflow" ? t("cashflow") : t("spending")}
-          </button>
-        ))}
-      </div>
-
       {transactions.length === 0 ? (
         <div className="flex flex-col items-center px-6 pb-4 pt-14 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">

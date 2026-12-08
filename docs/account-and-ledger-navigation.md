@@ -195,15 +195,13 @@ period selection behavior and desktop styling are unchanged.
 
 ### Group mobile Trends report parity
 
-Group mobile Trends and Goals use [reporting periods](group-report-periods.md).
+Group mobile Trends uses [reporting periods](group-report-periods.md).
 Personal and Group mobile Budget show the same month picker below the Budget /
 Goals switch.
 
-Group Trends reuses Personal's `MobileTrendsReport` and mobile Cash Flow body:
-Cash flow / Spending switch, two-column summary tiles, charts, breakdowns,
-CSV export and spending detail sections share geometry and typography. Spending
-period controls sit in the header. Group's existing payer/category filters and
-comparison analysis follow the Spending report. Group Home and desktop reports
+Both ledgers share the [Trends toolbar](group-trends.md#shared-trends-toolbar),
+with Cash flow / Spending before the date controls. Group’s payer/category
+filters and comparison analysis follow the Spending report. Group Home and desktop reports
 retain their existing analysis layout.
 
 Fresh Group visits default to Spending with the Month period, matching the
@@ -232,14 +230,8 @@ arrangement. Desktop navigation is unchanged. Default app entry remains Home
 (`/home` for Personal and the group root for Group), independently of tab order;
 explicit deep links still open their requested destination.
 
-The active mobile tab uses a 10px rounded primary-soft background in addition to
-its primary-colored icon and semibold label. The fill follows the active ledger
-and appearance palette (including dark mode). Inactive tabs remain transparent;
-target dimensions and desktop navigation are unchanged. Goals highlights the
-shared Budget & goals tab.
-
-Personal Cozy's selected mobile tab mixes 20% primary into primary-soft for a
-slightly deeper sage fill; Group and Vibrant selected-tab colors are unchanged.
+The active mobile tab uses a primary capsule around its icon and label. Goals
+highlights the shared Budget & goals tab. See [floating mobile tabs](mobile-bottom-navigation.md).
 
 ### Mobile Group activity history
 
@@ -264,7 +256,7 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation labels use 10px text,
+final row scrollable above the action. Mobile navigation uses the shared label role,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 
@@ -284,22 +276,20 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 
 ## Shared palette, explicit context
 
-Both ledgers share the selected visual theme and mode. The ledger switcher
-shows a people icon and **Switch** for Group. The full group name appears below
-the page title. See [context color balance](context-color-balance.md).
+Both ledgers share the selected visual theme and mode. The mobile switcher
+shows the current ledger beside the avatar. The desktop Group header shows the
+full group name below the page title. See [context color balance](context-color-balance.md).
 
-### Mobile tab label spacing
+### Floating mobile tabs
 
-All five mobile tab labels stay at 10px, including wider phones, so Transactions
-has breathing room inside its equal-width slot. Touch targets and two-line
-Budget & goals labels are unchanged; all themes share the same typography.
-
-Both mobile bars use five equal grid columns with a 4px gap. Each 56px-minimum
-button contains an 18px icon and a reserved two-line label area, keeping icons
-aligned when Budget & goals wraps. Labels stay inside their own column; small
-phones below 360px use 10px text, larger phones use 11px. Full translated names
-remain button accessible labels if a long translation exceeds two lines. Cozy's
-selected fill is shared by both ledgers. Desktop navigation is unchanged.
+Personal and Group use a floating pill aligned with the page gutters. The active
+tab fills its icon-and-label capsule with the appearance's primary color.
+Budgets uses a wallet icon with the full Budget & goals accessible name.
+Labels use shared label typography and the columns account for longer
+translations while preserving 44px touch targets. The nav measurement includes
+the gap below the pill and the safe area so Add and pagination clear the bar.
+The mobile account avatar uses primary fill and on-primary ink so it stands
+out beside the ledger switcher on both header surfaces.
 
 Personal mobile Add opens the [shared transaction dialog](shared-transaction-entry.md)
 over its originating screen, matching Group entry and retaining the active tab
@@ -307,11 +297,16 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 
 ## Ledger switcher
 
-The mobile page-title badge and desktop sidebar use the same
-`ContextSwitch`. The menu lists Personal, every available group by name, and
-**Create / join group**. Group membership refreshes when the menu opens;
-Personal and the group directory remain available if that request fails. The
-menu is portaled to avoid clipping and retains the trigger's ledger theme.
+The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
+On mobile, the badge shows **Personal** or the current group name and opens a
+full-width **Personal / Groups** toggle in the same header row. **Personal**
+switches directly. Expanding the header refreshes group membership. **Groups**
+switches directly when there is one group, opens the group directory when there
+are none, and opens a named picker with **Create / join group** when there are
+multiple groups. Selecting a ledger restores the compact header. Desktop offers
+both Personal and the groups in one menu and refreshes membership on menu open.
+Personal and the group directory remain available when the request fails. The
+portaled menu avoids clipping and retains the trigger's ledger theme.
 
 Links pass through the shared context route mapping. Budget, Goals,
 Transactions, Trends and other equivalent sections carry over to the

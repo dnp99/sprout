@@ -147,7 +147,7 @@
 :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) .selection-action:hover {
   background-color: color-mix(in srgb, var(--primary-soft) 80%, var(--primary));
 }
-:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button, a, input, select, textarea):focus-visible {
+:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button, a, input, select, textarea):where(:not(.mobile-ledger-tab)):focus-visible {
   outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
@@ -157,7 +157,7 @@
 :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.bg-track, .bg-primary-soft, .context-major, .context-minor) {
   --muted: var(--secondary-muted);
 }
-:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button[aria-pressed="true"], .report-mode-switch button)[class~="bg-primary"] {
+:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) button[aria-pressed="true"][class~="bg-primary"] {
   background: var(--primary);
   color: var(--oncta);
 }
@@ -181,7 +181,7 @@
 @media (min-width: 1024px) {
   /* Dense desktop toolbars use a quiet selected surface; phone tabs retain
      their stronger primary fill. Rail context inherits its own readable ink. */
-  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button[aria-pressed="true"], .report-mode-switch button)[class~="bg-primary"],
+  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) button[aria-pressed="true"][class~="bg-primary"],
   :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.cozy-type-chip, .report-date-cell)[aria-pressed="true"] {
     background: var(--selection-fill);
     color: var(--primary-ink);
