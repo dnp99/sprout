@@ -66,7 +66,8 @@ retain their existing layout. Calendar mode, selected day and agenda scope live
 above responsive card composition and survive column changes. Dashboard mode removes the historical measured minimum record height;
 other calendar consumers retain their existing presentation.
 
-Recent mode keeps its existing visible week/month scope. Picking a day selects
+Recent mode lists records up to the end of the visible week/month (not only
+those inside it), so a quiet start of the week still shows the month's latest. Picking a day selects
 the daily list. Dashboard lists show at most five recent rows, with the full
 record count still visible. Group rows include the actual payer label. Names and
 metadata truncate; signed amounts wrap safely and positive cash uses semantic

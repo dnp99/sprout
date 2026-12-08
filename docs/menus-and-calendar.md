@@ -56,7 +56,8 @@ accounting, selector pointer change events, disabled choices and keyboard use.
 ### Recent transactions and selected-day agenda
 
 The calendar opens its agenda on Recent transactions (formerly History), showing
-records in the visible month/week newest-first. Selecting a day switches the
+the latest loaded records up to the end of the visible week/month, newest-first,
+so the list is not empty early in a week. Earlier weeks move the window back. Selecting a day switches the
 agenda to that date and changes the Selected day tab label to its formatted
 date. Returning to the day tab preserves that selection rather than jumping
 back to today. The day heading and totals always describe the selected date.

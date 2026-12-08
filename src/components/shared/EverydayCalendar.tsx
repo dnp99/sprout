@@ -71,8 +71,14 @@ export function EverydayCalendar({
   const inPeriod = records.filter((row) =>
     mode === "month" ? row.date.startsWith(month) : days.includes(row.date),
   );
+  // Recent lists the latest records up to the end of the visible period, not
+  // only those inside it: early in a week the visible days are often empty, and
+  // an empty "Recent transactions" list next to a month of spending reads as a
+  // bug. Navigating to an earlier week still moves the window back.
+  const periodEnd = mode === "month" ? grid.filter((d) => d.startsWith(month)).at(-1) : days.at(-1);
+  const recentRecords = records.filter((row) => !periodEnd || row.date <= periodEnd);
   const selectedRecords = records.filter((row) => row.date === selected);
-  const agenda = history ? inPeriod : selectedRecords;
+  const agenda = history ? recentRecords : selectedRecords;
   const { contentRef, minHeight } = useMeasuredContentFloor(
     `${month}:${mode}:${inPeriod.map((row) => row.id).join(",")}`,
     `${history}:${selected}:${loading}`,

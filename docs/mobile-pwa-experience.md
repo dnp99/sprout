@@ -22,10 +22,10 @@ mounted every matching transaction, making initial rendering grow with history.
 ## Layout and scroll ownership
 
 `src/app/mobile-app.css` defines `.mobile-app-frame`: a fixed, flex-column frame
-sized to the browser viewport with `100dvh`. Installed apps pin the frame to
-both screen edges (`top: 0; bottom: 0`) so transient visual viewport changes
-during scrolling cannot move the nav. Avoid `100lvh` here: iOS standalone can
-report it taller than the screen, which pushes the floating nav off-screen.
+sized to the browser viewport with `100dvh`, including in installed apps, where
+there is no address bar and `100dvh` equals the screen. Do not add a separate
+installed-app size: `100lvh` overflowed the screen on iOS and pushed the nav
+off-screen, and pinning both edges made taps intermittently unresponsive.
 When the on-screen keyboard is detected, both shells use the visual viewport
 height and offset. Each ledger has one `[data-mobile-scroll]` scroller. Context
 and page content scroll together beneath the floating navigation. Both shells use the same
