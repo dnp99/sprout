@@ -147,7 +147,7 @@
 :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) .selection-action:hover {
   background-color: color-mix(in srgb, var(--primary-soft) 80%, var(--primary));
 }
-:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button, a, input, select, textarea):focus-visible {
+:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button, a, input, select, textarea):where(:not(.mobile-ledger-tab)):focus-visible {
   outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
