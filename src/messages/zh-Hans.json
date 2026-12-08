@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "搜索图标",
+    "empty": "未找到匹配的图标。"
+  },
   "groupTrends": {
     "detailedTitle": "详细支出分析",
     "showAnalysis": "展开",

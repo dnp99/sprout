@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "Rechercher une icône",
+    "empty": "Aucune icône trouvée."
+  },
   "groupTrends": {
     "detailedTitle": "Analyse détaillée des dépenses",
     "showAnalysis": "Explorer",

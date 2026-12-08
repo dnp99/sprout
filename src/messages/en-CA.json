@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "Search icons",
+    "empty": "No matching icons."
+  },
   "groupTrends": {
     "detailedTitle": "Detailed spending insights",
     "showAnalysis": "Explore",

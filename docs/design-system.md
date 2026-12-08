@@ -211,6 +211,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   sort glyphs, empty-state tiles, etc.
 - Stored `emoji` values identify category/goal/merchant icons; render them through
   `EntitySymbol` as monochrome Lucide SVGs in every palette.
+- The shared category, income-source and business icon picker searches names
+  and common terms. It shows each distinct symbol once and keeps the stored
+  identity when the current selection uses a legacy alias.
 
 ## 6) Layout — two surfaces, one system
 

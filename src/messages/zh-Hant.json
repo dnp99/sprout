@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "搜尋圖示",
+    "empty": "找不到相符的圖示。"
+  },
   "groupTrends": {
     "detailedTitle": "詳細支出分析",
     "showAnalysis": "展開",

@@ -205,6 +205,10 @@
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .icon-palette-option {
   border-radius: 50%;
 }
+/* Hold the search field in place as the centered dialog filters the grid. */
+.icon-palette-results {
+  height: min(420px, max(88px, calc(var(--app-viewport-height, 100dvh) - 10rem)));
+}
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .calendar-day[aria-pressed="true"] {
   /* Stronger body ink keeps exact/compact amounts readable on selection. */
   --muted: var(--fg);
