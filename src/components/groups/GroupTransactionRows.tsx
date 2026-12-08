@@ -21,7 +21,7 @@ import { SplitBadge } from "./SplitBadge";
 import { buttonClass, primaryClass } from "./ui";
 
 export const GROUP_TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_32px] items-center gap-2";
+  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_44px] items-center gap-2";
 export function GroupTransactionColumns({
   allSelected,
   toggleAll,
@@ -279,6 +279,7 @@ function GroupRowActions({
       <button
         type="button"
         disabled={disabled}
+        data-ledger-row-actions
         aria-label={tx("rowActions")}
         aria-expanded={open}
         onClick={(event) => {
@@ -289,7 +290,7 @@ function GroupRowActions({
           });
           setOpen(!open);
         }}
-        className="flex h-11 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-track"
+        className="flex h-11 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-track lg:w-11"
       >
         <MoreHorizontal size={17} />
       </button>

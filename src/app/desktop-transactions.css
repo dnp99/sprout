@@ -23,7 +23,30 @@
 
 @media (min-width: 1024px) {
   /* Inline search must size to its controls, not consume the table viewport. */
-  .desktop-transactions > section > .ledger-inline-search { flex: none; }
+  .desktop-transactions .ledger-inline-search[data-desktop-toolbar] {
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    padding: 10px 12px;
+  }
+  .desktop-ledger-secondary { margin-top: 8px; }
+  .desktop-ledger-secondary .cozy-type-chip,
+  .desktop-ledger-secondary .desktop-transaction-tools button { min-height: 44px; }
+  .desktop-transactions [data-desktop-toolbar] .record-create-action { flex-shrink: 0; }
+  .desktop-transactions [data-ledger-row-actions] svg {
+    box-sizing: content-box;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+  }
+  .desktop-transactions [data-ledger-row-actions]:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+    color: var(--fg);
+    background: var(--primary-soft);
+  }
+  .desktop-transaction-pagination { flex-shrink: 0; }
+  /* Keep the footer at workspace width when the Group columns scroll. */
+  .group-table-scroll > * { min-width: 760px; }
 
   /* Elegant keeps its identity in navigation and actions; ledger surfaces stay
      quiet so selection and financial state carry the meaningful colour. */
@@ -84,8 +107,6 @@
 @media (min-width: 1024px) {
   .desktop-transactions > section { gap: 8px; }
   .desktop-transactions.desktop-transactions { margin-top: 8px; }
-  .desktop-ledger-toolbar > .ledger-inline-search { flex: 1 1 200px; min-width: 180px; }
-  .desktop-ledger-toolbar > button { flex-shrink: 0; }
   .desktop-transactions .cozy-transaction-head { height: 44px; }
   .desktop-transactions .cozy-transaction-head > .grid { min-height: 44px; }
   :root[data-visual-theme] .desktop-transactions .cozy-transaction-total {

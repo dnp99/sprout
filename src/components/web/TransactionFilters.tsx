@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { ReimbursementInfo } from "@/components/shared/ReimbursementInfo";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
+import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog";
 import { SavedViews } from "./SavedViews";
 import { SavedViewList, SaveViewFields } from "./SavedViewFields";
 import { useSavedViews } from "./useSavedViews";
@@ -34,8 +35,10 @@ export function TransactionFilters({
   incomeSourceFilter = "all",
   onIncomeSourceChange,
   income = false,
+  desktopToolbar,
 }: {
   mobile?: boolean;
+  desktopToolbar?: DesktopTransactionToolbar;
   sort?: TxnSort;
   onSort?: (sort: TxnSort) => void;
   incomeSourceFilter?: string;
@@ -147,8 +150,19 @@ export function TransactionFilters({
   };
   const sortKeys = mobile ? ["date", "amount"] : ["date", "amount", "merchant", "category"];
   return (
-    <div className="min-w-0 flex-1">
+    <div className={desktopToolbar ? "min-w-0 shrink-0" : "min-w-0 flex-1"}>
       <TransactionFilterControl
+        desktopToolbar={
+          desktopToolbar && {
+            ...desktopToolbar,
+            tools: (
+              <>
+                <SavedViews collection={collection} />
+                {desktopToolbar.tools}
+              </>
+            ),
+          }
+        }
         applied={applied}
         onApply={apply}
         savedViews={
@@ -226,7 +240,7 @@ export function TransactionFilters({
             : undefined,
         }}
       />
-      {!mobile && (
+      {!mobile && !desktopToolbar && (
         <div className="mt-2">
           <SavedViews collection={collection} />
         </div>

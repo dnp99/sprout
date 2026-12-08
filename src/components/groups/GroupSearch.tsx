@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
 import { emptyFilterDraft, filterAmount } from "@/lib/transactions/filter-draft";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -19,11 +20,13 @@ export function GroupSearch({
   month,
   disabled,
   onChange,
+  desktopToolbar,
 }: {
   data: GroupSnapshot;
   filters: GroupLedgerFilters;
   month: string;
   disabled: boolean;
+  desktopToolbar?: DesktopTransactionToolbar;
   onChange: (next: GroupLedgerFilters) => void;
 }) {
   const t = useTranslations("txns"),
@@ -40,6 +43,7 @@ export function GroupSearch({
   const income = primary === "income";
   return (
     <TransactionFilterControl
+      desktopToolbar={desktopToolbar}
       disabled={disabled}
       query={filters.query ?? ""}
       onQueryChange={(query) =>

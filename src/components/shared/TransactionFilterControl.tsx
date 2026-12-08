@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { filterAmount, resetFilterDraft, type FilterDraft } from "@/lib/transactions/filter-draft";
-import { SearchDialog } from "./SearchDialog";
+import { SearchDialog, type DesktopTransactionToolbar } from "./SearchDialog";
 import { TransactionFilterEditor, type FilterConfig } from "./TransactionFilterEditor";
 import { transactionFilterChips } from "./TransactionFilterChips";
 import { formatShortDateYear } from "@/lib/format";
@@ -19,6 +19,7 @@ export function TransactionFilterControl({
   disabled,
   shortcut = true,
   savedViews,
+  desktopToolbar,
 }: {
   applied: FilterDraft;
   config: FilterConfig;
@@ -27,6 +28,7 @@ export function TransactionFilterControl({
   onApply: (draft: FilterDraft) => void;
   disabled?: boolean;
   shortcut?: boolean;
+  desktopToolbar?: DesktopTransactionToolbar;
   savedViews?: {
     onOpen: () => void;
     list: (onClose: () => void) => ReactNode;
@@ -67,6 +69,7 @@ export function TransactionFilterControl({
   );
   return (
     <SearchDialog
+      desktopToolbar={desktopToolbar}
       query={query}
       onQueryChange={onQueryChange}
       shortcut={shortcut}
