@@ -137,11 +137,9 @@ Group reviewed versions remain unchanged through filtering and refreshes.
 
 ## Contextual mobile list header
 
-The shared month selector on mobile and desktop uses a semantic muted surface with a
-transparent resting border instead of the primary outline. Existing rounded
-corners, 44px targets, hover/pressed feedback and keyboard-only inset focus ring
-remain. Both ledgers, all workspaces and all color themes share this treatment
-in light and dark mode.
+The shared month selector uses one rounded card with a quiet border, bold
+centered date, and muted arrows. Its fixed label slot, 44px arrow targets,
+and inset keyboard focus ring apply to both ledgers on mobile and desktop.
 
 The result count and selection controls share a stable 64px-minimum list header
 with a semantic hairline border and 14px rounded corners matching the record

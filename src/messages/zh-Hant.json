@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "搜尋圖示",
+    "empty": "找不到相符的圖示。"
+  },
   "groupTrends": {
     "detailedTitle": "詳細支出分析",
     "showAnalysis": "展開",
@@ -103,11 +107,11 @@
     "overview": "概覽",
     "transactions": "交易",
     "categories": "預算",
-    "trends": "趨勢與報表",
-    "goals": "儲蓄目標",
+    "trends": "趨勢",
+    "goals": "目標",
     "bills": "帳單與定期收支",
     "import": "匯入與匯出",
-    "settings": "帳戶設定"
+    "settings": "設定"
   },
   "budget": {
     "addCategory": "新增支出分類",
@@ -267,7 +271,7 @@
     "frequentSpots": "常去商戶",
     "frequentSpot": "常去商戶",
     "last30": "最近 30 天",
-    "emptyFrequent": "最近 30 天有重復消費後，常去商戶會顯示在這裡。",
+    "emptyFrequent": "隨著您新增交易，常去的商戶會顯示在這裡。",
     "visits": "{count} 次",
     "byCategory": "按分類",
     "categoryPeriod": "分類支出月份",
@@ -1695,7 +1699,7 @@
     "creditsHint": "類別佔比按正支出計算。退款仍計入總額。",
     "trendsScope": "趨勢保留其獨立的報告期間。",
     "viewTransactions": "查看所有交易",
-    "setupHint": "完成空間設定。",
+    "setupHint": "完成工作區設定。",
     "detailedAnalysis": "詳細支出分析",
     "budgetRemaining": "預算餘額",
     "currentBudgetScope": "使用目前預算設定；不儲存歷史預算快照。"

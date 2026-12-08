@@ -20,11 +20,12 @@ const viewAll = vi.fn(),
   budget = vi.fn(),
   explore = vi.fn(),
   edit = vi.fn();
-function Harness() {
+function Harness({ frequentSpotsFirst = false }: { frequentSpotsFirst?: boolean }) {
   const [month, setMonth] = useState("2026-11");
   return (
     <OverviewDashboard
       period={month}
+      frequentSpotsFirst={frequentSpotsFirst}
       loading={false}
       metrics={[{ label: "Spending", cents: 100 }]}
       calendar={(renderCards) => (
@@ -138,6 +139,12 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
   expect(host.querySelectorAll(".everyday-calendar")).toHaveLength(1);
   expect(host.querySelectorAll(".dashboard-recent")).toHaveLength(1);
   expect(host.querySelectorAll(".calendar-day")).toHaveLength(7);
+});
+it("places Frequent spots above Shared budget in both Group layouts", () => {
+  act(() => root.render(<Harness frequentSpotsFirst />));
+  expect(slots()).toEqual(["calendar", "merchants", "budget", "recent", "insights"]);
+  resize(720);
+  expect(slots()).toEqual(["calendar", "recent", "merchants", "budget", "insights"]);
 });
 it("preserves calendar mode, selected day and agenda scope across composition changes", () => {
   click("month");

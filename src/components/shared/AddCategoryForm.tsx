@@ -6,7 +6,7 @@ import { useState } from "react";
 import { CategoryIdentityFields } from "./CategoryIdentityFields";
 import { CategoryDeleteButton } from "./CategoryDeleteButton";
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
-import { EMOJI_ICON_OPTIONS } from "@/components/shared/EmojiIconPicker";
+import { DEFAULT_ENTITY_SYMBOL } from "@/components/ui/entity-symbol-catalog";
 import type { BudgetGroupPreference, Category } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
@@ -28,7 +28,7 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
   const locale = useStore((s) => s.locale);
 
   const [name, setName] = useState(category?.name ?? "");
-  const [emoji, setEmoji] = useState(category?.emoji ?? EMOJI_ICON_OPTIONS[0]);
+  const [emoji, setEmoji] = useState(category?.emoji ?? DEFAULT_ENTITY_SYMBOL);
   const [color, setColor] = useState(category?.color ?? COLORS[0]);
   const [budget, setBudget] = useState(
     category ? formatBudgetInput(category.monthlyBudgetCents, locale) : "",

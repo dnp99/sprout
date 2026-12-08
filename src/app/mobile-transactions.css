@@ -61,14 +61,6 @@
   .mobile-transaction-header > span {
     order: 1;
   }
-  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector {
-    border-color: var(--border);
-    background: var(--card);
-    font-size: var(--font-size-label);
-  }
-  :is(.mobile-transaction-header, .mobile-budget-month-row) .month-selector > button {
-    padding-inline: 8px;
-  }
   [data-workspace="transactions"] .calendar-segments {
     padding: 1px;
     margin-bottom: 8px;

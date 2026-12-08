@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MOBILE_LEDGER_TABS } from "./ledger-navigation";
+import { MobileNavIllustration } from "./MobileNavIllustration";
 
 /** Both ledgers measure the same pinned navigation, including the safe area. */
 export function LedgerMobileTabs({
@@ -39,7 +40,7 @@ export function LedgerMobileTabs({
           data-destination={tab.id}
           active={activeTab === tab.id}
           label={t(tab.labelKey)}
-          icon={<tab.icon size={18} strokeWidth={tab.id === "overview" ? 2.5 : 2} />}
+          icon={<MobileNavIllustration destination={tab.id} />}
           disabled={disabled}
           onClick={() => onSelect(tab)}
         >

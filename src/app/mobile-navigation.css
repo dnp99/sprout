@@ -49,9 +49,17 @@
   .mobile-bottom-nav .mobile-ledger-tab[data-active="true"]:focus-visible {
     outline-color: currentColor;
   }
-  .mobile-bottom-nav .choice-icon svg {
-    width: 20px;
-    height: 20px;
+  .mobile-bottom-nav .mobile-nav-illustration {
+    --nav-art-body: color-mix(in srgb, var(--primary) 65%, var(--card));
+    --nav-art-accent: color-mix(in srgb, var(--primary-outline) 55%, var(--card));
+    --nav-art-highlight: var(--card);
+    color: var(--fg);
+  }
+  .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] .mobile-nav-illustration {
+    --nav-art-body: color-mix(in srgb, var(--add-fg) 45%, var(--primary));
+    --nav-art-accent: color-mix(in srgb, var(--add-fg) 35%, var(--primary-outline));
+    --nav-art-highlight: color-mix(in srgb, var(--add-fg) 10%, var(--primary));
+    color: inherit;
   }
   .mobile-bottom-nav .mobile-ledger-tab .choice-label {
     min-height: 0;

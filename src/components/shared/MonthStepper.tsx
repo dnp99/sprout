@@ -13,8 +13,7 @@ import { MonthSelector } from "@/components/shared/MonthSelector";
  *  mobile screen (Transactions, Budget). `compact` uses a short "Jul 2026" label
  *  and drops the calendar icon so it fits a narrow slot next to a search bar.
  *
- *  Arrows are a ≥44px tap target on mobile (design system) and shrink on desktop
- *  (`lg:`), where a mouse doesn't need the room. */
+ *  The shared control keeps the date centered between two 44px arrows. */
 export function MonthStepper({
   className = "",
   compact = false,
@@ -104,7 +103,7 @@ export function MonthStepper({
       previousTitle={fmt.monthKey(shiftMonthKey(active, -1))}
       nextTitle={fmt.monthKey(shiftMonthKey(active, 1))}
       compact={compact}
-      icon={disabled ? "search" : compact ? "none" : "calendar"}
+      icon={disabled ? "search" : "none"}
       muted={disabled}
       ariaLabel={disabled ? scopeLabel : "Month selector"}
       className={className}

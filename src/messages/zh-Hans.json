@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "搜索图标",
+    "empty": "未找到匹配的图标。"
+  },
   "groupTrends": {
     "detailedTitle": "详细支出分析",
     "showAnalysis": "展开",
@@ -103,11 +107,11 @@
     "overview": "概览",
     "transactions": "交易",
     "categories": "预算",
-    "trends": "趋势与报表",
-    "goals": "储蓄目标",
+    "trends": "趋势",
+    "goals": "目标",
     "bills": "账单与定期收支",
     "import": "导入与导出",
-    "settings": "账户设置"
+    "settings": "设置"
   },
   "budget": {
     "addCategory": "添加支出分类",
@@ -267,7 +271,7 @@
     "frequentSpots": "常去商户",
     "frequentSpot": "常去商户",
     "last30": "最近 30 天",
-    "emptyFrequent": "最近 30 天有重复消费后，常去商户会显示在这里。",
+    "emptyFrequent": "随着您添加交易，常去的商户会显示在这里。",
     "visits": "{count} 次",
     "byCategory": "按分类",
     "categoryPeriod": "分类支出月份",
@@ -1695,7 +1699,7 @@
     "creditsHint": "类别占比按正支出计算。退款仍计入总额。",
     "trendsScope": "趋势保留其独立的报告期间。",
     "viewTransactions": "查看所有交易",
-    "setupHint": "完成空间设置。",
+    "setupHint": "完成工作区设置。",
     "detailedAnalysis": "详细支出分析",
     "budgetRemaining": "预算余额",
     "currentBudgetScope": "使用当前预算设置；不保存历史预算快照。"

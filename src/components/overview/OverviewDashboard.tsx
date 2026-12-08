@@ -21,6 +21,7 @@ export function OverviewDashboard({
   merchants,
   insights,
   actions,
+  frequentSpotsFirst,
 }: {
   period: string;
   metrics: DashboardMetric[];
@@ -30,6 +31,7 @@ export function OverviewDashboard({
   merchants: ReactNode;
   insights: ReactNode;
   actions?: ReactNode;
+  frequentSpotsFirst?: boolean;
 }) {
   const t = useTranslations("dashboard"),
     fmt = useFormatters();
@@ -63,6 +65,7 @@ export function OverviewDashboard({
           budget={budget}
           merchants={merchants}
           insights={insights}
+          frequentSpotsFirst={frequentSpotsFirst}
         />
       ))}
       {actions && <div className="dashboard-actions">{actions}</div>}

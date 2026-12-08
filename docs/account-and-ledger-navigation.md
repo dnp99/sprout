@@ -182,14 +182,9 @@ state. Choosing a day in the picker selects that calendar day; month selection
 lands on day one. Separate week arrows remain beside the date row. Desktop
 headers and their original in-calendar month controls are unchanged.
 
-The in-calendar mobile month selector has no outer border and uses the same
-12px type, muted track and selected primary-soft/primary-ink colors as Week/Month.
-This styling is local to that mobile control; desktop and other month pickers
-retain their existing treatment.
-
-Spending insights reuses the same mobile `calendar-month-control` treatment for
-its reporting-date picker, including Personal/Group and all palettes. Existing
-period selection behavior and desktop styling are unchanged.
+Calendars and Spending insights use the shared month selector's rounded card,
+centered date and muted arrows. The period controls still apply to their own
+calendar or analysis.
 
 ## Mobile bottom-navigation selected state
 

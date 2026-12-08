@@ -3,15 +3,17 @@
 Below 1024px, both ledgers render the same `LedgerMobileTabs` bar. The pill
 aligns with the header and page body at the shared 16px inset and floats over
 scrolling content on a lightly translucent card surface. The active
-capsule encloses a 20px icon and its label in primary fill and on-primary ink.
+capsule encloses a 24px illustration and its label in primary fill and on-primary ink.
 Inactive items sit on the card surface with muted ink. Buttons retain at
 least a 44px touch target and an inset keyboard focus ring.
 Group uses a softened version of the theme's accent outline around the full pill as a
 persistent ledger cue.
 
-The Budget tab uses the WalletCards icon and the localized singular
-**Budget** label. Its accessible name remains **Budget & goals**, and both
-pages highlight the same tab. Grid columns accommodate translated labels.
+The five illustrations are a receipt, wallet, house, bar chart and gear.
+Their outline and three fills use the ledger's theme tokens, with separate
+active colors for contrast on the selected capsule. The wallet uses the localized
+**Budget** label. Its accessible name remains **Budget & goals**, and both pages
+highlight the same tab. Grid columns accommodate translated labels.
 Transactions and Budget reserve extra space so their labels clear the curved
 ends and keyboard focus ring.
 

@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "Search icons",
+    "empty": "No matching icons."
+  },
   "groupTrends": {
     "detailedTitle": "Detailed spending insights",
     "showAnalysis": "Explore",
@@ -103,11 +107,11 @@
     "overview": "Overview",
     "transactions": "Transactions",
     "categories": "Budget",
-    "trends": "Trends & reports",
-    "goals": "Savings goals",
+    "trends": "Trends",
+    "goals": "Goals",
     "bills": "Bills & recurring",
     "import": "Import & export",
-    "settings": "Account settings"
+    "settings": "Settings"
   },
   "budget": {
     "addCategory": "Add expense category",
@@ -238,7 +242,7 @@
     "comparePreviousYear": "vs. previous year",
     "compareAverageMonths": "vs. previous 6-month average",
     "comparePreviousMonth": "vs. previous month",
-    "unmatchedPayers": "Non-overlapping payers",
+    "unmatchedPayers": "Payers in one period only",
     "selectionEmpty": "No spending in this selection.",
     "viewBy": "View by",
     "byPayer": "By payer",
@@ -256,7 +260,7 @@
     "onlySelectedPeriod": "Selected period only",
     "onlyComparisonPeriod": "Comparison period only · {amount}",
     "comparisonValue": "Comparison · {amount}",
-    "unmatchedCategories": "Non-overlapping categories",
+    "unmatchedCategories": "Categories in one period only",
     "selectedPeriod": "Selected period",
     "needCategory": "{count, plural, one {# transaction needs a category} other {# transactions need a category}}",
     "review": "Review ›",
@@ -267,7 +271,7 @@
     "frequentSpots": "Frequent spots",
     "frequentSpot": "Frequent spot",
     "last30": "Last 30 days",
-    "emptyFrequent": "Repeat merchants will show up here once your last 30 days has a pattern.",
+    "emptyFrequent": "Merchants you visit often will appear here as you add transactions.",
     "visits": "{count, plural, one {# visit} other {# visits}}",
     "byCategory": "By category",
     "categoryPeriod": "Category spending month",
@@ -350,10 +354,10 @@
     "editProfile": "Edit profile",
     "edit": "Edit",
     "account": "Account",
-    "importExport": "Import / export",
+    "importExport": "Import & export",
     "importExportDesc": "Upload a CSV or export your data.",
     "connectedApps": "Connected apps",
-    "logout": "Log out",
+    "logout": "Sign out",
     "logoutDesc": "Sign out of this browser session.",
     "preferences": "Preferences",
     "monthlyBudget": "Monthly budget",
@@ -440,7 +444,7 @@
       "empty": "No businesses yet. Add one to label business activity.",
       "placeholder": "e.g. Design studio",
       "emoji": "Business icon",
-      "color": "Business colour",
+      "color": "Business color",
       "add": "Add",
       "rename": "Rename {name}",
       "delete": "Delete {name}",
@@ -552,7 +556,7 @@
     "accountProfile": "Profile"
   },
   "importer": {
-    "title": "Import / export",
+    "title": "Import & export",
     "export": "Export",
     "import": "Import",
     "importFailed": "Import failed.",
@@ -1695,7 +1699,7 @@
     "creditsHint": "Category shares show positive spending. Credits remain included in the total.",
     "trendsScope": "Trends keeps its own reporting period.",
     "viewTransactions": "View all transactions",
-    "setupHint": "Finish setting up your space.",
+    "setupHint": "Finish setting up your workspace.",
     "detailedAnalysis": "Detailed spending analysis",
     "budgetRemaining": "Budget remaining",
     "currentBudgetScope": "Uses your current budget settings; historical budget snapshots are not stored."

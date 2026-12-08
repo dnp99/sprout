@@ -1,124 +1,11 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Search } from "lucide-react";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
-
-import { useState } from "react";
+import { entitySymbolForKey, searchEntitySymbols } from "@/components/ui/entity-symbol-catalog";
 import { Modal } from "@/components/ui/overlays";
-
-/** Curated icon palette backed by compatible stored emoji identity keys.
- *  Keeping one picker prevents category, income, and business labels from
- *  drifting into different icon languages. */
-export const EMOJI_ICON_OPTIONS = [
-  "🏷️",
-  "☁️",
-  "⚠️",
-  "🏢",
-  "🌟",
-  "🎉",
-  "📱",
-  "🏃",
-  "🐶",
-  "☕",
-  "🎁",
-  "🚕",
-  "🩺",
-  "📚",
-  "🏠",
-  "🛒",
-  "🍔",
-  "🍕",
-  "🍜",
-  "🍷",
-  "🍰",
-  "🥑",
-  "🍺",
-  "🚗",
-  "⛽",
-  "🚌",
-  "✈️",
-  "🚲",
-  "🅿️",
-  "💡",
-  "🧾",
-  "🛋️",
-  "🧹",
-  "🔧",
-  "🌱",
-  "🛍️",
-  "👕",
-  "🎮",
-  "🎬",
-  "🎵",
-  "💻",
-  "🎨",
-  "⚽",
-  "💰",
-  "🏦",
-  "🐷",
-  "📈",
-  "💳",
-  "🎯",
-  "🎓",
-  "💼",
-  "🐱",
-  "🧸",
-  "🍼",
-  "🧘",
-  "💇",
-  "💊",
-  "💪",
-  "✂️",
-  "🧳",
-  "🏖️",
-  "🗺️",
-  "📊",
-  "📌",
-  "📎",
-  "🧑‍🍳",
-  "🧑‍💻",
-  "🧑‍🏫",
-  "🧑‍⚕️",
-  "🛠️",
-  "📦",
-  "📬",
-  "🔑",
-  "🪑",
-  "🧺",
-  "🪴",
-  "🧼",
-  "🧻",
-  "🪥",
-  "🚿",
-  "🏋️",
-  "🎧",
-  "📷",
-  "📖",
-  "📰",
-  "🎟️",
-  "🎲",
-  "🕹️",
-  "🍿",
-  "🛶",
-  "⛺",
-  "🎣",
-  "🏥",
-  "🪙",
-  "💸",
-  "🤝",
-  "🚚",
-  "🚇",
-  "🚙",
-  "🛵",
-  "🔋",
-  "📡",
-  "🌐",
-  "🧠",
-  "🧪",
-  "🐾",
-  "🌼",
-  "☀️",
-  "❄️",
-] as const;
 
 export function EmojiIconPicker({
   value,
@@ -129,27 +16,58 @@ export function EmojiIconPicker({
   onChange: (emoji: string) => void;
   compact?: boolean;
 }) {
+  const t = useTranslations("iconPicker");
+  const [query, setQuery] = useState("");
+  const grid = useRef<HTMLDivElement>(null);
+  const options = searchEntitySymbols(query);
+  const selected = entitySymbolForKey(value);
+
   return (
-    <div
-      className={
-        compact ? "max-h-[128px] overflow-y-auto pr-1" : "max-h-[420px] overflow-y-auto pr-1"
-      }
-    >
-      <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
-        {EMOJI_ICON_OPTIONS.map((icon) => (
-          <button
-            key={icon}
-            type="button"
-            aria-label={icon}
-            aria-pressed={value === icon}
-            onClick={() => onChange(icon)}
-            className={`icon-palette-option flex aspect-square items-center justify-center rounded-[12px] border-[1.5px] text-[20px] transition ${
-              value === icon ? "border-primary bg-primary-soft" : "border-edge hover:border-muted"
-            }`}
-          >
-            <EntitySymbol emoji={icon} />
-          </button>
-        ))}
+    <div className="space-y-3">
+      <label className="flex min-h-11 items-center gap-2 rounded-[10px] border border-edge bg-card px-3 text-muted focus-within:border-primary">
+        <Search size={16} aria-hidden="true" className="shrink-0" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            if (grid.current) grid.current.scrollTop = 0;
+          }}
+          aria-label={t("search")}
+          placeholder={t("search")}
+          className="text-control min-h-11 min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted"
+        />
+      </label>
+      <div
+        ref={grid}
+        className={`overflow-y-auto pr-1 ${compact ? "h-32" : "icon-palette-results"}`}
+      >
+        {options.length === 0 ? (
+          <p role="status" className="py-4 text-body text-muted">
+            {t("empty")}
+          </p>
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2">
+            {options.map((option) => {
+              const active = selected === option;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-label={option.name}
+                  title={option.name}
+                  aria-pressed={active}
+                  onClick={() => onChange(active ? value : option.key)}
+                  className={`icon-palette-option flex min-h-11 items-center justify-center rounded-[12px] border-[1.5px] transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
+                    active ? "border-primary bg-primary-soft" : "border-edge hover:border-muted"
+                  }`}
+                >
+                  <EntitySymbol emoji={option.key} />
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

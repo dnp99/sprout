@@ -1,4 +1,8 @@
 {
+  "iconPicker": {
+    "search": "Rechercher une icône",
+    "empty": "Aucune icône trouvée."
+  },
   "groupTrends": {
     "detailedTitle": "Analyse détaillée des dépenses",
     "showAnalysis": "Explorer",
@@ -103,11 +107,11 @@
     "overview": "Aperçu",
     "transactions": "Transactions",
     "categories": "Budget",
-    "trends": "Tendances et rapports",
-    "goals": "Objectifs d'épargne",
+    "trends": "Tendances",
+    "goals": "Objectifs",
     "bills": "Factures et récurrents",
     "import": "Importer et exporter",
-    "settings": "Réglages du compte"
+    "settings": "Réglages"
   },
   "budget": {
     "addCategory": "Ajouter une catégorie de dépenses",
@@ -267,7 +271,7 @@
     "frequentSpots": "Habitudes fréquentes",
     "frequentSpot": "Habitude fréquente",
     "last30": "30 derniers jours",
-    "emptyFrequent": "Vos commerçants récurrents apparaîtront ici dès que vos 30 derniers jours auront un motif.",
+    "emptyFrequent": "Les commerçants que vous fréquentez souvent apparaîtront ici à mesure que vous ajoutez des transactions.",
     "visits": "{count, plural, one {# visite} other {# visites}}",
     "byCategory": "Par catégorie",
     "categoryPeriod": "Mois des dépenses par catégorie",
@@ -1695,7 +1699,7 @@
     "creditsHint": "Les parts montrent les dépenses positives. Les crédits restent inclus dans le total.",
     "trendsScope": "Les tendances conservent leur propre période.",
     "viewTransactions": "Voir toutes les transactions",
-    "setupHint": "Terminez la configuration de votre espace.",
+    "setupHint": "Terminez la configuration de votre espace de travail.",
     "detailedAnalysis": "Analyse détaillée des dépenses",
     "budgetRemaining": "Budget restant",
     "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés."
