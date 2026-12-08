@@ -26,6 +26,9 @@
     background: var(--card);
     box-shadow: 0 3px 12px color-mix(in srgb, var(--fg) 10%, transparent);
   }
+  [data-ledger-context="group"] .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
+    border-color: var(--primary-outline);
+  }
   .mobile-bottom-nav .mobile-ledger-tab {
     min-width: 44px;
     min-height: 50px;
