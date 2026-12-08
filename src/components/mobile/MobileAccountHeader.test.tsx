@@ -19,9 +19,9 @@ vi.mock("@/state/store", () => ({
     }),
 }));
 vi.mock("@/components/groups/ContextSwitch", () => ({
-  ContextSwitch: ({ group }: { group?: boolean }) => (
+  ContextSwitch: ({ group, groupName }: { group?: boolean; groupName?: string }) => (
     <button type="button" aria-haspopup="menu">
-      {group ? "Switch" : "Personal"}
+      {group ? groupName : "Personal"}
     </button>
   ),
 }));
@@ -71,8 +71,8 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
     expect(host.querySelector(".account-greeting")).toBeNull();
     const switchers = host.querySelectorAll('.transaction-page-identity [aria-haspopup="menu"]');
     expect(switchers).toHaveLength(1);
-    expect(switchers[0].textContent).toBe(group ? "Switch" : "Personal");
-    expect(host.querySelector(".ledger-name")?.textContent).toBe(group ? "Maple House" : undefined);
+    expect(switchers[0].textContent).toBe(group ? "Maple House" : "Personal");
+    expect(host.querySelector(".ledger-name")).toBeNull();
     expect(host.querySelector('[aria-label="titles.settings"]')).not.toBeNull();
   }
 });

@@ -23,6 +23,25 @@
     margin-inline-start: auto;
   }
 
+  .transaction-page-identity > .ledger-switch-inline {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .transaction-page-identity:has(> .ledger-switch-inline) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .transaction-account-header:has(.ledger-switch-inline) > .account-avatar-button {
+    display: none;
+  }
+
   /* Month and overflow share one row beneath the page identity and context switch. */
   .mobile-transaction-header {
     display: flex;

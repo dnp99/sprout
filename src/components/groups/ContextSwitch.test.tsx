@@ -98,6 +98,43 @@ it("shows the current group in a collapsed desktop rail before its list arrives"
   expect(mocks.push).toHaveBeenCalledWith("/categories", { scroll: false });
 });
 
+it("expands the mobile header and picks another named group on the same page", async () => {
+  mocks.path = "/groups/maple/trends";
+  act(() => root.render(<ContextSwitch group groupName="Maple House" inlineHeader />));
+  const compact = () => container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!;
+  expect(compact().textContent).toBe("Maple House");
+  await click(compact());
+  expect(menu()).toBeNull();
+  const segments = [...container.querySelectorAll<HTMLButtonElement>(".ledger-switch-segment")];
+  expect(segments.map((segment) => segment.textContent)).toEqual(["personal", "title"]);
+  expect(document.activeElement).toBe(segments[1]);
+
+  await click(segments[1]);
+  expect(item("personal")).toBeUndefined();
+  expect(menu()?.querySelector('[aria-current="page"]')).toBe(item("Maple House"));
+  press(item("Maple House"), "Escape");
+  expect(menu()).toBeNull();
+  expect(document.activeElement).toBe(segments[1]);
+  press(segments[1], "Escape");
+  expect(document.activeElement).toBe(compact());
+
+  await click(compact());
+  await click(trigger());
+  await click(item("Cedar House"));
+  expect(mocks.push).toHaveBeenCalledWith("/groups/cedar/trends", { scroll: false });
+  expect(menu()).toBeNull();
+  expect(compact()).not.toBeNull();
+});
+
+it("switches directly from the expanded mobile header to Personal", async () => {
+  mocks.path = "/groups/maple/trends";
+  act(() => root.render(<ContextSwitch group inlineHeader />));
+  await click(container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!);
+  await click(container.querySelector<HTMLButtonElement>('[aria-pressed="false"]')!);
+  expect(mocks.push).toHaveBeenCalledWith("/trends", { scroll: false });
+  expect(mocks.load).not.toHaveBeenCalled();
+});
+
 it("moves between ledger links with the keyboard and restores focus on Escape", async () => {
   act(() => root.render(<ContextSwitch />));
   await click(trigger());

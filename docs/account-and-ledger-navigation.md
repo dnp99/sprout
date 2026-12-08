@@ -282,9 +282,9 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 
 ## Shared palette, explicit context
 
-Both ledgers share the selected visual theme and mode. The ledger switcher
-shows a people icon and **Switch** for Group. The full group name appears below
-the page title. See [context color balance](context-color-balance.md).
+Both ledgers share the selected visual theme and mode. The mobile switcher
+shows the current ledger beside the avatar. The desktop Group header shows the
+full group name below the page title. See [context color balance](context-color-balance.md).
 
 ### Mobile tab label spacing
 
@@ -305,11 +305,15 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 
 ## Ledger switcher
 
-The mobile page-title badge and desktop sidebar use the same
-`ContextSwitch`. The menu lists Personal, every available group by name, and
-**Create / join group**. Group membership refreshes when the menu opens;
-Personal and the group directory remain available if that request fails. The
-menu is portaled to avoid clipping and retains the trigger's ledger theme.
+The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
+On mobile, the badge shows **Personal** or the current group name and opens a
+full-width **Personal / Groups** toggle in the same header row. **Personal**
+switches directly. **Groups** opens a menu with every available group by name
+and **Create / join group**. Selecting a ledger restores the compact header.
+Desktop offers both Personal and the groups in one menu. Group membership
+refreshes on menu open. Personal and the group directory remain available when
+the request fails. The portaled menu avoids clipping and retains the trigger's
+ledger theme.
 
 Links pass through the shared context route mapping. Budget, Goals,
 Transactions, Trends and other equivalent sections carry over to the

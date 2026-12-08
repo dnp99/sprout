@@ -16,7 +16,6 @@ export function AccountHeader({
   ledgerContext = <LedgerContextLabel />,
   transactionContext,
   identityTitle,
-  identitySubtitle,
 }: {
   compact?: boolean;
   responsiveCompact?: boolean;
@@ -24,7 +23,6 @@ export function AccountHeader({
   /** Opt-in compact page identity; existing callers retain the greeting. */
   transactionContext?: ReactNode;
   identityTitle?: string;
-  identitySubtitle?: string;
 }) {
   const user = useStore((s) => s.user);
   const t = useTranslations();
@@ -32,7 +30,7 @@ export function AccountHeader({
   return (
     <>
       <div
-        className={`account-header ${transactionContext ? "transaction-account-header" : ""} flex min-h-11 ${identitySubtitle ? "items-start" : "items-center"} gap-3 pb-3 lg:justify-start ${compact ? (responsiveCompact ? "justify-between lg:justify-center" : "justify-center") : "justify-between"}`}
+        className={`account-header ${transactionContext ? "transaction-account-header" : ""} flex min-h-11 items-center gap-3 pb-3 lg:justify-start ${compact ? (responsiveCompact ? "justify-between lg:justify-center" : "justify-center") : "justify-between"}`}
       >
         {transactionContext ? (
           <div className="min-w-0 flex-1">
@@ -42,9 +40,6 @@ export function AccountHeader({
               </h1>
               {transactionContext}
             </div>
-            {identitySubtitle && (
-              <p className="ledger-name text-label font-semibold text-ink">{identitySubtitle}</p>
-            )}
           </div>
         ) : (
           (!compact || responsiveCompact) && (

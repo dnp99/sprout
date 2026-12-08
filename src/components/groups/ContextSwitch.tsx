@@ -36,6 +36,7 @@ export function ContextSwitch({
   group = false,
   groupName,
   desktop = false,
+  inlineHeader = false,
   collapsed = false,
   disabled = false,
   beforeNavigate,
@@ -44,6 +45,7 @@ export function ContextSwitch({
   group?: boolean;
   groupName?: string;
   desktop?: boolean;
+  inlineHeader?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
   beforeNavigate?: () => boolean | Promise<boolean>;
@@ -61,6 +63,12 @@ export function ContextSwitch({
   const load = useStore((s) => s.loadGroupList);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const personalButton = useRef<HTMLButtonElement>(null);
+  const groupsButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  const toggleId = useId();
+  const [expandedHeight, setExpandedHeight] = useState<number | null>(null);
+  const expanded = expandedHeight !== null;
   const menuId = useId();
   const [position, setPosition] = useState<{
     left: number;
@@ -84,14 +92,15 @@ export function ContextSwitch({
   const namedGroup = Boolean(isGroup && id && name);
   const Icon = isGroup ? Users : UserRound;
   const knownGroups = id && !membership ? [{ id, name: currentName }, ...list] : list;
+  const personal: LedgerLink = {
+    key: "personal",
+    label: t("personal"),
+    href: personalContextPath(section),
+    active: !isGroup,
+    icon: UserRound,
+  };
   const entries: LedgerLink[] = [
-    {
-      key: "personal",
-      label: t("personal"),
-      href: personalContextPath(section),
-      active: !isGroup,
-      icon: UserRound,
-    },
+    ...(!expanded ? [personal] : []),
     ...knownGroups
       .filter((item) => !selection || !("archivedAt" in item) || !item.archivedAt)
       .map((item) => ({
@@ -114,11 +123,33 @@ export function ContextSwitch({
       : []),
   ];
 
-  const dismiss = useCallback(() => setPosition(null), []);
+  const dismiss = useCallback(() => {
+    setPosition(null);
+    setExpandedHeight(null);
+  }, []);
+
   function closeAndFocus() {
+    if (expanded) restoreFocus.current = true;
+    else trigger.current?.focus();
     dismiss();
-    trigger.current?.focus();
   }
+
+  function closeMenuAndFocus() {
+    if (!expanded) {
+      closeAndFocus();
+      return;
+    }
+    setPosition(null);
+    groupsButton.current?.focus();
+  }
+
+  useEffect(() => {
+    if (expanded) (isGroup ? groupsButton : personalButton).current?.focus();
+    else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      trigger.current?.focus();
+    }
+  }, [expanded, isGroup]);
 
   useEffect(() => {
     if (!pending && !checking) inFlight.current = false;
@@ -140,9 +171,9 @@ export function ContextSwitch({
     };
   }, [open, dismiss]);
 
-  function show() {
-    if (blocked || !trigger.current) return;
-    const rect = trigger.current.getBoundingClientRect();
+  function show(anchor: HTMLButtonElement) {
+    if (blocked) return;
+    const rect = anchor.getBoundingClientRect();
     const width = Math.min(268, window.innerWidth - 24);
     setPosition({
       left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
@@ -166,6 +197,11 @@ export function ContextSwitch({
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
       return;
     event.preventDefault();
+    await selectRoute(entry);
+  }
+
+  async function selectRoute(entry: LedgerLink) {
+    if (blocked || inFlight.current) return;
     closeAndFocus();
     if (entry.active) return;
     // Lock before an async discard guard yields to another selection.
@@ -184,13 +220,23 @@ export function ContextSwitch({
     }
   }
 
+  function activateTrigger(anchor: HTMLButtonElement) {
+    if (blocked) return;
+    if (inlineHeader) {
+      // Preserve the original header height even when a translated title wraps.
+      const row = anchor.closest(".transaction-page-identity") ?? anchor;
+      setExpandedHeight(row.getBoundingClientRect().height);
+    } else if (open) dismiss();
+    else show(anchor);
+  }
+
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" || event.key === "Tab") {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
       }
-      closeAndFocus();
+      closeMenuAndFocus();
       return;
     }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -210,57 +256,104 @@ export function ContextSwitch({
 
   return (
     <Popover
-      open={open}
+      open={open || expanded}
       onClose={dismiss}
       portalBoundary={menu}
-      className={desktop ? "relative w-full" : "ledger-switch-mobile relative min-w-0 max-w-full"}
+      className={
+        desktop
+          ? "relative w-full"
+          : `ledger-switch-mobile relative min-w-0 max-w-full ${expanded ? "ledger-switch-inline" : ""}`
+      }
     >
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={t("switchLedger", {
-          name: namedGroup ? t("groupContext", { name: label }) : label,
-        })}
-        title={label}
-        data-ledger-kind={isGroup ? "group" : "personal"}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        aria-busy={pending || checking}
-        disabled={disabled}
-        aria-disabled={blocked || undefined}
-        onClick={() => (open ? dismiss() : show())}
-        onKeyDown={(event) => {
-          if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      {expanded ? (
+        <div
+          id={toggleId}
+          role="group"
+          aria-label={t("context")}
+          className="ledger-switch-toggle"
+          style={{ minHeight: expandedHeight }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || open) return;
             event.preventDefault();
-            show();
-          }
-        }}
-        className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
-      >
-        <Icon
-          size={16}
-          strokeWidth={2}
-          fill={isGroup ? "none" : "currentColor"}
-          aria-hidden="true"
-          className="shrink-0"
-        />
-        {!collapsed && (
-          <>
-            <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
-              {isGroup && !selection ? t("switchSpace") : label}
-            </span>
-            <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-          </>
-        )}
-      </button>
+            event.stopPropagation();
+            closeAndFocus();
+          }}
+        >
+          <button
+            ref={personalButton}
+            type="button"
+            aria-pressed={!isGroup}
+            disabled={blocked}
+            className="ledger-switch-segment text-label"
+            onClick={() => void selectRoute(personal)}
+          >
+            <UserRound fill="currentColor" size={16} strokeWidth={2} aria-hidden="true" />
+            {personal.label}
+          </button>
+          <button
+            ref={groupsButton}
+            type="button"
+            aria-current={isGroup ? "true" : undefined}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls={open ? menuId : undefined}
+            disabled={blocked}
+            className="ledger-switch-segment text-label"
+            onClick={(event) => (open ? closeMenuAndFocus() : show(event.currentTarget))}
+          >
+            <Users size={16} strokeWidth={2} aria-hidden="true" />
+            {t("title")}
+            <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <button
+          ref={trigger}
+          type="button"
+          aria-label={t("switchLedger", {
+            name: namedGroup ? t("groupContext", { name: label }) : label,
+          })}
+          title={label}
+          data-ledger-kind={isGroup ? "group" : "personal"}
+          aria-haspopup={inlineHeader ? undefined : "menu"}
+          aria-expanded={open || expanded}
+          aria-controls={inlineHeader ? toggleId : open ? menuId : undefined}
+          aria-busy={pending || checking}
+          disabled={disabled}
+          aria-disabled={blocked || undefined}
+          onClick={(event) => activateTrigger(event.currentTarget)}
+          onKeyDown={(event) => {
+            if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+              event.preventDefault();
+              activateTrigger(event.currentTarget);
+            }
+          }}
+          className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
+        >
+          <Icon
+            size={16}
+            strokeWidth={2}
+            fill={isGroup ? "none" : "currentColor"}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+          {!collapsed && (
+            <>
+              <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
+                {isGroup && !selection && !inlineHeader ? t("switchSpace") : label}
+              </span>
+              <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+            </>
+          )}
+        </button>
+      )}
       {position &&
         createPortal(
           <div
             ref={menu}
             id={menuId}
             role="menu"
-            aria-label={t("context")}
+            aria-label={t(expanded ? "chooseGroup" : "context")}
             data-ledger-context={isGroup ? "group" : "personal"}
             className={`ledger-switch-menu fixed ${selection ? "z-[170]" : "z-[80]"} overflow-y-auto overscroll-contain rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg`}
             style={position}
