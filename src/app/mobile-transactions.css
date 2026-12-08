@@ -158,21 +158,4 @@
     padding-bottom: 144px;
   }
 
-  /* The shared bottom tabs use a small icon highlight instead of filling the
-     complete label tile; routes, labels, focus and 44px targets stay shared. */
-  :root[data-visual-theme]
-    .mobile-bottom-nav
-    .choice-item[data-layout="mobile"][data-active="true"] {
-    background: transparent;
-    color: var(--fg);
-    box-shadow: none;
-  }
-  .mobile-bottom-nav .choice-item[data-layout="mobile"] .choice-icon {
-    padding: 3px 12px;
-    border-radius: 999px;
-  }
-  .mobile-bottom-nav .choice-item[data-layout="mobile"][data-active="true"] .choice-icon {
-    background: var(--primary);
-    color: var(--add-fg);
-  }
 }

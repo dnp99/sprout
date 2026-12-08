@@ -230,14 +230,8 @@ arrangement. Desktop navigation is unchanged. Default app entry remains Home
 (`/home` for Personal and the group root for Group), independently of tab order;
 explicit deep links still open their requested destination.
 
-The active mobile tab uses a 10px rounded primary-soft background in addition to
-its primary-colored icon and semibold label. The fill follows the active ledger
-and appearance palette (including dark mode). Inactive tabs remain transparent;
-target dimensions and desktop navigation are unchanged. Goals highlights the
-shared Budget & goals tab.
-
-Personal Cozy's selected mobile tab mixes 20% primary into primary-soft for a
-slightly deeper sage fill; Group and Vibrant selected-tab colors are unchanged.
+The active mobile tab uses a primary capsule around its icon and label. Goals
+highlights the shared Budget & goals tab. See [floating mobile tabs](mobile-bottom-navigation.md).
 
 ### Mobile Group activity history
 
@@ -262,7 +256,7 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation labels use 10px text,
+final row scrollable above the action. Mobile navigation uses the shared label role,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 
@@ -286,18 +280,16 @@ Both ledgers share the selected visual theme and mode. The mobile switcher
 shows the current ledger beside the avatar. The desktop Group header shows the
 full group name below the page title. See [context color balance](context-color-balance.md).
 
-### Mobile tab label spacing
+### Floating mobile tabs
 
-All five mobile tab labels stay at 10px, including wider phones, so Transactions
-has breathing room inside its equal-width slot. Touch targets and two-line
-Budget & goals labels are unchanged; all themes share the same typography.
-
-Both mobile bars use five equal grid columns with a 4px gap. Each 56px-minimum
-button contains an 18px icon and a reserved two-line label area, keeping icons
-aligned when Budget & goals wraps. Labels stay inside their own column; small
-phones below 360px use 10px text, larger phones use 11px. Full translated names
-remain button accessible labels if a long translation exceeds two lines. Cozy's
-selected fill is shared by both ledgers. Desktop navigation is unchanged.
+Personal and Group use a floating pill aligned with the page gutters. The active
+tab fills its icon-and-label capsule with the appearance's primary color.
+Budgets uses a wallet icon with the full Budget & goals accessible name.
+Labels use shared label typography and the columns account for longer
+translations while preserving 44px touch targets. The nav measurement includes
+the gap below the pill and the safe area so Add and pagination clear the bar.
+The mobile account avatar uses primary fill and on-primary ink so it stands
+out beside the ledger switcher on both header surfaces.
 
 Personal mobile Add opens the [shared transaction dialog](shared-transaction-entry.md)
 over its originating screen, matching Group entry and retaining the active tab

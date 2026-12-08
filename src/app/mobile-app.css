@@ -55,24 +55,6 @@
   .mobile-page-scroll [data-mobile-bottom-action] {
     bottom: 12px;
   }
-  .mobile-bottom-nav {
-    position: relative;
-    z-index: 40;
-    flex-shrink: 0;
-    margin-inline: var(--mobile-page-gutter);
-    padding: 8px 0 calc(14px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-    border-radius: 0;
-    background: var(--bg);
-    /* Keep full labels available when a translation or larger text needs room. */
-    overflow-x: auto;
-  }
-  .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
-    grid-template-columns: repeat(5, minmax(min-content, 1fr));
-  }
-  .mobile-bottom-nav .choice-item {
-    min-width: 44px;
-  }
   .mobile-page-scroll .record-row {
     min-height: 64px;
   }

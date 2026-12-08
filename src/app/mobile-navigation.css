@@ -1,9 +1,85 @@
-/* Phones refine the existing shared tabs; tablet/desktop keep their geometry
-   and complete Budget & goals label. Accessible names remain unchanged. */
+/* The phone label fits the narrow slot; the accessible name stays complete. */
 .phone-nav-label { display: none; }
 @media (max-width: 767px) {
   .phone-nav-label { display: inline; }
   .tablet-nav-label { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .mobile-bottom-nav {
+    position: relative;
+    z-index: 40;
+    flex-shrink: 0;
+    margin-inline: var(--mobile-page-gutter);
+    /* Keep the gap inside the measured nav so the pager and Add clear the pill. */
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
+    grid-template-columns: repeat(5, minmax(min-content, 1fr));
+    min-width: min-content;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--fg) 10%, transparent);
+  }
+  .mobile-bottom-nav .mobile-ledger-tab {
+    min-width: 44px;
+    min-height: 50px;
+    justify-content: center;
+    padding: 4px 2px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] {
+    background: var(--primary);
+    color: var(--add-fg);
+    font-weight: 600;
+  }
+  .mobile-bottom-nav .mobile-ledger-tab:focus-visible {
+    outline-offset: -2px;
+  }
+  .mobile-bottom-nav .choice-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
+    min-height: 0;
+    width: auto;
+    font-size: var(--font-size-label);
+    line-height: 1.25;
+    font-weight: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Account initials need their own silhouette against the tinted Group header. */
+  :root[data-visual-theme] [data-ledger-context] .account-header .account-avatar-button .account-avatar {
+    background: var(--primary);
+    color: var(--add-fg);
+    border-color: color-mix(in srgb, var(--fg) 55%, var(--primary));
+  }
+  .account-avatar-button .account-avatar svg {
+    fill: currentColor;
+  }
+}
+
+@media (max-width: 359px) {
+  .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
+    gap: 1px;
+    padding-inline: 3px;
+  }
+  .mobile-bottom-nav .mobile-ledger-tab {
+    padding-inline: 0;
+  }
+  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
+    font-size: calc(var(--font-size-label) - 1px);
+  }
+}
+
+@media (max-width: 767px) {
   .mobile-app-frame {
     --mobile-action-gap: 16px;
     --mobile-pager-clearance: 0px;
@@ -11,46 +87,6 @@
   .mobile-app-frame:has(.mobile-transaction-pagination) {
     --mobile-pager-clearance: var(--mobile-pagination-height, 56px);
   }
-  .mobile-bottom-nav {
-    padding-block: 4px calc(4px + env(safe-area-inset-bottom));
-  }
-  .mobile-bottom-nav .choice-navigation-track {
-    min-height: 60px;
-  }
-  :root[data-visual-theme] .mobile-bottom-nav .choice-item[data-layout="mobile"] {
-    min-height: 60px;
-    justify-content: center;
-    gap: 3px;
-    background: transparent;
-    color: var(--muted);
-    box-shadow: none;
-  }
-  :root[data-visual-theme] .mobile-bottom-nav .choice-item[data-active="true"] {
-    color: var(--fg);
-    font-weight: 600;
-  }
-  .mobile-bottom-nav .choice-item[data-layout="mobile"] .choice-icon {
-    width: 48px;
-    height: 28px;
-    padding: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-  }
-  .mobile-bottom-nav .choice-icon svg { width: 22px; height: 22px; }
-  .mobile-bottom-nav .choice-item[data-active="true"] .choice-icon {
-    background: var(--primary);
-    color: var(--add-fg);
-  }
-  .mobile-bottom-nav .choice-item[data-layout="mobile"] .choice-label {
-    min-height: 0;
-    width: auto;
-    white-space: nowrap;
-    font-size: var(--font-size-label);
-    line-height: 1.4;
-    font-weight: 500;
-  }
-  .mobile-bottom-nav .choice-item[data-active="true"] .choice-label { font-weight: 600; }
   :root[data-visual-theme] .mobile-app-frame .record-action-dock {
     bottom: calc(var(--mobile-nav-height, calc(68px + env(safe-area-inset-bottom))) + var(--mobile-pager-clearance) + var(--mobile-action-gap) + var(--app-viewport-bottom, 0px));
   }
@@ -68,10 +104,5 @@
   :root[data-visual-theme] .mobile-app-frame .calendar-add.record-floating-action {
     background: var(--primary);
     color: var(--add-fg);
-  }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .mobile-bottom-nav .choice-icon {
-    transition: background-color 150ms ease-out, color 150ms ease-out;
   }
 }
