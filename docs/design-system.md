@@ -243,9 +243,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   [`MonthSelector`](../src/components/shared/MonthSelector.tsx) shell. The
   global `MonthStepper`, Cash flow's window-bound stepper, and read-only month
   context may own different behavior, but must not fork the visual treatment.
-  The month selector uses a primary-colored outline, while its previous/next
-  arrow buttons remain borderless with primary-colored icons. This keeps the
-  active time context easy to locate without adding visual weight to each arrow.
+  The month selector uses one rounded card, a quiet border, a bold centered
+  label, and muted arrows with 44px hit targets. A fixed label slot keeps the
+  arrows from shifting across months. Narrow layouts abbreviate the label.
 - **Mobile (`<lg`):** a centered `max-w-app` column with a sticky bottom bar — a
   full-width "Add transaction" button above a 5-icon lucide tab row (Home,
   Transactions, Categories, Goals, Bills). Touch targets ≥ 44px. Rendered by

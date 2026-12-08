@@ -21,7 +21,7 @@ export function MonthSelector({
   previousTitle,
   nextTitle,
   compact = false,
-  icon = compact ? "none" : "calendar",
+  icon = onPrevious || onNext || compact ? "none" : "calendar",
   muted = false,
   trailing,
   ariaLabel = "Month selector",
@@ -56,9 +56,9 @@ export function MonthSelector({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={`month-selector inline-flex items-center rounded-[10px] border border-primary font-semibold ${
-        compact ? "text-[11px]" : "text-[12.5px]"
-      } ${muted ? "bg-track text-muted" : "bg-bg text-ink"} ${className}`}
+      data-stepper={interactive}
+      data-muted={muted}
+      className={`month-selector inline-flex items-center ${className}`}
     >
       {interactive && (
         <MonthArrow
@@ -66,7 +66,6 @@ export function MonthSelector({
           onClick={onPrevious}
           disabled={previousDisabled}
           title={previousTitle}
-          compact={compact}
         />
       )}
       <Center
@@ -80,32 +79,21 @@ export function MonthSelector({
               "aria-expanded": expanded,
             }
           : {})}
-        className={`flex min-h-11 items-center justify-center gap-[7px] whitespace-nowrap px-3 text-center tabular-nums ${
-          compact
-            ? "min-w-[84px] lg:min-w-[104px]"
-            : interactive
-              ? "min-w-[132px]"
-              : "h-10 min-w-[116px]"
-        }`}
+        title={label}
+        className="month-selector-label flex min-h-11 items-center justify-center gap-1.5 text-center tabular-nums"
       >
         {icon !== "none" && <Icon size={14} strokeWidth={2} className="flex-none text-muted" />}
         {shortLabel ? (
           <>
-            <span className="lg:hidden">{shortLabel}</span>
-            <span className="hidden lg:inline">{label}</span>
+            <span className="truncate lg:hidden">{shortLabel}</span>
+            <span className="hidden truncate lg:inline">{label}</span>
           </>
         ) : (
-          label
+          <span className="truncate">{label}</span>
         )}
       </Center>
       {interactive && (
-        <MonthArrow
-          direction="next"
-          onClick={onNext}
-          disabled={nextDisabled}
-          title={nextTitle}
-          compact={compact}
-        />
+        <MonthArrow direction="next" onClick={onNext} disabled={nextDisabled} title={nextTitle} />
       )}
       {trailing}
     </div>
@@ -117,13 +105,11 @@ function MonthArrow({
   onClick,
   disabled,
   title,
-  compact,
 }: {
   direction: "previous" | "next";
   onClick?: () => void;
   disabled: boolean;
   title?: string;
-  compact: boolean;
 }) {
   const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
   return (
@@ -133,11 +119,9 @@ function MonthArrow({
       disabled={disabled || !onClick}
       aria-label={direction === "previous" ? "Previous month" : "Next month"}
       title={disabled ? undefined : title}
-      className={`flex flex-none items-center justify-center rounded-lg text-primary transition hover:bg-primary-soft active:bg-primary-soft disabled:pointer-events-none disabled:opacity-30 ${
-        compact ? "h-11 w-11 lg:w-9" : "h-11 w-11 lg:h-10 lg:w-10"
-      }`}
+      className="month-selector-arrow flex h-11 w-11 flex-none items-center justify-center disabled:pointer-events-none disabled:opacity-30"
     >
-      <Icon size={compact ? 18 : 16} strokeWidth={2.2} />
+      <Icon size={17} strokeWidth={2} />
     </button>
   );
 }

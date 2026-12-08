@@ -139,7 +139,6 @@ export function EverydayCalendar({
       <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
         <div className="lg:hidden">
           <ReportDateControl
-            className="calendar-month-control"
             month={month}
             yearly={false}
             directMonthPick

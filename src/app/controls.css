@@ -298,27 +298,6 @@
   color: var(--fg);
 }
 
-/* Mobile calendar months use the same neutral track / selected accent as the
-   Week/Month switch, without changing other month selectors or desktop. */
-@media (max-width: 1023px) {
-  .calendar-month-control {
-    border: 0;
-    background: var(--muted-bg);
-    color: var(--muted);
-    font-size: 12px;
-  }
-  .calendar-month-control button {
-    color: var(--muted);
-    font-size: inherit;
-  }
-  .calendar-month-control button[aria-haspopup="dialog"] {
-    background: var(--primary-soft);
-    color: var(--primary-ink);
-    font-weight: 600;
-  }
-}
-
-
 /* Connected mobile transaction rows share one outline while keeping details popovers unclipped.
    Root/theme specificity must outrank Cozy’s legacy per-card radius rule. */
 @media (max-width: 1023px) {
@@ -395,11 +374,8 @@
   --calendar-control-selected: color-mix(in srgb, var(--calendar-accent) 24%, var(--card));
   --calendar-circle-fill: var(--calendar-accent);
 }
-[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) :is(.calendar-month-control, .calendar-arrow) {
+[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow {
   background: var(--calendar-control-track);
-  color: var(--fg);
-}
-[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-month-control button {
   color: var(--fg);
 }
 [data-visual-theme="elegant"] .everyday-calendar .calendar-day[aria-pressed="true"] {
@@ -408,10 +384,7 @@
 [data-visual-theme="elegant"] .everyday-calendar .calendar-day:is([aria-pressed="true"], [aria-current="date"]) .calendar-day-number {
   color: var(--calendar-accent-ink);
 }
-[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-month-control button[aria-haspopup="dialog"] {
-  background: transparent;
-}
-[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) :is(.calendar-arrow:not(:disabled):hover, .calendar-month-control button:hover) {
+[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow:not(:disabled):hover {
   background: var(--calendar-control-selected);
 }
 
@@ -460,8 +433,6 @@
 @media (max-width: 1023px) {
   .mobile-transaction-header { padding-block: 8px; gap: 6px; }
   .mobile-transaction-header h1 { font-size: 18px; }
-  .mobile-transaction-header .month-selector { font-size: 11px; }
-  .mobile-transaction-header .month-selector > button { padding-inline: 4px; }
   [data-workspace="transactions"] > .group-transactions > section { gap: 6px; }
   [data-workspace="transactions"] .mobile-selection-bar { padding-block: 0; }
   [data-workspace="transactions"] .transaction-recorded-time { display: none; }

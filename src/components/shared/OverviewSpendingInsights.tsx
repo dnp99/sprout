@@ -107,7 +107,6 @@ export function OverviewSpendingInsights({
   // remain coupled to this report when its date UI moves into page chrome.
   const dateControl = (
     <ReportDateControl
-      className="calendar-month-control"
       month={month}
       date={throughDate}
       yearly={preset === "year-vs-last-year"}

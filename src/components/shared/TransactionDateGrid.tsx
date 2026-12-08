@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { calendarDays, localCalendarDate, shiftCalendarDate } from "@/lib/calendar";
+import { formatShortMonthYear } from "@/lib/format";
 import { shiftMonthKey } from "@/lib/trends";
 import { MonthSelector } from "./MonthSelector";
 
@@ -68,6 +69,7 @@ export function TransactionDateGrid({
       <MonthSelector
         compact
         label={fmt.monthKey(visibleMonth)}
+        shortLabel={formatShortMonthYear(date(`${visibleMonth}-01`), fmt.locale)}
         ariaLabel={overview("chooseMonth")}
         onPrevious={() => setVisibleMonth(shiftMonthKey(visibleMonth, -1))}
         onNext={() => setVisibleMonth(shiftMonthKey(visibleMonth, 1))}

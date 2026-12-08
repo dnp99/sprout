@@ -1,10 +1,36 @@
 /* Pointer feedback stays quiet; keyboard focus remains explicit and themed.
    Inset rings avoid clipping or changing the shared date-control geometry. */
-/* Shared across ledgers, screen sizes and palettes. Preserve dimensions while
-   replacing the resting outline with the active theme's muted surface. */
-:root .month-selector {
-  border-color: transparent;
+/* A fixed date slot keeps both arrows in place across localized month names. */
+.month-selector {
+  border: 1px solid color-mix(in srgb, var(--border) 70%, var(--muted));
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+}
+.month-selector[data-muted="true"] {
   background: var(--muted-bg);
+  color: var(--muted);
+}
+.month-selector-label {
+  padding-inline: 4px;
+  border-radius: 9px;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+}
+.month-selector:not([data-stepper="true"]) .month-selector-label {
+  padding-inline: 12px;
+}
+.month-selector[data-stepper="true"]:not([data-muted="true"]) .month-selector-label {
+  inline-size: 90px;
+}
+.month-selector-arrow {
+  border-radius: 9px;
+  color: var(--muted);
+}
+@media (min-width: 1024px) {
+  .month-selector[data-stepper="true"]:not([data-muted="true"]) .month-selector-label {
+    inline-size: 132px;
+  }
 }
 .month-selector button,
 .report-date-popover button {

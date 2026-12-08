@@ -42,7 +42,6 @@ export function CashFlowMonthStepper({ compact = false }: { compact?: boolean })
       previousTitle={fmt.monthKey(keys[index - 1] ?? selectedKey)}
       nextTitle={fmt.monthKey(keys[index + 1] ?? selectedKey)}
       compact={compact}
-      icon={compact ? "none" : "calendar"}
     />
   );
 }
