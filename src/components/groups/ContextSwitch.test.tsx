@@ -132,7 +132,24 @@ it("switches directly from the expanded mobile header to Personal", async () => 
   await click(container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!);
   await click(container.querySelector<HTMLButtonElement>('[aria-pressed="false"]')!);
   expect(mocks.push).toHaveBeenCalledWith("/trends", { scroll: false });
-  expect(mocks.load).not.toHaveBeenCalled();
+});
+
+it.each([
+  { groups: [{ id: "maple", name: "Maple House" }], destination: "/groups/maple/trends" },
+  { groups: [], destination: "/groups?manage=1&section=trends" },
+])("switches to $destination without a group picker", async ({ groups, destination }) => {
+  mocks.path = "/trends";
+  mocks.list = groups;
+  act(() => root.render(<ContextSwitch inlineHeader />));
+  await click(container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!);
+  const groupsButton = [
+    ...container.querySelectorAll<HTMLButtonElement>(".ledger-switch-segment"),
+  ][1];
+  expect(groupsButton.hasAttribute("aria-haspopup")).toBe(false);
+  expect(mocks.load).toHaveBeenCalledOnce();
+  await click(groupsButton);
+  expect(menu()).toBeNull();
+  expect(mocks.push).toHaveBeenCalledWith(destination, { scroll: false });
 });
 
 it("moves between ledger links with the keyboard and restores focus on Escape", async () => {

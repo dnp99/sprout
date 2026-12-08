@@ -84,7 +84,7 @@
   content: "";
 }
 
-.ledger-switch-segment:disabled {
+.ledger-switch-segment:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.55;
 }
 

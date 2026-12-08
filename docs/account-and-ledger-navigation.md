@@ -308,12 +308,13 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
 On mobile, the badge shows **Personal** or the current group name and opens a
 full-width **Personal / Groups** toggle in the same header row. **Personal**
-switches directly. **Groups** opens a menu with every available group by name
-and **Create / join group**. Selecting a ledger restores the compact header.
-Desktop offers both Personal and the groups in one menu. Group membership
-refreshes on menu open. Personal and the group directory remain available when
-the request fails. The portaled menu avoids clipping and retains the trigger's
-ledger theme.
+switches directly. Expanding the header refreshes group membership. **Groups**
+switches directly when there is one group, opens the group directory when there
+are none, and opens a named picker with **Create / join group** when there are
+multiple groups. Selecting a ledger restores the compact header. Desktop offers
+both Personal and the groups in one menu and refreshes membership on menu open.
+Personal and the group directory remain available when the request fails. The
+portaled menu avoids clipping and retains the trigger's ledger theme.
 
 Links pass through the shared context route mapping. Budget, Goals,
 Transactions, Trends and other equivalent sections carry over to the

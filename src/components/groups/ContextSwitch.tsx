@@ -99,29 +99,29 @@ export function ContextSwitch({
     active: !isGroup,
     icon: UserRound,
   };
+  const groupEntries: LedgerLink[] = (expanded ? list : knownGroups)
+    .filter((item) => !selection || !("archivedAt" in item) || !item.archivedAt)
+    .map((item) => ({
+      key: item.id,
+      label: item.name,
+      href: groupContextPath(item.id, section),
+      active: item.id === id,
+      icon: Users,
+    }));
+  const manage: LedgerLink = {
+    key: "manage",
+    label: t("manageGroups"),
+    href: `/groups?manage=1${section === "overview" ? "" : `&section=${encodeURIComponent(section)}`}`,
+    active: pathname === "/groups" && search.get("manage") === "1",
+    icon: Plus,
+  };
   const entries: LedgerLink[] = [
     ...(!expanded ? [personal] : []),
-    ...knownGroups
-      .filter((item) => !selection || !("archivedAt" in item) || !item.archivedAt)
-      .map((item) => ({
-        key: item.id,
-        label: item.name,
-        href: groupContextPath(item.id, section),
-        active: item.id === id,
-        icon: Users,
-      })),
-    ...(!selection
-      ? [
-          {
-            key: "manage",
-            label: t("manageGroups"),
-            href: `/groups?manage=1${section === "overview" ? "" : `&section=${encodeURIComponent(section)}`}`,
-            active: pathname === "/groups" && search.get("manage") === "1",
-            icon: Plus,
-          },
-        ]
-      : []),
+    ...groupEntries,
+    ...(!selection ? [manage] : []),
   ];
+  const loadingGroups = listStatus === "loading";
+  const hasGroupPicker = listStatus === "ready" && groupEntries.length > 1;
 
   const dismiss = useCallback(() => {
     setPosition(null);
@@ -181,11 +181,25 @@ export function ContextSwitch({
       width,
       maxHeight: Math.max(44, window.innerHeight - rect.bottom - 18),
     });
+    if (!expanded) refreshGroups();
+  }
+
+  function refreshGroups() {
     setListStatus("loading");
     void load().then(
       () => setListStatus("ready"),
       () => setListStatus("error"),
     );
+  }
+
+  function activateGroups(anchor: HTMLButtonElement) {
+    if (blocked || loadingGroups) return;
+    if (open) closeMenuAndFocus();
+    else if (hasGroupPicker) show(anchor);
+    else if (listStatus === "error") {
+      // The directory can retry membership loading without routing to a stale group.
+      void selectRoute({ ...manage, href: groupContextPath(undefined, section), active: false });
+    } else void selectRoute(groupEntries[0] ?? manage);
   }
 
   async function navigate(event: MouseEvent<HTMLAnchorElement>, entry: LedgerLink) {
@@ -226,6 +240,8 @@ export function ContextSwitch({
       // Preserve the original header height even when a translated title wraps.
       const row = anchor.closest(".transaction-page-identity") ?? anchor;
       setExpandedHeight(row.getBoundingClientRect().height);
+      // Resolve membership before offering a picker or choosing a sole destination.
+      refreshGroups();
     } else if (open) dismiss();
     else show(anchor);
   }
@@ -294,16 +310,18 @@ export function ContextSwitch({
             ref={groupsButton}
             type="button"
             aria-current={isGroup ? "true" : undefined}
-            aria-haspopup="menu"
-            aria-expanded={open}
+            aria-haspopup={hasGroupPicker ? "menu" : undefined}
+            aria-expanded={hasGroupPicker ? open : undefined}
             aria-controls={open ? menuId : undefined}
+            aria-busy={loadingGroups}
+            aria-disabled={loadingGroups || undefined}
             disabled={blocked}
             className="ledger-switch-segment text-label"
-            onClick={(event) => (open ? closeMenuAndFocus() : show(event.currentTarget))}
+            onClick={(event) => activateGroups(event.currentTarget)}
           >
             <Users size={16} strokeWidth={2} aria-hidden="true" />
             {t("title")}
-            <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
+            {hasGroupPicker && <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />}
           </button>
         </div>
       ) : (
