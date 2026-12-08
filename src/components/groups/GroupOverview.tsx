@@ -51,7 +51,7 @@ export function GroupOverview({
   return (
     <OverviewDashboard
       period={fmt.monthKey(month)}
-      desktopFrequentSpotsFirst
+      frequentSpotsFirst
       loading={loading}
       metrics={[
         { label: g("householdSpending"), cents: data.summary.spendingCents },

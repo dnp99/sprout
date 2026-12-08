@@ -4,9 +4,10 @@ Personal and Group Overview use `OverviewDashboard` with full-width financial
 metrics above independent card stacks. Wide layouts place Calendar first in the
 left column. Group follows it with Frequent spots, then Shared budget. Personal
 follows it with Budget, then Frequent spots. Recent transactions and the
-spending preview sit on the right. Narrow layouts use Calendar → Recent →
-Budget → Frequent → preview in
-actual DOM/keyboard reading order, followed by existing contextual actions.
+spending preview sit on the right. Narrow layouts begin with Calendar and
+Recent transactions, keep the ledger's order for Frequent spots and Budget,
+and end with the spending preview and contextual actions. The DOM follows the
+same order for keyboard navigation.
 Cards have natural heights and share semantic surfaces, spacing and typography.
 The existing sidebar, bottom tabs, account settings and entry composers remain.
 Mobile Overview uses the title/badge/avatar header, replacing the earlier Home
