@@ -284,7 +284,7 @@ full group name below the page title. See [context color balance](context-color-
 
 Personal and Group use a floating pill aligned with the page gutters. The active
 tab fills its icon-and-label capsule with the appearance's primary color.
-Budgets uses a wallet icon with the full Budget & goals accessible name.
+Budget uses a wallet icon with the full Budget & goals accessible name.
 Labels use shared label typography and the columns account for longer
 translations while preserving 44px touch targets. The nav measurement includes
 the gap below the pill and the safe area so Add and pagination clear the bar.

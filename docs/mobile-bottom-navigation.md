@@ -9,11 +9,11 @@ least a 44px touch target and an inset keyboard focus ring.
 Group uses a softened version of the theme's accent outline around the full pill as a
 persistent ledger cue.
 
-The Budgets tab uses the WalletCards icon. Phones below 768px display the
-localized Budgets label, while wider layouts display Budget & goals. Both
-use the full accessible name and highlight the same tab for Budget and Goals.
-Grid columns accommodate translated labels. Transactions reserves extra space
-beside its label so it clears both the curved ends and the keyboard focus ring.
+The Budget tab uses the WalletCards icon and the localized singular
+**Budget** label. Its accessible name remains **Budget & goals**, and both
+pages highlight the same tab. Grid columns accommodate translated labels.
+Transactions and Budget reserve extra space so their labels clear the curved
+ends and keyboard focus ring.
 
 The navigation measurement includes the gap below the pill and the safe-area
 inset. The page scroller reserves that height at its end so the final content
