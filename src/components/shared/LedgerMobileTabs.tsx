@@ -43,12 +43,7 @@ export function LedgerMobileTabs({
           disabled={disabled}
           onClick={() => onSelect(tab)}
         >
-          {tab.id === "budget" ? (
-            <>
-              <span className="phone-nav-label">{t("budgetsMobile")}</span>
-              <span className="tablet-nav-label">{t(tab.labelKey)}</span>
-            </>
-          ) : undefined}
+          {tab.id === "budget" ? t("budget") : undefined}
         </NavigationItem>
       ))}
     </Navigation>
