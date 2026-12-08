@@ -92,9 +92,16 @@
 @media (max-width: 1023px) and (display-mode: standalone) {
   .mobile-app-frame {
     /* An installed app has no address bar to make room for. Keep the shell
-       and its bottom controls anchored across transient viewport pans. */
+       and its bottom controls anchored across transient viewport pans.
+       Pin both edges rather than using 100lvh: iOS standalone can report
+       lvh taller than the screen, which pushed the floating nav off-screen. */
     --app-viewport-bottom: 0px;
-    height: 100lvh;
+    bottom: 0;
+    height: auto;
+  }
+  :root[data-app-keyboard-open="true"] .mobile-app-frame {
+    bottom: auto;
+    height: var(--app-viewport-height, 100dvh);
   }
 }
 
