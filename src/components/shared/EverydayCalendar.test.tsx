@@ -186,3 +186,42 @@ it("renders independent dashboard cards, caps recent rows, and keeps View all av
   act(() => footer.click());
   expect(viewAll).toHaveBeenCalledOnce();
 });
+
+it("lists earlier records in Recent when the visible week has none", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const now = new Date();
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = iso(now);
+  // Two weeks back is always before the visible week; keep it in the same
+  // ledger data even if it falls in the previous month.
+  const earlier = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14));
+  const future = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14));
+  const row = (id: string, date: string) => ({
+    id,
+    date,
+    name: `Market ${id}`,
+    category: "Food",
+    emoji: "",
+    amountCents: -100,
+    spendingCents: 100,
+    incomeCents: 0,
+  });
+  act(() =>
+    root.render(
+      <EverydayCalendar
+        dashboard
+        month={today.slice(0, 7)}
+        onMonthChange={vi.fn()}
+        onViewAll={vi.fn()}
+        records={[row("past", earlier), row("future", future)]}
+      />,
+    ),
+  );
+  const recent = container.querySelectorAll(".dashboard-calendar-grid > .dashboard-card")[1];
+  expect(recent.textContent).toContain("Market past");
+  expect(recent.textContent).not.toContain("Market future");
+});
