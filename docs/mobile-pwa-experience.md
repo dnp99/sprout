@@ -22,9 +22,11 @@ mounted every matching transaction, making initial rendering grow with history.
 ## Layout and scroll ownership
 
 `src/app/mobile-app.css` defines `.mobile-app-frame`: a fixed, flex-column frame
-sized by the visual viewport, with `100dvh` fallback. Each ledger has exactly one
-`[data-mobile-scroll]` page scroller. Context and page content scroll together;
-`.mobile-bottom-nav` is a separate flex sibling. Both shells use the same
+sized to the browser viewport with `100dvh`. Installed apps use `100lvh` so
+transient visual viewport changes during scrolling cannot move the nav.
+When the on-screen keyboard is detected, both shells use the visual viewport
+height and offset. Each ledger has one `[data-mobile-scroll]` scroller. Context
+and page content scroll together beneath the floating navigation. Both shells use the same
 440px maximum width, 16px page inset and bottom-navigation component. Inline
 safe areas apply at the frame level so page and navigation edges stay aligned.
 Group's wrapper uses `lg:contents` for its desktop flex layout.
