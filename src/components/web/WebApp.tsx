@@ -120,7 +120,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
                 disabled={loading || searchingAllDates}
                 disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
               />
-            ) : webView === "trends" || webView === "settings" ? null : (
+            ) : webView === "trends" || webView === "settings" || webView === "goals" ? null : (
               <MonthSelector label={periodLabel} />
             )}
           </div>

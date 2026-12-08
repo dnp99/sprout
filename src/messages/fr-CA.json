@@ -1633,7 +1633,6 @@
     "choosePeriod": "Choisir la période",
     "endingMonth": "Mois de fin",
     "apply": "Appliquer",
-    "goalsHint": "Objectifs filtrés par échéance; ceux sans date restent visibles. La progression indique les montants actuels, pas les cotisations historiques.",
     "range": "{start} – {end}"
   },
   "businessActivity": {

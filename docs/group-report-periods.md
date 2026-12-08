@@ -1,8 +1,7 @@
 # Group mobile report periods
 
-Group mobile Trends (Cash flow and Spending) and Goals use
-`ReportPeriodControl`. The controls share geometry and use each appearance’s
-semantic palette.
+Group mobile Trends uses `ReportPeriodControl` for Spending ranges. The
+controls use each appearance’s semantic palette.
 
 - Month selects a complete calendar month, never an individual day.
 - 6 mo and 12 mo select a rolling window ending in the chosen month.
@@ -24,14 +23,10 @@ switch comes first, then the left-aligned month picker above the budget summary.
 The picker opens directly to month choices and selects a whole month. Budget
 loads and edits that month independently of the period selected in Trends.
 Group waits for the selected month’s snapshot before showing its editing form.
-Existing desktop Budget month controls and mobile Goals date controls stay in
-their respective places.
+Desktop Budget keeps its header month control.
 
-Goals keeps its cards and current progress values. The chosen range filters
-goals by target month; undated goals stay visible. The displayed note makes clear
-that saved amounts are current balances, not contributions made during the range.
-There is no historical goal balance/contribution series in the current schema;
-reporting those figures would require a separate data-model and migration slice.
+Goals shows the full list and current progress for both ledgers on mobile and
+desktop. Target dates remain part of each goal.
 
 Regression coverage lives in `ReportPeriodControl.test.tsx`,
 `useCashFlow.test.tsx`, and the existing cash-flow and

@@ -195,7 +195,7 @@ period selection behavior and desktop styling are unchanged.
 
 ### Group mobile Trends report parity
 
-Group mobile Trends and Goals use [reporting periods](group-report-periods.md).
+Group mobile Trends uses [reporting periods](group-report-periods.md).
 Personal and Group mobile Budget show the same month picker below the Budget /
 Goals switch.
 

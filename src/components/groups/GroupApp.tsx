@@ -82,9 +82,14 @@ export function GroupApp() {
   }>({ groupId: id, filters: emptyLedgerFilters });
   // Payer identities belong to a group; never carry one into a different group.
   const desktop = useDesktop();
-  const mobileHeaderHidden = ["overview", "trends", "budget", "settings", "settlements"].includes(
-    tab,
-  );
+  const mobileHeaderHidden = [
+    "overview",
+    "trends",
+    "budget",
+    "goals",
+    "settings",
+    "settlements",
+  ].includes(tab);
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
   const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
@@ -204,8 +209,6 @@ export function GroupApp() {
       month={month}
       date={ledgerDate}
       busy={busy}
-      goalPeriod={trendPeriod}
-      onGoalPeriodChange={setTrendPeriod}
       onMonthChange={changeMonth}
       onDateChange={setLedgerDate}
     />
@@ -413,8 +416,6 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
-                    mobile={!desktop}
-                    period={!desktop && tab === "goals" ? trendPeriod : "month"}
                   />
                 )}
                 {tab === "settlements" && (
