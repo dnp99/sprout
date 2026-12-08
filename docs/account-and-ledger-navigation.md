@@ -295,6 +295,15 @@ Personal mobile Add opens the [shared transaction dialog](shared-transaction-ent
 over its originating screen, matching Group entry and retaining the active tab
 beneath the modal. Both modes share the numbered keypad and field layout.
 
+## Desktop header eyebrow
+
+Desktop page headers show the ledger above the page title: a small badge and
+name (`DesktopLedgerEyebrow`). Groups use the name's first character in a
+primary-filled circle and the name exactly as typed; Personal uses the person
+icon and "Personal". The eyebrow replaces the old icon beside the title and the
+group name line under it. It stays in the header because the sidebar can
+collapse to icons.
+
 ## Ledger switcher
 
 The desktop sidebar trigger shows two lines: a small **Personal space** or
