@@ -1,6 +1,6 @@
 "use client";
 
-import { TransactionTools } from "@/components/shared/TransactionTools";
+import { MobileTransactionControls } from "@/components/shared/MobileTransactionControls";
 import { MonthStepper } from "@/components/shared/MonthStepper";
 import type { MobileScreen } from "@/lib/types";
 
@@ -18,15 +18,8 @@ export function MobileHeader({ screen }: { screen: MobileScreen }) {
 
   if (screen === "home" || screen === "trends") return null;
 
-  // The Transactions title and space badge live beside the account avatar.
-  // Keep the period and existing tools on their own bounded control row.
   if (screen === "history")
-    return (
-      <header className="mobile-transaction-header px-4">
-        <MonthStepper compact ledger />
-        <TransactionTools mobile />
-      </header>
-    );
+    return <MobileTransactionControls monthControl={<MonthStepper compact ledger />} />;
 
   return (
     <header className="mobile-transaction-header px-4 pb-3.5">
