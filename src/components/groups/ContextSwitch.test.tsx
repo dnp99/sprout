@@ -87,6 +87,17 @@ it("keeps the Group trigger label compact and the full name accessible", () => {
   expect(trigger().getAttribute("aria-label")).toBe(`Group · ${name}`);
 });
 
+it("names the current space with its kind in the desktop rail", async () => {
+  mocks.path = "/groups/maple/budget";
+  act(() => root.render(<ContextSwitch group groupName="Maple House" desktop />));
+  expect(trigger().textContent).toBe("groupSpaceMaple House");
+  act(() => root.unmount());
+  root = createRoot(container);
+  mocks.path = "/budget";
+  act(() => root.render(<ContextSwitch desktop />));
+  expect(trigger().textContent).toBe("personalSpacepersonal");
+});
+
 it("shows the current group in a collapsed desktop rail before its list arrives", async () => {
   mocks.path = "/groups/maple/budget";
   mocks.list = [];

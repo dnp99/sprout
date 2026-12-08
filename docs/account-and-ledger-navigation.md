@@ -297,6 +297,11 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 
 ## Ledger switcher
 
+The desktop sidebar trigger shows two lines: a small **Personal space** or
+**Group** caption and the current space name (truncated, full name in its
+accessible label). Its menu lists Personal first, then a **Groups** heading
+above the group ledgers, then **Create / join group**.
+
 The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
 On mobile, the badge shows **Personal** or the current group name and opens a
 full-width **Personal / Groups** toggle in the same header row. **Personal**
