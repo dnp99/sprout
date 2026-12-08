@@ -357,9 +357,20 @@ export function ContextSwitch({
           />
           {!collapsed && (
             <>
-              <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
-                {isGroup && !selection && !inlineHeader ? t("switchSpace") : label}
-              </span>
+              {desktop ? (
+                // The rail has room to name the space; a generic "Switch" made
+                // the current Personal/Group context unreadable at a glance.
+                <span className="ledger-switch-label min-w-0 flex-1 text-left">
+                  <span className="ledger-switch-kind block truncate">
+                    {t(isGroup ? "groupSpace" : "personalSpace")}
+                  </span>
+                  <span className="block truncate">{label}</span>
+                </span>
+              ) : (
+                <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
+                  {isGroup && !selection && !inlineHeader ? t("switchSpace") : label}
+                </span>
+              )}
               <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
             </>
           )}
@@ -377,7 +388,7 @@ export function ContextSwitch({
             style={position}
             onKeyDown={moveFocus}
           >
-            {entries.map((entry) => {
+            {entries.map((entry, index) => {
               const className = `ledger-switch-option w-full text-left text-label ${entry.key === "manage" ? "ledger-switch-manage" : ""}`;
               const content = (
                 <>
@@ -396,7 +407,21 @@ export function ContextSwitch({
                   )}
                 </>
               );
-              return selection ? (
+              // Separate Personal from shared ledgers so the list scans as two kinds.
+              const heading =
+                !expanded &&
+                groupEntries.length > 0 &&
+                entry.key === groupEntries[0].key &&
+                index > 0 ? (
+                  <p
+                    key="groups-heading"
+                    role="presentation"
+                    className="ledger-switch-heading text-meta text-muted"
+                  >
+                    {t("title")}
+                  </p>
+                ) : null;
+              const item = selection ? (
                 <button
                   key={entry.key}
                   type="button"
@@ -428,6 +453,7 @@ export function ContextSwitch({
                   {content}
                 </Link>
               );
+              return heading ? [heading, item] : item;
             })}
             {listStatus !== "ready" && (
               <p role="status" className="px-2 pb-1 pt-2 text-meta text-muted">

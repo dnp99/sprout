@@ -89,9 +89,26 @@
 }
 
 .ledger-switch-rail {
-  padding-inline: 10px;
+  padding: 6px 10px;
   border: 1px solid var(--border);
   background: var(--rail-soft);
+}
+
+.ledger-switch-rail .ledger-switch-label {
+  line-height: 1.2;
+}
+
+/* Small caption above the space name: which kind of ledger is active. */
+.ledger-switch-kind {
+  font-size: var(--font-size-meta, 11px);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ledger-switch-heading {
+  margin-top: 4px;
+  padding: 8px 9px 4px;
+  border-top: 1px solid var(--border);
 }
 
 .ledger-switch-trigger[aria-disabled="true"] {
@@ -164,4 +181,29 @@
 .ledger-switch-badge[data-ledger-kind="group"]::before {
   background: var(--primary-soft);
   border-color: color-mix(in srgb, var(--border), var(--primary) 30%);
+}
+
+/* Desktop page-header eyebrow: which ledger, above the page title. */
+.ledger-eyebrow {
+  margin-bottom: 2px;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* Outranks the global rule that strips fills from icon-only wrappers
+   (Personal's badge holds a single icon). */
+p.ledger-eyebrow > span.ledger-eyebrow-badge.ledger-eyebrow-badge.ledger-eyebrow-badge {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--add-fg);
+  font-size: 10px;
+  font-weight: 700;
 }
