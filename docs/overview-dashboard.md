@@ -1,9 +1,11 @@
 # Overview dashboard
 
 Personal and Group Overview use `OverviewDashboard` with full-width financial
-metrics above independent card stacks. Wide layouts place Calendar, Budget and
-Frequent spots on the left; Recent transactions and the spending preview on the
-right. Narrow layouts retain Calendar → Recent → Budget → Frequent → preview in
+metrics above independent card stacks. Wide layouts place Calendar first in the
+left column. Group follows it with Frequent spots, then Shared budget. Personal
+follows it with Budget, then Frequent spots. Recent transactions and the
+spending preview sit on the right. Narrow layouts use Calendar → Recent →
+Budget → Frequent → preview in
 actual DOM/keyboard reading order, followed by existing contextual actions.
 Cards have natural heights and share semantic surfaces, spacing and typography.
 The existing sidebar, bottom tabs, account settings and entry composers remain.

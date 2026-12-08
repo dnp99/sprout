@@ -10,12 +10,14 @@ export function OverviewCardLayout({
   budget,
   merchants,
   insights,
+  desktopFrequentSpotsFirst = false,
 }: {
   calendar: ReactNode;
   recent: ReactNode;
   budget: ReactNode;
   merchants: ReactNode;
   insights: ReactNode;
+  desktopFrequentSpotsFirst?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(false);
@@ -63,8 +65,9 @@ export function OverviewCardLayout({
         <>
           <div className="dashboard-column">
             {slots.calendar}
-            {slots.budget}
-            {slots.merchants}
+            {desktopFrequentSpotsFirst
+              ? [slots.merchants, slots.budget]
+              : [slots.budget, slots.merchants]}
           </div>
           <div className="dashboard-column">
             {slots.recent}
