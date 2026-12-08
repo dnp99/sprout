@@ -34,6 +34,10 @@
     border-radius: 999px;
     font-weight: 500;
   }
+  /* Reserve space beside the longest label in both states, including on focus. */
+  .mobile-bottom-nav .mobile-ledger-tab[data-destination="transactions"] {
+    padding-inline: 10px;
+  }
   .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] {
     background: var(--primary);
     color: var(--add-fg);
@@ -74,8 +78,11 @@
   .mobile-bottom-nav .mobile-ledger-tab {
     padding-inline: 0;
   }
+  .mobile-bottom-nav .mobile-ledger-tab[data-destination="transactions"] {
+    padding-inline: 7px;
+  }
   .mobile-bottom-nav .mobile-ledger-tab .choice-label {
-    font-size: calc(var(--font-size-label) - 1px);
+    font-size: calc(var(--font-size-label) - 1.5px);
   }
 }
 

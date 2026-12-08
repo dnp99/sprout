@@ -9,7 +9,8 @@ least a 44px touch target and an inset keyboard focus ring.
 The Budgets tab uses the WalletCards icon. Phones below 768px display the
 localized Budgets label, while wider layouts display Budget & goals. Both
 use the full accessible name and highlight the same tab for Budget and Goals.
-Grid columns accommodate translated labels, and the pill can grow as text wraps.
+Grid columns accommodate translated labels. Transactions reserves extra space
+beside its label so it clears both the curved ends and the keyboard focus ring.
 
 The navigation measurement includes the gap below the pill and the safe-area
 inset. Add and pagination use this measurement to clear the pill. The page

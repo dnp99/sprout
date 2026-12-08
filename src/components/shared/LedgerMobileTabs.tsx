@@ -36,6 +36,7 @@ export function LedgerMobileTabs({
         <NavigationItem
           key={tab.id}
           variant="mobile"
+          data-destination={tab.id}
           active={activeTab === tab.id}
           label={t(tab.labelKey)}
           icon={<tab.icon size={18} strokeWidth={tab.id === "overview" ? 2.5 : 2} />}
