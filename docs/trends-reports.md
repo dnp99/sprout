@@ -64,7 +64,7 @@ plan [012](../plans/012-cash-flow-redesign.md).
 Unlike the spending report, cash flow uses a **fixed trailing-6-month window**
 (ending at the latest month with data) and does **not** share the period control.
 A **focused-month stepper** (`‹ July 2026 ›`) replaces it in the desktop and
-mobile headers. It uses the same shared `MonthSelector` visual shell as every
+mobile Trends toolbars. It uses the same shared `MonthSelector` visual shell as every
 other month control. Tapping a chart bar uses the shared `cashFlowMonthKey`.
 The focused month drives the summary + breakdowns.
 
@@ -109,7 +109,7 @@ Both ledgers reuse the breakdown selection and dialog.
 - Shared [`SpendingPeriodControls`](../src/components/shared/SpendingPeriodControls.tsx)
   supplies month navigation and the period picker on mobile and desktop.
 - Web: [`views/Trends.tsx`](../src/components/web/views/Trends.tsx); the toggle
-  lives in the app-shell header (`WebApp`). Mobile:
+  lives in the shared Trends toolbar. Mobile:
   [`screens/Trends.tsx`](../src/components/mobile/screens/Trends.tsx), a pushed
   screen reached from Categories.
 - The web report's lower grid is content-sized: By category stretches alongside

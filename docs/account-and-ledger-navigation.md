@@ -199,11 +199,9 @@ Group mobile Trends and Goals use [reporting periods](group-report-periods.md).
 Personal and Group mobile Budget show the same month picker below the Budget /
 Goals switch.
 
-Group Trends reuses Personal's `MobileTrendsReport` and mobile Cash Flow body:
-Cash flow / Spending switch, two-column summary tiles, charts, breakdowns,
-CSV export and spending detail sections share geometry and typography. Spending
-period controls sit in the header. Group's existing payer/category filters and
-comparison analysis follow the Spending report. Group Home and desktop reports
+Both ledgers share the [Trends toolbar](group-trends.md#shared-trends-toolbar),
+with Cash flow / Spending before the date controls. Group’s payer/category
+filters and comparison analysis follow the Spending report. Group Home and desktop reports
 retain their existing analysis layout.
 
 Fresh Group visits default to Spending with the Month period, matching the

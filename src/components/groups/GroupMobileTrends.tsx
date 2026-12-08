@@ -1,22 +1,21 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useTranslations } from "next-intl";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { TrendPeriod } from "@/lib/reports";
 import type { OverviewSpendingInsights } from "@/components/shared/OverviewSpendingInsights";
 import { GroupDetailedSpendingInsights } from "./GroupDetailedSpendingInsights";
 import { SpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
 import { ReportDateControl } from "@/components/shared/ReportDateControl";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { TrendsToolbar, type TrendsMode } from "@/components/shared/TrendsToolbar";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { GroupSpendingReport } from "./GroupSpendingReport";
 import { GroupCashFlowReport } from "./GroupCashFlowReport";
 
 export interface GroupTrendControls {
-  view: "cashflow" | "spending";
+  view: TrendsMode;
   period: TrendPeriod;
-  onViewChange: (view: "cashflow" | "spending") => void;
+  onViewChange: (view: TrendsMode) => void;
   onPeriodChange: (period: TrendPeriod) => void;
 }
 
@@ -31,44 +30,34 @@ export function GroupMobileTrends({
   source: NonNullable<ComponentProps<typeof OverviewSpendingInsights>["source"]>;
   controls: GroupTrendControls;
 }) {
-  const t = useTranslations("trends");
-  const group = useTranslations("groupTrends");
   const { view, period, onViewChange, onPeriodChange } = controls;
   return (
     <div className="group-trends space-y-4" data-workspace="group-trends">
-      <div className="flex flex-col items-start justify-between gap-3 lg:flex-row lg:items-center">
-        <SegmentedControl
-          value={view}
-          onChange={onViewChange}
-          label={group("reportMode")}
-          options={[
-            { value: "cashflow", label: t("cashflow") },
-            { value: "spending", label: t("spending") },
-          ]}
-          shape="rounded"
-          size="compact"
-          className="w-full lg:w-auto"
-        />
-        {view === "spending" ? (
-          <SpendingPeriodControls
-            month={source.month}
-            period={period}
-            onChange={(next, month) => {
-              onPeriodChange(next);
-              source.onMonthChange(month);
-            }}
-          />
-        ) : (
-          <ReportDateControl
-            mobileSheet
-            month={source.month}
-            yearly={false}
-            directMonthPick
-            onMonthChange={source.onMonthChange}
-            onSelect={source.onMonthChange}
-          />
-        )}
-      </div>
+      <TrendsToolbar
+        mode={view}
+        onModeChange={onViewChange}
+        dateControls={
+          view === "spending" ? (
+            <SpendingPeriodControls
+              month={source.month}
+              period={period}
+              onChange={(next, month) => {
+                onPeriodChange(next);
+                source.onMonthChange(month);
+              }}
+            />
+          ) : (
+            <ReportDateControl
+              mobileSheet
+              month={source.month}
+              yearly={false}
+              directMonthPick
+              onMonthChange={source.onMonthChange}
+              onSelect={source.onMonthChange}
+            />
+          )
+        }
+      />
       {source.loading ? (
         <SkeletonRows />
       ) : (

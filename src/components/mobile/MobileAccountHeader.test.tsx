@@ -15,7 +15,6 @@ vi.mock("@/state/store", () => ({
     select({
       user: { name: "Alex", greetingName: "Alex" },
       trendPeriod: "month",
-      trendView: "spending",
       set: vi.fn(),
     }),
 }));
@@ -28,12 +27,6 @@ vi.mock("@/components/groups/ContextSwitch", () => ({
 }));
 vi.mock("@/components/settings/AccountSettings", () => ({ AccountSettings: () => null }));
 vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button>month</button> }));
-vi.mock("@/components/shared/SpendingPeriodControls", () => ({
-  PersonalSpendingPeriodControls: () => <button>period</button>,
-}));
-vi.mock("@/components/shared/CashFlowMonthStepper", () => ({
-  CashFlowMonthStepper: () => <button>cashflow month</button>,
-}));
 vi.mock("@/components/shared/TransactionTools", () => ({
   TransactionTools: () => <button>transaction tools</button>,
 }));

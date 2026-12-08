@@ -59,6 +59,12 @@ it.each([DesktopTrends, MobileTrends])(
       { ...base, id: "outside", merchant: "September market", occurredAt: "2026-09-03T12:00:00Z" },
     ] as Transaction[];
     render(<Trends />);
+    const toolbar = host.querySelector(".trends-toolbar")!;
+    const modes = toolbar.querySelectorAll('[aria-label="reportMode"] button');
+    expect([...modes].map((button) => button.textContent)).toEqual(["cashflow", "spending"]);
+    expect(
+      toolbar.querySelector('.trends-toolbar-dates [aria-label="reportPeriod"]'),
+    ).not.toBeNull();
     const groceries = [
       ...host.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]'),
     ].find((button) => button.textContent?.includes("Groceries"))!;

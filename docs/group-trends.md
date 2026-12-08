@@ -89,6 +89,14 @@ apply immediately. Group month/year/ending-month pickers opt into
 trapping, Escape, mobile Back and safe-area handling. The same picker contents
 remain ordinary popovers on desktop. Personal picker defaults are unchanged.
 
+## Shared Trends toolbar
+
+Personal and Group use `TrendsToolbar` beneath the page title. Desktop places
+**Cash flow / Spending** on the left and that report’s date controls on the
+right. The toolbar can wrap at narrower desktop widths. Mobile puts the full
+width mode switch first and the date controls below it. Each ledger retains
+its own report data, dates and mode state.
+
 ## Validation and implementation map
 
 Group's Month / 6 months / 12 months / YTD selector fills the available mobile
