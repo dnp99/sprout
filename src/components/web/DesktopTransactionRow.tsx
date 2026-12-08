@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 // date / amount / actions) — mirrors the design's core table grid with a
 // compact trailing action affordance.
 export const TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(100px,1.6fr)_minmax(105px,1.2fr)_minmax(120px,1fr)_90px_32px] xl:grid-cols-[28px_minmax(140px,1.8fr)_minmax(130px,1.3fr)_minmax(150px,1fr)_100px_36px] items-center";
+  "grid grid-cols-[24px_minmax(100px,1.6fr)_minmax(105px,1.2fr)_minmax(120px,1fr)_90px_44px] xl:grid-cols-[28px_minmax(140px,1.8fr)_minmax(130px,1.3fr)_minmax(150px,1fr)_100px_44px] items-center";
 
 // Virtualization: past this many rows, render only the visible window inside a
 // scroll box (fixed row height) so a 5,000-row list stays smooth.

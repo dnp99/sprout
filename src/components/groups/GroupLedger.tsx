@@ -208,6 +208,18 @@ export function GroupTransactions({
       }}
     />
   );
+  const categorize = (
+    <GroupCategorizeButton
+      data={data}
+      refresh={refresh}
+      disabled={busy}
+      onBusyChange={(value) => {
+        setBulkBusy(value);
+        onBusyChange(value);
+      }}
+    />
+  );
+
   return (
     <div
       className={`group-transactions desktop-transactions min-h-0 min-w-0 lg:grid lg:h-full lg:flex-1 lg:gap-[14px] ${collapsed ? "lg:grid-cols-[44px_minmax(0,1fr)]" : "lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)]"}`}
@@ -259,36 +271,44 @@ export function GroupTransactions({
         />
       )}
       <section className="flex min-h-0 min-w-0 flex-col gap-3 lg:h-full">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <GroupTypeFilters {...filterProps} mobile={!desktop} />
-        </div>
-        <div className="desktop-ledger-toolbar flex flex-wrap items-start justify-between gap-2">
-          {desktop && <GroupSearch {...filterProps} month={month} />}
-          <div className="desktop-transaction-tools flex flex-wrap items-center gap-2">
-            {desktop && <TransactionTools groupId={data.group.id} disabled={busy} />}
-            <GroupCategorizeButton
-              data={data}
-              refresh={refresh}
-              disabled={busy}
-              onBusyChange={(value) => {
-                setBulkBusy(value);
-                onBusyChange(value);
-              }}
-            />
-          </div>
-          {desktop && (
-            <button
-              type="button"
-              className={`record-create-action ${primaryClass} gap-2`}
-              disabled={busy || !!data.group.archivedAt || !onAdd}
-              onClick={onAdd}
-            >
-              <Plus size={16} />
-              {nav("addTransaction")}
-            </button>
-          )}
-        </div>
-        {!desktop && <GroupSearch {...filterProps} month={month} />}
+        {desktop ? (
+          <GroupSearch
+            {...filterProps}
+            month={month}
+            desktopToolbar={{
+              types: <GroupTypeFilters {...filterProps} mobile={false} />,
+              tools: (
+                <>
+                  <TransactionTools groupId={data.group.id} disabled={busy} />
+                  {categorize}
+                </>
+              ),
+              primary: (
+                <button
+                  type="button"
+                  className={`record-create-action ${primaryClass} gap-2`}
+                  disabled={busy || !!data.group.archivedAt || !onAdd}
+                  onClick={onAdd}
+                >
+                  <Plus size={16} />
+                  {nav("addTransaction")}
+                </button>
+              ),
+            }}
+          />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <GroupTypeFilters {...filterProps} mobile />
+            </div>
+            <div className="desktop-ledger-toolbar flex flex-wrap items-start justify-between gap-2">
+              <div className="desktop-transaction-tools flex flex-wrap items-center gap-2">
+                {categorize}
+              </div>
+            </div>
+            <GroupSearch {...filterProps} month={month} />
+          </>
+        )}
         {selectedDate && (
           <button type="button" className={`${buttonClass} self-start`} onClick={onClearDate}>
             {selectedDate} · {g("showFullMonth")}
@@ -319,11 +339,15 @@ export function GroupTransactions({
         <div
           className={
             desktop
-              ? "cozy-transaction-table flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto rounded-[14px] border border-edge bg-card"
+              ? "cozy-transaction-table flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card"
               : "min-w-0"
           }
         >
-          <div className={desktop ? "flex min-h-0 min-w-[760px] flex-1 flex-col" : ""}>
+          <div
+            className={
+              desktop ? "group-table-scroll flex min-h-0 flex-1 flex-col overflow-x-auto" : ""
+            }
+          >
             {desktop && (
               <div className="cozy-transaction-head shrink-0 border-b border-edge bg-card">
                 {selected.length ? (
@@ -413,23 +437,30 @@ export function GroupTransactions({
                 </div>
               )}
             </div>
-            {desktop && (
-              <TransactionTotals
-                count={count}
-                month={month}
-                monthlyCount={monthlyCount}
-                pagination={paginate}
-                excludedCount={0}
-                reimbursementCount={0}
-                totalCents={totalCents}
-              />
-            )}
             {!desktop && !selectedDate && count > 50 && (
               <div ref={paginationRef} className="mobile-transaction-pagination">
                 {paginate}
               </div>
             )}
           </div>
+          {desktop && (
+            <TransactionTotals
+              count={count}
+              dateScope={
+                selectedDate || filters.dateFrom || filters.dateTo
+                  ? "range"
+                  : filters.scope === "all"
+                    ? "all"
+                    : "month"
+              }
+              month={month}
+              monthlyCount={monthlyCount}
+              pagination={count > 50 ? paginate : undefined}
+              excludedCount={0}
+              reimbursementCount={0}
+              totalCents={totalCents}
+            />
+          )}
         </div>
       </section>
       {detail && (

@@ -238,6 +238,7 @@ export function Transactions() {
   const totals = (
     <TransactionTotals
       count={filtered.length}
+      dateScope={searchingAllDates ? "all" : transactionMonthKey ? "month" : "range"}
       month={monthKey}
       monthlyCount={sourceRows.filter((row) => row.occurredAt.slice(0, 7) === monthKey).length}
       excludedCount={excludedFromTotalCount}
@@ -322,50 +323,56 @@ export function Transactions() {
       )}
 
       <section className="flex h-full min-h-0 min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Transaction-type filters — bare pills on the canvas (no parent card) */}
-          <div className="flex flex-wrap items-center gap-[9px]">
-            {TXN_TYPE_CHIPS.filter((chip) => ["all", "expense", "income"].includes(chip.value)).map(
-              (chip) => (
-                <button
-                  key={chip.value}
-                  type="button"
-                  onClick={() => set({ webTxnType: chip.value })}
-                  data-filter-kind={chip.value}
-                  aria-pressed={webTxnType === chip.value}
-                  className={`cozy-type-chip whitespace-nowrap rounded-full px-[13px] py-[7px] text-[12px] transition ${
-                    webTxnType === chip.value
-                      ? "bg-primary font-semibold text-onprimary"
-                      : "border border-edge bg-card font-medium text-muted hover:text-ink"
-                  }`}
-                >
-                  <TransactionTypeIcon type={chip.value} />
-                  {t(chip.labelKey)}
-                </button>
-              ),
-            )}
-          </div>
-        </div>
-        <div className="desktop-ledger-toolbar flex flex-wrap items-start justify-between gap-2">
-          <TransactionFilters />
-          <div className="desktop-transaction-tools flex min-w-0 flex-wrap items-center gap-2">
-            <TransactionTools />
-            {businessId === "all" && <CategorizeBacklogButton />}
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                resetAdd();
-                set({ webAddOpen: true });
-              }}
-              className="record-create-action inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-primary px-3 text-[12.5px] font-semibold text-onprimary"
-            >
-              <Plus size={16} aria-hidden="true" />
-              {nav("addTransaction")}
-            </button>
-          </div>
-        </div>
+        <TransactionFilters
+          desktopToolbar={{
+            types: (
+              <div
+                className="flex flex-wrap items-center gap-[9px]"
+                role="group"
+                aria-label={t("transactionScope")}
+              >
+                {TXN_TYPE_CHIPS.filter((chip) =>
+                  ["all", "expense", "income"].includes(chip.value),
+                ).map((chip) => (
+                  <button
+                    key={chip.value}
+                    type="button"
+                    onClick={() => set({ webTxnType: chip.value })}
+                    data-filter-kind={chip.value}
+                    aria-pressed={webTxnType === chip.value}
+                    className={`cozy-type-chip whitespace-nowrap rounded-full px-[13px] py-[7px] text-[12px] transition ${
+                      webTxnType === chip.value
+                        ? "bg-primary font-semibold text-onprimary"
+                        : "border border-edge bg-card font-medium text-muted hover:text-ink"
+                    }`}
+                  >
+                    <TransactionTypeIcon type={chip.value} />
+                    {t(chip.labelKey)}
+                  </button>
+                ))}
+              </div>
+            ),
+            primary: (
+              <button
+                type="button"
+                onClick={() => {
+                  resetAdd();
+                  set({ webAddOpen: true });
+                }}
+                className="record-create-action inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-primary px-3 text-[12.5px] font-semibold text-onprimary"
+              >
+                <Plus size={16} aria-hidden="true" />
+                {nav("addTransaction")}
+              </button>
+            ),
+            tools: (
+              <>
+                <TransactionTools />
+                {businessId === "all" && <CategorizeBacklogButton />}
+              </>
+            ),
+          }}
+        />
         <BusinessActivitySummary rows={filtered} />
         {(webTxnType === "reimbursement" || webTxnQuickType === "reimbursement") && (
           <ReimbursementInfo />

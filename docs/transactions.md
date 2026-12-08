@@ -72,6 +72,19 @@ cash movement of the rows currently shown, so it includes reimbursements while
 still excluding transactions explicitly marked **Exclude from budget**. The
 footer calls this out so a reimbursement is never mistaken for income.
 
+## Desktop workspace
+
+Personal and Group share the same toolbar layout on desktop. Live search and
+**Filters** sit beside **Add transaction**. The second row holds transaction
+types on the left and ledger-specific actions on the right. Applied filter
+chips appear immediately below those controls. Selecting transactions uses the
+table header for bulk actions. Each row keeps a visible trailing action menu.
+
+The footer shows the number of matches, their date scope, the independent count
+for the header month, and the **Visible total** together. The Group footer
+stays in view when the table scrolls horizontally to show payer and action
+columns. Mobile keeps its existing layout.
+
 ## Advanced filters and saved views
 
 The web Transactions toolbar and mobile Filters support inclusive dates,

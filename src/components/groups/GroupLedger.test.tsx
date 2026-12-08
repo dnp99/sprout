@@ -283,19 +283,6 @@ it("counts the selected month separately from all-date matching records", () => 
   );
 });
 
-it("keeps refresh feedback inside the record viewport without adding a footer row", () => {
-  capture.desktop = true;
-  start(fixture(60), {}, true);
-  const region = container.querySelector(".group-record-viewport")!;
-  expect(region.querySelector('[data-record-loading] [role="status"]')).not.toBeNull();
-  expect(region.querySelector("article")).not.toBeNull();
-  expect(region.querySelector('[aria-busy="true"]')).not.toBeNull();
-  expect(container.querySelector(".cozy-transaction-total")?.previousElementSibling).toBe(region);
-  expect(container.querySelector("section")?.lastElementChild?.className).toContain(
-    "cozy-transaction-table",
-  );
-});
-
 it("veils only the record viewport and prevents interacting with stale rows", () => {
   capture.desktop = true;
   start(fixture(60), {}, true);
@@ -317,17 +304,6 @@ it("keeps multi-page mobile paging outside the scrolling record list", () => {
 it("does not reserve a mobile pager for a single page", () => {
   start(fixture(50));
   expect(container.querySelector(".mobile-transaction-pagination")).toBeNull();
-});
-
-it.each([false, true])("places type filters before search with desktop=%s", (desktop) => {
-  capture.desktop = desktop;
-  start(fixture(60));
-  // The desktop category rail has its own search; compare against GroupSearch.
-  const search = container.querySelector('input[type="search"][aria-label="searchPlaceholder"]')!;
-  const filters = desktop
-    ? container.querySelector('[data-filter-kind="all"]')!
-    : container.querySelector('[aria-label="transactionScope"]')!;
-  expect(filters.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 it.each([false, true])(

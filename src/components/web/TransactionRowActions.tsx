@@ -89,6 +89,7 @@ export function TransactionRowActions({ excluded, onEdit, onExclude, onDelete }:
           });
           setOpen((value) => !value);
         }}
+        data-ledger-row-actions
         aria-label={t("rowActions")}
         title={t("rowActions")}
         aria-expanded={open}
