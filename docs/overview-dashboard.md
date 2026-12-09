@@ -94,8 +94,10 @@ state. The preview explicitly explains that Trends owns its reporting period.
 
 Summary metrics use two columns on phones and four on desktop.
 `OverviewCardLayout` observes available content width (including sidebar and
-mobile max-width constraints). At 856px or more it renders two equal-width flex
-stacks with 16px gaps, giving each calendar at least 420px. Below that width it
+mobile max-width constraints). At 856px or more it renders two flex stacks with
+16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Budget, Frequent
+spots) is wider than the right (Recent, Spending preview) because it carries the
+seven-column calendar — while still giving the calendar at least 420px. Below that width it
 renders one stack in the actual mobile reading order. Exactly one copy of every
 card is mounted; no CSS-only reading-order changes or duplicate interactive
 layouts are used. Calendar and Recent never share a height-defining grid row.

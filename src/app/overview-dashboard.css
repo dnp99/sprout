@@ -48,8 +48,10 @@
 .dashboard-calendar-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
+/* The left stack carries the 7-column calendar + budget + frequent spots, so it
+   earns more width than the right-side activity/insights lists (canvas: 1.5 / 1). */
 .dashboard-layout[data-dashboard-columns="2"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
 .dashboard-column {
   display: flex;
