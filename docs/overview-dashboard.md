@@ -2,12 +2,41 @@
 
 Personal and Group Overview use `OverviewDashboard` with full-width financial
 metrics above independent card stacks. Wide layouts place Calendar first in the
-left column. Group follows it with Frequent spots, then Shared budget. Personal
-follows it with Budget, then Frequent spots. Recent transactions and the
-spending preview sit on the right. Narrow layouts begin with Calendar and
-Recent transactions, keep the ledger's order for Frequent spots and Budget,
+left column. Both ledgers then follow it with Frequent spots, then Budget
+(`frequentSpotsFirst`), surfacing spending habits above the budget card. Recent
+transactions and the spending preview sit on the right. Narrow layouts begin with
+Calendar and Recent transactions, keep that order for Frequent spots and Budget,
 and end with the spending preview and contextual actions. The DOM follows the
 same order for keyboard navigation.
+
+The top metrics support two presentations via `metricsVariant`, and the two
+ledgers diverge here because a household has member-specific figures a solo budget
+does not.
+
+**Personal** uses the two-card hero row (`"hero"`): **Spending** and **Income**,
+each with a month-over-month delta chip and a supporting line — net cash flow
+under Spending, savings rate under Income. The delta tone is set by the adapter,
+not the sign (falling spend and rising income are both "good"/green; the other
+direction stays muted), and a null prior month shows "No comparison yet". The hero
+building blocks (`useHeroDelta`, `NetCashFlowSub`, `SavingsRateSub`) live in
+`HeroMetricParts.tsx`. Deltas and the savings rate come from `overviewHeroMetrics`
+(`src/lib/overview-hero-metrics.ts`), which takes the ledger's authorized month
+totals (spending/income/net) and totals the previous month from its transactions
+for the deltas. Savings rate is hidden when there is no income to divide by. This
+removed the former fourth Personal KPI ("Yours to spend"), which duplicated the
+Budget overview card's value.
+
+**Group** uses the four-card `"grid"` variant (two columns on phones, four on
+desktop): **Household spending**, **Income**, **Your share this month**, and
+**You paid**. The last two are the signed-in member's own figures. _Your share_ is
+their split-adjusted cost: `memberMonthlyShareCents` (`split-breakdown.ts`) sums
+each expense's share for `group.memberId` over `reportEntries`, using the saved
+split where a record is settled and otherwise the inherited rule-based estimate —
+so a 50%-split $200 expense counts as $100 even before a formal settle, and
+refunds net it back down. _You paid_ is what they actually fronted as payer,
+`summary.youPaidCents` from `monthlySummary` (full expense amount on records they
+paid, less refunds routed back to them). Both read from the authorized snapshot
+with no new request. In a single-member group the share equals what they paid.
 Cards have natural heights and share semantic surfaces, spacing and typography.
 The existing sidebar, bottom tabs, account settings and entry composers remain.
 Mobile Overview uses the title/badge/avatar header, replacing the earlier Home
@@ -92,10 +121,13 @@ state. The preview explicitly explains that Trends owns its reporting period.
 
 ## Responsive presentation and verification
 
-Summary metrics use two columns on phones and four on desktop.
+Personal's hero metrics use one column on phones and two from 640px. Group's
+`"grid"` KPI row uses two columns on phones and four on desktop.
 `OverviewCardLayout` observes available content width (including sidebar and
-mobile max-width constraints). At 856px or more it renders two equal-width flex
-stacks with 16px gaps, giving each calendar at least 420px. Below that width it
+mobile max-width constraints). At 856px or more it renders two flex stacks with
+16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Budget, Frequent
+spots) is wider than the right (Recent, Spending preview) because it carries the
+seven-column calendar — while still giving the calendar at least 420px. Below that width it
 renders one stack in the actual mobile reading order. Exactly one copy of every
 card is mounted; no CSS-only reading-order changes or duplicate interactive
 layouts are used. Calendar and Recent never share a height-defining grid row.

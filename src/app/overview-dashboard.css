@@ -21,6 +21,34 @@
   gap: 12px;
   align-items: stretch;
 }
+/* Personal's two-card hero row: Spending + Income, each with a delta chip and a
+   supporting line (net cash flow / savings rate). Stacks on narrow widths. */
+.dashboard-hero-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.dashboard-hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+}
+.dashboard-hero-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.dashboard-hero-metric .dashboard-budget-value {
+  margin: 4px 0 0;
+}
+@media (min-width: 640px) {
+  .dashboard-hero-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .dashboard-metric-value {
   margin-top: 8px;
   font-size: clamp(16px, 2.2vw, 24px);
@@ -48,8 +76,10 @@
 .dashboard-calendar-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
+/* The left stack carries the 7-column calendar + budget + frequent spots, so it
+   earns more width than the right-side activity/insights lists (canvas: 1.5 / 1). */
 .dashboard-layout[data-dashboard-columns="2"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
 .dashboard-column {
   display: flex;

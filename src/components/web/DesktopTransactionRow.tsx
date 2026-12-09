@@ -2,6 +2,7 @@
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineCategoryPicker } from "@/components/shared/InlineCategoryPicker";
+import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { TxnTags } from "@/components/ui/TxnTags";
 import { TransactionRowActions } from "./TransactionRowActions";
 import { formatMoney } from "@/lib/format";
@@ -77,8 +78,11 @@ export function DesktopTransactionRow({
         title={selectionMode ? t("clickToSelect") : t("clickToEdit")}
         className="flex h-full min-w-0 items-center gap-[11px] pr-2 text-left"
       >
-        <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[9px] bg-track text-[11px] font-semibold">
-          {txn.merchant.charAt(0).toUpperCase()}
+        {/* Category icon tile, matching the mobile TransactionCard, the Overview
+            agenda rows and the filter rail. Icon tiles render as bare tinted
+            lucide marks (no filled background) per the shared design language. */}
+        <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-[18px]">
+          <EntitySymbol emoji={txn.emoji} />
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[13.5px] font-semibold">{txn.merchant}</span>

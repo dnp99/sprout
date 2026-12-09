@@ -52,6 +52,26 @@ export function transactionSplitBreakdown(
   return estimateExpenseSplit(data, entry);
 }
 
+/** The viewer's effective share of a month's expenses: the saved split when a
+ * record has been settled, otherwise the rule-based estimate — so the Overview's
+ * "Your share" matches what the Split workspace would allocate, even before a
+ * formal calculation. Refunds reduce the share; income is never split. */
+export function memberMonthlyShareCents(
+  data: SplitRuleSnapshot,
+  entries: GroupEntry[],
+  month: string,
+  memberId: string,
+): number {
+  let cents = 0;
+  for (const entry of entries) {
+    if (entry.voidedAt || entry.kind === "income" || !entry.occurredOn.startsWith(month)) continue;
+    const breakdown = transactionSplitBreakdown(data, entry);
+    const share = breakdown?.shares.find((s) => s.memberId === memberId)?.amountCents ?? 0;
+    cents += (entry.kind === "refund" ? -1 : 1) * share;
+  }
+  return cents;
+}
+
 /** The workspace already calculates linked families together. Use those results
  * so a partial refund shows the same cent allocation as the review step. */
 export function settlementRowBreakdown(

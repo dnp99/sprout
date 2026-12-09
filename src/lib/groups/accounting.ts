@@ -110,12 +110,15 @@ export function transfers(balance: Record<string, number>) {
   return result;
 }
 
-/** Budget math counts full household expenses, never inter-member repayments. */
+/** Budget math counts full household expenses, never inter-member repayments.
+ * `yourShareCents` is the viewer's split-adjusted cost; `youPaidCents` is what the
+ * viewer actually fronted as the payer (refunds they received net it back down). */
 export function monthlySummary(entries: GroupEntry[], month: string, memberId: string) {
   const result = {
     spendingCents: 0,
     incomeCents: 0,
     yourShareCents: 0,
+    youPaidCents: 0,
     categorySpending: {} as Record<string, number>,
   };
   for (const e of entries) {
@@ -131,6 +134,9 @@ export function monthlySummary(entries: GroupEntry[], month: string, memberId: s
     result.yourShareCents +=
       (e.kind === "refund" ? -1 : 1) *
       (e.shares.find((s) => s.memberId === memberId)?.amountCents ?? 0);
+    // What the viewer fronted: the full amount of expenses they paid, less any
+    // refunds routed back to them (refund `spending` is already negative).
+    if (e.payerId === memberId) result.youPaidCents += spending;
   }
   return result;
 }

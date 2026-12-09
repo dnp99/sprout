@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { topRecurringMerchants } from "@/lib/trends";
+import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
 import { BudgetOverview } from "@/components/overview/BudgetOverview";
@@ -47,7 +48,13 @@ export function GroupOverview({
     [source.transactions],
   );
   const remaining = data.budget.poolCents - data.summary.spendingCents;
-  const net = data.summary.incomeCents - data.summary.spendingCents;
+  // Effective share of the signed-in member: saved splits where settled, otherwise
+  // the rule-based estimate (e.g. a 50% category split halves what they paid).
+  const yourShareCents = useMemo(
+    () =>
+      memberMonthlyShareCents(data, data.reportEntries ?? data.entries, month, data.group.memberId),
+    [data, month],
+  );
   return (
     <OverviewDashboard
       period={fmt.monthKey(month)}
@@ -56,12 +63,10 @@ export function GroupOverview({
       metrics={[
         { label: g("householdSpending"), cents: data.summary.spendingCents },
         { label: g("income"), cents: data.summary.incomeCents, tone: "positive" },
-        { label: t("net"), cents: net, tone: net < 0 ? "negative" : "positive" },
-        {
-          label: t("sharedRemaining"),
-          cents: data.budget.exists ? remaining : null,
-          tone: data.budget.exists && remaining < 0 ? "negative" : undefined,
-        },
+        // The viewer's split-adjusted cost and what they actually fronted. Both are
+        // computed server-side for the signed-in member (see monthlySummary).
+        { label: g("yourShare"), cents: yourShareCents },
+        { label: g("youPaid"), cents: data.summary.youPaidCents },
       ]}
       calendar={(renderCards) => (
         <GroupCalendar

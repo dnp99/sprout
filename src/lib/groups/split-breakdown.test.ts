@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import type { GroupEntry } from "./dto";
-import { estimateExpenseSplit, transactionSplitBreakdown } from "./split-breakdown";
+import {
+  estimateExpenseSplit,
+  transactionSplitBreakdown,
+  memberMonthlyShareCents,
+} from "./split-breakdown";
 import { splitSnapshot } from "./split";
 
 const participants = [
@@ -62,6 +66,16 @@ it("keeps saved shares after the expense and category rules change", () => {
     kind: "saved",
     shares: expectedShares,
   });
+});
+
+it("sums the viewer's effective monthly share, estimating unsplit rows", () => {
+  // Inherited 60/40 Dining rule on a coffee child → alex 6001, taylor 4000.
+  expect(memberMonthlyShareCents(data, [expense], "2026-12", "alex")).toBe(6001);
+  expect(memberMonthlyShareCents(data, [expense], "2026-12", "taylor")).toBe(4000);
+  // Income is never split; a different month contributes nothing.
+  const income: GroupEntry = { ...expense, id: "pay", kind: "income", amountCents: 5000 };
+  expect(memberMonthlyShareCents(data, [expense, income], "2026-11", "alex")).toBe(0);
+  expect(memberMonthlyShareCents(data, [expense, income], "2026-12", "alex")).toBe(6001);
 });
 
 it("suppresses estimates for invalid rules and ineligible drafts", () => {

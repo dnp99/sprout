@@ -6,6 +6,7 @@ import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
 import { buildBudgetHero } from "@/lib/budget-hero";
 import { topRecurringMerchants } from "@/lib/trends";
+import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { personalOverviewSummary } from "@/lib/personal-overview";
 import { groupToday } from "@/lib/groups/navigation";
 import { filterTransactions } from "@/lib/search";
@@ -14,6 +15,7 @@ import { BudgetHeroMessage } from "@/components/shared/BudgetRingHero";
 import { ActivationChecklist } from "@/components/shared/ActivationChecklist";
 import { useActivationItems } from "@/components/shared/useActivationItems";
 import { OverviewDashboard } from "./OverviewDashboard";
+import { useHeroDelta, NetCashFlowSub, SavingsRateSub } from "./HeroMetricParts";
 import { BudgetOverview } from "./BudgetOverview";
 import { FrequentSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
@@ -48,6 +50,20 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     () => buildBudgetHero(summary, s.recurring, new Date(), fmt.locale),
     [summary, s.recurring, fmt.locale],
   );
+  const heroMetrics = useMemo(
+    () =>
+      overviewHeroMetrics(
+        {
+          spendingCents: summary.spentCents,
+          incomeCents: summary.incomeCents,
+          netCents: summary.savedCents,
+        },
+        s.transactions,
+        month,
+      ),
+    [summary, s.transactions, month],
+  );
+  const deltaFor = useHeroDelta();
   const merchants = useMemo(() => topRecurringMerchants(s.transactions, 3), [s.transactions]);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
@@ -57,17 +73,23 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     <OverviewDashboard
       period={fmt.monthKey(month)}
       loading={s.loading}
+      // Frequent spots leads the left stack (above Budget overview), matching
+      // the Group ledger's order so both ledgers surface spending habits first.
+      frequentSpotsFirst
+      metricsVariant="hero"
       metrics={[
-        { label: t("spending"), cents: summary.spentCents },
-        { label: t("income"), cents: summary.incomeCents, tone: "positive" },
         {
-          label: t("net"),
-          cents: summary.savedCents,
-          tone: summary.savedCents < 0 ? "negative" : "positive",
+          label: t("spending"),
+          cents: heroMetrics.spendingCents,
+          delta: deltaFor(heroMetrics.spendingDeltaPct, true),
+          sub: <NetCashFlowSub cents={heroMetrics.netCents} />,
         },
         {
-          label: live ? h("yoursToSpend") : t("budgetRemaining"),
-          cents: hero.hasBudget ? summary.safeToSpendCents : null,
+          label: t("income"),
+          cents: heroMetrics.incomeCents,
+          tone: "positive",
+          delta: deltaFor(heroMetrics.incomeDeltaPct, false),
+          sub: <SavingsRateSub pct={heroMetrics.savingsRatePct} />,
         },
       ]}
       calendar={(renderCards) => (
