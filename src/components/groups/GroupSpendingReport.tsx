@@ -17,14 +17,24 @@ export function GroupSpendingReport({
   period,
   month,
   onDrillMonth,
+  memberName,
+  shareCents,
+  paidCents,
 }: {
   transactions: Transaction[];
   period: TrendPeriod;
   month: string;
   onDrillMonth: (month: string) => void;
+  /** Signed-in member's name, for the personalized share/paid card labels. */
+  memberName?: string;
+  /** The viewer's split-adjusted cost across the window (see memberWindowShareCents). */
+  shareCents: number;
+  /** What the viewer actually fronted across the window (see memberWindowPaidCents). */
+  paidCents: number;
 }) {
   const t = useTranslations("trends");
   const group = useTranslations("groupTrends");
+  const groups = useTranslations("groups");
   const fmt = useFormatters();
   const report = useMemo(
     () => buildTrendsReport(transactions, period, month, fmt.locale),
@@ -32,17 +42,17 @@ export function GroupSpendingReport({
   );
   const chart = report.chart;
   const breakdown = useSpendingBreakdown(transactions, period, month);
+  // Spending view omits Income and Net; it surfaces the viewer's own share and
+  // what they fronted instead, mirroring the group overview cards.
   const stats = {
-    income: {
-      label: t("totalIncome"),
-      value: fmt.money(report.incomeCents),
-      tone: "positive" as const,
-    },
     spending: { label: t("totalSpending"), value: fmt.money(report.spendingCents) },
-    net: {
-      label: t("net"),
-      value: fmt.money(report.netCents, { signed: true }),
-      tone: report.netCents >= 0 ? ("positive" as const) : ("negative" as const),
+    share: {
+      label: memberName ? groups("memberShare", { name: memberName }) : groups("yourShare"),
+      value: fmt.money(shareCents),
+    },
+    paid: {
+      label: memberName ? groups("memberPaid", { name: memberName }) : groups("youPaid"),
+      value: fmt.money(paidCents),
     },
     transactions: { label: t("transactions"), value: report.txnCount.toLocaleString(fmt.locale) },
   };
@@ -66,10 +76,12 @@ export function GroupSpendingReport({
         )}
       </p>
       <GroupReportKpis
-        items={(["income", "spending", "net", "transactions"] as const).map((kind) => ({
-          ...stats[kind],
-          onOpen: () => breakdown.open({ total: kind }),
-        }))}
+        items={[
+          { ...stats.spending, onOpen: () => breakdown.open({ total: "spending" }) },
+          stats.share,
+          stats.paid,
+          { ...stats.transactions, onOpen: () => breakdown.open({ total: "transactions" }) },
+        ]}
       />
       <GroupReportCard
         title={`${t("spendingTitle")} · ${report.rangeLabel}`}

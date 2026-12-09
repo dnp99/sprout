@@ -72,15 +72,8 @@ export function Trends() {
         <CashFlow transactions={transactions} recurring={recurring} />
       ) : (
         <div className="mt-4 flex flex-col">
-          {/* Summary stats */}
-          <div className="grid grid-cols-4 gap-[13px]">
-            <Stat
-              label={t("totalIncome")}
-              onOpen={() => breakdown.open({ total: "income" })}
-              value={formatMoney(report.incomeCents)}
-              sub={report.rangeLabel}
-              tone="pos"
-            />
+          {/* Summary stats — Spending view omits Income (a cash-flow figure). */}
+          <div className="grid grid-cols-3 gap-[13px]">
             <Stat
               label={t("totalSpending")}
               onOpen={() => breakdown.open({ total: "spending" })}
