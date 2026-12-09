@@ -73,8 +73,11 @@ afterEach(() => {
 });
 const group = (id: string, spending: number, exists = true) =>
   ({
-    group: { id },
-    members: [{ id: "alex", name: "Alex" }],
+    group: { id, memberId: "alex", role: "owner" },
+    members: [
+      { id: "alex", name: "Alex", status: "active", role: "owner", userId: null },
+      { id: "taylor", name: "Taylor", status: "active", role: "member", userId: null },
+    ],
     categories: [
       {
         id: "food",
@@ -85,20 +88,35 @@ const group = (id: string, spending: number, exists = true) =>
         archived: false,
       },
     ],
-    summary: { spendingCents: spending, incomeCents: 50000, categorySpending: { food: spending } },
+    splitDefaults: { method: "equal", valid: true, participants: [] },
+    summary: {
+      spendingCents: spending,
+      incomeCents: 50000,
+      yourShareCents: Math.round(spending / 2),
+      youPaidCents: spending,
+      categorySpending: { food: spending },
+    },
     budget: { exists, poolCents: 100000, allocations: {} },
     entries: [],
     calendarEntries: [],
+    // Unsplit expense paid by alex; the equal default estimates a 50/50 share.
     reportEntries: [
       {
         id: `${id}-row`,
+        authorId: "alex",
         kind: "expense",
         categoryId: "food",
         payerId: "alex",
         merchant: `${id} Market`,
+        note: "",
         occurredOn: "2026-11-10",
         amountCents: -spending,
+        refundOf: null,
+        settlement: true,
+        splitMethod: "equal",
+        version: 0,
         voidedAt: null,
+        shares: [],
       },
     ],
   }) as unknown as GroupSnapshot;
@@ -124,13 +142,18 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
     );
   render(group("maple", 12000));
   expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$120");
+  // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid.
+  expect(host.querySelector('[aria-label="yourShare"]')?.textContent).toContain("$60");
+  expect(host.querySelector('[aria-label="youPaid"]')?.textContent).toContain("$120");
   expect(host.querySelector("[data-group-calendar]")?.getAttribute("data-group-calendar")).toBe(
     "maple",
   );
   expect(host.querySelector("[data-personal-calendar]")).toBeNull();
   render(group("cedar", 25000, false));
   expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$250");
-  expect(host.querySelector('[aria-label="sharedRemaining"]')?.textContent).toContain("notSet");
+  expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$500");
+  // No shared budget → the Budget overview card (not a top metric) shows "notSet".
+  expect(host.textContent).toContain("notSet");
   expect(host.textContent).not.toContain("maple Market");
   act(() =>
     [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
@@ -143,7 +166,7 @@ it.each([false, true])(
   (mobile) => {
     act(() => root.render(<PersonalOverview mobile={mobile} />));
     expect(host.querySelector('[aria-label="spending"]')?.textContent).toContain("$100");
-    expect(host.querySelector('[aria-label="yoursToSpend"]')?.textContent).toContain("$900");
+    expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$500");
     act(() =>
       [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
     );
@@ -212,7 +235,9 @@ it("Personal Overview uses the chosen month, without live coaching on historical
   ] as Transaction[];
   act(() => root.render(<PersonalOverview />));
   expect(host.querySelector('[aria-label="spending"]')?.textContent).toContain("$120");
-  expect(host.querySelector('[aria-label="budgetRemaining"]')?.textContent).toContain("$880");
+  expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$0");
+  // Budget remaining now lives in the Budget overview card, not a top metric.
+  expect(host.textContent).toContain("$880");
   expect(
     host.querySelector("[data-personal-calendar]")?.getAttribute("data-personal-calendar"),
   ).toBe("2026-09");

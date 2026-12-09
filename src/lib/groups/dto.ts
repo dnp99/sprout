@@ -112,6 +112,7 @@ export interface GroupSnapshot {
     spendingCents: number;
     incomeCents: number;
     yourShareCents: number;
+    youPaidCents: number;
     categorySpending: Record<string, number>;
   };
   activity: {

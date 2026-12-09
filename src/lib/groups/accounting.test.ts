@@ -86,6 +86,18 @@ describe("household accounting", () => {
       yourShareCents: 5000,
     });
   });
+  it("tracks what the viewer fronted as payer, net of refunds routed back", () => {
+    const e = expense(); // payer "a", -12000
+    const refund = expense({
+      id: "refund",
+      kind: "refund",
+      amountCents: 2000,
+      refundOf: e.id,
+      shares: refundShares(2000, e.shares, []),
+    }); // payer "a" by default
+    expect(monthlySummary([e, refund], "2026-10", "a").youPaidCents).toBe(10000);
+    expect(monthlySummary([e, refund], "2026-10", "b").youPaidCents).toBe(0);
+  });
   it("many partial penny refunds cannot exceed any original share", () => {
     for (let n = 1; n < 60; n++) {
       const original = allocate(n, [

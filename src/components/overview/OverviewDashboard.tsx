@@ -10,11 +10,26 @@ export interface DashboardMetric {
   label: string;
   cents: number | null;
   tone?: "positive" | "negative";
+  /** Optional month-over-month change chip beside the headline value. The tone is
+   * decided by the adapter (e.g. falling spend is "positive"), not by the sign. */
+  delta?: { label: string; tone: "positive" | "negative" | "muted" } | null;
+  /** Optional supporting line under the value (e.g. net cash flow, savings rate). */
+  sub?: ReactNode;
 }
-/** Presentation only: each adapter supplies authorized, already-calculated cents. */
+
+const toneClass = (tone?: "positive" | "negative") =>
+  tone === "positive" ? "text-green" : tone === "negative" ? "text-danger" : "text-ink";
+
+const deltaToneClass = (tone: "positive" | "negative" | "muted") =>
+  tone === "positive" ? "text-green" : tone === "negative" ? "text-danger" : "text-muted";
+
+/** Presentation only: each adapter supplies authorized, already-calculated cents.
+ * `metricsVariant` picks the compact KPI grid (default, used by Group) or the
+ * two-card hero row with deltas and sublines (Personal). */
 export function OverviewDashboard({
   period,
   metrics,
+  metricsVariant = "grid",
   loading,
   calendar,
   budget,
@@ -25,6 +40,7 @@ export function OverviewDashboard({
 }: {
   period: string;
   metrics: DashboardMetric[];
+  metricsVariant?: "grid" | "hero";
   loading: boolean;
   calendar: (layout: CalendarCardLayout) => ReactNode;
   budget: ReactNode;
@@ -38,26 +54,55 @@ export function OverviewDashboard({
   return (
     <div data-overview-dashboard className="overview-dashboard">
       <p className="text-meta text-muted">{t("snapshot", { period })}</p>
-      <div className="dashboard-metrics">
-        {metrics.map((metric) => (
-          <section
-            key={metric.label}
-            className="dashboard-card dashboard-metric"
-            aria-label={metric.label}
-          >
-            <h2 className="text-label font-medium text-muted">{metric.label}</h2>
-            {loading ? (
-              <SkeletonRows rows={1} className="mt-3" />
-            ) : (
-              <p
-                className={`dashboard-metric-value ${metric.tone === "positive" ? "text-green" : metric.tone === "negative" ? "text-danger" : "text-ink"}`}
-              >
-                {metric.cents === null ? t("notSet") : fmt.money(metric.cents)}
-              </p>
-            )}
-          </section>
-        ))}
-      </div>
+      {metricsVariant === "hero" ? (
+        <div className="dashboard-hero-metrics">
+          {metrics.map((metric) => (
+            <section
+              key={metric.label}
+              className="dashboard-card dashboard-hero-metric"
+              aria-label={metric.label}
+            >
+              <h2 className="text-label font-medium text-muted">{metric.label}</h2>
+              {loading ? (
+                <SkeletonRows rows={2} className="mt-3" />
+              ) : (
+                <>
+                  <div className="dashboard-hero-headline">
+                    <p className={`dashboard-budget-value ${toneClass(metric.tone)}`}>
+                      {metric.cents === null ? t("notSet") : fmt.money(metric.cents)}
+                    </p>
+                    {metric.delta && (
+                      <span className={`text-meta ${deltaToneClass(metric.delta.tone)}`}>
+                        {metric.delta.label}
+                      </span>
+                    )}
+                  </div>
+                  {metric.sub && <div className="text-meta text-muted">{metric.sub}</div>}
+                </>
+              )}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="dashboard-metrics">
+          {metrics.map((metric) => (
+            <section
+              key={metric.label}
+              className="dashboard-card dashboard-metric"
+              aria-label={metric.label}
+            >
+              <h2 className="text-label font-medium text-muted">{metric.label}</h2>
+              {loading ? (
+                <SkeletonRows rows={1} className="mt-3" />
+              ) : (
+                <p className={`dashboard-metric-value ${toneClass(metric.tone)}`}>
+                  {metric.cents === null ? t("notSet") : fmt.money(metric.cents)}
+                </p>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
       {calendar(({ calendar: dates, recent }) => (
         <OverviewCardLayout
           calendar={dates}
