@@ -8,6 +8,7 @@ import {
   TransactionEntryForm,
 } from "./TransactionEntryForm";
 import { appendAmountKey } from "@/lib/amount-entry";
+import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { name?: string }) =>
@@ -317,6 +318,112 @@ it.each(["keyboard", "keypad", "calculator"])(
     expect(container.querySelector('[role="alert"]')).toBeNull();
   },
 );
+
+function baseFieldProps() {
+  return {
+    amountCents: 4250,
+    income: false,
+    onAmountKey: vi.fn(),
+    onAmountChange: vi.fn(),
+    merchant: "",
+    onMerchantChange: vi.fn(),
+    date: "2026-11-02",
+    onDateChange: vi.fn(),
+    categoryId: "",
+    onCategoryChange: vi.fn(),
+    categories: [{ id: "food", name: "Food" }],
+    note: "",
+    onNoteChange: vi.fn(),
+    mode: "expense",
+  };
+}
+
+it("renders the type control above the category field so type scopes categories", () => {
+  render(
+    <TransactionEntryFields
+      {...baseFieldProps()}
+      modeOptions={[
+        { value: "expense", label: "Expense" },
+        { value: "income", label: "Income" },
+      ]}
+      onModeChange={vi.fn()}
+    />,
+  );
+  const mode = container.querySelector(".transaction-mode-control")!;
+  const category = container.querySelector('select[aria-label="category"]')!;
+  expect(mode.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it("offers frequent-category chips that select the category", () => {
+  const onCategoryChange = vi.fn();
+  render(
+    <TransactionEntryFields
+      {...baseFieldProps()}
+      onCategoryChange={onCategoryChange}
+      frequentCategories={[
+        { id: "food", name: "Food", emoji: "🍔" },
+        { id: "fun", name: "Fun" },
+      ]}
+    />,
+  );
+  const chip = [...container.querySelectorAll("button")].find((b) =>
+    b.textContent?.includes("Fun"),
+  )!;
+  act(() => chip.click());
+  expect(onCategoryChange).toHaveBeenCalledWith("fun");
+});
+
+it("offers recent-merchant chips that fill the merchant", () => {
+  const onMerchantChange = vi.fn();
+  render(
+    <TransactionEntryFields
+      {...baseFieldProps()}
+      onMerchantChange={onMerchantChange}
+      recentMerchants={["Costco", "Safeway"]}
+    />,
+  );
+  const chip = [...container.querySelectorAll("button")].find((b) => b.textContent === "Costco")!;
+  act(() => chip.click());
+  expect(onMerchantChange).toHaveBeenCalledWith("Costco");
+});
+
+it("shows Today/Yesterday date shortcuts only without a date companion", () => {
+  const onDateChange = vi.fn();
+  render(<TransactionEntryFields {...baseFieldProps()} onDateChange={onDateChange} />);
+  const today = [...container.querySelectorAll("button")].find((b) => b.textContent === "today")!;
+  expect(today).toBeTruthy();
+  act(() => today.click());
+  expect(onDateChange).toHaveBeenCalledWith(occurredAtInputValue(new Date()));
+
+  act(() => root.unmount());
+  render(<TransactionEntryFields {...baseFieldProps()} dateCompanion={<span>Paid by</span>} />);
+  expect([...container.querySelectorAll("button")].some((b) => b.textContent === "today")).toBe(
+    false,
+  );
+});
+
+it("uses the rich submit label only on the desktop footer", () => {
+  for (const desktop of [true, false]) {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: desktop,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    render(
+      <TransactionEntryForm
+        onSubmit={vi.fn()}
+        disabled={false}
+        busy={false}
+        submitLabel="Save expense · $42.50"
+      >
+        <input aria-label="merchant" />
+      </TransactionEntryForm>,
+    );
+    const save = container.querySelector<HTMLButtonElement>(".transaction-entry-save")!;
+    expect(save.textContent).toBe(desktop ? "Save expense · $42.50" : "save");
+    act(() => root.unmount());
+  }
+});
 
 it("keeps optional merchant and category fields neutral after entering an amount", () => {
   render(

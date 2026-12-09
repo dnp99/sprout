@@ -9,6 +9,7 @@ import { groupToday } from "@/lib/groups/navigation";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
+import { useFormatters } from "@/i18n/useFormatters";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
 import { EntryForm } from "@/components/groups/EntryForm";
 import { useGroupMutation } from "@/components/groups/ui";
@@ -44,6 +45,7 @@ export function NewTransactionDialog({
 }) {
   const t = useTranslations("addFlow");
   const groups = useTranslations("groups");
+  const fmt = useFormatters();
   const state = useStore(
     useShallow((s) => ({
       merchant: s.addMerchant,
@@ -127,6 +129,15 @@ export function NewTransactionDialog({
     if (saved && originGroup) close();
   };
   const noteTooLong = state.note.length > 280;
+  // Spell out the action and running total on the desktop footer Save.
+  const saveLabelKey =
+    state.mode === "income"
+      ? "saveIncomeAmount"
+      : state.mode === "reimbursement"
+        ? "saveReimbursementAmount"
+        : "saveExpenseAmount";
+  const personalSubmitLabel =
+    state.amountCents > 0 ? t(saveLabelKey, { amount: fmt.money(state.amountCents) }) : undefined;
   const personalDisabled =
     busy ||
     noteTooLong ||
@@ -202,6 +213,7 @@ export function NewTransactionDialog({
           disabled={personalDisabled}
           busy={state.busy}
           error={noteTooLong ? t("personalNoteTooLong") : state.error}
+          submitLabel={personalSubmitLabel}
           onSubmit={() => void savePersonal()}
         >
           <AddForm onSourceBusyChange={setAddingSource} />

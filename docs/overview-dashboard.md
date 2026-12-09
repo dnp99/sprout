@@ -37,6 +37,18 @@ refunds net it back down. _You paid_ is what they actually fronted as payer,
 `summary.youPaidCents` from `monthlySummary` (full expense amount on records they
 paid, less refunds routed back to them). Both read from the authorized snapshot
 with no new request. In a single-member group the share equals what they paid.
+
+The two member cards are **named after the signed-in member** — "{name}'s share
+this month" and "{name} paid" (`groups.memberShare` / `groups.memberPaid`), with
+the name resolved from `data.members` by `group.memberId`; they fall back to the
+generic "Your share"/"You paid" labels when the name is unavailable.
+
+Every metric card (both ledgers) carries an optional decorative `icon`
+(`DashboardMetric.icon`) rendered beside the label by the shared `MetricHeader`:
+stroked `lucide-react` glyphs (size 16, `strokeWidth={2}`, muted `text-subtle`,
+`aria-hidden`) — Wallet (spending), TrendingUp (income), PieChart (your share),
+HandCoins (you paid). They are purely decorative, so the label still carries the
+card's accessible name.
 Cards have natural heights and share semantic surfaces, spacing and typography.
 The existing sidebar, bottom tabs, account settings and entry composers remain.
 Mobile Overview uses the title/badge/avatar header, replacing the earlier Home

@@ -77,7 +77,11 @@
     "recurring": "自動重複",
     "deleteDigit": "刪除最後一位",
     "doubleZero": "輸入兩個零",
-    "enterDigit": "輸入 {digit}"
+    "enterDigit": "輸入 {digit}",
+    "frequent": "常用",
+    "recent": "最近",
+    "today": "今天",
+    "yesterday": "昨天"
   },
   "transactionRequirements": {
     "amountRequired": "請輸入大於零的金額。",
@@ -1050,7 +1054,10 @@
     "addReimbursement": "新增報銷",
     "save": "儲存",
     "categorize": "分類…",
-    "addCategory": "+ 新增分類"
+    "addCategory": "+ 新增分類",
+    "saveExpenseAmount": "儲存支出 · {amount}",
+    "saveIncomeAmount": "儲存收入 · {amount}",
+    "saveReimbursementAmount": "儲存報銷 · {amount}"
   },
   "mobile": {
     "searchPlaceholder": "搜索…",
@@ -1545,7 +1552,9 @@
     "splitAllPayments": "所有還款",
     "splitPaymentRecorded": "已記錄",
     "splitShowMore": "顯示更多",
-    "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。"
+    "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。",
+    "memberShare": "{name} 本月的分攤額",
+    "memberPaid": "{name} 已支付"
   },
   "everydayCalendar": {
     "previousMonth": "上個月",

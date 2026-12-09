@@ -6,10 +6,12 @@ import { orderGroupCategories } from "@/lib/groups/category-tree";
 import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
 import { estimateExpenseSplit } from "@/lib/groups/split-breakdown";
+import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
@@ -61,6 +63,7 @@ export function EntryForm({
   const requiredText = useTranslations("transactionRequirements");
   const entry = useTranslations("addFlow");
   const t = useTranslations("groups");
+  const fmt = useFormatters();
   const [localDraft, setLocalDraft] = useState<DraftFields>(() => ({
     kind: existing?.kind ?? (refund ? "refund" : "expense"),
     cents: existing ? Math.abs(existing.amountCents) : 0,
@@ -142,8 +145,27 @@ export function EntryForm({
       setError(e instanceof Error ? e.message : t("failed"));
     }
   };
+  // Quick-picks derived from the group's own ledger, matching the Personal form.
+  const ledger = data.reportEntries ?? data.entries ?? [];
+  const frequentCategories = useMemo(() => {
+    if (income || kind === "refund") return undefined;
+    const byId = new Map(data.categories.map((c) => [c.id, c]));
+    return frequentCategoryIds(ledger)
+      .map((categoryId) => byId.get(categoryId))
+      .filter((c): c is NonNullable<typeof c> => c !== undefined && !c.archived)
+      .map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId }));
+  }, [income, kind, data.categories, ledger]);
+  const recentMerchants = useMemo(
+    () => recentMerchantNames(ledger.map((e) => ({ merchant: e.merchant, date: e.occurredOn }))),
+    [ledger],
+  );
+  const submitLabel =
+    !existing && cents > 0
+      ? entry(income ? "saveIncomeAmount" : "saveExpenseAmount", { amount: fmt.money(cents) })
+      : undefined;
   return (
     <TransactionEntryForm
+      submitLabel={submitLabel}
       onSubmit={() => {
         void save();
       }}
@@ -191,6 +213,8 @@ export function EntryForm({
       }
     >
       <TransactionEntryFields
+        frequentCategories={frequentCategories}
+        recentMerchants={recentMerchants}
         amountCents={cents}
         income={income}
         onAmountKey={(key) => {

@@ -15,6 +15,22 @@ export interface DashboardMetric {
   delta?: { label: string; tone: "positive" | "negative" | "muted" } | null;
   /** Optional supporting line under the value (e.g. net cash flow, savings rate). */
   sub?: ReactNode;
+  /** Optional decorative icon shown beside the label (a stroked lucide icon). */
+  icon?: ReactNode;
+}
+
+/** Label + optional decorative icon, shared by both metric variants. */
+function MetricHeader({ label, icon }: { label: string; icon?: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="text-label font-medium text-muted">{label}</h2>
+      {icon && (
+        <span aria-hidden="true" className="shrink-0 text-subtle">
+          {icon}
+        </span>
+      )}
+    </div>
+  );
 }
 
 const toneClass = (tone?: "positive" | "negative") =>
@@ -62,7 +78,7 @@ export function OverviewDashboard({
               className="dashboard-card dashboard-hero-metric"
               aria-label={metric.label}
             >
-              <h2 className="text-label font-medium text-muted">{metric.label}</h2>
+              <MetricHeader label={metric.label} icon={metric.icon} />
               {loading ? (
                 <SkeletonRows rows={2} className="mt-3" />
               ) : (
@@ -91,7 +107,7 @@ export function OverviewDashboard({
               className="dashboard-card dashboard-metric"
               aria-label={metric.label}
             >
-              <h2 className="text-label font-medium text-muted">{metric.label}</h2>
+              <MetricHeader label={metric.label} icon={metric.icon} />
               {loading ? (
                 <SkeletonRows rows={1} className="mt-3" />
               ) : (

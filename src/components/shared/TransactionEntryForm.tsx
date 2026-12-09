@@ -10,6 +10,7 @@ import { Keypad } from "@/components/ui/Keypad";
 import { AmountEntry } from "./AmountEntry";
 import { AmountCalculator } from "./AmountCalculator";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
+import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
 import { revealTransactionField } from "@/hooks/useTransactionFieldVisibility";
@@ -63,6 +64,8 @@ export function TransactionEntryFields({
   children,
   afterFields,
   dateCompanion,
+  frequentCategories,
+  recentMerchants,
   extrasInDetails = false,
 }: {
   extrasInDetails?: boolean;
@@ -94,6 +97,10 @@ export function TransactionEntryFields({
   children?: ReactNode;
   afterFields?: ReactNode;
   dateCompanion?: ReactNode;
+  /** Most-used categories shown as quick-pick chips under the category field. */
+  frequentCategories?: TransactionCategoryOption[];
+  /** Recently entered merchant names shown as quick-pick chips under merchant. */
+  recentMerchants?: string[];
 }) {
   const id = useId();
   const t = useTranslations("addFlow");
@@ -178,6 +185,41 @@ export function TransactionEntryFields({
       {afterFields}
     </>
   );
+  // Type leads the form: it scopes which categories apply, so it renders above
+  // the category field rather than near the footer.
+  const modeControl =
+    modeOptions && onModeChange ? (
+      <div className="transaction-mode-control">
+        <SegmentedControl
+          appearance="surface"
+          shape="rounded"
+          label={modeOptions.map((option) => option.label).join(" / ")}
+          options={modeOptions}
+          value={mode}
+          onChange={onModeChange}
+        />
+      </div>
+    ) : null;
+  // Date quick-picks use the same UTC calendar day as the default date value.
+  const today = occurredAtInputValue(new Date());
+  const yesterday = occurredAtInputValue(new Date(new Date().getTime() - 86_400_000));
+  const dateShortcut = (value: string, label: string) => (
+    <button
+      type="button"
+      aria-pressed={date === value}
+      onClick={() => {
+        setTouched((previous) => ({ ...previous, date: true }));
+        onDateChange(value);
+      }}
+      className={`min-h-11 shrink-0 rounded-full px-3 text-label font-semibold ${
+        date === value
+          ? "bg-primary-soft text-primary-dark"
+          : "border border-edge text-muted hover:bg-track"
+      }`}
+    >
+      {label}
+    </button>
+  );
   return (
     <>
       {context}
@@ -258,6 +300,7 @@ export function TransactionEntryFields({
           </div>
         )}
       </div>
+      {modeControl}
       <div
         ref={categoryRef}
         onBlurCapture={(event) => {
@@ -288,6 +331,34 @@ export function TransactionEntryFields({
           <p id={`${id}-category-error`} role="alert" className="mt-1.5 text-xs text-danger">
             {requiredText("categoryRequired")}
           </p>
+        )}
+        {frequentCategories && frequentCategories.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-meta text-subtle">{entry("frequent")}</span>
+            {frequentCategories.map((option) => {
+              const active = option.id === categoryId;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={categoryDisabled}
+                  onClick={() => {
+                    setTouched((value) => ({ ...value, category: true }));
+                    onCategoryChange(option.id);
+                  }}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
+                    active
+                      ? "bg-primary text-onprimary"
+                      : "border border-edge bg-bg text-ink hover:bg-track"
+                  }`}
+                >
+                  {option.emoji && <span aria-hidden="true">{option.emoji}</span>}
+                  {option.name}
+                </button>
+              );
+            })}
+          </div>
         )}
         {afterCategory}
       </div>
@@ -349,6 +420,24 @@ export function TransactionEntryFields({
             {entry("merchantRequired")}
           </p>
         )}
+        {recentMerchants && recentMerchants.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-meta text-subtle">{entry("recent")}</span>
+            {recentMerchants.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => {
+                  setTouched((value) => ({ ...value, merchant: true }));
+                  onMerchantChange(name);
+                }}
+                className="inline-flex min-h-11 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {notice}
       <div
@@ -356,24 +445,34 @@ export function TransactionEntryFields({
       >
         <div className="min-w-0">
           <TransactionField label={t("transactionDate")} required>
-            <input
-              type="date"
-              ref={dateRef}
-              enterKeyHint="next"
-              required
-              aria-invalid={dateError || undefined}
-              aria-describedby={dateError ? `${id}-date-error` : undefined}
-              onBlur={() => setTouched((value) => ({ ...value, date: true }))}
-              value={date}
-              onChange={(event) => onDateChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter") return;
-                event.preventDefault();
-                setTouched((value) => ({ ...value, date: true }));
-                if (date) nextCategory();
-              }}
-              className={transactionInputClass}
-            />
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                ref={dateRef}
+                enterKeyHint="next"
+                required
+                aria-invalid={dateError || undefined}
+                aria-describedby={dateError ? `${id}-date-error` : undefined}
+                onBlur={() => setTouched((value) => ({ ...value, date: true }))}
+                value={date}
+                onChange={(event) => onDateChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  setTouched((value) => ({ ...value, date: true }));
+                  if (date) nextCategory();
+                }}
+                className={transactionInputClass}
+              />
+              {/* Group pairs Date with "Paid by" in the next column; Personal fills
+                  the row with same-day shortcuts instead. */}
+              {!dateCompanion && (
+                <>
+                  {dateShortcut(today, entry("today"))}
+                  {dateShortcut(yesterday, entry("yesterday"))}
+                </>
+              )}
+            </div>
           </TransactionField>
           {dateError && (
             <p id={`${id}-date-error`} role="alert" className="mt-1.5 text-xs text-danger">
@@ -384,18 +483,6 @@ export function TransactionEntryFields({
         {dateCompanion}
       </div>
       {!extrasInDetails && children}
-      {modeOptions && onModeChange && (
-        <div className="transaction-mode-control">
-          <SegmentedControl
-            appearance="surface"
-            shape="rounded"
-            label={modeOptions.map((option) => option.label).join(" / ")}
-            options={modeOptions}
-            value={mode}
-            onChange={onModeChange}
-          />
-        </div>
-      )}
       {
         <details className="transaction-more-details rounded-[10px] border border-edge">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-control font-semibold text-ink [&::-webkit-details-marker]:hidden">

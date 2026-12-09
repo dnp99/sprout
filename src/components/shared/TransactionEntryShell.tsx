@@ -110,6 +110,7 @@ export function TransactionEntryForm({
   error,
   secondaryActions,
   editing = false,
+  submitLabel,
 }: {
   children: ReactNode;
   onSubmit: () => void;
@@ -118,6 +119,9 @@ export function TransactionEntryForm({
   error?: string | null;
   secondaryActions?: ReactNode;
   editing?: boolean;
+  /** Richer label for the desktop footer Save (e.g. "Save expense · $42.50").
+   * The mobile header Save and all busy/editing states keep the plain label. */
+  submitLabel?: ReactNode;
 }) {
   const t = useTranslations("addFlow");
   const [attempted, setAttempted] = useState(false);
@@ -138,7 +142,13 @@ export function TransactionEntryForm({
         disabled={disabled || busy}
         className="transaction-entry-save inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-[10px] bg-primary px-4 text-control font-semibold text-onprimary disabled:opacity-50"
       >
-        {busy ? t("saving") : editing ? t("saveChanges") : t("save")}
+        {busy
+          ? t("saving")
+          : editing
+            ? t("saveChanges")
+            : desktop && submitLabel
+              ? submitLabel
+              : t("save")}
       </button>
     </div>
   );

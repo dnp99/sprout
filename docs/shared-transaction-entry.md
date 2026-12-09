@@ -15,6 +15,41 @@ native phone keyboards; hiding it restores numeric input mode. The shared body
 scrolls on short viewports and the Save footer stays within the form. Merchant
 label/calculator share a row and the input remains full-width below.
 
+## Type leads, quick-picks and shortcuts
+
+Following the Add-transaction design board, the form is ordered so **type scopes
+categories**: the Expense/Income/Reimbursement `SegmentedControl` renders directly
+under the amount, above the category field (it previously sat near the footer).
+Both adapters that pass `modeOptions` get this order.
+
+Two quick-pick rows reduce typing, each derived purely from the ledger by
+`src/lib/transactions/suggestions.ts`:
+
+- **Frequent categories** — `frequentCategoryIds()` ranks a ledger's categories by
+  how often they appear (income rows skipped), and the adapter maps the top ids to
+  chips under the category field. Selecting a chip sets the category. Income mode
+  has no chips (it categorizes by source); Group refunds omit them too.
+- **Recent merchants** — `recentMerchantNames()` returns distinct merchant names,
+  most-recently-used first (case-insensitive, latest spelling wins). The chips sit
+  under the merchant input and fill it on tap.
+
+Both are optional `TransactionEntryFields` props (`frequentCategories`,
+`recentMerchants`), so callers that pass nothing (e.g. the edit form) are
+unchanged. Chips keep a 44px touch target per the design system even though the
+board drew them smaller.
+
+The date field gains **Today / Yesterday** shortcuts (same UTC calendar day as the
+default value). They render only when there is no `dateCompanion`: Personal fills
+the date row with them, while Group uses that slot for the "Paid by" selector, so
+the two never compete.
+
+On the **desktop footer only**, Save spells out the action and running total —
+"Save expense · $42.50" — via the shell's optional `submitLabel` prop (built from
+the mode and amount with `saveExpenseAmount` / `saveIncomeAmount` /
+`saveReimbursementAmount`). The mobile header Save, and all busy/editing states,
+keep the plain label, and the label falls back to plain "Save" when the amount is
+zero.
+
 ## Domain adapters
 
 `AddForm` is the Personal adapter. It connects common fields to the Personal
