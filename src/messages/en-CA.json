@@ -77,7 +77,11 @@
     "recurring": "Repeat automatically",
     "deleteDigit": "Delete last digit",
     "doubleZero": "Enter double zero",
-    "enterDigit": "Enter {digit}"
+    "enterDigit": "Enter {digit}",
+    "frequent": "Frequent",
+    "recent": "Recent",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "transactionRequirements": {
     "amountRequired": "Enter an amount greater than zero.",
@@ -1050,7 +1054,10 @@
     "addReimbursement": "Add reimbursement",
     "save": "Save",
     "categorize": "Categorize…",
-    "addCategory": "+ Add category"
+    "addCategory": "+ Add category",
+    "saveExpenseAmount": "Save expense · {amount}",
+    "saveIncomeAmount": "Save income · {amount}",
+    "saveReimbursementAmount": "Save reimbursement · {amount}"
   },
   "mobile": {
     "searchPlaceholder": "Search anything…",

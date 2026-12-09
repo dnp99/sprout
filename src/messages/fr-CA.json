@@ -77,7 +77,11 @@
     "recurring": "Répéter automatiquement",
     "deleteDigit": "Supprimer le dernier chiffre",
     "doubleZero": "Saisir deux zéros",
-    "enterDigit": "Saisir {digit}"
+    "enterDigit": "Saisir {digit}",
+    "frequent": "Fréquent",
+    "recent": "Récent",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier"
   },
   "transactionRequirements": {
     "amountRequired": "Entrez un montant supérieur à zéro.",
@@ -1050,7 +1054,10 @@
     "addReimbursement": "Ajouter un remboursement",
     "save": "Enregistrer",
     "categorize": "Catégoriser…",
-    "addCategory": "+ Ajouter une catégorie"
+    "addCategory": "+ Ajouter une catégorie",
+    "saveExpenseAmount": "Enregistrer la dépense · {amount}",
+    "saveIncomeAmount": "Enregistrer le revenu · {amount}",
+    "saveReimbursementAmount": "Enregistrer le remboursement · {amount}"
   },
   "mobile": {
     "searchPlaceholder": "Rechercher…",

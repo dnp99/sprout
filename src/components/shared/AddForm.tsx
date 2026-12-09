@@ -9,9 +9,11 @@ import {
   transactionInputClass,
 } from "./TransactionEntryForm";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
 import type { AddMode, Frequency } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { AddIncomeSourceField } from "./AddIncomeSourceField";
 
@@ -26,6 +28,7 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
   const state = useStore(
     useShallow((s) => ({
       categories: s.categories,
+      transactions: s.transactions,
       businesses: s.businesses,
       incomeSources: s.incomeSources,
       saveIncomeSource: s.saveIncomeSource,
@@ -44,9 +47,36 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
       pressKey: s.pressKey,
     })),
   );
+  // Expense/reimbursement quick-picks: the categories used most and merchants
+  // entered most recently. Income categorizes by source, so it has no chips.
+  const frequentCategories = useMemo(() => {
+    if (state.mode === "income") return undefined;
+    const byId = new Map(state.categories.map((category) => [category.id, category]));
+    return frequentCategoryIds(state.transactions)
+      .map((categoryId) => byId.get(categoryId))
+      .filter((category): category is NonNullable<typeof category> => category !== undefined)
+      .map((category) => ({
+        id: category.id,
+        name: category.name,
+        emoji: category.emoji,
+        parentId: category.parentId,
+      }));
+  }, [state.mode, state.categories, state.transactions]);
+  const recentMerchants = useMemo(
+    () =>
+      recentMerchantNames(
+        state.transactions.map((transaction) => ({
+          merchant: transaction.merchant,
+          date: transaction.occurredAt,
+        })),
+      ),
+    [state.transactions],
+  );
   return (
     <TransactionEntryFields
       extrasInDetails
+      frequentCategories={frequentCategories}
+      recentMerchants={recentMerchants}
       amountCents={state.cents}
       income={state.mode === "income"}
       onAmountKey={state.pressKey}
