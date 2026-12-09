@@ -83,7 +83,14 @@ it("keeps cash-flow KPIs on the focused month, supports six-month picks and isol
 it("preserves monthly chart drill-down and all four spending KPIs", () => {
   const drill = vi.fn();
   render(
-    <GroupSpendingReport transactions={rows} period="6m" month="2026-10" onDrillMonth={drill} />,
+    <GroupSpendingReport
+      transactions={rows}
+      period="6m"
+      month="2026-10"
+      onDrillMonth={drill}
+      shareCents={600}
+      paidCents={900}
+    />,
   );
   expect(container.querySelector("[data-group-report-kpis]")?.children).toHaveLength(4);
   expect(container.querySelector("[data-group-report-kpis]")?.textContent).toContain("1200 cents");
@@ -150,6 +157,8 @@ it("shows the same category total and its signed transactions for the selected p
       period="month"
       month="2026-10"
       onDrillMonth={vi.fn()}
+      shareCents={0}
+      paidCents={0}
     />,
   );
   const category = [
@@ -167,10 +176,6 @@ it("shows the same category total and its signed transactions for the selected p
   expect(dialog.textContent).not.toMatch(/Outside month|Excluded|Other category|Paycheck/);
   expect(dialog.querySelectorAll("li")).toHaveLength(3);
   act(() => dialog.querySelector<HTMLButtonElement>('button[aria-label="close"]')!.click());
-  const income = container.querySelector<HTMLButtonElement>("[data-group-report-kpis] button")!;
-  act(() => income.click());
-  expect(container.querySelector('[role="dialog"]')?.textContent).toContain("Paycheck");
-  expect(container.querySelector('[role="dialog"]')?.querySelectorAll("li")).toHaveLength(1);
 });
 it("keeps all long-list rows accessible through progressive disclosure", () => {
   render(

@@ -72,6 +72,20 @@ export function memberMonthlyShareCents(
   return cents;
 }
 
+/** Sum a member's effective share across every month in a report window, so the
+ * Trends "share" card stays correct for 6-month, 12-month and YTD spans. */
+export function memberWindowShareCents(
+  data: SplitRuleSnapshot,
+  entries: GroupEntry[],
+  months: string[],
+  memberId: string,
+): number {
+  return months.reduce(
+    (sum, month) => sum + memberMonthlyShareCents(data, entries, month, memberId),
+    0,
+  );
+}
+
 /** The workspace already calculates linked families together. Use those results
  * so a partial refund shows the same cent allocation as the review step. */
 export function settlementRowBreakdown(

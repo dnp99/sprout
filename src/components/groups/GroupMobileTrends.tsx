@@ -1,8 +1,11 @@
 "use client";
 
 import type { ComponentProps } from "react";
+import { useMemo } from "react";
 import type { GroupSnapshot } from "@/lib/groups/dto";
-import type { TrendPeriod } from "@/lib/reports";
+import { periodMonthKeys, type TrendPeriod } from "@/lib/reports";
+import { memberWindowShareCents } from "@/lib/groups/split-breakdown";
+import { memberWindowPaidCents } from "@/lib/groups/accounting";
 import type { OverviewSpendingInsights } from "@/components/shared/OverviewSpendingInsights";
 import { GroupDetailedSpendingInsights } from "./GroupDetailedSpendingInsights";
 import { SpendingPeriodControls } from "@/components/shared/SpendingPeriodControls";
@@ -31,6 +34,18 @@ export function GroupMobileTrends({
   controls: GroupTrendControls;
 }) {
   const { view, period, onViewChange, onPeriodChange } = controls;
+  const memberId = data.group?.memberId;
+  const memberName = data.members?.find((member) => member.id === memberId)?.name;
+  // The viewer's split-adjusted cost and what they fronted, summed across the
+  // selected window so the Spending cards mirror the group overview.
+  const { shareCents, paidCents } = useMemo(() => {
+    const entries = data.reportEntries ?? data.entries ?? [];
+    const months = periodMonthKeys(period, source.month);
+    return {
+      shareCents: memberId ? memberWindowShareCents(data, entries, months, memberId) : 0,
+      paidCents: memberId ? memberWindowPaidCents(entries, months, memberId) : 0,
+    };
+  }, [data, period, source.month, memberId]);
   return (
     <div className="group-trends space-y-4" data-workspace="group-trends">
       <TrendsToolbar
@@ -79,6 +94,9 @@ export function GroupMobileTrends({
               transactions={source.transactions}
               period={period}
               month={source.month}
+              memberName={memberName}
+              shareCents={shareCents}
+              paidCents={paidCents}
               onDrillMonth={(month) => {
                 onPeriodChange("month");
                 source.onMonthChange(month);

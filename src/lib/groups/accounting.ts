@@ -140,3 +140,16 @@ export function monthlySummary(entries: GroupEntry[], month: string, memberId: s
   }
   return result;
 }
+
+/** Sum what a member actually fronted across every month in a report window, so
+ * the Trends "paid" card stays correct for 6-month, 12-month and YTD spans. */
+export function memberWindowPaidCents(
+  entries: GroupEntry[],
+  months: string[],
+  memberId: string,
+): number {
+  return months.reduce(
+    (sum, month) => sum + monthlySummary(entries, month, memberId).youPaidCents,
+    0,
+  );
+}
