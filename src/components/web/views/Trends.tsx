@@ -147,8 +147,8 @@ export function Trends() {
             <SpendingBarChart chart={chart} onSelectMonth={drillMonth} />
           </div>
 
-          {/* By category + frequent spots / top movers */}
-          <div className="mt-[14px] grid grid-cols-[1.35fr_1fr] items-stretch gap-[14px]">
+          {/* By category · Frequent spots · Top movers — three side-by-side columns */}
+          <div className="mt-[14px] grid grid-cols-[1.2fr_1fr_1fr] items-start gap-[14px]">
             <div
               data-cozy-surface="peach"
               className="rounded-[14px] border border-edge bg-card p-[16px_18px]"
@@ -195,54 +195,52 @@ export function Trends() {
               )}
             </div>
 
-            <div className="flex flex-col gap-[14px]">
-              <div
-                data-cozy-surface="sky"
-                className="rounded-[14px] border border-edge bg-card p-[15px_16px]"
-              >
-                <div className="text-[13.5px] font-bold">{t("frequentSpotsLabel")}</div>
-                <div className="mt-px text-[10.5px] text-muted">{t("mostVisits")}</div>
-                {report.frequentSpots.slice(0, 3).map((m) => (
+            <div
+              data-cozy-surface="sky"
+              className="rounded-[14px] border border-edge bg-card p-[15px_16px]"
+            >
+              <div className="text-[13.5px] font-bold">{t("frequentSpotsLabel")}</div>
+              <div className="mt-px text-[10.5px] text-muted">{t("mostVisits")}</div>
+              {report.frequentSpots.slice(0, 3).map((m) => (
+                <div key={m.name} className="mt-2.5 flex items-center justify-between">
+                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
+                    {m.name}{" "}
+                    <span className="font-normal text-muted">· {formatMoney(m.cents)}</span>
+                  </span>
+                  <span className="ml-2 text-[11.5px] font-semibold text-primary">
+                    {m.count} visit{m.count === 1 ? "" : "s"}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div
+              data-cozy-surface="butter"
+              className="rounded-[14px] border border-edge bg-card p-[15px_16px]"
+            >
+              <div className="text-[13.5px] font-bold">{t("topMovers")}</div>
+              <div className="mt-px text-[10.5px] text-muted">
+                {t("vsRange", { range: report.previousRangeLabel })}
+              </div>
+              {report.topMovers.length === 0 ? (
+                <div className="mt-2.5 text-[12.5px] text-muted">{t("noChange")}</div>
+              ) : (
+                report.topMovers.slice(0, 3).map((m) => (
                   <div key={m.name} className="mt-2.5 flex items-center justify-between">
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
-                      {m.name}{" "}
-                      <span className="font-normal text-muted">· {formatMoney(m.cents)}</span>
-                    </span>
-                    <span className="ml-2 text-[11.5px] font-semibold text-primary">
-                      {m.count} visit{m.count === 1 ? "" : "s"}
+                    <span className="text-[12.5px] font-semibold">{m.name}</span>
+                    <span
+                      className={`inline-flex items-center gap-0.5 text-[12.5px] font-semibold ${m.deltaCents < 0 ? "text-green" : "text-primary"}`}
+                    >
+                      {m.deltaCents < 0 ? (
+                        <ArrowDown size={13} strokeWidth={2.5} />
+                      ) : (
+                        <ArrowUp size={13} strokeWidth={2.5} />
+                      )}
+                      {formatMoney(Math.abs(m.deltaCents))}
                     </span>
                   </div>
-                ))}
-              </div>
-
-              <div
-                data-cozy-surface="butter"
-                className="rounded-[14px] border border-edge bg-card p-[15px_16px]"
-              >
-                <div className="text-[13.5px] font-bold">{t("topMovers")}</div>
-                <div className="mt-px text-[10.5px] text-muted">
-                  {t("vsRange", { range: report.previousRangeLabel })}
-                </div>
-                {report.topMovers.length === 0 ? (
-                  <div className="mt-2.5 text-[12.5px] text-muted">{t("noChange")}</div>
-                ) : (
-                  report.topMovers.slice(0, 3).map((m) => (
-                    <div key={m.name} className="mt-2.5 flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold">{m.name}</span>
-                      <span
-                        className={`inline-flex items-center gap-0.5 text-[12.5px] font-semibold ${m.deltaCents < 0 ? "text-green" : "text-primary"}`}
-                      >
-                        {m.deltaCents < 0 ? (
-                          <ArrowDown size={13} strokeWidth={2.5} />
-                        ) : (
-                          <ArrowUp size={13} strokeWidth={2.5} />
-                        )}
-                        {formatMoney(Math.abs(m.deltaCents))}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
+                ))
+              )}
             </div>
           </div>
           <SpendingBreakdownDialog report={report} breakdown={breakdown} />
