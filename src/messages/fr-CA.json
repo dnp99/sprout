@@ -1552,7 +1552,9 @@
     "splitAllPayments": "Tous les paiements",
     "splitPaymentRecorded": "Enregistré",
     "splitShowMore": "Afficher plus",
-    "splitReversalHint": "L’annulation retire l’effet de ce paiement sur les soldes. Le paiement original reste dans l’historique."
+    "splitReversalHint": "L’annulation retire l’effet de ce paiement sur les soldes. Le paiement original reste dans l’historique.",
+    "memberShare": "Part de {name} ce mois-ci",
+    "memberPaid": "{name} a payé"
   },
   "everydayCalendar": {
     "previousMonth": "Mois précédent",

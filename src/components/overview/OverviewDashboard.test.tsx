@@ -142,9 +142,10 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
     );
   render(group("maple", 12000));
   expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$120");
-  // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid.
-  expect(host.querySelector('[aria-label="yourShare"]')?.textContent).toContain("$60");
-  expect(host.querySelector('[aria-label="youPaid"]')?.textContent).toContain("$120");
+  // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid,
+  // on cards named after the signed-in member.
+  expect(host.querySelector('[aria-label="memberShare"]')?.textContent).toContain("$60");
+  expect(host.querySelector('[aria-label="memberPaid"]')?.textContent).toContain("$120");
   expect(host.querySelector("[data-group-calendar]")?.getAttribute("data-group-calendar")).toBe(
     "maple",
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { Wallet, TrendingUp, PieChart, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { groupTrendSource } from "@/lib/groups/trend-source";
@@ -55,18 +56,38 @@ export function GroupOverview({
       memberMonthlyShareCents(data, data.reportEntries ?? data.entries, month, data.group.memberId),
     [data, month],
   );
+  // Name the signed-in member on their own two cards; fall back to the generic
+  // "Your"/"You" labels if their name is somehow unavailable.
+  const memberName = data.members.find((member) => member.id === data.group.memberId)?.name;
   return (
     <OverviewDashboard
       period={fmt.monthKey(month)}
       frequentSpotsFirst
       loading={loading}
       metrics={[
-        { label: g("householdSpending"), cents: data.summary.spendingCents },
-        { label: g("income"), cents: data.summary.incomeCents, tone: "positive" },
+        {
+          label: g("householdSpending"),
+          cents: data.summary.spendingCents,
+          icon: <Wallet size={16} strokeWidth={2} />,
+        },
+        {
+          label: g("income"),
+          cents: data.summary.incomeCents,
+          tone: "positive",
+          icon: <TrendingUp size={16} strokeWidth={2} />,
+        },
         // The viewer's split-adjusted cost and what they actually fronted. Both are
         // computed server-side for the signed-in member (see monthlySummary).
-        { label: g("yourShare"), cents: yourShareCents },
-        { label: g("youPaid"), cents: data.summary.youPaidCents },
+        {
+          label: memberName ? g("memberShare", { name: memberName }) : g("yourShare"),
+          cents: yourShareCents,
+          icon: <PieChart size={16} strokeWidth={2} />,
+        },
+        {
+          label: memberName ? g("memberPaid", { name: memberName }) : g("youPaid"),
+          cents: data.summary.youPaidCents,
+          icon: <HandCoins size={16} strokeWidth={2} />,
+        },
       ]}
       calendar={(renderCards) => (
         <GroupCalendar

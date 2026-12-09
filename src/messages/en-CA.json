@@ -1552,7 +1552,9 @@
     "splitAllPayments": "All payments",
     "splitPaymentRecorded": "Recorded",
     "splitShowMore": "Show more",
-    "splitReversalHint": "Reversing removes this payment’s effect on balances. The original payment remains in history."
+    "splitReversalHint": "Reversing removes this payment’s effect on balances. The original payment remains in history.",
+    "memberShare": "{name}'s share this month",
+    "memberPaid": "{name} paid"
   },
   "everydayCalendar": {
     "previousMonth": "Previous month",

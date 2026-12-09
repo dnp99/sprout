@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { Wallet, TrendingUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
@@ -83,6 +84,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           cents: heroMetrics.spendingCents,
           delta: deltaFor(heroMetrics.spendingDeltaPct, true),
           sub: <NetCashFlowSub cents={heroMetrics.netCents} />,
+          icon: <Wallet size={16} strokeWidth={2} />,
         },
         {
           label: t("income"),
@@ -90,6 +92,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           tone: "positive",
           delta: deltaFor(heroMetrics.incomeDeltaPct, false),
           sub: <SavingsRateSub pct={heroMetrics.savingsRatePct} />,
+          icon: <TrendingUp size={16} strokeWidth={2} />,
         },
       ]}
       calendar={(renderCards) => (

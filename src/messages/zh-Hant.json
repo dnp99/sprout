@@ -1552,7 +1552,9 @@
     "splitAllPayments": "所有還款",
     "splitPaymentRecorded": "已記錄",
     "splitShowMore": "顯示更多",
-    "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。"
+    "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。",
+    "memberShare": "{name} 本月的分攤額",
+    "memberPaid": "{name} 已支付"
   },
   "everydayCalendar": {
     "previousMonth": "上個月",
