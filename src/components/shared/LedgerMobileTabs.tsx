@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { MOBILE_LEDGER_TABS } from "./ledger-navigation";
-import { MobileNavIllustration } from "./MobileNavIllustration";
+import { NAV_ICON } from "./nav-icons";
 
 /** Both ledgers measure the same pinned navigation, including the safe area. */
 export function LedgerMobileTabs({
@@ -33,20 +33,25 @@ export function LedgerMobileTabs({
       ref={ref}
       className="mobile-bottom-nav lg:hidden"
     >
-      {MOBILE_LEDGER_TABS.map((tab) => (
-        <NavigationItem
-          key={tab.id}
-          variant="mobile"
-          data-destination={tab.id}
-          active={activeTab === tab.id}
-          label={t(tab.labelKey)}
-          icon={<MobileNavIllustration destination={tab.id} />}
-          disabled={disabled}
-          onClick={() => onSelect(tab)}
-        >
-          {tab.id === "budget" ? t("budget") : undefined}
-        </NavigationItem>
-      ))}
+      {MOBILE_LEDGER_TABS.map((tab) => {
+        // Same glyphs as the desktop sidebar (shared NAV_ICON), so the two
+        // surfaces read as one navigation system.
+        const Icon = NAV_ICON[tab.id];
+        return (
+          <NavigationItem
+            key={tab.id}
+            variant="mobile"
+            data-destination={tab.id}
+            active={activeTab === tab.id}
+            label={t(tab.labelKey)}
+            icon={<Icon size={22} strokeWidth={2} aria-hidden="true" />}
+            disabled={disabled}
+            onClick={() => onSelect(tab)}
+          >
+            {tab.id === "budget" ? t("budget") : undefined}
+          </NavigationItem>
+        );
+      })}
     </Navigation>
   );
 }

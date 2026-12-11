@@ -6,34 +6,24 @@ import { ContextSwitch } from "@/components/groups/ContextSwitch";
 
 import Link from "next/link";
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import {
-  ArrowRightLeft,
-  ChevronLeft,
-  ChevronRight,
-  Home,
-  FileUp,
-  LayoutGrid,
-  Target,
-  Sprout,
-  Settings as SettingsIcon,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Sprout, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { WebView } from "@/lib/types";
+import { NAV_ICON } from "@/components/shared/nav-icons";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 
 // Lucide (stroked) icons mirror the design's sidebar glyphs — the app no longer
-// uses emoji for navigation. Labels come from the `nav` catalog namespace.
+// uses emoji for navigation. Glyphs come from the shared `NAV_ICON` map so the
+// mobile tab bar stays in lockstep; labels come from the `nav` namespace.
 const NAV: { view: WebView; icon: LucideIcon; labelKey: string }[] = [
-  { view: "overview", icon: Home, labelKey: "overview" },
-  { view: "transactions", icon: ArrowRightLeft, labelKey: "transactions" },
-  { view: "categories", icon: LayoutGrid, labelKey: "budget" },
-  { view: "trends", icon: TrendingUp, labelKey: "trends" },
-  { view: "goals", icon: Target, labelKey: "goals" },
-  { view: "import", icon: FileUp, labelKey: "import" },
-  { view: "settings", icon: SettingsIcon, labelKey: "settings" },
+  { view: "overview", icon: NAV_ICON.overview, labelKey: "overview" },
+  { view: "transactions", icon: NAV_ICON.transactions, labelKey: "transactions" },
+  { view: "categories", icon: NAV_ICON.budget, labelKey: "budget" },
+  { view: "trends", icon: NAV_ICON.trends, labelKey: "trends" },
+  { view: "goals", icon: NAV_ICON.goals, labelKey: "goals" },
+  { view: "import", icon: NAV_ICON.import, labelKey: "import" },
+  { view: "settings", icon: NAV_ICON.settings, labelKey: "settings" },
 ];
 
 export function Sidebar() {

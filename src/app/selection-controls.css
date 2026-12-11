@@ -288,8 +288,10 @@
 }
 :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]))
   .choice-item[data-layout="mobile"][data-active="true"] {
-  --choice-fill: var(--primary);
-  --choice-ink: var(--oncta);
+  /* Soft tinted pill + accent ink, matching the desktop rail. Replaces the old
+     heavy filled capsule so the mobile tab bar reads like the sidebar. */
+  --choice-fill: var(--primary-soft);
+  --choice-ink: var(--primary-ink);
 }
 [data-visual-theme="cozy"]
   [data-ledger-context="personal"]
