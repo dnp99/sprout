@@ -65,7 +65,7 @@ wrapper around that contract change.
    `setReviewRow` / `removeReviewRow`, `loadReview()` (calls the preview endpoint,
    holds `aiStatus`), and make `doImport()` send `reviewRows`.
 
-4. **Stepper UI (web + mobile).** A shared `ImportStepper` shell; Steps 1–2 reuse
+4. **Stepper UI (web + mobile).** ✅ **Done.** A shared `ImportStepper` shell; Steps 1–2 reuse
    today's landing, preset picker and custom mapper. Step 3 is an editable row
    list — a table on desktop, a card list on mobile — using the shared category
    picker and `formatMoney` (never `/100` in a component). Step 4 confirms and

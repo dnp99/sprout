@@ -325,6 +325,18 @@ into the `EditedImportRow`s the final import validates — the confirmed
 single-shot CSV contract** (`doImport` → `doGroupImport`, posting to the group
 endpoint with a stable `mutationId`) until it reaches parity.
 
+**The stepper UI.** `ImportStepper` renders the four-step progress indicator
+(Upload → Map → Review → Done) above the personal flow. The Review step is
+`ImportReviewPanel` ([`ImportReviewPanel.tsx`](../src/components/shared/ImportReviewPanel.tsx)):
+a desktop **table** / mobile **card** list where each row's merchant, amount,
+date, and category are editable (or the row removed). It uses the shared
+`TransactionCategoryPicker` for the category and the `formatBudgetInput` /
+`parseMoneyInput` money helpers for the amount (sign preserved; conversion stays
+in `lib/format`, never `/100` in the component). AI-suggested and likely-duplicate
+rows carry a small badge. Both Import screens reuse today's landing (Step 1) and
+preset picker / custom mapper (Step 2); the Step-2 CTA is **Continue to review**
+(`goToReview`) for personal, and the original **Import** confirm dialog for group.
+
 The import summary reports `imported`, `excluded` (internal moves),
 `uncategorized`, `accounts`, and `aiCategorized`.
 
