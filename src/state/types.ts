@@ -105,6 +105,9 @@ export interface AppState extends GroupState, BusinessLedgerState {
   /** The all-in-one "Edit budget" modal (opened from the Budget tab, the Home
    *  checklist, and the empty safe-to-spend tile). */
   webEditBudgetOpen: boolean;
+  /** Opens the goal composer from outside the Goals view (the mobile Budget/Goals
+   *  header hosts the "New goal" action so the tabs don't shift between tabs). */
+  goalComposerOpen: boolean;
   webUserMenuOpen: boolean;
   webTxnQuery: string;
   webTxnType: TxnFilter;

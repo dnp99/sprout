@@ -10,26 +10,31 @@ import { GoalCard } from "@/components/ui/GoalCard";
 import { Modal } from "@/components/ui/overlays";
 import type { Goal } from "@/lib/types";
 import { useLedgerFeatures } from "@/components/shared/LedgerFeatures";
+import { useStore } from "@/state/store";
 import { useTranslations } from "next-intl";
 
 export function Goals({ personalMobile = false }: { personalMobile?: boolean } = {}) {
   const { goals } = useLedgerFeatures();
   const t = useTranslations("goals");
+  // Editing an existing goal is local; creating a new one is driven by a store
+  // flag so the mobile Budget/Goals header can open the composer from outside.
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const composing = useStore((s) => s.goalComposerOpen);
+  const set = useStore((s) => s.set);
+  const openNew = () => set({ goalComposerOpen: true });
+  const close = () => {
+    setEditingGoal(null);
+    if (composing) set({ goalComposerOpen: false });
+  };
   // null = closed, "new" = create, Goal = edit that goal.
-  const [editing, setEditing] = useState<Goal | "new" | null>(null);
+  const editing: Goal | "new" | null = editingGoal ?? (composing ? "new" : null);
 
   return (
     <>
       {editing && (
-        <Modal
-          title={editing === "new" ? t("newGoalModal") : t("editGoalModal")}
-          onClose={() => setEditing(null)}
-        >
+        <Modal title={editing === "new" ? t("newGoalModal") : t("editGoalModal")} onClose={close}>
           <div className="mt-4">
-            <EditGoalForm
-              goal={editing === "new" ? undefined : editing}
-              onDone={() => setEditing(null)}
-            />
+            <EditGoalForm goal={editing === "new" ? undefined : editing} onDone={close} />
           </div>
         </Modal>
       )}
@@ -37,12 +42,12 @@ export function Goals({ personalMobile = false }: { personalMobile?: boolean } =
       <div className="mt-4">
         {/* The empty state owns its creation CTA. Once a goal exists, this
             compact action remains available for adding another. */}
-        {goals.length > 0 && (
+        {goals.length > 0 && !personalMobile && (
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setEditing("new")}
-              className={`flex min-h-11 items-center gap-1.5 ${personalMobile ? "rounded-pill" : "rounded-[9px]"} bg-primary px-3.5 py-2 text-[12.5px] font-semibold text-onprimary`}
+              onClick={openNew}
+              className="flex min-h-11 items-center gap-1.5 rounded-[9px] bg-primary px-3.5 py-2 text-[12.5px] font-semibold text-onprimary"
             >
               <Plus size={14} strokeWidth={2.6} />
               {t("newGoal")}
@@ -51,7 +56,7 @@ export function Goals({ personalMobile = false }: { personalMobile?: boolean } =
         )}
 
         {goals.length === 0 ? (
-          <EmptyGoals onCreate={() => setEditing("new")} />
+          <EmptyGoals onCreate={openNew} />
         ) : (
           <>
             <RoundupSweepCard className="mt-4" />
@@ -61,7 +66,7 @@ export function Goals({ personalMobile = false }: { personalMobile?: boolean } =
                   key={goal.id}
                   surface={cozyPanelSurface(index)}
                   goal={goal}
-                  onClick={() => setEditing(goal)}
+                  onClick={() => setEditingGoal(goal)}
                 />
               ))}
             </div>
