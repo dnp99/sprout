@@ -156,7 +156,11 @@ export function EntryForm({
       .map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId }));
   }, [income, kind, data.categories, ledger]);
   const recentMerchants = useMemo(
-    () => recentMerchantNames(ledger.map((e) => ({ merchant: e.merchant, date: e.occurredOn }))),
+    () =>
+      recentMerchantNames(
+        ledger.map((e) => ({ merchant: e.merchant, date: e.occurredOn })),
+        8,
+      ),
     [ledger],
   );
   const submitLabel =

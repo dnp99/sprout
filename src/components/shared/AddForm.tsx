@@ -69,6 +69,7 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
           merchant: transaction.merchant,
           date: transaction.occurredAt,
         })),
+        8,
       ),
     [state.transactions],
   );
