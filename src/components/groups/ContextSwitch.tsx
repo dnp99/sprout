@@ -185,10 +185,14 @@ export function ContextSwitch({
   }
 
   function refreshGroups() {
-    setListStatus("loading");
+    // The store keeps the membership list cached between opens. Show it right
+    // away and refresh silently; only surface the loading row on a cold open
+    // with nothing cached, so reopening never flashes "Loading…" and shrinks.
+    const cached = list.length > 0;
+    setListStatus(cached ? "ready" : "loading");
     void load().then(
       () => setListStatus("ready"),
-      () => setListStatus("error"),
+      () => setListStatus(cached ? "ready" : "error"),
     );
   }
 
