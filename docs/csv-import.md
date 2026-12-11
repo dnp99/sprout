@@ -55,7 +55,11 @@ Schema: [`er-diagram.md`](er-diagram.md).
 ## Pipeline
 
 Pure steps live in [`../src/lib/import/`](../src/lib/import/) with colocated
-tests; `runImport()` orchestrates them and is shared by the script and the API.
+tests. `runImport()` orchestrates them in one shot and is used by the `db:import`
+script. The web UI splits that orchestration into two halves (see **Derive vs.
+persist** below): `deriveResolvedRows()` (read-only) and `persistResolvedRows()`
+(the writes), so the import stepper can review and edit rows before anything is
+written.
 
 ```
 read        read-csv.ts        text -> rows; detects comma/tab, strips a BOM
@@ -64,10 +68,47 @@ preflight   preflight.ts       validate rows -> totals + row-level errors (befor
 apply-map   apply-mapping.ts   rows + ImportMapping -> normalized rows
                                  amount -> signed cents (never float past here); parse date
 classify    classify.ts        derive kind + exclude_from_budget from explicit type/category/amount
-dedupe      dedupe.ts          compute external_id (sha256 of the source row + occurrence)
-resolve     run.ts             source_category -> categoryId; upsert accounts by (user, name)
-persist     persist.ts         batch upsert on (user_id, external_id)
+dedupe      dedupe.ts          external_id (sha256 of the source row + occurrence); assignExternalIds
+resolve     run.ts             source_category -> categoryId (4 layers); income source (deriveResolvedRows)
+persist     run.ts             upsert accounts, recompute ids, reconcile, write (persistResolvedRows)
+batch       persist.ts         batch upsert on (user_id, external_id)
 ```
+
+### Derive vs. persist
+
+Editing rows before import means the server can no longer re-derive everything
+from the CSV at write time — the user's edits would be lost. So the orchestration
+is split (plan 034):
+
+- **`deriveResolvedRows(userId, csv, mapping, categoryMap, opts)`** — parse →
+  `buildImportRows` → resolve each row's category (layers 1–2, plus the optional
+  AI layer 3) and income source. **No writes**: it neither upserts accounts nor
+  caches merchant rules, so it is safe to run for a dry-run preview. Returns the
+  resolved rows, the AI-categorized count, and the merchant rules the AI learned
+  (for the caller to cache only once rows are actually persisted).
+- **`persistResolvedRows(userId, rows, merchantRules)`** — upsert accounts,
+  **recompute `external_id` from the final (possibly edited) values** via
+  `assignExternalIds` (so an edited merchant/amount/date dedupes correctly, while
+  an unedited row recomputes to the identical id), reconcile against prior channel
+  captures, batch-upsert, and cache the merchant rules.
+
+`runImport()` is simply derive-then-persist, preserving the one-shot behaviour the
+`db:import` script relies on.
+
+### Preview endpoint
+
+`POST /api/import/preview` ([`preview/route.ts`](../src/app/api/import/preview/route.ts))
+runs `previewImport()`: it derives the rows (running auto-AI on still-uncategorized
+merchants) and returns flat, serializable **`ReviewRow`s** — `clientId` (the
+recomputed dedupe id), merchant, signed `amountCents`, ISO `occurredAt`, `kind`,
+`excludeFromBudget`, `sourceCategory`, `suggestedCategoryId`, `categorySource`
+(`explicit` | `preset` | `rule` | `ai` | `null`, for the provenance badge),
+`incomeSourceId`, `sourceAccount`, `note`, and `duplicate` (the row a prior
+capture would reconcile away). The result is **cached per file+mapping signature**
+([`preview-cache.ts`](../src/lib/import/preview-cache.ts)) for 10 minutes, so
+re-opening the Review step never re-runs — and re-charges for — the AI pass. The
+cache key includes the user id, so one user's preview can never surface another's
+rows.
 
 Amount normalization and `external_id` hashing are the two spots that most need
 unit tests — a silent bug there corrupts the whole import.

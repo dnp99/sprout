@@ -1,6 +1,6 @@
 import { applyMapping } from "./apply-mapping";
 import { classify } from "./classify";
-import { externalId } from "./dedupe";
+import { assignExternalIds } from "./dedupe";
 import type { ImportMapping, ImportRow } from "./types";
 
 /** Turn source records into fully-processed import rows: map columns → classify
@@ -10,9 +10,7 @@ export function buildImportRows(
   records: Record<string, string>[],
   mapping: ImportMapping,
 ): ImportRow[] {
-  const occurrences = new Map<string, number>();
-  const rows: ImportRow[] = [];
-
+  const classified = [];
   for (const record of records) {
     const base = applyMapping(record, mapping);
     if (!base.merchant || !base.occurredAt) continue;
@@ -23,29 +21,8 @@ export function buildImportRows(
       base.merchant,
       base.sourceTransactionType,
     );
-
-    const dedupeKey = [
-      base.occurredAt,
-      base.merchant.toLowerCase().trim(),
-      String(base.amountCents),
-      (base.sourceAccount ?? "").toLowerCase().trim(),
-    ].join("|");
-    const occurrence = occurrences.get(dedupeKey) ?? 0;
-    occurrences.set(dedupeKey, occurrence + 1);
-
-    rows.push({
-      ...base,
-      kind,
-      excludeFromBudget,
-      externalId: externalId({
-        occurredAt: base.occurredAt,
-        merchant: base.merchant,
-        amountCents: base.amountCents,
-        sourceAccount: base.sourceAccount,
-        occurrence,
-      }),
-    });
+    classified.push({ ...base, kind, excludeFromBudget });
   }
 
-  return rows;
+  return assignExternalIds(classified) as ImportRow[];
 }
