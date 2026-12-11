@@ -24,7 +24,10 @@
 .choice-track[data-shape="rounded"],
 .choice-item[data-shape="rounded"] {
   --choice-shape-track: 10px;
-  --choice-shape-item: 7px;
+  /* Concentric with the track: segment padding is 4px, so the inner radius is
+     10 − 4 = 6px. A larger item radius makes the active pill's corners poke
+     past the track's rounded corners. */
+  --choice-shape-item: 6px;
 }
 .choice-track[data-layout="segments"] {
   display: inline-flex;
