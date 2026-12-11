@@ -60,7 +60,7 @@ wrapper around that contract change.
    rules are saved from the user's **confirmed** categories so edits teach future
    imports. Tests for validation and persistence of edited rows.
 
-3. **Hook + stepper state.** Refactor `useImport` (split a `useImportReview` out
+3. **Hook + stepper state.** ✅ **Done.** Refactor `useImport` (split a `useImportReview` out
    to stay under the ~500-line ceiling): add `step`, `reviewRows` with
    `setReviewRow` / `removeReviewRow`, `loadReview()` (calls the preview endpoint,
    holds `aiStatus`), and make `doImport()` send `reviewRows`.

@@ -310,6 +310,21 @@ The in-app flow is a two-request contract (plan 034):
 The `db:import` script still posts nothing — it calls `runImport` (the one-shot
 CSV path) directly.
 
+**The shared hook.** `useImport` ([`useImport.ts`](../src/components/shared/useImport.ts))
+drives the personal flow as a four-step stepper via a `step`
+(`"upload" | "mapping" | "review" | "result"`): choosing a file moves Upload →
+Mapping; `goToReview()` calls `/api/import/preview` and, on success, advances to
+Review; `doImport()` persists the reviewed rows and advances to Result. The
+review slice lives in its own hook,
+[`useImportReview`](../src/components/shared/useImportReview.ts), to stay under the
+~500-line ceiling: it owns `reviewRows`, the per-row `setReviewRow` /
+`removeReviewRow` edits, `loadReview()` (the preview fetch) and its `aiStatus`
+(`idle | loading | ready | error`). `reviewRowsToEdited` projects the edited rows
+into the `EditedImportRow`s the final import validates — the confirmed
+`categoryId` is the (possibly overridden) suggestion. **Group import keeps the
+single-shot CSV contract** (`doImport` → `doGroupImport`, posting to the group
+endpoint with a stable `mutationId`) until it reaches parity.
+
 The import summary reports `imported`, `excluded` (internal moves),
 `uncategorized`, `accounts`, and `aiCategorized`.
 
