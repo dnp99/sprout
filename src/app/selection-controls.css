@@ -288,9 +288,10 @@
 }
 :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]))
   .choice-item[data-layout="mobile"][data-active="true"] {
-  /* Soft tinted pill + accent ink, matching the desktop rail. Replaces the old
-     heavy filled capsule so the mobile tab bar reads like the sidebar. */
-  --choice-fill: var(--primary-soft);
+  /* A tinted pill + accent ink — softer than the old solid capsule, but mixed
+     from the accent so it reads clearly on the floating card (plain
+     --primary-soft sits too close to the card surface to register). */
+  --choice-fill: color-mix(in srgb, var(--primary) 22%, var(--card));
   --choice-ink: var(--primary-ink);
 }
 [data-visual-theme="cozy"]
