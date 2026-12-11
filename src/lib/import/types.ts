@@ -62,6 +62,54 @@ export interface ImportRow extends MappedRow {
   externalId: string;
 }
 
+/** Where a resolved category came from, for the review UI's provenance badge.
+ *  `explicit` = the file's own category matched a user category; `preset` = a
+ *  preset's category map; `rule` = a cached merchant rule; `ai` = the Claude
+ *  fallback; `null` = left uncategorized. */
+export type CategorySource = "explicit" | "preset" | "rule" | "ai" | null;
+
+/** A row after column-mapping, classification, and category/income resolution,
+ *  before persistence. Produced by `deriveResolvedRows` with no writes, and the
+ *  shape the review step edits. `externalId` is recomputed at persist time from
+ *  the (possibly edited) final values, so it is intentionally absent here. */
+export interface DerivedRow {
+  row: Omit<ImportRow, "externalId">;
+  categoryId: string | null;
+  categorySource: CategorySource;
+  incomeSourceId: string | null;
+}
+
+/** A single reviewable row sent to the client by `POST /api/import/preview`.
+ *  Flat and serializable — no DB ids beyond the suggested category. The client
+ *  edits `merchant`/`amountCents`/`occurredAt`/`suggestedCategoryId` and sends
+ *  the confirmed rows back to `POST /api/import`. */
+export interface ReviewRow {
+  /** Stable per-preview id so client edits survive re-renders without keys
+   *  derived from mutable fields. */
+  clientId: string;
+  merchant: string;
+  amountCents: number; // signed
+  occurredAt: string; // ISO date (YYYY-MM-DD)
+  kind: TxnKind;
+  excludeFromBudget: boolean;
+  sourceCategory: string | null;
+  suggestedCategoryId: string | null;
+  categorySource: CategorySource;
+  incomeSourceId: string | null;
+  sourceAccount: string | null;
+  note: string | null;
+  /** True when this row matches a prior channel capture (WhatsApp/Siri) and
+   *  would be reconciled away rather than written (plans/008). */
+  duplicate: boolean;
+}
+
+/** Result of `POST /api/import/preview`: the review rows plus a count of how
+ *  many distinct merchants the AI fallback resolved this run. */
+export interface ImportPreview {
+  rows: ReviewRow[];
+  aiCategorized: number;
+}
+
 /** Outcome of an import run — returned to the client and logged by the CLI.
  *  One definition, shared by the server pipeline and the client hook. */
 export interface ImportSummary {

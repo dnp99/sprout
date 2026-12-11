@@ -1,31 +1,26 @@
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { badRequest, ok, serverError, unauthorized } from "@/lib/http";
-import { resolveImportSource } from "@/lib/import/request";
-import { runImport } from "@/lib/import/run";
+import { validateEditedRows } from "@/lib/import/edited-rows";
+import { loadOwnedImportIds, persistResolvedRows } from "@/lib/import/run";
 
-const MAX_CSV_BYTES = 8_000_000; // ~8MB
-
+/** Final step of the import stepper: persist the rows the user reviewed and
+ *  edited. Unlike the old CSV-in-one-shot route, the server no longer re-derives
+ *  from the CSV — the client sends the confirmed rows, so this is a fresh trust
+ *  boundary. Every row is hard-validated (owned category/income source, bounded
+ *  integer-cent amounts, valid dates, field caps, row-count cap) before any
+ *  write. Dry-run resolution + AI live in `POST /api/import/preview`. */
 export async function POST(request: Request) {
   try {
     const user = await getSessionUser();
     if (!user) return unauthorized();
 
     const body = await request.json().catch(() => null);
-    const csv = (body as { csv?: unknown })?.csv;
-    if (typeof csv !== "string" || !csv.trim()) return badRequest("Missing CSV data.");
-    if (csv.length > MAX_CSV_BYTES) return badRequest("CSV is too large (max ~8MB).");
 
-    let source;
-    try {
-      source = resolveImportSource(body);
-    } catch (error) {
-      return badRequest(error instanceof Error ? error.message : "Invalid import mapping.");
-    }
+    const { categoryIds, incomeSourceIds } = await loadOwnedImportIds(user.id);
+    const result = validateEditedRows(body, categoryIds, incomeSourceIds);
+    if (!result.ok) return badRequest("Some rows could not be imported.", result.errors);
 
-    const aiCategorize = (body as { aiCategorize?: unknown }).aiCategorize === true;
-    const summary = await runImport(user.id, csv, source.mapping, source.categoryMap, {
-      aiCategorize,
-    });
+    const summary = await persistResolvedRows(user.id, result.rows, result.merchantRules);
     return ok(summary);
   } catch (error) {
     console.error("POST /api/import failed:", error);

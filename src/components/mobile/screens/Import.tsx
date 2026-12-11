@@ -13,11 +13,12 @@ import {
   Sparkles,
   Tags,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ReceiptImport } from "@/components/shared/ReceiptImport";
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
-import { ImportConfirmDialog } from "@/components/shared/ImportConfirmDialog";
+import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
+import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { type AmountMode, PRESET_PICKER, useImport } from "@/components/shared/useImport";
 import { getPreset } from "@/lib/import/presets";
@@ -33,12 +34,12 @@ import { useToast } from "@/components/ui/Toast";
  *  Shares all import logic with the web screen via useImport. */
 export function Import() {
   const goMobile = useStore((s) => s.goMobile);
+  const categories = useStore((s) => s.categories);
   const { showToast } = useToast();
   const t = useTranslations("importer");
   const fmt = useFormatters();
   const [tab, setTab] = useState<PortTab>("import");
   const [allRowsOpen, setAllRowsOpen] = useState(false);
-  const [importConfirmOpen, setImportConfirmOpen] = useState(false);
   const {
     fileName,
     headers,
@@ -62,11 +63,23 @@ export function Import() {
     onFile,
     doImport,
     reset,
+    step,
+    setStep,
+    goToReview,
+    reviewRows,
+    setReviewRow,
+    removeReviewRow,
+    aiStatus,
+    reviewError,
   } = useImport();
+  const categoryOptions = useMemo(
+    () => categories.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId })),
+    [categories],
+  );
+  const inReview = step === "review";
 
   async function confirmImport() {
     if (await doImport()) {
-      setImportConfirmOpen(false);
       showToast(
         t("importComplete"),
         "success",
@@ -81,8 +94,8 @@ export function Import() {
       <div className="px-[22px] pb-4 pt-3">
         <ScreenHeader title={t("title")} onBack={() => goMobile("history")} />
 
-        <div className="mt-3 flex justify-center">
-          <PortTabs />
+        <div className="mt-3">
+          <PortTabs fullWidth />
         </div>
 
         <TabPanel values={["export", "import"]}>
@@ -130,6 +143,7 @@ export function Import() {
             </div>
           ) : !fileName ? (
             <>
+              <ImportStepper step={step} />
               <label className="mt-4 flex cursor-pointer flex-col rounded-[22px] border border-edge bg-card p-5 text-center">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[.05em] text-primary-dark">
@@ -197,8 +211,52 @@ export function Import() {
                 </p>
               </div>
             </>
+          ) : inReview ? (
+            <>
+              <ImportStepper step={step} />
+              <SectionCard
+                title={t("stepReview")}
+                subtitle={t("reviewCount", { count: reviewRows.length })}
+                className="mt-4"
+              >
+                {reviewError && (
+                  <div
+                    role="alert"
+                    className="mb-3 rounded-[12px] border border-primary/30 bg-primary-soft px-3 py-2 text-[12.5px] font-semibold text-primary-dark"
+                  >
+                    {reviewError}
+                  </div>
+                )}
+                <ImportReviewPanel
+                  rows={reviewRows}
+                  categories={categoryOptions}
+                  onEdit={setReviewRow}
+                  onRemove={removeReviewRow}
+                  aiStatus={aiStatus}
+                  variant="cards"
+                  locale={fmt.locale}
+                  money={(c) => fmt.money(c, { signed: true })}
+                />
+              </SectionCard>
+              <button
+                type="button"
+                onClick={() => void confirmImport()}
+                disabled={busy || reviewRows.length === 0}
+                className="mt-4 w-full rounded-[16px] bg-primary py-3.5 text-[15px] font-semibold text-onprimary disabled:opacity-50"
+              >
+                {busy ? t("importing") : t("importN", { count: reviewRows.length })}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("mapping")}
+                className="mt-1 flex min-h-11 w-full items-center justify-center text-[13px] font-semibold text-muted"
+              >
+                {t("back")}
+              </button>
+            </>
           ) : (
             <>
+              <ImportStepper step={step} />
               <div className="mt-4 flex items-center gap-3 rounded-[18px] border border-edge bg-card px-4 py-3.5">
                 <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[12px] bg-track text-muted">
                   <FileText size={19} strokeWidth={2} />
@@ -478,11 +536,11 @@ export function Import() {
 
               <button
                 type="button"
-                onClick={() => setImportConfirmOpen(true)}
+                onClick={() => void goToReview()}
                 disabled={busy || !mapping || preview.length === 0}
                 className="mt-4 w-full rounded-[16px] bg-primary py-3.5 text-[15px] font-semibold text-onprimary disabled:opacity-50"
               >
-                {busy ? t("importing") : t("importN", { count: rowCount })}
+                {busy ? t("preparingReview") : t("continueReview")}
               </button>
               <button
                 type="button"
@@ -495,15 +553,6 @@ export function Import() {
           )}
           {allRowsOpen && (
             <ImportAllRowsDialog rows={mappedRows} onClose={() => setAllRowsOpen(false)} />
-          )}
-          {importConfirmOpen && (
-            <ImportConfirmDialog
-              rowCount={mappedRows.length}
-              busy={busy}
-              onCancel={() => setImportConfirmOpen(false)}
-              onReview={() => setAllRowsOpen(true)}
-              onConfirm={() => void confirmImport()}
-            />
           )}
         </TabPanel>
       </div>
