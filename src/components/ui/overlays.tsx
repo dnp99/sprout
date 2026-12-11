@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 export function Modal({
   onClose,
   title,
+  titleAccessory,
   subtitle,
   children,
   width = 400,
@@ -20,6 +21,8 @@ export function Modal({
 }: {
   onClose: () => void;
   title: React.ReactNode;
+  /** Rendered inline beside the title (e.g. a context switcher on desktop). */
+  titleAccessory?: React.ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
   width?: number | string;
@@ -63,7 +66,10 @@ export function Modal({
       >
         <header className="modal-header flex shrink-0 items-center justify-between bg-track px-6 py-3">
           <div className="min-w-0 flex-1">
-            <div className="text-[17px] font-bold text-ink">{title}</div>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="text-[17px] font-bold text-ink">{title}</div>
+              {titleAccessory}
+            </div>
             {subtitle && (
               <div className="mt-0.5 text-[12px] font-medium text-muted">{subtitle}</div>
             )}

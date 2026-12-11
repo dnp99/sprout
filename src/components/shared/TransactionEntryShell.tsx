@@ -54,6 +54,10 @@ export function TransactionDialog({
   const t = useTranslations("nav");
   const [progressHost, setProgressHost] = useState<HTMLDivElement | null>(null);
   const [headerHost, setHeaderHost] = useState<HTMLDivElement | null>(null);
+  // Desktop lifts the ledger switcher inline beside the title; mobile keeps it as
+  // the subtitle under the title. One instance moves between slots (the switcher
+  // owns router/popover state, so rendering it twice would be wasteful).
+  const desktop = useDesktop();
   return (
     <TransactionDestination.Provider value={groupName}>
       <TransactionProgressHost.Provider value={progressHost}>
@@ -70,7 +74,8 @@ export function TransactionDialog({
               />
             }
             title={title ?? t("addTransaction")}
-            subtitle={ledgerSwitcher}
+            titleAccessory={desktop ? ledgerSwitcher : undefined}
+            subtitle={desktop ? undefined : ledgerSwitcher}
             width="var(--transaction-dialog-width, 400px)"
             className="transaction-dialog"
             onClose={onClose}
@@ -90,12 +95,10 @@ export function TransactionSaveDestination({ id }: { id: string }) {
   const t = useTranslations("addFlow");
   const label = t("savesTo", { name: groupName ?? groups("personal") });
 
+  // Kept for screen readers (the Save button's aria-describedby) but hidden: the
+  // ledger switcher already names — and now shows the emoji of — the destination.
   return (
-    <p
-      id={id}
-      title={label}
-      className="transaction-save-destination break-words text-center text-meta font-medium leading-tight text-ink"
-    >
+    <p id={id} className="sr-only">
       {label}
     </p>
   );

@@ -81,7 +81,9 @@
     "frequent": "Fréquent",
     "recent": "Récent",
     "today": "Aujourd’hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "seeMore": "Voir plus",
+    "seeLess": "Voir moins"
   },
   "transactionRequirements": {
     "amountRequired": "Entrez un montant supérieur à zéro.",

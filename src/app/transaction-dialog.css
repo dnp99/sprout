@@ -154,12 +154,6 @@
   .transaction-dialog .modal-header > div:first-child {
     min-width: 0;
   }
-  .transaction-mobile-header-action .transaction-save-destination {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
   .transaction-dialog .modal-body {
     flex: 1;
     min-width: 0;

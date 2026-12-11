@@ -33,6 +33,45 @@ export type TransactionCategoryOption = {
   parentId?: string | null;
 };
 
+/** One row of quick-pick chips kept to a single line until expanded. Frequent
+ *  categories and recent merchants share this so both collapse consistently; the
+ *  label and toggle keep a chip-height box so they stay aligned to the first row
+ *  whether the chips sit on one line or wrap. */
+function SuggestionChips({
+  label,
+  count,
+  collapsedCount = 3,
+  children,
+}: {
+  label: string;
+  count: number;
+  collapsedCount?: number;
+  children: ReactNode[];
+}) {
+  const entry = useTranslations("transactionEntry");
+  const [showAll, setShowAll] = useState(false);
+  const canToggle = count > collapsedCount;
+  const shown = showAll || !canToggle ? children : children.slice(0, collapsedCount);
+  return (
+    <div className="mt-2 flex items-start gap-2">
+      <span className="inline-flex min-h-11 shrink-0 items-center text-meta text-subtle">
+        {label}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{shown}</div>
+      {canToggle && (
+        <button
+          type="button"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((value) => !value)}
+          className="inline-flex min-h-11 shrink-0 items-center text-label font-semibold text-primary hover:underline"
+        >
+          {showAll ? entry("seeLess") : entry("seeMore")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Layout is independent of store/domain. Only ledger-specific extras are slots;
  * cents-style typing and the numbered keypad feed the same amount callback. */
 export function TransactionEntryFields({
@@ -333,8 +372,7 @@ export function TransactionEntryFields({
           </p>
         )}
         {frequentCategories && frequentCategories.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-meta text-subtle">{entry("frequent")}</span>
+          <SuggestionChips label={entry("frequent")} count={frequentCategories.length}>
             {frequentCategories.map((option) => {
               const active = option.id === categoryId;
               return (
@@ -347,7 +385,7 @@ export function TransactionEntryFields({
                     setTouched((value) => ({ ...value, category: true }));
                     onCategoryChange(option.id);
                   }}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
                     active
                       ? "bg-primary text-onprimary"
                       : "border border-edge bg-bg text-ink hover:bg-track"
@@ -358,7 +396,7 @@ export function TransactionEntryFields({
                 </button>
               );
             })}
-          </div>
+          </SuggestionChips>
         )}
         {afterCategory}
       </div>
@@ -421,8 +459,7 @@ export function TransactionEntryFields({
           </p>
         )}
         {recentMerchants && recentMerchants.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-meta text-subtle">{entry("recent")}</span>
+          <SuggestionChips label={entry("recent")} count={recentMerchants.length}>
             {recentMerchants.map((name) => (
               <button
                 key={name}
@@ -431,12 +468,12 @@ export function TransactionEntryFields({
                   setTouched((value) => ({ ...value, merchant: true }));
                   onMerchantChange(name);
                 }}
-                className="inline-flex min-h-11 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track"
               >
                 {name}
               </button>
             ))}
-          </div>
+          </SuggestionChips>
         )}
       </div>
       {notice}

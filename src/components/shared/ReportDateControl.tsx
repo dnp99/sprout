@@ -24,6 +24,7 @@ export function ReportDateControl({
   monthOnly = false,
   className = "",
   mobileSheet = false,
+  fullWidth = false,
 }: {
   disabled?: boolean;
   nextDisabled?: boolean;
@@ -31,6 +32,8 @@ export function ReportDateControl({
   monthOnly?: boolean;
   className?: string;
   mobileSheet?: boolean;
+  /** Span the row on mobile so a lone month control fills the width. */
+  fullWidth?: boolean;
   month: string;
   date?: string;
   yearly: boolean;
@@ -68,8 +71,13 @@ export function ReportDateControl({
     );
   }
   return (
-    <Popover open={open} onClose={close} className="relative">
+    <Popover
+      open={open}
+      onClose={close}
+      className={fullWidth ? "relative w-full lg:w-auto" : "relative"}
+    >
       <MonthSelector
+        fullWidth={fullWidth}
         shortLabel={
           date && !yearly
             ? dateLabel(date, { month: "short", day: "numeric" })

@@ -81,7 +81,9 @@
     "frequent": "常用",
     "recent": "最近",
     "today": "今天",
-    "yesterday": "昨天"
+    "yesterday": "昨天",
+    "seeMore": "查看更多",
+    "seeLess": "收起"
   },
   "transactionRequirements": {
     "amountRequired": "请输入大于零的金额。",

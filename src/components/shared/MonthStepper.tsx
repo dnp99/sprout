@@ -22,6 +22,7 @@ export function MonthStepper({
   disabled: disabledProp = false,
   disabledLabel,
   ledger = false,
+  fullWidth = false,
 }: {
   className?: string;
   compact?: boolean;
@@ -34,6 +35,8 @@ export function MonthStepper({
   /** Replaces the month while disabled so the active scope remains explicit. */
   disabledLabel?: string;
   ledger?: boolean;
+  /** Span the row on mobile so a lone stepper fills the width. */
+  fullWidth?: boolean;
 }) {
   const { transactions, viewMonthKey, set, webDateFrom, webDateTo } = useStore(
     useShallow((s) => ({
@@ -89,6 +92,7 @@ export function MonthStepper({
         directMonthPick
         nextDisabled={atCurrentMonth}
         className={className}
+        fullWidth={fullWidth}
         onMonthChange={chooseMonth}
         onSelect={chooseMonth}
       />
@@ -103,6 +107,7 @@ export function MonthStepper({
       previousTitle={fmt.monthKey(shiftMonthKey(active, -1))}
       nextTitle={fmt.monthKey(shiftMonthKey(active, 1))}
       compact={compact}
+      fullWidth={fullWidth}
       icon={disabled ? "search" : "none"}
       muted={disabled}
       ariaLabel={disabled ? scopeLabel : "Month selector"}

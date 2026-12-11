@@ -10,7 +10,13 @@ import { useFormatters } from "@/i18n/useFormatters";
 /** Header control for Cash Flow's focused month. The six-month range is
  *  deliberate; this selects the month used by the summary and breakdowns, not
  *  the range shown by the chart. */
-export function CashFlowMonthStepper({ compact = false }: { compact?: boolean }) {
+export function CashFlowMonthStepper({
+  compact = false,
+  fullWidth = false,
+}: {
+  compact?: boolean;
+  fullWidth?: boolean;
+}) {
   const { transactions, cashFlowMonthKey, set } = useStore(
     useShallow((s) => ({
       transactions: s.transactions,
@@ -42,6 +48,7 @@ export function CashFlowMonthStepper({ compact = false }: { compact?: boolean })
       previousTitle={fmt.monthKey(keys[index - 1] ?? selectedKey)}
       nextTitle={fmt.monthKey(keys[index + 1] ?? selectedKey)}
       compact={compact}
+      fullWidth={fullWidth}
     />
   );
 }

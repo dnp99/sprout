@@ -64,6 +64,7 @@ export function GroupMobileTrends({
           ) : (
             <ReportDateControl
               mobileSheet
+              fullWidth
               month={source.month}
               yearly={false}
               directMonthPick
