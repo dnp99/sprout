@@ -21,13 +21,13 @@ export function MobileBudgetControls({
 }) {
   return (
     <div>
-      <BudgetGoalsSwitch active={active} disabled={disabled} onChange={onSectionChange} />
       {active === "budget" && (
-        <div className="mobile-budget-month-row flex min-w-0 items-center">
+        <div className="mobile-budget-month-row mb-2.5 flex min-w-0 items-center">
           <ReportDateControl
             month={month}
             yearly={false}
             monthOnly
+            fullWidth
             disabled={disabled}
             nextDisabled={nextDisabled}
             onMonthChange={onMonthChange}
@@ -35,6 +35,7 @@ export function MobileBudgetControls({
           />
         </div>
       )}
+      <BudgetGoalsSwitch active={active} disabled={disabled} onChange={onSectionChange} />
     </div>
   );
 }
