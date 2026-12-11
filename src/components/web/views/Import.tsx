@@ -121,9 +121,12 @@ export function Import({
               <ExportPanel source={exportSource} />
             </div>
           ) : headers.length === 0 ? (
-            <fieldset disabled={target?.disabled}>
-              <DesktopImportLanding onFile={onFile} />
-            </fieldset>
+            <>
+              {!group && <ImportStepper step={step} />}
+              <fieldset disabled={target?.disabled}>
+                <DesktopImportLanding onFile={onFile} />
+              </fieldset>
+            </>
           ) : result ? (
             <DesktopImportComplete
               group={target?.group}

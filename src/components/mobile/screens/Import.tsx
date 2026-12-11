@@ -143,6 +143,7 @@ export function Import() {
             </div>
           ) : !fileName ? (
             <>
+              <ImportStepper step={step} />
               <label className="mt-4 flex cursor-pointer flex-col rounded-[22px] border border-edge bg-card p-5 text-center">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[.05em] text-primary-dark">
