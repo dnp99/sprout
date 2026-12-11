@@ -54,6 +54,10 @@ export function TransactionDialog({
   const t = useTranslations("nav");
   const [progressHost, setProgressHost] = useState<HTMLDivElement | null>(null);
   const [headerHost, setHeaderHost] = useState<HTMLDivElement | null>(null);
+  // Desktop lifts the ledger switcher inline beside the title; mobile keeps it as
+  // the subtitle under the title. One instance moves between slots (the switcher
+  // owns router/popover state, so rendering it twice would be wasteful).
+  const desktop = useDesktop();
   return (
     <TransactionDestination.Provider value={groupName}>
       <TransactionProgressHost.Provider value={progressHost}>
@@ -70,7 +74,8 @@ export function TransactionDialog({
               />
             }
             title={title ?? t("addTransaction")}
-            subtitle={ledgerSwitcher}
+            titleAccessory={desktop ? ledgerSwitcher : undefined}
+            subtitle={desktop ? undefined : ledgerSwitcher}
             width="var(--transaction-dialog-width, 400px)"
             className="transaction-dialog"
             onClose={onClose}
