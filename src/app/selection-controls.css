@@ -38,6 +38,12 @@
   border: 1px solid var(--border);
   max-width: 100%;
 }
+/* Stretch a segmented track to fill its container (e.g. the mobile
+   Import/Export toggle) instead of hugging its content. */
+.choice-track[data-layout="segments"].choice-track--block {
+  display: flex;
+  width: 100%;
+}
 .choice-item {
   display: flex;
   position: relative;

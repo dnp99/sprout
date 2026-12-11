@@ -94,8 +94,8 @@ export function Import() {
       <div className="px-[22px] pb-4 pt-3">
         <ScreenHeader title={t("title")} onBack={() => goMobile("history")} />
 
-        <div className="mt-3 flex justify-center">
-          <PortTabs />
+        <div className="mt-3">
+          <PortTabs fullWidth />
         </div>
 
         <TabPanel values={["export", "import"]}>

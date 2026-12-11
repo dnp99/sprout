@@ -6,12 +6,15 @@ import { TabList } from "@/components/ui/Tabs";
 
 export type PortTab = "export" | "import";
 
-/** Import/export owners supply Tabs so the control and its panel share IDs and scroll policy. */
-export function PortTabs() {
+/** Import/export owners supply Tabs so the control and its panel share IDs and
+ *  scroll policy. `fullWidth` stretches the segmented track to fill its
+ *  container (mobile) instead of hugging its content (desktop). */
+export function PortTabs({ fullWidth = false }: { fullWidth?: boolean }) {
   const t = useTranslations("importer");
   return (
     <TabList
       label={`${t("export")} / ${t("import")}`}
+      className={fullWidth ? "choice-track--block" : ""}
       options={[
         {
           value: "export",
