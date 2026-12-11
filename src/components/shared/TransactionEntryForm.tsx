@@ -335,45 +335,47 @@ export function TransactionEntryFields({
           </p>
         )}
         {frequentCategories && frequentCategories.length > 0 && (
-          <div className="mt-2 flex items-center gap-2">
-            <span className="shrink-0 text-meta text-subtle">{entry("frequent")}</span>
-            {/* Collapsed keeps every chip on one line (overflow clipped); expanding
-                lets the row wrap so all suggestions become reachable. */}
-            <div
-              className={`flex min-w-0 flex-1 items-center gap-2 ${
-                showAllFrequent ? "flex-wrap" : "overflow-hidden"
-              }`}
-            >
-              {frequentCategories.map((option) => {
-                const active = option.id === categoryId;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={active}
-                    disabled={categoryDisabled}
-                    onClick={() => {
-                      setTouched((value) => ({ ...value, category: true }));
-                      onCategoryChange(option.id);
-                    }}
-                    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
-                      active
-                        ? "bg-primary text-onprimary"
-                        : "border border-edge bg-bg text-ink hover:bg-track"
-                    }`}
-                  >
-                    {option.emoji && <span aria-hidden="true">{option.emoji}</span>}
-                    {option.name}
-                  </button>
-                );
-              })}
+          <div className="mt-2 flex items-start gap-2">
+            {/* The label and toggle keep a chip-height box so they stay aligned to
+                the first row whether the suggestions sit on one line or wrap. */}
+            <span className="inline-flex min-h-11 shrink-0 items-center text-meta text-subtle">
+              {entry("frequent")}
+            </span>
+            {/* Collapsed shows whole chips on one line; expanding wraps the row so
+                every suggestion is reachable without clipping any chip. */}
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              {(showAllFrequent ? frequentCategories : frequentCategories.slice(0, 3)).map(
+                (option) => {
+                  const active = option.id === categoryId;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={categoryDisabled}
+                      onClick={() => {
+                        setTouched((value) => ({ ...value, category: true }));
+                        onCategoryChange(option.id);
+                      }}
+                      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
+                        active
+                          ? "bg-primary text-onprimary"
+                          : "border border-edge bg-bg text-ink hover:bg-track"
+                      }`}
+                    >
+                      {option.emoji && <span aria-hidden="true">{option.emoji}</span>}
+                      {option.name}
+                    </button>
+                  );
+                },
+              )}
             </div>
-            {frequentCategories.length > 2 && (
+            {frequentCategories.length > 3 && (
               <button
                 type="button"
                 aria-expanded={showAllFrequent}
                 onClick={() => setShowAllFrequent((value) => !value)}
-                className="shrink-0 text-label font-semibold text-primary hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center text-label font-semibold text-primary hover:underline"
               >
                 {showAllFrequent ? entry("seeLess") : entry("seeMore")}
               </button>
