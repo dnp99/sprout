@@ -1,13 +1,14 @@
 "use client";
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import type { ImportStep } from "./useImport";
 
 /** Progress indicator for the personal import stepper (plan 034). Four steps —
- *  Upload → Map → Review → Done — grouped compactly (not stretched across the
- *  width) with connectors between them. Every step keeps its number; the
- *  current one is highlighted with a soft pill so it reads at a glance. Purely
- *  presentational; the active step comes from the import hook. */
+ *  Upload → Map → Review → Done — centered and joined by arrows. Every step
+ *  keeps its number; completed steps read as filled, and the current step adds
+ *  a soft pill so it stands out. All states use theme tokens, so light and dark
+ *  come for free. Purely presentational; the active step comes from the hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
 export function ImportStepper({ step }: { step: ImportStep }) {
@@ -20,7 +21,10 @@ export function ImportStepper({ step }: { step: ImportStep }) {
   };
   const current = ORDER.indexOf(step);
   return (
-    <ol className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2" aria-label={t("stepperLabel")}>
+    <ol
+      className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2"
+      aria-label={t("stepperLabel")}
+    >
       {ORDER.map((s, i) => {
         const done = i < current;
         const active = i === current;
@@ -28,23 +32,19 @@ export function ImportStepper({ step }: { step: ImportStep }) {
           <Fragment key={s}>
             <li
               aria-current={active ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition ${
+              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition ${
                 active ? "bg-primary-soft" : ""
               }`}
             >
               <span
-                className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-[12px] font-bold ${
-                  active
-                    ? "bg-primary text-onprimary"
-                    : done
-                      ? "bg-primary/15 text-primary-dark"
-                      : "bg-track text-subtle"
+                className={`flex h-8 w-8 flex-none items-center justify-center rounded-full text-[13px] font-bold ${
+                  done || active ? "bg-primary text-onprimary" : "bg-track text-subtle"
                 }`}
               >
                 {i + 1}
               </span>
               <span
-                className={`text-[13px] font-semibold ${
+                className={`text-[14px] font-semibold ${
                   active ? "text-primary-dark" : done ? "text-ink" : "text-subtle"
                 }`}
               >
@@ -52,9 +52,11 @@ export function ImportStepper({ step }: { step: ImportStep }) {
               </span>
             </li>
             {i < ORDER.length - 1 && (
-              <span
+              <ChevronRight
+                size={16}
+                strokeWidth={2.4}
                 aria-hidden="true"
-                className={`h-px w-5 flex-none sm:w-8 ${done ? "bg-primary/40" : "bg-edge"}`}
+                className={`flex-none ${done ? "text-primary" : "text-subtle/60"}`}
               />
             )}
           </Fragment>
