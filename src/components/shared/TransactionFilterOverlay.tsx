@@ -59,19 +59,19 @@ export function TransactionFilterOverlay({
         className="transaction-filter-dialog rounded-[14px] border border-edge bg-card text-ink shadow-2xl"
         style={desktop ? { position: "fixed", width: 400, ...geometry } : undefined}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-edge px-4 py-2">
-          <h2 className="text-body font-semibold">
+        <header className="modal-header flex shrink-0 items-center justify-between bg-track px-4 py-3">
+          <h2 className="text-[17px] font-bold text-ink">
             {desktop ? t("filters") : t("filterTransactions")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="flex h-11 w-11 items-center justify-center rounded-[8px] text-muted hover:bg-track"
+            className="-mr-2.5 flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted transition hover:bg-card hover:text-ink"
           >
-            <X size={17} />
+            <X size={18} strokeWidth={2} />
           </button>
-        </div>
+        </header>
         {children}
       </div>
     </div>,
