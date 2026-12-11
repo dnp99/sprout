@@ -1,12 +1,13 @@
 "use client";
+import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
 import type { ImportStep } from "./useImport";
 
-/** Compact progress indicator for the personal import stepper (plan 034).
- *  Four evenly-spaced steps: Upload → Map → Review → Done. Purely
- *  presentational; the active step comes from the import hook. Group import
- *  doesn't render this. */
+/** Progress indicator for the personal import stepper (plan 034). Four steps —
+ *  Upload → Map → Review → Done — grouped compactly (not stretched across the
+ *  width) with connectors between them. Every step keeps its number; the
+ *  current one is highlighted with a soft pill so it reads at a glance. Purely
+ *  presentational; the active step comes from the import hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
 export function ImportStepper({ step }: { step: ImportStep }) {
@@ -19,33 +20,44 @@ export function ImportStepper({ step }: { step: ImportStep }) {
   };
   const current = ORDER.indexOf(step);
   return (
-    <ol className="mt-4 flex items-center justify-between gap-2" aria-label={t("stepperLabel")}>
+    <ol className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2" aria-label={t("stepperLabel")}>
       {ORDER.map((s, i) => {
         const done = i < current;
         const active = i === current;
         return (
-          <li
-            key={s}
-            className="flex items-center gap-2"
-            aria-current={active ? "step" : undefined}
-          >
-            <span
-              className={`flex h-6 w-6 flex-none items-center justify-center rounded-full text-[11px] font-bold ${
-                active
-                  ? "bg-primary text-onprimary"
-                  : done
-                    ? "bg-primary-soft text-primary-dark"
-                    : "bg-track text-subtle"
+          <Fragment key={s}>
+            <li
+              aria-current={active ? "step" : undefined}
+              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition ${
+                active ? "bg-primary-soft" : ""
               }`}
             >
-              {done ? <Check size={12} strokeWidth={2.6} aria-hidden="true" /> : i + 1}
-            </span>
-            <span
-              className={`text-[12.5px] font-semibold ${active ? "text-ink" : done ? "text-muted" : "text-subtle"}`}
-            >
-              {labels[s]}
-            </span>
-          </li>
+              <span
+                className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-[12px] font-bold ${
+                  active
+                    ? "bg-primary text-onprimary"
+                    : done
+                      ? "bg-primary/15 text-primary-dark"
+                      : "bg-track text-subtle"
+                }`}
+              >
+                {i + 1}
+              </span>
+              <span
+                className={`text-[13px] font-semibold ${
+                  active ? "text-primary-dark" : done ? "text-ink" : "text-subtle"
+                }`}
+              >
+                {labels[s]}
+              </span>
+            </li>
+            {i < ORDER.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={`h-px w-5 flex-none sm:w-8 ${done ? "bg-primary/40" : "bg-edge"}`}
+              />
+            )}
+          </Fragment>
         );
       })}
     </ol>
