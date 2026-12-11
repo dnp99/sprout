@@ -4,6 +4,7 @@ import { Tabs, TabPanel } from "@/components/ui/Tabs";
 import { Select as ThemedSelect } from "@/components/ui/Select";
 
 import {
+  ArrowUpDown,
   CheckCircle2,
   Download,
   FileText,
@@ -46,6 +47,8 @@ export function Import() {
     detection,
     custom,
     setCustom,
+    flipSigns,
+    setFlipSigns,
     aiCategorize,
     setAiCategorize,
     result,
@@ -302,13 +305,31 @@ export function Import() {
                       </ThemedSelect>
                     </Field>
                     {custom.amountMode === "signed" && (
-                      <Field label={t("colAmount")}>
-                        <Select
-                          headers={headers}
-                          value={custom.amountColumn}
-                          onChange={(v) => setCustom({ ...custom, amountColumn: v })}
-                        />
-                      </Field>
+                      <>
+                        <Field label={t("colAmount")}>
+                          <Select
+                            headers={headers}
+                            value={custom.amountColumn}
+                            onChange={(v) => setCustom({ ...custom, amountColumn: v })}
+                          />
+                        </Field>
+                        <label className="flex cursor-pointer items-start gap-2 text-[12.5px] font-medium text-ink">
+                          <input
+                            type="checkbox"
+                            checked={custom.amountExpensesArePositive}
+                            onChange={(e) =>
+                              setCustom({ ...custom, amountExpensesArePositive: e.target.checked })
+                            }
+                            className="mt-0.5 h-4 w-4 accent-primary"
+                          />
+                          <span>
+                            {t("expensesArePositive")}
+                            <span className="block text-[11.5px] font-normal text-muted">
+                              {t("expensesArePositiveHint")}
+                            </span>
+                          </span>
+                        </label>
+                      </>
                     )}
                     {custom.amountMode === "debitCredit" && (
                       <>
@@ -380,6 +401,19 @@ export function Import() {
                   subtitle={t("previewSubtitleMobile", { count: preview.length })}
                   className="mt-4"
                 >
+                  <button
+                    type="button"
+                    onClick={() => setFlipSigns(!flipSigns)}
+                    aria-pressed={flipSigns}
+                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[10px] border px-3 text-[12.5px] font-semibold transition ${
+                      flipSigns
+                        ? "border-primary bg-primary-soft text-primary-dark"
+                        : "border-edge text-muted"
+                    }`}
+                  >
+                    <ArrowUpDown size={14} strokeWidth={2.2} aria-hidden="true" />
+                    {flipSigns ? t("flipSignsOn") : t("flipSigns")}
+                  </button>
                   <div className="overflow-hidden rounded-[16px] border border-edge bg-card">
                     {preview.map((r, i) => (
                       <div

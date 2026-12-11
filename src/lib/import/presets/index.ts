@@ -2,6 +2,7 @@
  *  views resolve presets through here — no hardcoded per-source branches. */
 
 import { normalizeHeader } from "../read-csv";
+import { amexPreset } from "./amex";
 import { goodbudgetPreset } from "./goodbudget";
 import { mintPreset } from "./mint";
 import { monarchPreset } from "./monarch";
@@ -20,6 +21,7 @@ export const PRESETS: readonly ImportPreset[] = [
   ynabPreset,
   goodbudgetPreset,
   mintPreset,
+  amexPreset,
 ];
 
 const BY_ID = new Map<PresetId, ImportPreset>(PRESETS.map((p) => [p.id, p]));

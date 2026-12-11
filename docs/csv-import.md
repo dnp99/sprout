@@ -17,10 +17,21 @@ create a rule in Settings, or choose to apply a category to matching
 transactions when editing a transaction.
 
 **Built-in source presets** (auto-detected from headers): the **Sprout
-template**, **Monarch**, **YNAB**, **Goodbudget**, and **legacy Mint** exports.
-Any other source is handled by mapping the file's columns to Sprout fields
-manually. Presets are transaction-history only — Sprout does not import source
-budgets, targets, or envelope balances.
+template**, **Monarch**, **YNAB**, **Goodbudget**, **legacy Mint**, and
+**American Express** exports. Any other source is handled by mapping the file's
+columns to Sprout fields manually. Presets are transaction-history only — Sprout
+does not import source budgets, targets, or envelope balances.
+
+**Inverted sign conventions.** Credit-card exports (e.g. American Express) store
+a purchase as a **positive** number and a statement payment/credit as negative —
+the opposite of Sprout (negative = expense). The Amex preset sets the `signed`
+mode's `expensesArePositive` flag to negate it; the manual mapper exposes the same
+flag as a "Positive amounts are expenses" checkbox. As a last-resort correction,
+the pre-import preview has a **Flip signs** toggle (`ImportMapping.flipSigns`)
+that negates every resolved amount, for any source whose convention came out
+backwards. Amex "PAYMENT RECEIVED - THANK YOU" rows are recognized by `classify`
+as card payments and excluded from the budget, so flipping never turns them into
+phantom income.
 
 ### Explicit transaction types
 
@@ -127,6 +138,7 @@ distinctive match and a margin ≥1 → `high`; a tie or zero-distinctive top �
 | YNAB            | CSV or **TSV** | `inflowOutflow` | MM/DD/YYYY* | Category     |
 | Goodbudget      | CSV            | `signed`        | MM/DD/YYYY  | Envelope     |
 | Mint (legacy)   | CSV            | `signedByType`  | MM/DD/YYYY  | Category     |
+| American Express| CSV            | `signed` (inv.) | DD MMM YYYY | —            |
 
 Fixtures + expected-results manifests live in
 [`__fixtures__/`](../src/lib/import/__fixtures__/) and drive
@@ -225,7 +237,7 @@ blocks or errors on it. Enable it via the web toggle or the `--ai` script flag.
 **Script** (one-off backfill, runs against the local `develop` Neon branch):
 
 ```bash
-npm run db:import -- <path.csv> [--preset sprout|monarch|ynab|goodbudget|mint | --map map.json] [--email <user>] [--ai]
+npm run db:import -- <path.csv> [--preset sprout|monarch|ynab|goodbudget|mint|amex | --map map.json] [--email <user>] [--ai]
 ```
 
 - `--preset <id>` uses that preset's mapping + category map (defaults to

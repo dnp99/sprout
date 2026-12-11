@@ -30,6 +30,9 @@ export interface CustomState {
   merchant: string;
   amountMode: AmountMode;
   amountColumn: string;
+  /** Signed mode only: the source puts expenses as POSITIVE (credit-card style),
+   *  so the parsed amount is negated into Sprout's convention. */
+  amountExpensesArePositive: boolean;
   debitColumn: string;
   creditColumn: string;
   inflowColumn: string;
@@ -44,6 +47,7 @@ export const EMPTY_CUSTOM: CustomState = {
   merchant: "",
   amountMode: "signed",
   amountColumn: "",
+  amountExpensesArePositive: false,
   debitColumn: "",
   creditColumn: "",
   inflowColumn: "",
@@ -93,6 +97,9 @@ export function useImport(target?: ImportTarget) {
   const [preset, setPresetState] = useState<Preset>("custom");
   const [detection, setDetection] = useState<DetectionResult | null>(null);
   const [custom, setCustomState] = useState<CustomState>(EMPTY_CUSTOM);
+  // Preview-level "flip signs" safety net: negates every amount for a file whose
+  // sign convention turned out inverted (applies to presets and custom alike).
+  const [flipSigns, setFlipSignsState] = useState(false);
   const [result, setResult] = useState<ImportSummary | null>(null);
   const [aiCategorize, setAiCategorize] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -107,6 +114,11 @@ export function useImport(target?: ImportTarget) {
 
   function setCustom(next: CustomState) {
     setCustomState(next);
+    setError("");
+  }
+
+  function setFlipSigns(next: boolean) {
+    setFlipSignsState(next);
     setError("");
   }
 
@@ -129,6 +141,7 @@ export function useImport(target?: ImportTarget) {
     setResult(null);
     setError("");
     setCustom(EMPTY_CUSTOM);
+    setFlipSignsState(false);
     setDetection(result);
     // High-confidence detection selects the source; otherwise fall to the mapper.
     setPreset(result.confidence === "high" ? result.presetId : "custom");
@@ -139,10 +152,11 @@ export function useImport(target?: ImportTarget) {
     [preset],
   );
 
-  const mapping: ImportMapping | null = useMemo(
-    () => (preset === "custom" ? buildCustomMapping(custom) : (getPreset(preset)?.mapping ?? null)),
-    [preset, custom],
-  );
+  const mapping: ImportMapping | null = useMemo(() => {
+    const base =
+      preset === "custom" ? buildCustomMapping(custom) : (getPreset(preset)?.mapping ?? null);
+    return base ? { ...base, flipSigns: flipSigns || undefined } : null;
+  }, [preset, custom, flipSigns]);
 
   /** The complete, mapped file stays client-side until the user confirms import.
    *  `preview` is only the compact sample; `mappedRows` powers the full review dialog. */
@@ -187,8 +201,10 @@ export function useImport(target?: ImportTarget) {
     try {
       const payload = {
         ...(preset === "custom"
-          ? { csv: csvText, mapping, aiCategorize }
-          : { csv: csvText, preset, aiCategorize }),
+          ? // The custom mapping already carries flipSigns.
+            { csv: csvText, mapping, aiCategorize }
+          : // Presets re-resolve server-side, so flipSigns rides alongside the id.
+            { csv: csvText, preset, aiCategorize, ...(flipSigns ? { flipSigns: true } : {}) }),
         ...target?.extraBody,
       };
       const signature = JSON.stringify(payload);
@@ -226,6 +242,7 @@ export function useImport(target?: ImportTarget) {
     setPreset("custom");
     setDetection(null);
     setCustom(EMPTY_CUSTOM);
+    setFlipSignsState(false);
     setResult(null);
     setError("");
   }
@@ -239,6 +256,8 @@ export function useImport(target?: ImportTarget) {
     presetOptions: PRESET_OPTIONS,
     custom,
     setCustom,
+    flipSigns,
+    setFlipSigns,
     aiCategorize,
     setAiCategorize,
     result,
@@ -260,7 +279,11 @@ export function buildCustomMapping(c: CustomState): ImportMapping | null {
   let amount: AmountMapping;
   if (c.amountMode === "signed") {
     if (!c.amountColumn) return null;
-    amount = { mode: "signed", column: c.amountColumn };
+    amount = {
+      mode: "signed",
+      column: c.amountColumn,
+      expensesArePositive: c.amountExpensesArePositive || undefined,
+    };
   } else if (c.amountMode === "debitCredit") {
     if (!c.debitColumn || !c.creditColumn) return null;
     amount = { mode: "debitCredit", debitColumn: c.debitColumn, creditColumn: c.creditColumn };

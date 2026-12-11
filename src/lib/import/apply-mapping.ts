@@ -57,10 +57,12 @@ export function applyMapping(record: Record<string, string>, mapping: ImportMapp
       : (record[mapping.account.column] ?? "").trim() || null
     : null;
 
+  const amountCents = amountToCents(record, mapping.amount, mapping.decimal);
+
   return {
     occurredAt: parseDate(record[mapping.date.column] ?? "", mapping.date.format),
     merchant: (record[mapping.merchant.column] ?? "").trim(),
-    amountCents: amountToCents(record, mapping.amount, mapping.decimal),
+    amountCents: mapping.flipSigns ? -amountCents : amountCents,
     sourceCategory: mapping.category
       ? (record[mapping.category.column] ?? "").trim() || null
       : null,

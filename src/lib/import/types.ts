@@ -37,6 +37,10 @@ export interface ImportMapping {
   account?: { column: string } | { fixedName: string };
   notes?: { column: string };
   decimal?: DecimalNotation;
+  /** Negate every resolved amount. A preview-level correction for a file whose
+   *  sign convention is inverted (e.g. a credit-card export read as a bank one);
+   *  applied after the amount mode, so it works for all modes. */
+  flipSigns?: boolean;
 }
 
 /** A row after column-mapping, before classify/dedupe. */

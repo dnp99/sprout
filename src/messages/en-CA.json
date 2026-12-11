@@ -691,7 +691,12 @@
     "included": "Included",
     "inThisExport": "transactions in this export",
     "fileMeta": "{count} transactions · Date, Merchant, Category, Amount",
-    "exportN": "Export {count} transactions"
+    "exportN": "Export {count} transactions",
+    "expensesArePositive": "Positive amounts are expenses",
+    "expensesArePositiveHint": "Turn on for credit-card exports where purchases are positive and payments are negative.",
+    "flipSigns": "Flip signs",
+    "flipSignsOn": "Signs flipped",
+    "flipSignsHint": "Every amount is negated — use this if expenses are showing up as income."
   },
   "bills": {
     "newRecurring": "New recurring",

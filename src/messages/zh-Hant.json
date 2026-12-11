@@ -691,7 +691,12 @@
     "included": "包含",
     "inThisExport": "筆交易將被匯出",
     "fileMeta": "{count} 筆交易 · 日期、商戶、分類、金額",
-    "exportN": "匯出 {count} 筆交易"
+    "exportN": "匯出 {count} 筆交易",
+    "expensesArePositive": "正數表示支出",
+    "expensesArePositiveHint": "信用卡匯出中消費為正、還款為負時請開啟。",
+    "flipSigns": "翻轉正負號",
+    "flipSignsOn": "已翻轉正負號",
+    "flipSignsHint": "所有金額取反——如果支出顯示為收入，請使用此選項。"
   },
   "bills": {
     "newRecurring": "新增定期項目",
