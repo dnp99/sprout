@@ -82,4 +82,37 @@ describe("amountToCents existing modes still work", () => {
       ),
     ).toBe(-500);
   });
+
+  it("expensesArePositive negates a signed column (credit-card convention)", () => {
+    const amount: AmountMapping = { mode: "signed", column: "A", expensesArePositive: true };
+    expect(amountToCents({ A: "26.95" }, amount)).toBe(-2695); // a purchase → expense
+    expect(amountToCents({ A: "-1600.00" }, amount)).toBe(160000); // a payment → money in
+  });
+});
+
+describe("applyMapping flipSigns", () => {
+  const base: ImportMapping = {
+    name: "test",
+    date: { column: "Date" },
+    merchant: { column: "Merchant" },
+    amount: { mode: "signed", column: "Amount" },
+  };
+  const row = { Date: "2026-01-02", Merchant: "Acme", Amount: "26.95" };
+
+  it("negates the resolved amount when set, and leaves it untouched otherwise", () => {
+    expect(applyMapping(row, base).amountCents).toBe(2695);
+    expect(applyMapping(row, { ...base, flipSigns: true }).amountCents).toBe(-2695);
+  });
+
+  it("composes with the amount mode rather than replacing it", () => {
+    // debitCredit resolves −500; flipping yields +500.
+    const mapping: ImportMapping = {
+      ...base,
+      amount: { mode: "debitCredit", debitColumn: "D", creditColumn: "C" },
+      flipSigns: true,
+    };
+    expect(
+      applyMapping({ Date: "2026-01-02", Merchant: "Acme", D: "5.00", C: "" }, mapping).amountCents,
+    ).toBe(500);
+  });
 });

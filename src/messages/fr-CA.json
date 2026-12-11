@@ -691,7 +691,12 @@
     "included": "Incluses",
     "inThisExport": "transactions dans cet export",
     "fileMeta": "{count} transactions · Date, Commerçant, Catégorie, Montant",
-    "exportN": "Exporter {count} transactions"
+    "exportN": "Exporter {count} transactions",
+    "expensesArePositive": "Les montants positifs sont des dépenses",
+    "expensesArePositiveHint": "Activez pour les exports de carte de crédit où les achats sont positifs et les paiements négatifs.",
+    "flipSigns": "Inverser les signes",
+    "flipSignsOn": "Signes inversés",
+    "flipSignsHint": "Chaque montant est inversé — utilisez ceci si les dépenses apparaissent comme des revenus."
   },
   "bills": {
     "newRecurring": "Nouveau récurrent",

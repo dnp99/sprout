@@ -51,6 +51,11 @@ describe("isCardOrBillPayment", () => {
       "Credit Card Payment",
       "Bill Payment",
       "National Bank of Canada",
+      // Credit-card statement payments (e.g. Amex) read as money IN; they are the
+      // card being paid off, not income — must be excluded, especially post-flip.
+      "PAYMENT RECEIVED - THANK YOU",
+      "MOBILE PAYMENT - THANK YOU",
+      "AUTOPAY PAYMENT THANKYOU",
     ]) {
       expect(isCardOrBillPayment(m)).toBe(true);
     }

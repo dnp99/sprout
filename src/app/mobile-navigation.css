@@ -38,28 +38,14 @@
   .mobile-bottom-nav .mobile-ledger-tab:is([data-destination="transactions"], [data-destination="budget"]) {
     padding-inline: 10px;
   }
+  /* Active tab mirrors the desktop rail: a soft tinted pill with the accent
+     ink on the glyph + label, rather than a heavy filled capsule. The fill and
+     ink come from the shared --choice-fill / --choice-ink tokens (per theme). */
   .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] {
-    background: var(--primary);
-    color: var(--add-fg);
     font-weight: 600;
   }
   .mobile-bottom-nav .mobile-ledger-tab:focus-visible {
     outline-offset: -2px;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab[data-active="true"]:focus-visible {
-    outline-color: currentColor;
-  }
-  .mobile-bottom-nav .mobile-nav-illustration {
-    --nav-art-body: color-mix(in srgb, var(--primary) 65%, var(--card));
-    --nav-art-accent: color-mix(in srgb, var(--primary-outline) 55%, var(--card));
-    --nav-art-highlight: var(--card);
-    color: var(--fg);
-  }
-  .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] .mobile-nav-illustration {
-    --nav-art-body: color-mix(in srgb, var(--add-fg) 45%, var(--primary));
-    --nav-art-accent: color-mix(in srgb, var(--add-fg) 35%, var(--primary-outline));
-    --nav-art-highlight: color-mix(in srgb, var(--add-fg) 10%, var(--primary));
-    color: inherit;
   }
   .mobile-bottom-nav .mobile-ledger-tab .choice-label {
     min-height: 0;

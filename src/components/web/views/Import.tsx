@@ -3,7 +3,7 @@ import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
 import { Select as ThemedSelect } from "@/components/ui/Select";
 
-import { FileText } from "lucide-react";
+import { ArrowUpDown, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ReceiptImport } from "@/components/shared/ReceiptImport";
 import { DesktopImportComplete } from "@/components/shared/ImportComplete";
@@ -51,6 +51,8 @@ export function Import({
     detection,
     custom,
     setCustom,
+    flipSigns,
+    setFlipSigns,
     aiCategorize,
     setAiCategorize,
     result,
@@ -248,12 +250,33 @@ export function Import({
                         </label>
                       </div>
                       {custom.amountMode === "signed" && (
-                        <Select
-                          label={t("colAmount")}
-                          headers={headers}
-                          value={custom.amountColumn}
-                          onChange={(v) => setCustom({ ...custom, amountColumn: v })}
-                        />
+                        <>
+                          <Select
+                            label={t("colAmount")}
+                            headers={headers}
+                            value={custom.amountColumn}
+                            onChange={(v) => setCustom({ ...custom, amountColumn: v })}
+                          />
+                          <label className="col-span-2 flex cursor-pointer items-start gap-2 text-[12.5px] font-medium text-ink">
+                            <input
+                              type="checkbox"
+                              checked={custom.amountExpensesArePositive}
+                              onChange={(e) =>
+                                setCustom({
+                                  ...custom,
+                                  amountExpensesArePositive: e.target.checked,
+                                })
+                              }
+                              className="mt-0.5 h-4 w-4 accent-primary"
+                            />
+                            <span>
+                              {t("expensesArePositive")}
+                              <span className="block text-[11.5px] font-normal text-muted">
+                                {t("expensesArePositiveHint")}
+                              </span>
+                            </span>
+                          </label>
+                        </>
                       )}
                       {custom.amountMode === "debitCredit" && (
                         <>
@@ -356,10 +379,30 @@ export function Import({
                         {t("previewTitle")}
                       </div>
                     </div>
-                    <div className="text-[12px] font-medium text-muted">
-                      {t("previewShown", { count: preview.length })}
+                    <div className="flex flex-col items-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFlipSigns(!flipSigns)}
+                        aria-pressed={flipSigns}
+                        className={`inline-flex items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[12px] font-semibold transition ${
+                          flipSigns
+                            ? "border-primary bg-primary-soft text-primary-dark"
+                            : "border-edge text-muted hover:bg-track"
+                        }`}
+                      >
+                        <ArrowUpDown size={13} strokeWidth={2.2} aria-hidden="true" />
+                        {t("flipSigns")}
+                      </button>
+                      <div className="text-[12px] font-medium text-muted">
+                        {t("previewShown", { count: preview.length })}
+                      </div>
                     </div>
                   </div>
+                  {flipSigns && (
+                    <div className="mt-2 text-[11.5px] font-medium text-muted">
+                      {t("flipSignsHint")}
+                    </div>
+                  )}
 
                   <div className="mt-4 overflow-hidden rounded-[16px] border border-edge bg-card">
                     {preview.map((r, i) => (

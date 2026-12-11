@@ -4,12 +4,23 @@ import type { ImportMapping } from "./types";
 
 /** Both ledgers resolve presets on the server; custom mappings must contain
  * bounded string fields before parsers can use them as column names. */
-export function resolveImportSource(body: { csv: string; preset?: unknown; mapping?: unknown }) {
+export function resolveImportSource(body: {
+  csv: string;
+  preset?: unknown;
+  mapping?: unknown;
+  flipSigns?: unknown;
+}) {
+  // A preview-level sign flip rides alongside the preset id (presets are
+  // re-resolved server-side, so the flag can't travel inside the mapping there).
+  const flipSigns = body.flipSigns === true;
   if (typeof body.preset === "string") {
     const preset = getPreset(body.preset);
     if (!preset || !verifyPresetHeaders(preset, parseCsv(body.csv)[0] ?? []))
       throw new Error("This file does not match a supported source.");
-    return { mapping: preset.mapping, categoryMap: preset.categoryMap };
+    return {
+      mapping: flipSigns ? { ...preset.mapping, flipSigns: true } : preset.mapping,
+      categoryMap: preset.categoryMap,
+    };
   }
   const m = body.mapping as ImportMapping | undefined;
   const column = (value: unknown) =>
@@ -45,7 +56,8 @@ export function resolveImportSource(body: { csv: string; preset?: unknown; mappi
     (m.account &&
       !("fixedName" in m.account ? column(m.account.fixedName) : column(m.account.column))) ||
     (m.date.format !== undefined && !column(m.date.format)) ||
-    (m.decimal !== undefined && !["period", "comma"].includes(m.decimal))
+    (m.decimal !== undefined && !["period", "comma"].includes(m.decimal)) ||
+    (m.flipSigns !== undefined && typeof m.flipSigns !== "boolean")
   )
     throw new Error("Provide a valid column mapping.");
   return { mapping: m, categoryMap: {} };

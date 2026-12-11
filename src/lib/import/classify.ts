@@ -14,6 +14,11 @@ export function isCardOrBillPayment(merchant: string): boolean {
   if (m.includes("card payment")) return true; // mastercard / credit card / visa card payment
   if (m.includes("american express")) return true;
   if (/\bamex\b/.test(m)) return true;
+  // Credit-card statement payments/credits (e.g. Amex "PAYMENT RECEIVED - THANK
+  // YOU", "MOBILE PAYMENT - THANK YOU"). These are the card being paid off, not
+  // income — important once an inverted export's signs are flipped.
+  if (m.includes("payment received")) return true;
+  if (/payment\b.*\bthank ?you\b/.test(m)) return true;
   // Issuer / generic bill payments — only when they ARE the whole merchant, so
   // "mobile bill payment" (a real phone bill) is left alone.
   return m === "bill payment" || m === "national bank of canada";
