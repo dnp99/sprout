@@ -289,11 +289,26 @@ npm run db:import -- <path.csv> [--preset sprout|monarch|ynab|goodbudget|mint|am
 
 **In-app:** the web **Import** screen (sidebar) and the mobile **Import** screen
 (Settings → Import) share one hook (`components/shared/useImport.ts`): upload →
-auto-detect a supported source or map columns → live preview → import, posting to
-`POST /api/import`. The route is session-authed, validates the mapping, caps CSV
-size (~8MB), and accepts an `aiCategorize` flag (a checkbox in the UI, default on).
-When the CSV category column is mapped, each preview row also displays its
-source-category value so the user can verify that mapping before import.
+auto-detect a supported source or map columns → **review & edit** → import.
+
+The in-app flow is a two-request contract (plan 034):
+
+1. `POST /api/import/preview` (session-authed, validates the mapping, caps CSV
+   size at ~8MB, accepts an `aiCategorize` flag) returns the resolved `ReviewRow`s
+   for the user to inspect and edit — **nothing is written**.
+2. `POST /api/import` persists the **reviewed rows** the client sends back
+   (`{ rows: EditedImportRow[] }`), not the CSV. Because these rows have passed
+   through the client, the route is a fresh trust boundary: `validateEditedRows`
+   ([`edited-rows.ts`](../src/lib/import/edited-rows.ts)) hard-validates every row
+   — the `categoryId`/`incomeSourceId` must belong to the user, amounts must be
+   non-zero safe integers within a ~$10B magnitude bound, dates must be valid ISO
+   calendar days, and there are merchant / note / account / row-count caps
+   (≤ 50 000 rows). A validation failure returns `400` with the per-row errors and
+   writes nothing. Confirmed, non-excluded categories are cached as merchant rules
+   (`saveMerchantRules`), so a user's review edits teach future imports.
+
+The `db:import` script still posts nothing — it calls `runImport` (the one-shot
+CSV path) directly.
 
 The import summary reports `imported`, `excluded` (internal moves),
 `uncategorized`, `accounts`, and `aiCategorized`.

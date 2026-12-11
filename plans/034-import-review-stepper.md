@@ -53,7 +53,7 @@ wrapper around that contract change.
    running auto-AI on still-uncategorized merchants, cached per mapping signature.
    Tests for derive/persist, `externalId` recompute, and AI caching.
 
-2. **Final import accepts edited rows.** Change `POST /api/import` to take the
+2. **Final import accepts edited rows.** ✅ **Done.** Change `POST /api/import` to take the
    reviewed rows instead of CSV and `persistResolvedRows` them. New trust
    boundary → hard validation: each `categoryId` belongs to the user, integer-cent
    amounts within bounds, valid ISO dates, merchant and row-count caps. Merchant

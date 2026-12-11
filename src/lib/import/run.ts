@@ -122,6 +122,7 @@ export async function persistResolvedRows(
   userId: string,
   derived: DerivedRow[],
   merchantRules: MerchantRuleInput[] = [],
+  aiCategorized = 0,
 ): Promise<ImportSummary> {
   // Accounts are the only find-or-create side effect; do it once per name.
   const accountIdByName = new Map<string, string>();
@@ -159,7 +160,7 @@ export async function persistResolvedRows(
     uncategorized: toWrite.filter((r) => r.categoryId === null && !r.row.excludeFromBudget).length,
     reconciled,
     accounts: accountIdByName.size,
-    aiCategorized: merchantRules.length,
+    aiCategorized,
   };
 }
 
@@ -173,14 +174,14 @@ export async function runImport(
   categoryMap: Record<string, SproutCategoryKey>,
   options: ImportOptions = {},
 ): Promise<ImportSummary> {
-  const { rows, aiRules } = await deriveResolvedRows(
+  const { rows, aiRules, aiCategorized } = await deriveResolvedRows(
     userId,
     csvText,
     mapping,
     categoryMap,
     options,
   );
-  return persistResolvedRows(userId, rows, aiRules);
+  return persistResolvedRows(userId, rows, aiRules, aiCategorized);
 }
 
 /** Derive the review rows for the stepper's Review step: resolve categories
@@ -207,6 +208,23 @@ export async function previewImport(
   const preview: ImportPreview = { rows: buildReviewRows(rows, captures), aiCategorized };
   setCachedPreview(signature, preview);
   return preview;
+}
+
+/** The user's own category and income-source ids, for validating the client's
+ *  edited rows at the final-import trust boundary (a confirmed row may only
+ *  reference the user's own category / income source). */
+export async function loadOwnedImportIds(
+  userId: string,
+): Promise<{ categoryIds: Set<string>; incomeSourceIds: Set<string> }> {
+  const db = getDb();
+  const [cats, sources] = await Promise.all([
+    db.select({ id: categories.id }).from(categories).where(eq(categories.userId, userId)),
+    db.select({ id: incomeSources.id }).from(incomeSources).where(eq(incomeSources.userId, userId)),
+  ]);
+  return {
+    categoryIds: new Set(cats.map((c) => c.id)),
+    incomeSourceIds: new Set(sources.map((s) => s.id)),
+  };
 }
 
 /** Prior channel captures (WhatsApp/Siri) for reconciliation — just the money +
