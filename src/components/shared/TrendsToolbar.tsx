@@ -52,7 +52,7 @@ export function PersonalTrendsToolbar({ compact = false }: { compact?: boolean }
       onModeChange={(trendView) => set({ trendView })}
       dateControls={
         mode === "cashflow" ? (
-          <CashFlowMonthStepper compact={compact} />
+          <CashFlowMonthStepper compact={compact} fullWidth />
         ) : (
           <PersonalSpendingPeriodControls />
         )

@@ -11,6 +11,27 @@
   background: var(--muted-bg);
   color: var(--muted);
 }
+/* A lone stepper spans its row on mobile (arrows at the edges, month centered)
+   so the right side doesn't read as empty; it returns to inline on desktop. */
+.month-selector[data-fullwidth="true"] {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+.month-selector[data-fullwidth="true"] .month-selector-label {
+  inline-size: auto;
+}
+@media (min-width: 1024px) {
+  .month-selector[data-fullwidth="true"] {
+    display: inline-flex;
+    width: auto;
+    justify-content: flex-start;
+  }
+  .month-selector[data-fullwidth="true"][data-stepper="true"]:not([data-muted="true"])
+    .month-selector-label {
+    inline-size: 132px;
+  }
+}
 .month-selector-label {
   padding-inline: 4px;
   border-radius: 9px;

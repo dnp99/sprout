@@ -24,6 +24,7 @@ export function MonthSelector({
   icon = onPrevious || onNext || compact ? "none" : "calendar",
   muted = false,
   trailing,
+  fullWidth = false,
   ariaLabel = "Month selector",
   className = "",
 }: {
@@ -45,6 +46,9 @@ export function MonthSelector({
   /** Muted surface communicates an intentionally disabled/all-dates scope. */
   muted?: boolean;
   trailing?: React.ReactNode;
+  /** Span the row (arrows at the edges, month centered) on mobile so a lone
+   *  stepper doesn't leave the right side empty; stays inline on desktop. */
+  fullWidth?: boolean;
   ariaLabel?: string;
   className?: string;
 }) {
@@ -58,7 +62,8 @@ export function MonthSelector({
       aria-label={ariaLabel}
       data-stepper={interactive}
       data-muted={muted}
-      className={`month-selector inline-flex items-center ${className}`}
+      data-fullwidth={fullWidth || undefined}
+      className={`month-selector items-center ${fullWidth ? "" : "inline-flex"} ${className}`}
     >
       {interactive && (
         <MonthArrow

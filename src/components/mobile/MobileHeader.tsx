@@ -24,7 +24,7 @@ export function MobileHeader({ screen }: { screen: MobileScreen }) {
   return (
     <header className="mobile-transaction-header px-4 pb-3.5">
       <div className="flex min-w-0 items-center gap-2">
-        <MonthStepper compact showToday defaultToCurrent />
+        <MonthStepper compact showToday defaultToCurrent fullWidth />
       </div>
     </header>
   );

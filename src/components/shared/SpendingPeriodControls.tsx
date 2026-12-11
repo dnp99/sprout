@@ -22,6 +22,7 @@ export function SpendingPeriodControls({
         <ReportDateControl
           mobileSheet
           monthOnly
+          fullWidth
           month={month}
           yearly={false}
           onMonthChange={(value) => onChange("month", value)}
