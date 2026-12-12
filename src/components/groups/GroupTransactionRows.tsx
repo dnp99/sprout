@@ -19,6 +19,7 @@ import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
 import { buttonClass, primaryClass } from "./ui";
+import { recordName } from "@/lib/record-name";
 
 export const GROUP_TRANSACTION_GRID =
   "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_44px] items-center gap-2";
@@ -105,7 +106,7 @@ export function GroupTransactionRow({
   const income = entry.kind === "income";
   const category = income ? undefined : data.categories.find((c) => c.id === entry.categoryId);
   const payer = data.members.find((m) => m.id === entry.payerId)?.name ?? t("sharedFunds");
-  const name = entry.merchant || t(entry.kind);
+  const name = recordName(entry.merchant || t(entry.kind));
   const categoryName = income
     ? (groupIncomeSourceName(data, entry) ?? txns("unassignedIncome"))
     : groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized");
@@ -345,7 +346,7 @@ export function GroupTransactionDetail({
   const member = (id: string | null) =>
     data.members.find((m) => m.id === id)?.name ?? t("sharedFunds");
   return (
-    <Modal title={entry.merchant || t(entry.kind)} onClose={onClose}>
+    <Modal title={recordName(entry.merchant || t(entry.kind))} onClose={onClose}>
       <div className="space-y-4 text-[13px]">
         <p className="text-2xl font-bold tabular-nums">
           {fmt.money(entry.amountCents, { signed: true })}

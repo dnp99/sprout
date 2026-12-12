@@ -9,6 +9,7 @@ import { expenseContributionCents } from "@/lib/transactions/reimbursement";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { groupToday } from "@/lib/groups/navigation";
 import { transactionLabel } from "@/lib/transactions/label";
+import { recordName } from "@/lib/record-name";
 
 /** The calendar reads the complete personal ledger, never the table's search
  * results. Existing add/edit flows remain the single mutation path. */
@@ -45,7 +46,7 @@ export function PersonalCalendar({
         createdAt: row.createdAt,
         note: row.note,
         date: occurredAtInputValue(row.occurredAt),
-        name: row.merchant,
+        name: recordName(row.merchant),
         emoji: row.emoji,
         category: transactionLabel(row, t("unassignedIncome")),
         amountCents: row.amountCents,

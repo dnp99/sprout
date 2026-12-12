@@ -545,6 +545,12 @@ action using the existing calendar-add color and shape. Mobile clears bottom
 tabs/safe areas; desktop also responds to independently scrolling transaction
 rows. See [ledger control parity](ledger-control-parity.md#week-first-records-and-scroll-aware-entry-action).
 
+Record names always display with a capital first letter ("coffee" → "Coffee")
+via `recordName()` in `src/lib/record-name.ts`. This is display-only: the stored
+merchant keeps what the user typed, so search, rules, exports and edit fields
+are unchanged. Use it wherever a transaction name is rendered in a list,
+calendar agenda, report or detail title, in both the personal and group ledgers.
+
 ### Account header and combined planning navigation
 
 The mobile ledger switcher sits beside page identity. The avatar opens

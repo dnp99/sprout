@@ -10,6 +10,7 @@ import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
+import { recordName } from "@/lib/record-name";
 // Shared grid template so header + rows align (checkbox / merchant / category /
 // date / amount / actions) — mirrors the design's core table grid with a
 // compact trailing action affordance.
@@ -85,7 +86,9 @@ export function DesktopTransactionRow({
           <EntitySymbol emoji={txn.emoji} />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[13.5px] font-semibold">{txn.merchant}</span>
+          <span className="block truncate text-[13.5px] font-semibold">
+            {recordName(txn.merchant)}
+          </span>
           {txn.note && (
             <span className="block truncate text-[11px] font-normal text-muted" title={txn.note}>
               {txn.note}

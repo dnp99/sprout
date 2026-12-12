@@ -6,6 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { useFormatters } from "@/i18n/useFormatters";
 import { formatMoney, spentPercent } from "@/lib/format";
 import type { Category, Transaction } from "@/lib/types";
+import { recordName } from "@/lib/record-name";
 
 interface CategoryDetailPanelProps {
   category: Category;
@@ -104,7 +105,7 @@ export function CategoryDetailPanel({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[12.5px] font-semibold text-ink">
-                      {txn.merchant}
+                      {recordName(txn.merchant)}
                     </div>
                     <div className="text-[10.5px] font-medium text-muted">
                       {fmt.txnDate(txn.occurredAt)}

@@ -5,6 +5,7 @@ import type { MerchantSpend } from "@/lib/trends";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { DashboardCard } from "./DashboardCard";
+import { recordName } from "@/lib/record-name";
 
 /** Preserve the existing rolling merchant window; presentation never re-aggregates it. */
 export function FrequentSpots({
@@ -36,7 +37,9 @@ export function FrequentSpots({
                 title={row.name}
               >
                 <EntitySymbol emoji={row.emoji} size={16} />
-                <span className="min-w-0 flex-1 truncate text-body font-medium">{row.name}</span>
+                <span className="min-w-0 flex-1 truncate text-body font-medium">
+                  {recordName(row.name)}
+                </span>
                 <span className="min-w-0 max-w-[44%] shrink-0 break-words text-right">
                   <span className="block text-body font-semibold tabular-nums">
                     {fmt.money(row.cents)}

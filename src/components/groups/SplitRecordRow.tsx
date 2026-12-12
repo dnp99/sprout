@@ -9,6 +9,7 @@ import { settlementRowBreakdown } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot, SplitSnapshot } from "@/lib/groups/dto";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { SplitBadge } from "./SplitBadge";
+import { recordName } from "@/lib/record-name";
 
 /** Routine inclusion stays compact; changed debt needs the previous financial
  * context and an explicit choice before replacing a saved calculation. */
@@ -64,7 +65,7 @@ export function SplitRecordRow({
       <div role="cell" className="split-cell-expense min-w-0">
         <p className="flex items-center gap-2 text-body font-semibold">
           <SplitBadge entry={entry} />
-          <span className="min-w-0 break-words">{entry.merchant || t(entry.kind)}</span>
+          <span className="min-w-0 break-words">{recordName(entry.merchant || t(entry.kind))}</span>
         </p>
         <p className="mt-0.5 break-words text-meta text-muted">{category(entry.categoryId)}</p>
         <p className="mt-0.5 flex flex-wrap gap-x-2 text-meta text-muted">
@@ -130,7 +131,7 @@ export function SplitRecordRow({
             <ul className="space-y-1 text-meta text-muted">
               {family.map((e) => (
                 <li key={e.id}>
-                  {e.occurredOn} · {e.merchant || t(e.kind)} · {money(e.amountCents)}
+                  {e.occurredOn} · {recordName(e.merchant || t(e.kind))} · {money(e.amountCents)}
                 </li>
               ))}
             </ul>
