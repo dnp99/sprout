@@ -13,6 +13,7 @@ import { useShallow } from "zustand/react/shallow";
 import { MonthStepper } from "@/components/shared/MonthStepper";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { MonthSelector } from "@/components/shared/MonthSelector";
+import { HeaderActionsSlot } from "@/components/shared/HeaderActions";
 import { AddModal } from "./AddModal";
 import { AddCategoryModal } from "./AddCategoryModal";
 import { EditBudgetModal } from "./EditBudgetModal";
@@ -120,6 +121,9 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
                 disabled={loading || searchingAllDates}
                 disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
               />
+            ) : webView === "import" ? (
+              // Import/Export portals its toggle here; a month doesn't apply.
+              <HeaderActionsSlot />
             ) : webView === "trends" || webView === "settings" || webView === "goals" ? null : (
               <MonthSelector label={periodLabel} />
             )}

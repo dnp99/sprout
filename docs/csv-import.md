@@ -119,11 +119,89 @@ count or appear as skipped transactions.
 
 ## Pre-import review
 
-The Import screen initially shows a compact sample, then offers **View all rows**
-before the import button is used. The modal is read-only and lists every mapped
-merchant, source category, date, and amount, so users can inspect the complete
-dataset and adjust the selected preset or custom mapping without writing any
-transactions.
+The Map step is one shared card
+([`MappingCard`](../src/components/shared/import-map/MappingCard.tsx), desktop and
+mobile): the uploaded file with a trash icon, the detected format as a result line
+(the full format picker hides behind **Change format** and opens automatically when
+detection isn't confident or Custom mapping is chosen), Ready / Skipped / To
+categorize stat tiles from preflight, custom column pickers
+([`CustomMappingFields`](../src/components/shared/import-map/CustomMappingFields.tsx)),
+an AI switch with an info toggle, and the continue action.
+
+Beside it (below on mobile),
+[`MappingPreview`](../src/components/shared/import-map/MappingPreview.tsx) shows a
+compact sample, then offers **View all rows**. That dialog is read-only and reads
+like a statement: a summary strip (row count, date range, signed total, skipped
+count), rows grouped under day headings, and rows preflight rejects faded with
+their reason. Type and category are left out because they're set on the Review
+step. The dialog can also continue straight to Review.
+
+Merchant names are tidied for display only
+([`displayMerchant`](../src/lib/import/display.ts): shouty bank text is
+title-cased, codes and short tokens kept), with the bank's original text shown
+underneath or as a tooltip. Import dates are parsed as local days (`importDay`)
+so `2026-12-09` never renders as Dec 8 west of UTC. Nothing here changes what
+gets imported.
+
+### Review step
+
+[`ImportReviewPanel`](../src/components/shared/ImportReviewPanel.tsx) mirrors the
+Transactions table on desktop: the same column order (Merchant · Category · Date ·
+Amount), header style, 56px rows and category symbol, so rows look the same before
+and after import. Phones use the Transactions list itself: the same
+`record-list-connected` / `record-row` classes, full screen width with no card
+around it, a bold name over a muted "Category · Date" line, the amount, and remove
+where Transactions has its ⋯ menu. There, editable parts carry a dotted underline
+instead of chips (always on touch screens), and only a missing category shows as
+a pill.
+
+- **Row numbers.** A muted number on every row (the Transactions checkbox
+  column on desktop, before the icon on phones). It's the row's position in the
+  full list, so a row keeps its number while a filter is on; removing a row
+  renumbers the rest.
+- **Click to edit.** Cells
+  ([`ReviewCells`](../src/components/shared/import-review/ReviewCells.tsx)) read as
+  text and become an input on click; Enter saves, Escape cancels. To show what is
+  editable, hovering a row lifts each editable cell onto a card-coloured chip, and
+  the hovered cell gets a primary outline and a pencil. Touch screens have no hover,
+  so the chips always show there. The category keeps the Transactions inline-picker
+  look; an expense with no category gets the highlighted "Categorize…" pill.
+- **Filters.** Chips for All · Needs a category · AI-suggested · Possible duplicates
+  (`reviewSummary` / `matchesReviewFilter` in `src/lib/import/display.ts`). Zero-count
+  chips hide, and a filter that empties falls back to All. Only expenses count as
+  needing a category; income, transfers and payments don't.
+- **AI marker.** A sparkle beside the category, not a badge under the name, so rows
+  stay the same height. Picking a category by hand clears it (the source is
+  preview-only and never sent).
+- **Pinned bar.**
+  [`ReviewImportBar`](../src/components/shared/import-review/ReviewImportBar.tsx)
+  sticks to the bottom: row count · net total · how many need a category, then Back
+  and Import. On phones the scroll area's bottom padding already clears the tab bar,
+  so no extra offset is needed.
+- **Display only.** Names are tidied with `displayMerchant` (which also collapses
+  bank padding spaces); editing starts from the stored text. Dates format with
+  `formatImportDay`, in local time, because `formatShortDate` formats in UTC and
+  would show a local-midnight import day one day early east of UTC.
+
+### Done step
+
+[`ImportComplete`](../src/components/shared/ImportComplete.tsx) is shared by desktop,
+mobile and group imports. The stepper stays on screen with every step checked
+(`ImportStepper complete`).
+
+- **Header:** "N transactions imported", with a check line underneath: date range ·
+  net total · source file. These come from `importedTotals` over the submitted
+  rows (the net leaves out transfers and card payments), so the API is unchanged.
+- **Tiles:** Added (always shown), plus Categorized by AI, Already captured and
+  Internal moves excluded when they're above zero. Groups label the last one
+  "Skipped". The tiles use the shared `StatTile`, the same one as the Map step.
+- **Uncategorized card:** when anything landed without a category, a card links
+  to Transactions filtered to uncategorized rows within the import's date range
+  (`importIsoRange`; `webTxnType`/`webDate*` on desktop, `searchType`/`searchDate*`
+  on mobile). Groups have no such filter, so their card only informs. With no
+  uncategorized rows, it says "Everything's categorized".
+- **No success toast:** the Done step already says the import finished and offers
+  the same actions.
 
 Importing also opens a confirmation dialog with a direct link to the complete
 preview. The preview is available for review before writing transactions, but
@@ -193,8 +271,10 @@ addition.
 ## Fill-in Sprout template
 
 The Import screen offers a downloadable `sprout-import-template.csv` beside the
-primary CSV browse action, while the How it works and Smart import guidance stay
-visible in the upper desktop sidebar. The template is a first-class,
+primary CSV browse action inside a dashed drag-and-drop zone (dropping a CSV
+anywhere on it starts the import). The step stepper above the card explains the
+flow, so the sidebar (below the card on mobile) shows the Why Sprout
+highlights instead of repeating the steps. The template is a first-class,
 auto-detected preset — no manual mapping after upload. It includes a valid row
 for every supported transaction type (Expense, Income, Reimbursement, Transfer,
 and Payment) that can be replaced or copied. Its columns are `Date,
@@ -325,8 +405,18 @@ into the `EditedImportRow`s the final import validates — the confirmed
 single-shot CSV contract** (`doImport` → `doGroupImport`, posting to the group
 endpoint with a stable `mutationId`) until it reaches parity.
 
-**The stepper UI.** `ImportStepper` renders the four-step progress indicator
-(Upload → Map → Review → Done) above the personal flow. The Review step is
+**The stepper UI.** `ImportStepper`
+([`ImportStepper.tsx`](../src/components/shared/ImportStepper.tsx)) renders the
+four-step progress indicator (Upload → Map → Review → Done) above the personal
+flow, on **every** step including Upload so the path is visible from the start.
+The steps are numbered circles in four equal columns joined by connector lines,
+labels underneath, so it stays on one row at phone widths. Completed steps show
+a check and fill their outgoing line; the active step is filled with a soft ring;
+upcoming steps are outlined. The circle carries `step-indicator` so the cozy/
+elegant "strip decorative icon tiles" rule doesn't clear the completed fill.
+Every state uses theme tokens, so light and dark come for free. On mobile the
+Export/Import toggle (`PortTabs fullWidth`) spans the column; on desktop it sits
+in the page header. The Review step is
 `ImportReviewPanel` ([`ImportReviewPanel.tsx`](../src/components/shared/ImportReviewPanel.tsx)):
 a desktop **table** / mobile **card** list where each row's merchant, amount,
 date, and category are editable (or the row removed). It uses the shared

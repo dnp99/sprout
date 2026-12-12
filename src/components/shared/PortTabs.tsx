@@ -7,13 +7,21 @@ import { TabList } from "@/components/ui/Tabs";
 export type PortTab = "export" | "import";
 
 /** Import/export owners supply Tabs so the control and its panel share IDs and
- *  scroll policy. `fullWidth` stretches the segmented track to fill its
- *  container (mobile) instead of hugging its content (desktop). */
-export function PortTabs({ fullWidth = false }: { fullWidth?: boolean }) {
+ *  scroll policy. Matches the Trends Cash flow/Spending segments
+ *  (rounded, compact) so every page toggle looks the same. `fullWidth` stretches the track to fill its
+ *  container (mobile); on desktop the owner portals it into the page header. */
+export function PortTabs({
+  fullWidth = false,
+  disabled = false,
+}: {
+  fullWidth?: boolean;
+  disabled?: boolean;
+}) {
   const t = useTranslations("importer");
   return (
     <TabList
       label={`${t("export")} / ${t("import")}`}
+      disabled={disabled}
       className={fullWidth ? "choice-track--block" : ""}
       options={[
         {
@@ -28,6 +36,7 @@ export function PortTabs({ fullWidth = false }: { fullWidth?: boolean }) {
         },
       ]}
       shape="rounded"
+      size="compact"
     />
   );
 }

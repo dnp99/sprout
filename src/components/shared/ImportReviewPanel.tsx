@@ -1,22 +1,32 @@
 "use client";
-import { useState } from "react";
-import { Sparkles, Trash2, Copy } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Sparkles, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
+import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import type { TransactionCategoryOption } from "./TransactionEntryForm";
-import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
+import {
+  AmountCell,
+  CategoryCell,
+  DateCell,
+  DuplicateTag,
+  MerchantCell,
+  type EditRow,
+} from "./import-review/ReviewCells";
+import { ReviewFilterChips } from "./import-review/ReviewFilterChips";
+import { matchesReviewFilter, reviewSummary, type ReviewFilter } from "@/lib/import/display";
 import type { AppLocale } from "@/lib/locale";
 import type { ReviewRow } from "@/lib/import/types";
 
 /** Step 3 of the import stepper (plan 034): the full, editable review list.
- *  Every mapped row can have its merchant, amount, date, and category changed,
- *  or be removed, before anything is written. A table on desktop and a stacked
- *  card list on mobile share the same field controls. Presentational — the
- *  rows, edit/remove actions, and AI status come from the import hook. */
+ *  Desktop mirrors the Transactions table (same column order, header style,
+ *  row height and category symbol) so rows look the same before and after
+ *  import; mobile uses transaction-like cards. Cells read as text and edit on
+ *  click. Filter chips surface the rows that need attention first.
+ *  Presentational — rows, edits and AI status come from the import hook. */
 export interface ImportReviewPanelProps {
   rows: ReviewRow[];
   categories: TransactionCategoryOption[];
-  onEdit: (clientId: string, patch: Partial<ReviewRow>) => void;
+  onEdit: EditRow;
   onRemove: (clientId: string) => void;
   aiStatus: "idle" | "loading" | "ready" | "error";
   variant: "table" | "cards";
@@ -24,73 +34,57 @@ export interface ImportReviewPanelProps {
   money: (cents: number) => string;
 }
 
-export function ImportReviewPanel({
-  rows,
-  categories,
-  onEdit,
-  onRemove,
-  aiStatus,
-  variant,
-  locale,
-  money,
-}: ImportReviewPanelProps) {
+/** The Transactions grid (`TRANSACTION_GRID`), with the row number where
+ *  Transactions has its selection checkbox:
+ *  # · merchant · category · date · amount · remove. */
+const REVIEW_GRID =
+  "grid grid-cols-[32px_minmax(140px,1.8fr)_minmax(130px,1.3fr)_minmax(90px,0.8fr)_110px_44px] items-center";
+
+export function ImportReviewPanel(props: ImportReviewPanelProps) {
+  const { rows, aiStatus, variant } = props;
   const t = useTranslations("importer");
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+  const { counts } = useMemo(() => reviewSummary(rows), [rows]);
+  // A filter that empties (e.g. the last uncategorized row got a category)
+  // falls back to All rather than leaving a blank list.
+  const active = counts[filter] > 0 ? filter : "all";
+  // Row numbers are positions in the full list, so "row 12" stays row 12 when
+  // a filter is on (it renumbers only when a row is removed).
+  const numbered = rows.map((row, i) => ({ row, number: i + 1 }));
+  const visible =
+    active === "all" ? numbered : numbered.filter(({ row }) => matchesReviewFilter(row, active));
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[13px] font-semibold text-ink">
-          {t("reviewCount", { count: rows.length })}
-        </div>
-        {aiStatus === "loading" ? (
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary-dark">
-            <Sparkles size={13} strokeWidth={2.2} className="animate-pulse" aria-hidden="true" />
-            {t("aiRunning")}
-          </span>
-        ) : aiStatus === "ready" ? (
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
-            <Sparkles size={13} strokeWidth={2.2} className="text-primary" aria-hidden="true" />
-            {t("aiReady")}
-          </span>
-        ) : null}
+        <ReviewFilterChips counts={counts} value={active} onChange={setFilter} />
+        <AiStatus status={aiStatus} />
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-4 rounded-[14px] border border-edge bg-track/30 p-6 text-center text-[13px] font-medium text-muted">
+        <div className="mt-4 rounded-[14px] border border-edge bg-bg p-6 text-center text-[13px] font-medium text-muted">
           {t("reviewEmpty")}
         </div>
       ) : variant === "table" ? (
-        <div className="mt-3 overflow-hidden rounded-[16px] border border-edge bg-card">
-          <div className="grid grid-cols-[minmax(0,1.6fr)_128px_148px_minmax(0,1.5fr)_40px] items-center gap-3 border-b border-edge bg-track/40 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[.06em] text-muted">
-            <span>{t("reviewMerchant")}</span>
-            <span className="text-right">{t("reviewAmount")}</span>
-            <span>{t("reviewDate")}</span>
+        <div className="mt-3 overflow-x-auto rounded-[14px] border border-edge">
+          <div
+            className={`${REVIEW_GRID} h-10 select-none px-3 text-[11px] font-semibold uppercase tracking-[.03em] text-muted`}
+          >
+            <span className="pr-1 text-right">#</span>
+            <span className="pl-[41px]">{t("reviewMerchant")}</span>
             <span>{t("reviewCategory")}</span>
+            <span>{t("reviewDate")}</span>
+            <span className="pr-2 text-right">{t("reviewAmount")}</span>
             <span className="sr-only">{t("remove")}</span>
           </div>
-          {rows.map((row) => (
-            <TableRow
-              key={row.clientId}
-              row={row}
-              categories={categories}
-              onEdit={onEdit}
-              onRemove={onRemove}
-              locale={locale}
-              money={money}
-            />
+          {visible.map(({ row, number }) => (
+            <TableRow key={row.clientId} row={row} number={number} {...props} />
           ))}
         </div>
       ) : (
-        <div className="mt-3 space-y-2.5">
-          {rows.map((row) => (
-            <CardRow
-              key={row.clientId}
-              row={row}
-              categories={categories}
-              onEdit={onEdit}
-              onRemove={onRemove}
-              locale={locale}
-              money={money}
-            />
+        <div className="record-list record-list-connected mt-3 flex flex-col gap-1">
+          {visible.map(({ row, number }) => (
+            <CardRow key={row.clientId} row={row} number={number} {...props} />
           ))}
         </div>
       )}
@@ -98,194 +92,117 @@ export function ImportReviewPanel({
   );
 }
 
-interface RowProps {
-  row: ReviewRow;
-  categories: TransactionCategoryOption[];
-  onEdit: (clientId: string, patch: Partial<ReviewRow>) => void;
-  onRemove: (clientId: string) => void;
-  locale: AppLocale;
-  money: (cents: number) => string;
+type RowProps = ImportReviewPanelProps & { row: ReviewRow; number: number };
+
+/** Muted, tabular row number (aria-hidden: the position adds nothing for
+ *  screen readers, which already announce list position). */
+function RowNumber({ number, className = "" }: { number: number; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`text-right text-[11.5px] font-medium tabular-nums text-subtle ${className}`}
+    >
+      {number}
+    </span>
+  );
 }
 
-/** Desktop: one grid row aligned to the header's columns. */
-function TableRow({ row, categories, onEdit, onRemove, locale, money }: RowProps) {
-  const t = useTranslations("importer");
+function categoryEmoji(row: ReviewRow, categories: TransactionCategoryOption[]) {
+  return categories.find((c) => c.id === row.suggestedCategoryId)?.emoji ?? "";
+}
+
+/** Desktop: one Transactions-style row (56px, hairline divider, hover tint). */
+function TableRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
   return (
-    <div className="grid grid-cols-[minmax(0,1.6fr)_128px_148px_minmax(0,1.5fr)_40px] items-center gap-3 border-b border-edge px-4 py-2.5 transition last:border-0 hover:bg-track/20">
-      <div className="min-w-0">
-        <input
-          type="text"
-          value={row.merchant}
-          aria-label={t("reviewMerchant")}
-          onChange={(e) => onEdit(row.clientId, { merchant: e.target.value })}
-          className={`${fieldClass} w-full font-semibold`}
-        />
-        <RowBadges row={row} />
+    <div
+      className={`${REVIEW_GRID} group min-h-14 border-t border-edge px-3 transition hover:bg-track`}
+    >
+      <RowNumber number={number} className="pr-1" />
+      <div className="flex min-w-0 items-center gap-[11px] pr-2">
+        <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-[18px] text-muted">
+          <EntitySymbol emoji={categoryEmoji(row, categories)} />
+        </span>
+        {/* flex-1 so the name (and its edit box) use the whole column. */}
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+          <MerchantCell row={row} onEdit={onEdit} />
+          <DuplicateTag row={row} />
+        </span>
       </div>
-      <AmountInput row={row} onEdit={onEdit} locale={locale} money={money} align="right" />
-      <DateInput row={row} onEdit={onEdit} />
-      <CategoryField row={row} categories={categories} onEdit={onEdit} />
-      <RemoveButton onClick={() => onRemove(row.clientId)} />
+      <div className="min-w-0 pr-2">
+        <CategoryCell row={row} categories={categories} onEdit={onEdit} />
+      </div>
+      <div className="min-w-0 pr-2">
+        <DateCell row={row} onEdit={onEdit} locale={locale} />
+      </div>
+      <div className="flex justify-end">
+        <AmountCell row={row} onEdit={onEdit} locale={locale} money={money} />
+      </div>
+      <RemoveRowButton onClick={() => onRemove(row.clientId)} />
     </div>
   );
 }
 
-/** Mobile: a transaction-like card — merchant + amount on top, then date and
- *  category labelled beneath. */
-function CardRow({ row, categories, onEdit, onRemove, locale, money }: RowProps) {
-  const t = useTranslations("importer");
+/** Mobile: the Transactions list row — symbol, bold name over a muted
+ *  "Category · Date" line, amount, then remove where Transactions has its ⋯
+ *  menu. Built from the same record-row classes, so every palette (cozy pills,
+ *  connected hairline lists) styles both lists alike. */
+function CardRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
   return (
-    <div className="rounded-[16px] border border-edge bg-card p-3.5">
-      <div className="grid grid-cols-[minmax(0,1fr)_116px_auto] items-end gap-2.5">
-        <LabelledField label={t("reviewMerchant")}>
-          <input
-            type="text"
-            value={row.merchant}
-            aria-label={t("reviewMerchant")}
-            onChange={(e) => onEdit(row.clientId, { merchant: e.target.value })}
-            className={`${fieldClass} w-full font-semibold`}
-          />
-        </LabelledField>
-        <LabelledField label={t("reviewAmount")}>
-          <AmountInput row={row} onEdit={onEdit} locale={locale} money={money} align="right" />
-        </LabelledField>
-        <RemoveButton onClick={() => onRemove(row.clientId)} />
-      </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-        <LabelledField label={t("reviewDate")}>
-          <DateInput row={row} onEdit={onEdit} />
-        </LabelledField>
-        <LabelledField label={t("reviewCategory")}>
-          <CategoryField row={row} categories={categories} onEdit={onEdit} />
-        </LabelledField>
-      </div>
-      <RowBadges row={row} />
-    </div>
-  );
-}
-
-// No width here on purpose — each field sets its own (w-full, flex-1, or a
-// fixed amount width) so none collapses another in a flex row.
-const fieldClass =
-  "rounded-[10px] border border-edge bg-card px-3 py-2 text-[13px] font-medium text-ink outline-none transition focus:border-primary";
-
-function LabelledField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-[.06em] text-subtle">
-        {label}
+    <article className="record-row cozy-transaction-row flex items-center gap-3 rounded-pill bg-card px-[15px] py-1.5">
+      <RowNumber number={number} className="-mr-1 w-5 flex-none" />
+      <span className="transaction-row-icon shrink-0 text-xl leading-none">
+        <EntitySymbol emoji={categoryEmoji(row, categories)} />
       </span>
-      {children}
-    </label>
+      <div className="flex min-h-14 min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <MerchantCell row={row} onEdit={onEdit} inline />
+          <DuplicateTag row={row} />
+        </div>
+        <div className="flex min-w-0 items-center gap-1 text-meta text-muted">
+          {/* The category keeps its width; the line truncates after it. */}
+          <span className="flex min-w-0 shrink-[0.2] items-center">
+            <CategoryCell row={row} categories={categories} onEdit={onEdit} inline />
+          </span>
+          <span aria-hidden="true">·</span>
+          <DateCell row={row} onEdit={onEdit} locale={locale} inline />
+        </div>
+      </div>
+      <AmountCell row={row} onEdit={onEdit} locale={locale} money={money} inline />
+      <RemoveRowButton onClick={() => onRemove(row.clientId)} />
+    </article>
   );
 }
 
-function RemoveButton({ onClick }: { onClick: () => void }) {
+function RemoveRowButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("importer");
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={t("reviewRemoveRow")}
-      className="flex h-9 w-9 flex-none items-center justify-center rounded-[9px] text-subtle transition hover:bg-track hover:text-danger"
+      title={t("reviewRemoveRow")}
+      className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-track hover:text-danger focus-visible:text-danger"
     >
       <Trash2 size={15} strokeWidth={2} />
     </button>
   );
 }
 
-/** Edit the amount magnitude with the locale-aware money helpers, preserving the
- *  row's sign. At rest it shows the fully formatted signed amount (−$64.20); on
- *  focus it drops to the editable magnitude. Money conversion stays inside
- *  lib/format — the component never does cents math. */
-function AmountInput({
-  row,
-  onEdit,
-  locale,
-  money,
-  align = "right",
-  width = "w-full",
-}: Pick<RowProps, "row" | "onEdit" | "locale" | "money"> & {
-  align?: "left" | "right";
-  width?: string;
-}) {
+function AiStatus({ status }: { status: ImportReviewPanelProps["aiStatus"] }) {
   const t = useTranslations("importer");
-  const [draft, setDraft] = useState<string | null>(null);
-  const sign = row.amountCents < 0 ? -1 : 1;
-  const focused = draft !== null;
-  const display = focused ? draft : money(row.amountCents);
-  return (
-    <input
-      type="text"
-      inputMode="decimal"
-      aria-label={t("reviewAmount")}
-      value={display}
-      onFocus={() => setDraft(formatBudgetInput(Math.abs(row.amountCents), locale))}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => {
-        const magnitude = parseMoneyInput(draft ?? "", locale);
-        if (magnitude !== null) onEdit(row.clientId, { amountCents: sign * magnitude });
-        setDraft(null);
-      }}
-      className={`${fieldClass} ${width} tabular-nums ${align === "right" ? "text-right" : ""} ${
-        sign < 0 ? "text-ink" : "text-green"
-      } font-semibold`}
-    />
-  );
-}
-
-function DateInput({ row, onEdit }: Pick<RowProps, "row" | "onEdit">) {
-  const t = useTranslations("importer");
-  return (
-    <input
-      type="date"
-      aria-label={t("reviewDate")}
-      value={row.occurredAt}
-      onChange={(e) => onEdit(row.clientId, { occurredAt: e.target.value })}
-      className={`${fieldClass} w-full tabular-nums`}
-    />
-  );
-}
-
-function CategoryField({
-  row,
-  categories,
-  onEdit,
-}: Pick<RowProps, "row" | "categories" | "onEdit">) {
-  const t = useTranslations("importer");
-  return (
-    <TransactionCategoryPicker
-      categories={categories}
-      value={row.suggestedCategoryId ?? ""}
-      onChange={(value) => onEdit(row.clientId, { suggestedCategoryId: value || null })}
-      label={t("reviewCategory")}
-      placeholder={t("reviewUncategorized")}
-      required={false}
-      disabled={false}
-      invalid={false}
-      className={`${fieldClass} w-full text-left`}
-    />
-  );
-}
-
-/** Informational chips: AI-suggested category, and a likely-duplicate warning. */
-function RowBadges({ row }: { row: ReviewRow }) {
-  const t = useTranslations("importer");
-  if (row.categorySource !== "ai" && !row.duplicate) return null;
-  return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-      {row.categorySource === "ai" && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary-dark">
-          <Sparkles size={10} strokeWidth={2.4} aria-hidden="true" />
-          {t("aiBadge")}
-        </span>
-      )}
-      {row.duplicate && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-track px-2 py-0.5 text-[10.5px] font-semibold text-muted">
-          <Copy size={10} strokeWidth={2.4} aria-hidden="true" />
-          {t("reviewDuplicate")}
-        </span>
-      )}
-    </div>
-  );
+  if (status === "loading")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary-dark">
+        <Sparkles size={13} strokeWidth={2.2} className="animate-pulse" aria-hidden="true" />
+        {t("aiRunning")}
+      </span>
+    );
+  if (status === "ready")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted">
+        <Sparkles size={13} strokeWidth={2.2} className="text-primary" aria-hidden="true" />
+        {t("aiReady")}
+      </span>
+    );
+  return null;
 }
