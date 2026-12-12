@@ -1,9 +1,7 @@
 "use client";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
-import { Select as ThemedSelect } from "@/components/ui/Select";
-
-import { ArrowUpDown, CheckCircle2, Download, FileText, FileUp, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Download, FileUp, ShieldCheck } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { ImportSourceCard } from "@/components/shared/ImportSourceCard";
 import { ImportHighlights } from "@/components/shared/ImportHighlights";
@@ -15,11 +13,11 @@ import {
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
-import { RemoveFileButton } from "@/components/shared/RemoveFileButton";
+import { MappingCard } from "@/components/shared/import-map/MappingCard";
+import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
 import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
-import { type AmountMode, PRESET_PICKER, useImport } from "@/components/shared/useImport";
-import { getPreset } from "@/lib/import/presets";
+import { useImport } from "@/components/shared/useImport";
 import { SPROUT_TEMPLATE_CSV, SPROUT_TEMPLATE_FILENAME } from "@/lib/import/template";
 import { downloadTextFile } from "@/lib/download";
 import { ScreenHeader } from "@/components/ui/headers";
@@ -39,26 +37,17 @@ export function Import() {
   const csvInputId = useId();
   const [tab, setTab] = useState<PortTab>("import");
   const [allRowsOpen, setAllRowsOpen] = useState(false);
+  const imp = useImport();
   const {
     fileName,
-    headers,
-    preset,
-    setPreset,
-    detection,
-    custom,
-    setCustom,
     flipSigns,
     setFlipSigns,
-    aiCategorize,
-    setAiCategorize,
     result,
     busy,
-    error,
     mapping,
     preview,
     mappedRows,
     validation,
-    rowCount,
     onFile,
     doImport,
     reset,
@@ -70,7 +59,8 @@ export function Import() {
     removeReviewRow,
     aiStatus,
     reviewError,
-  } = useImport();
+  } = imp;
+  const continueDisabled = busy || !mapping || preview.length === 0;
   const categoryOptions = useMemo(
     () => categories.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId })),
     [categories],
@@ -227,266 +217,28 @@ export function Import() {
           ) : (
             <>
               <ImportStepper step={step} />
-              <div className="mt-4 flex items-center gap-3 rounded-[18px] border border-edge bg-card px-4 py-3.5">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[12px] bg-track text-muted">
-                  <FileText size={19} strokeWidth={2} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-semibold text-ink">{fileName}</div>
-                  <div className="mt-0.5 text-[11.5px] font-medium text-muted">
-                    {t("rowsDetected", { count: rowCount })}
-                  </div>
-                </div>
-                <RemoveFileButton fileName={fileName} onClick={reset} />
+              <div className="mt-4">
+                <MappingCard
+                  imp={imp}
+                  compact
+                  aiDescription={t("aiBodyMobile")}
+                  ctaLabel={busy ? t("preparingReview") : t("continueReview")}
+                  ctaDisabled={continueDisabled}
+                  onContinue={() => void goToReview()}
+                />
               </div>
 
-              <SectionCard
-                title={t("mapping")}
-                subtitle={t("mappingSubtitleMobile")}
-                className="mt-4"
-              >
-                <div className="flex flex-wrap gap-2">
-                  {PRESET_PICKER.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setPreset(p)}
-                      className={`rounded-full px-4 py-2 text-[12.5px] font-semibold ${
-                        preset === p ? "bg-primary text-onprimary" : "bg-track text-muted"
-                      }`}
-                    >
-                      {p === "custom" ? t("presetCustom") : (getPreset(p)?.label ?? p)}
-                    </button>
-                  ))}
-                </div>
-
-                {detection?.confidence === "high" && (
-                  <div className="mt-2 text-[12px] font-semibold text-primary">
-                    {t("detected", {
-                      source: getPreset(detection.presetId)?.label ?? detection.presetId,
-                    })}
-                  </div>
-                )}
-                {validation && validation.totalRows > 0 && (
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium">
-                    <span className="text-ink">
-                      {t("validReady", {
-                        valid: validation.validRows,
-                        total: validation.totalRows,
-                      })}
-                    </span>
-                    {validation.validRows < validation.totalRows && (
-                      <span className="text-primary-dark">
-                        {t("willSkip", { count: validation.totalRows - validation.validRows })}
-                      </span>
-                    )}
-                    {validation.unmatchedCategories > 0 && (
-                      <span className="text-muted">
-                        {t("toCategorize", { count: validation.unmatchedCategories })}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="mt-3 rounded-[12px] border border-primary/30 bg-primary-soft px-3 py-2 text-[12.5px] font-semibold text-primary-dark"
-                  >
-                    {error}
-                  </div>
-                )}
-
-                {preset === "custom" && (
-                  <div className="mt-4 flex flex-col gap-3">
-                    <Field label={t("colDate")}>
-                      <Select
-                        headers={headers}
-                        value={custom.date}
-                        onChange={(v) => setCustom({ ...custom, date: v })}
-                      />
-                    </Field>
-                    <Field label={t("colMerchant")}>
-                      <Select
-                        headers={headers}
-                        value={custom.merchant}
-                        onChange={(v) => setCustom({ ...custom, merchant: v })}
-                      />
-                    </Field>
-                    <Field label={t("amountFormat")}>
-                      <ThemedSelect
-                        value={custom.amountMode}
-                        onChange={(e) =>
-                          setCustom({ ...custom, amountMode: e.target.value as AmountMode })
-                        }
-                        className={selectClass}
-                      >
-                        <option value="signed">{t("modeSigned")}</option>
-                        <option value="debitCredit">{t("modeDebitCredit")}</option>
-                        <option value="inflowOutflow">{t("modeInflowOutflow")}</option>
-                      </ThemedSelect>
-                    </Field>
-                    {custom.amountMode === "signed" && (
-                      <>
-                        <Field label={t("colAmount")}>
-                          <Select
-                            headers={headers}
-                            value={custom.amountColumn}
-                            onChange={(v) => setCustom({ ...custom, amountColumn: v })}
-                          />
-                        </Field>
-                        <label className="flex cursor-pointer items-start gap-2 text-[12.5px] font-medium text-ink">
-                          <input
-                            type="checkbox"
-                            checked={custom.amountExpensesArePositive}
-                            onChange={(e) =>
-                              setCustom({ ...custom, amountExpensesArePositive: e.target.checked })
-                            }
-                            className="mt-0.5 h-4 w-4 accent-primary"
-                          />
-                          <span>
-                            {t("expensesArePositive")}
-                            <span className="block text-[11.5px] font-normal text-muted">
-                              {t("expensesArePositiveHint")}
-                            </span>
-                          </span>
-                        </label>
-                      </>
-                    )}
-                    {custom.amountMode === "debitCredit" && (
-                      <>
-                        <Field label={t("colDebit")}>
-                          <Select
-                            headers={headers}
-                            value={custom.debitColumn}
-                            onChange={(v) => setCustom({ ...custom, debitColumn: v })}
-                          />
-                        </Field>
-                        <Field label={t("colCredit")}>
-                          <Select
-                            headers={headers}
-                            value={custom.creditColumn}
-                            onChange={(v) => setCustom({ ...custom, creditColumn: v })}
-                          />
-                        </Field>
-                      </>
-                    )}
-                    {custom.amountMode === "inflowOutflow" && (
-                      <>
-                        <Field label={t("colInflow")}>
-                          <Select
-                            headers={headers}
-                            value={custom.inflowColumn}
-                            onChange={(v) => setCustom({ ...custom, inflowColumn: v })}
-                          />
-                        </Field>
-                        <Field label={t("colOutflow")}>
-                          <Select
-                            headers={headers}
-                            value={custom.outflowColumn}
-                            onChange={(v) => setCustom({ ...custom, outflowColumn: v })}
-                          />
-                        </Field>
-                      </>
-                    )}
-                    <Field label={t("colCategory")}>
-                      <Select
-                        headers={headers}
-                        value={custom.category}
-                        onChange={(v) => setCustom({ ...custom, category: v })}
-                        optional
-                      />
-                    </Field>
-                    <Field label={t("colTransactionType")}>
-                      <Select
-                        headers={headers}
-                        value={custom.transactionType}
-                        onChange={(v) => setCustom({ ...custom, transactionType: v })}
-                        optional
-                      />
-                    </Field>
-                    <Field label={t("colIncomeSource")}>
-                      <Select
-                        headers={headers}
-                        value={custom.incomeSource}
-                        onChange={(v) => setCustom({ ...custom, incomeSource: v })}
-                        optional
-                      />
-                    </Field>
-                  </div>
-                )}
-              </SectionCard>
-
-              {preview.length > 0 ? (
-                <SectionCard
-                  title={t("previewLabel")}
-                  subtitle={t("previewSubtitleMobile", { count: preview.length })}
-                  className="mt-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setFlipSigns(!flipSigns)}
-                    aria-pressed={flipSigns}
-                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[10px] border px-3 text-[12.5px] font-semibold transition ${
-                      flipSigns
-                        ? "border-primary bg-primary-soft text-primary-dark"
-                        : "border-edge text-muted"
-                    }`}
-                  >
-                    <ArrowUpDown size={14} strokeWidth={2.2} aria-hidden="true" />
-                    {flipSigns ? t("flipSignsOn") : t("flipSigns")}
-                  </button>
-                  <div className="overflow-hidden rounded-[16px] border border-edge bg-card">
-                    {preview.map((r, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3 border-b border-edge px-4 py-3 text-[12.5px] last:border-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-semibold text-ink">{r.merchant || "—"}</div>
-                          <div className="mt-0.5 text-[11.5px] font-medium text-muted">
-                            {r.occurredAt}
-                          </div>
-                          {r.sourceCategory && (
-                            <div className="mt-0.5 truncate text-[11px] font-medium text-primary-dark">
-                              {r.sourceCategory}
-                            </div>
-                          )}
-                        </div>
-                        <span
-                          className={`shrink-0 font-semibold tabular-nums ${r.amountCents >= 0 ? "text-green" : "text-ink"}`}
-                        >
-                          {fmt.money(r.amountCents, { signed: true })}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setAllRowsOpen(true)}
-                    className="mt-3 w-full rounded-[10px] border border-primary px-3 py-2.5 text-[12.5px] font-semibold text-primary"
-                  >
-                    {t("previewAllCta", { count: mappedRows.length })}
-                  </button>
-                </SectionCard>
-              ) : null}
-
-              <div className="mt-4 rounded-[16px] border border-edge bg-track/30 p-4">
-                <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium text-ink">
-                  <input
-                    type="checkbox"
-                    checked={aiCategorize}
-                    onChange={(e) => setAiCategorize(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-primary"
+              {preview.length > 0 && (
+                <div className="mt-4">
+                  <MappingPreview
+                    rows={preview}
+                    totalRows={mappedRows.length}
+                    flipSigns={flipSigns}
+                    onFlipSigns={() => setFlipSigns(!flipSigns)}
+                    onViewAll={() => setAllRowsOpen(true)}
                   />
-                  <span>
-                    {t("aiTitle")}
-                    <span className="mt-1 block text-[11.5px] leading-relaxed text-muted">
-                      {t("aiBodyMobile")}
-                    </span>
-                  </span>
-                </label>
-              </div>
+                </div>
+              )}
 
               <div className="mt-4 rounded-[16px] border border-edge bg-card p-4">
                 <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
@@ -497,26 +249,24 @@ export function Import() {
                   {t("behaviorBody")}
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => void goToReview()}
-                disabled={busy || !mapping || preview.length === 0}
-                className="mt-4 w-full rounded-[16px] bg-primary py-3.5 text-[15px] font-semibold text-onprimary disabled:opacity-50"
-              >
-                {busy ? t("preparingReview") : t("continueReview")}
-              </button>
-              <button
-                type="button"
-                onClick={reset}
-                className="mt-1 flex min-h-11 w-full items-center justify-center text-[13px] font-semibold text-muted"
-              >
-                {t("cancel")}
-              </button>
             </>
           )}
           {allRowsOpen && (
-            <ImportAllRowsDialog rows={mappedRows} onClose={() => setAllRowsOpen(false)} />
+            <ImportAllRowsDialog
+              rows={mappedRows}
+              invalidRows={validation?.invalidRows}
+              totalCents={validation?.amountTotalCents}
+              onClose={() => setAllRowsOpen(false)}
+              onContinue={
+                step === "mapping"
+                  ? {
+                      label: t("continueReview"),
+                      disabled: continueDisabled,
+                      run: () => void goToReview(),
+                    }
+                  : undefined
+              }
+            />
           )}
         </TabPanel>
       </div>
@@ -543,41 +293,5 @@ function SectionCard({
       ) : null}
       <div className="mt-4">{children}</div>
     </div>
-  );
-}
-
-const selectClass =
-  "w-full rounded-[12px] border border-edge bg-card px-3 py-2.5 text-[13px] font-medium text-ink outline-none";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
-      <div className="mt-1">{children}</div>
-    </label>
-  );
-}
-
-function Select({
-  headers,
-  value,
-  onChange,
-  optional,
-}: {
-  headers: string[];
-  value: string;
-  onChange: (v: string) => void;
-  optional?: boolean;
-}) {
-  const t = useTranslations("importer");
-  return (
-    <ThemedSelect value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
-      <option value="">{optional ? t("selectNone") : t("selectPick")}</option>
-      {headers.map((h) => (
-        <option key={h} value={h}>
-          {h}
-        </option>
-      ))}
-    </ThemedSelect>
   );
 }

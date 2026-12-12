@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 
 /** Icon-only "remove this uploaded file" control for the import file row,
  * shared by desktop and mobile. Muted at rest, red on hover/focus so the
- * destructive intent is clear only when the user reaches for it. */
+ * destructive intent is clear only when the user reaches for it. It skips
+ * `data-destructive-action` on purpose: that marker forces red at rest. */
 export function RemoveFileButton({ fileName, onClick }: { fileName: string; onClick: () => void }) {
   const t = useTranslations("importer");
   const label = `${t("remove")} ${fileName}`;
   return (
     <button
       type="button"
-      data-destructive-action=""
       onClick={onClick}
       aria-label={label}
       title={label}

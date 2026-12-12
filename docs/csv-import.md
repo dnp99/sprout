@@ -119,11 +119,29 @@ count or appear as skipped transactions.
 
 ## Pre-import review
 
-The Import screen initially shows a compact sample, then offers **View all rows**
-before the import button is used. The modal is read-only and lists every mapped
-merchant, source category, date, and amount, so users can inspect the complete
-dataset and adjust the selected preset or custom mapping without writing any
-transactions.
+The Map step is one shared card
+([`MappingCard`](../src/components/shared/import-map/MappingCard.tsx), desktop and
+mobile): the uploaded file with a trash icon, the detected format as a result line
+(the full format picker hides behind **Change format** and opens automatically when
+detection isn't confident or Custom mapping is chosen), Ready / Skipped / To
+categorize stat tiles from preflight, custom column pickers
+([`CustomMappingFields`](../src/components/shared/import-map/CustomMappingFields.tsx)),
+an AI switch with an info toggle, and the continue action.
+
+Beside it (below on mobile),
+[`MappingPreview`](../src/components/shared/import-map/MappingPreview.tsx) shows a
+compact sample, then offers **View all rows**. That dialog is read-only and reads
+like a statement: a summary strip (row count, date range, signed total, skipped
+count), rows grouped under day headings, and rows preflight rejects faded with
+their reason. Type and category are left out because they're set on the Review
+step. The dialog can also continue straight to Review.
+
+Merchant names are tidied for display only
+([`displayMerchant`](../src/lib/import/display.ts): shouty bank text is
+title-cased, codes and short tokens kept), with the bank's original text shown
+underneath or as a tooltip. Import dates are parsed as local days (`importDay`)
+so `2026-12-09` never renders as Dec 8 west of UTC. Nothing here changes what
+gets imported.
 
 Importing also opens a confirmation dialog with a direct link to the complete
 preview. The preview is available for review before writing transactions, but
