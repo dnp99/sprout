@@ -34,10 +34,11 @@ export interface ImportReviewPanelProps {
   money: (cents: number) => string;
 }
 
-/** The Transactions grid (`TRANSACTION_GRID`) without its selection column:
- *  merchant · category · date · amount · remove. */
+/** The Transactions grid (`TRANSACTION_GRID`), with the row number where
+ *  Transactions has its selection checkbox:
+ *  # · merchant · category · date · amount · remove. */
 const REVIEW_GRID =
-  "grid grid-cols-[minmax(140px,1.8fr)_minmax(130px,1.3fr)_minmax(90px,0.8fr)_110px_44px] items-center";
+  "grid grid-cols-[32px_minmax(140px,1.8fr)_minmax(130px,1.3fr)_minmax(90px,0.8fr)_110px_44px] items-center";
 
 export function ImportReviewPanel(props: ImportReviewPanelProps) {
   const { rows, aiStatus, variant } = props;
@@ -47,7 +48,11 @@ export function ImportReviewPanel(props: ImportReviewPanelProps) {
   // A filter that empties (e.g. the last uncategorized row got a category)
   // falls back to All rather than leaving a blank list.
   const active = counts[filter] > 0 ? filter : "all";
-  const visible = active === "all" ? rows : rows.filter((r) => matchesReviewFilter(r, active));
+  // Row numbers are positions in the full list, so "row 12" stays row 12 when
+  // a filter is on (it renumbers only when a row is removed).
+  const numbered = rows.map((row, i) => ({ row, number: i + 1 }));
+  const visible =
+    active === "all" ? numbered : numbered.filter(({ row }) => matchesReviewFilter(row, active));
 
   return (
     <div>
@@ -65,20 +70,21 @@ export function ImportReviewPanel(props: ImportReviewPanelProps) {
           <div
             className={`${REVIEW_GRID} h-10 select-none px-3 text-[11px] font-semibold uppercase tracking-[.03em] text-muted`}
           >
+            <span className="pr-1 text-right">#</span>
             <span className="pl-[41px]">{t("reviewMerchant")}</span>
             <span>{t("reviewCategory")}</span>
             <span>{t("reviewDate")}</span>
             <span className="pr-2 text-right">{t("reviewAmount")}</span>
             <span className="sr-only">{t("remove")}</span>
           </div>
-          {visible.map((row) => (
-            <TableRow key={row.clientId} row={row} {...props} />
+          {visible.map(({ row, number }) => (
+            <TableRow key={row.clientId} row={row} number={number} {...props} />
           ))}
         </div>
       ) : (
         <div className="record-list record-list-connected mt-3 flex flex-col gap-1">
-          {visible.map((row) => (
-            <CardRow key={row.clientId} row={row} {...props} />
+          {visible.map(({ row, number }) => (
+            <CardRow key={row.clientId} row={row} number={number} {...props} />
           ))}
         </div>
       )}
@@ -86,18 +92,32 @@ export function ImportReviewPanel(props: ImportReviewPanelProps) {
   );
 }
 
-type RowProps = ImportReviewPanelProps & { row: ReviewRow };
+type RowProps = ImportReviewPanelProps & { row: ReviewRow; number: number };
+
+/** Muted, tabular row number (aria-hidden: the position adds nothing for
+ *  screen readers, which already announce list position). */
+function RowNumber({ number, className = "" }: { number: number; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`text-right text-[11.5px] font-medium tabular-nums text-subtle ${className}`}
+    >
+      {number}
+    </span>
+  );
+}
 
 function categoryEmoji(row: ReviewRow, categories: TransactionCategoryOption[]) {
   return categories.find((c) => c.id === row.suggestedCategoryId)?.emoji ?? "";
 }
 
 /** Desktop: one Transactions-style row (56px, hairline divider, hover tint). */
-function TableRow({ row, categories, onEdit, onRemove, locale, money }: RowProps) {
+function TableRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
   return (
     <div
       className={`${REVIEW_GRID} group min-h-14 border-t border-edge px-3 transition hover:bg-track`}
     >
+      <RowNumber number={number} className="pr-1" />
       <div className="flex min-w-0 items-center gap-[11px] pr-2">
         <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-[18px] text-muted">
           <EntitySymbol emoji={categoryEmoji(row, categories)} />
@@ -126,9 +146,10 @@ function TableRow({ row, categories, onEdit, onRemove, locale, money }: RowProps
  *  "Category · Date" line, amount, then remove where Transactions has its ⋯
  *  menu. Built from the same record-row classes, so every palette (cozy pills,
  *  connected hairline lists) styles both lists alike. */
-function CardRow({ row, categories, onEdit, onRemove, locale, money }: RowProps) {
+function CardRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
   return (
     <article className="record-row cozy-transaction-row flex items-center gap-3 rounded-pill bg-card px-[15px] py-1.5">
+      <RowNumber number={number} className="-mr-1 w-5 flex-none" />
       <span className="transaction-row-icon shrink-0 text-xl leading-none">
         <EntitySymbol emoji={categoryEmoji(row, categories)} />
       </span>

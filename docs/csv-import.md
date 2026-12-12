@@ -155,6 +155,10 @@ where Transactions has its ⋯ menu. There, editable parts carry a dotted underl
 instead of chips (always on touch screens), and only a missing category shows as
 a pill.
 
+- **Row numbers.** A muted number on every row (the Transactions checkbox
+  column on desktop, before the icon on phones). It's the row's position in the
+  full list, so a row keeps its number while a filter is on; removing a row
+  renumbers the rest.
 - **Click to edit.** Cells
   ([`ReviewCells`](../src/components/shared/import-review/ReviewCells.tsx)) read as
   text and become an input on click; Enter saves, Escape cancels. To show what is
