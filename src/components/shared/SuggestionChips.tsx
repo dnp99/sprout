@@ -83,3 +83,31 @@ export function SuggestionChips({
     </div>
   );
 }
+
+/** Recent merchant names as quick-pick chips under the merchant field. */
+export function RecentMerchantChips({
+  names,
+  disabled = false,
+  onPick,
+}: {
+  names: string[];
+  disabled?: boolean;
+  onPick: (name: string) => void;
+}) {
+  const entry = useTranslations("transactionEntry");
+  return (
+    <SuggestionChips label={entry("recent")}>
+      {names.map((name) => (
+        <button
+          key={name}
+          type="button"
+          disabled={disabled}
+          onClick={() => onPick(name)}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track disabled:opacity-50"
+        >
+          {name}
+        </button>
+      ))}
+    </SuggestionChips>
+  );
+}

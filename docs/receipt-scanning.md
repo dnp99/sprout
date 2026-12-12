@@ -9,10 +9,11 @@ After correction, **Review import** converts the draft to the existing Sprout CS
 ## Scan receipt in the mobile Add sheet
 
 On phones (below the `lg` breakpoint), the Add transaction sheet
-(`NewTransactionDialog`) shows a **Scan receipt** button above the form, for both
-Personal and Group destinations. It opens the phone's photo picker (camera or
-library; no `capture` attribute, so e-receipt screenshots work too), sends the
-image to the same `/api/import/receipt` endpoint, and pre-fills **one** expense:
+(`NewTransactionDialog`) shows a compact **Scan** action in the Amount row, just
+before **Calculator**, for both Personal and Group destinations. It takes no
+extra space when idle. It opens the phone's photo picker (camera or library; no
+`capture` attribute, so e-receipt screenshots work too), sends the image to the
+same `/api/import/receipt` endpoint, and pre-fills **one** expense:
 
 - **Merchant** from the receipt.
 - **Amount** from the printed total; if no total was readable, the sum of the
@@ -20,11 +21,37 @@ image to the same `/api/import/receipt` endpoint, and pre-fills **one** expense:
 - **Date** from the receipt when readable; otherwise the form keeps its date.
 - The mode switches to **Expense**.
 
+### States
+
+| State | Scan action | Amount, Merchant, Date | Line under Amount |
+| --- | --- | --- | --- |
+| Idle | "Scan" | normal | none |
+| Scanning | spinner + **Cancel** | locked (`inert`, `aria-busy`) with a shimmer | "Reading receipt… The photo isn't saved." |
+| Filled | "Scan" | brief primary ring | "Filled from your receipt. Check before saving." |
+| Error | "Scan" | unchanged | the error, in danger colour |
+
+Category, type and More details stay usable while scanning, so the user can pick
+a category in the meantime. Save is disabled until the scan ends; closing the
+sheet is allowed and aborts the request. Cancel aborts the request, and a
+cancelled or replaced scan never fills the form. Editing any of the three fields
+clears the filled/error line. Motion (shimmer, ring, spinner) stops under
+`prefers-reduced-motion`.
+
 Nothing is saved by the scan. The user still picks a category (and, in a Group,
 the payer and split) and taps Save, so the normal validation and Group
 confirmation apply. Desktop keeps itemised receipt import under Import & export.
 
-Both entry points share `scanReceipt()` (`src/lib/import/scan-receipt.ts`) for
-the client-side type/size check and the request, and the route uses the same
-`isReceiptImage()` limits, so the client and server limits can't drift apart.
-`ReceiptScanButton` is the presentational piece used by the Add sheet.
+### Code
+
+- `useReceiptScan()` (`src/hooks/useReceiptScan.ts`) owns the request, its
+  AbortController and the status. The Add sheet provides it through
+  `ReceiptScanContext` on phones only.
+- `ReceiptScan.tsx` holds the context, the `ReceiptScanAction` (Scan / spinner +
+  Cancel), the `ReceiptScanStatusLine`, and `useReceiptScanFields()`, which the
+  shared `TransactionEntryFields` layout uses to lock, shimmer and highlight the
+  fields. Because both ledgers render that one layout, Personal and Group stay
+  identical without extra props. `AmountCalculator` takes an `actions` slot for
+  the Scan action. Styles live in `src/app/transaction-dialog.css`.
+- Both entry points share `scanReceipt()` (`src/lib/import/scan-receipt.ts`) for
+  the client-side type/size check and the request, and the route uses the same
+  `isReceiptImage()` limits, so client and server limits can't drift apart.

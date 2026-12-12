@@ -1651,9 +1651,10 @@
     "dropActive": "Drop to scan",
     "chooseImage": "Choose image",
     "discard": "Discard",
-    "scanButton": "Scan receipt",
-    "scanFilled": "Filled from your receipt. Check the amount, date and category before saving.",
-    "scanPrivacy": "The photo is sent to our recognition provider and isn't saved."
+    "scanButton": "Scan",
+    "scanFilled": "Filled from your receipt. Check before saving.",
+    "scanCancel": "Cancel",
+    "scanReading": "Reading receipt… The photo isn't saved."
   },
   "whatsNew": {
     "title": "What’s new in Sprout",

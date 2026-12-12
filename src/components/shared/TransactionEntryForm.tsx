@@ -2,7 +2,7 @@
 
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
-import { SuggestionChips } from "./SuggestionChips";
+import { RecentMerchantChips, SuggestionChips } from "./SuggestionChips";
 
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
@@ -12,6 +12,7 @@ import type { SelectionOption as SegOption } from "@/components/ui/SegmentedCont
 import { Keypad } from "@/components/ui/Keypad";
 import { AmountEntry } from "./AmountEntry";
 import { AmountCalculator } from "./AmountCalculator";
+import { ReceiptScanAction, ReceiptScanStatusLine, useReceiptScanFields } from "./ReceiptScan";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -115,6 +116,7 @@ export function TransactionEntryFields({
   const showKeypad = keypad && !desktop && !mobile;
   const compactLayout = mobile || desktop;
   const attempted = useContext(TransactionValidationAttempt);
+  const { scan, scanPending, scanField, clearScanStatus } = useReceiptScanFields(mobile);
   const requiredText = useTranslations("transactionRequirements");
   const [touched, setTouched] = useState({
     amount: false,
@@ -154,6 +156,7 @@ export function TransactionEntryFields({
   const touchAmount = () => setTouched((value) => ({ ...value, amount: true }));
   const amountKey = (key: string) => {
     touchAmount();
+    clearScanStatus();
     onAmountKey(key);
   };
   const nextMerchant = () => {
@@ -212,6 +215,7 @@ export function TransactionEntryFields({
       aria-pressed={date === value}
       onClick={() => {
         setTouched((previous) => ({ ...previous, date: true }));
+        clearScanStatus();
         onDateChange(value);
       }}
       className={`min-h-11 shrink-0 rounded-full px-3 text-label font-semibold ${
@@ -239,8 +243,10 @@ export function TransactionEntryFields({
         {compactLayout && (
           <AmountCalculator
             cents={amountCents}
+            actions={scan ? <ReceiptScanAction scan={scan} /> : undefined}
             onApply={(cents) => {
               touchAmount();
+              clearScanStatus();
               onAmountChange(cents);
             }}
           >
@@ -250,6 +256,7 @@ export function TransactionEntryFields({
           </AmountCalculator>
         )}
         <div
+          {...scanField}
           data-invalid={amountError || undefined}
           className={`transaction-amount-field flex rounded-[10px] border tabular-nums ${compactLayout ? "min-h-11 justify-start border-edge bg-bg px-3 py-1 text-[20px] font-semibold" : "min-h-16 justify-center border-transparent py-2 text-[42px] font-bold sm:text-[46px]"} ${income ? "text-green" : "text-primary"}`}
         >
@@ -265,6 +272,7 @@ export function TransactionEntryFields({
             inputMode={showKeypad ? "none" : "numeric"}
           />
         </div>
+        {scan && <ReceiptScanStatusLine scan={scan} />}
         {amountError && (
           <p
             id={`${id}-amount-error`}
@@ -394,50 +402,49 @@ export function TransactionEntryFields({
             </label>
           </AmountCalculator>
         )}
-        <input
-          ref={merchantRef}
-          id={`${id}-merchant`}
-          required={merchantRequired}
-          aria-required={merchantRequired}
-          aria-invalid={merchantError || undefined}
-          aria-describedby={merchantError ? `${id}-merchant-error` : undefined}
-          onBlur={() => setTouched((value) => ({ ...value, merchant: true }))}
-          maxLength={120}
-          value={merchant}
-          onChange={(event) => onMerchantChange(event.target.value)}
-          enterKeyHint="next"
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            setTouched((value) => ({ ...value, merchant: true }));
-            if (merchantRequired && !merchant.trim()) return;
-            if (!date) focusField(dateRef.current);
-            else nextCategory();
-          }}
-          placeholder={entry("merchantExample")}
-          className={transactionInputClass}
-        />
+        <div {...scanField} className="receipt-scan-field">
+          <input
+            ref={merchantRef}
+            id={`${id}-merchant`}
+            required={merchantRequired}
+            aria-required={merchantRequired}
+            aria-invalid={merchantError || undefined}
+            aria-describedby={merchantError ? `${id}-merchant-error` : undefined}
+            onBlur={() => setTouched((value) => ({ ...value, merchant: true }))}
+            maxLength={120}
+            value={merchant}
+            onChange={(event) => {
+              clearScanStatus();
+              onMerchantChange(event.target.value);
+            }}
+            enterKeyHint="next"
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              setTouched((value) => ({ ...value, merchant: true }));
+              if (merchantRequired && !merchant.trim()) return;
+              if (!date) focusField(dateRef.current);
+              else nextCategory();
+            }}
+            placeholder={entry("merchantExample")}
+            className={transactionInputClass}
+          />
+        </div>
         {merchantError && (
           <p id={`${id}-merchant-error`} role="alert" className="mt-1.5 text-xs text-danger">
             {entry("merchantRequired")}
           </p>
         )}
         {recentMerchants && recentMerchants.length > 0 && (
-          <SuggestionChips label={entry("recent")}>
-            {recentMerchants.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => {
-                  setTouched((value) => ({ ...value, merchant: true }));
-                  onMerchantChange(name);
-                }}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track"
-              >
-                {name}
-              </button>
-            ))}
-          </SuggestionChips>
+          <RecentMerchantChips
+            names={recentMerchants}
+            disabled={scanPending}
+            onPick={(name) => {
+              setTouched((value) => ({ ...value, merchant: true }));
+              clearScanStatus();
+              onMerchantChange(name);
+            }}
+          />
         )}
       </div>
       {notice}
@@ -446,7 +453,7 @@ export function TransactionEntryFields({
       >
         <div className="min-w-0">
           <TransactionField label={t("transactionDate")} required>
-            <div className="flex items-center gap-2">
+            <div {...scanField} className="receipt-scan-field flex items-center gap-2">
               <DatePicker
                 ref={dateRef}
                 required
@@ -454,7 +461,10 @@ export function TransactionEntryFields({
                 aria-describedby={dateError ? `${id}-date-error` : undefined}
                 onBlur={() => setTouched((value) => ({ ...value, date: true }))}
                 value={date}
-                onChange={(event) => onDateChange(event.target.value)}
+                onChange={(event) => {
+                  clearScanStatus();
+                  onDateChange(event.target.value);
+                }}
                 onKeyDown={(event) => {
                   if (event.key !== "Enter") return;
                   event.preventDefault();
