@@ -302,9 +302,11 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   [`ToastProvider`](../src/components/ui/Toast.tsx) rather than adding local
   success banners for an action that should be acknowledged transiently.
 - **Desktop CSV import:** keep the template download as a secondary button beside
-  the primary Browse CSV files action. How it works and Smart import belong in
-  the upper guidance sidebar aligned with the upload card, not below the main
-  workflow or stretched into full-height grid cells.
+  the primary Browse CSV files action, inside a dashed drop zone that highlights
+  (`border-primary bg-primary-soft`) while a file is dragged over. Don't repeat
+  the import steps in a side panel — the stepper owns that; Smart import is the
+  only sidebar panel, aligned with the upload card. Scan a receipt is a compact
+  collapsible row (icon tile, title, one-line subtitle, chevron).
 
 ## 7) Empty states
 

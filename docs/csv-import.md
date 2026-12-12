@@ -193,8 +193,9 @@ addition.
 ## Fill-in Sprout template
 
 The Import screen offers a downloadable `sprout-import-template.csv` beside the
-primary CSV browse action, while the How it works and Smart import guidance stay
-visible in the upper desktop sidebar. The template is a first-class,
+primary CSV browse action inside a dashed drag-and-drop zone (dropping a CSV
+anywhere on it starts the import). The step stepper above the card explains the
+flow, so the desktop sidebar only shows the Smart import capability list. The template is a first-class,
 auto-detected preset — no manual mapping after upload. It includes a valid row
 for every supported transaction type (Expense, Income, Reimbursement, Transfer,
 and Payment) that can be replaced or copied. Its columns are `Date,

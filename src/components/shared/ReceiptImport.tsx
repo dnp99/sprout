@@ -2,7 +2,7 @@
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { useState } from "react";
-import { ScanText, Trash2, Plus } from "lucide-react";
+import { ChevronDown, ScanText, Trash2, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatBudgetInput, formatMoney, parseMoneyInput } from "@/lib/format";
 import { calculatorInput } from "@/lib/calculator";
@@ -95,18 +95,28 @@ export function ReceiptImport({
   const inputClass =
     "min-h-11 min-w-0 rounded-[10px] border border-edge bg-bg px-3 text-sm text-ink outline-none focus:border-primary";
   return (
-    <section className="my-4 rounded-[14px] border border-edge bg-card p-4 text-ink">
+    <section className="my-4 rounded-[14px] border border-edge bg-card px-4 py-1.5 text-ink">
       <button
         type="button"
         aria-expanded={open}
-        className="flex min-h-11 items-center gap-2 font-semibold"
+        className="flex min-h-11 w-full items-center gap-3 text-left"
         onClick={() => setOpen(!open)}
       >
-        <ScanText size={17} strokeWidth={2} />
-        {t("title")}
+        <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[9px] bg-track text-primary">
+          <ScanText size={16} strokeWidth={2} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13.5px] font-semibold">{t("title")}</span>
+          <span className="block truncate text-[12px] font-medium text-muted">{t("subtitle")}</span>
+        </span>
+        <ChevronDown
+          size={16}
+          strokeWidth={2}
+          className={`flex-none text-muted transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
-        <div className="mt-2 space-y-3">
+        <div className="mb-3 mt-2 space-y-3">
           <p className="text-sm text-muted">{t("hint")}</p>
           <label className="block text-sm font-medium">
             {t("image")}
