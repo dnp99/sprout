@@ -136,8 +136,9 @@ generate + migrate. Migrations auto-apply on Vercel builds via
 
 ## Branch workflow (mandatory)
 
-Never work from a stale branch or commit directly to `main`. Start every change
-from a fresh branch off updated `main` — see [`AGENT.md`](AGENT.md).
+Work directly on `develop`: `git switch develop` and `git pull --ff-only origin
+develop` first, then commit there. Never create a feature branch and never commit
+to `main` — see [`AGENT.md`](AGENT.md).
 
 ## Stack
 
