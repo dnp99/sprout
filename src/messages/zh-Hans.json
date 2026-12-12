@@ -717,7 +717,19 @@
     "reviewFilterNeeds": "需要分类",
     "reviewFilterAi": "AI 建议",
     "reviewFilterDuplicate": "可能重复",
-    "reviewNeedsCount": "{count} 笔需要分类"
+    "reviewNeedsCount": "{count} 笔需要分类",
+    "doneTitle": "已导入 {count} 笔交易",
+    "doneFrom": "来自 {file}",
+    "tileAdded": "已添加",
+    "tileAi": "AI 已分类",
+    "tileCaptured": "已记录过",
+    "tileExcluded": "已排除内部转账",
+    "tileSkipped": "已跳过",
+    "attentionTitle": "{count} 笔交易需要分类",
+    "attentionBody": "为它们分类，让预算保持准确。",
+    "attentionAction": "立即分类",
+    "allCategorized": "全部已分类",
+    "importAnotherFile": "导入其他文件"
   },
   "bills": {
     "newRecurring": "新增定期项目",

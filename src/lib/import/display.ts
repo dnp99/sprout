@@ -99,3 +99,33 @@ export function reviewSummary(rows: ReviewRow[]) {
   }
   return { totalCents, counts };
 }
+
+/** What the Done step shows above its tiles: the net of what counts toward the
+ *  budget (transfers and card payments excluded, as the import excludes them)
+ *  and the day range of everything in the file. Works for reviewed rows
+ *  (personal) and mapped rows (group, which have no kind). */
+export function importedTotals(
+  rows: readonly { amountCents: number; occurredAt: string; kind?: string }[],
+): { totalCents: number; from: Date | null; to: Date | null } {
+  let totalCents = 0;
+  let from: Date | null = null;
+  let to: Date | null = null;
+  for (const row of rows) {
+    if (row.kind !== "transfer" && row.kind !== "payment") totalCents += row.amountCents;
+    const day = importDay(row.occurredAt);
+    if (!day) continue;
+    if (!from || day < from) from = day;
+    if (!to || day > to) to = day;
+  }
+  return { totalCents, from, to };
+}
+
+/** First and last ISO day in the rows, for opening Transactions filtered to
+ *  the import's date range (ISO strings sort chronologically). */
+export function importIsoRange(rows: readonly { occurredAt: string }[]) {
+  const days = rows
+    .map((row) => row.occurredAt)
+    .filter((day) => importDay(day) !== null)
+    .sort();
+  return days.length ? { from: days[0]!, to: days[days.length - 1]! } : null;
+}

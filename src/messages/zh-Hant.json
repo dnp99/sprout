@@ -717,7 +717,19 @@
     "reviewFilterNeeds": "需要分類",
     "reviewFilterAi": "AI 建議",
     "reviewFilterDuplicate": "可能重複",
-    "reviewNeedsCount": "{count} 筆需要分類"
+    "reviewNeedsCount": "{count} 筆需要分類",
+    "doneTitle": "已匯入 {count} 筆交易",
+    "doneFrom": "來自 {file}",
+    "tileAdded": "已新增",
+    "tileAi": "AI 已分類",
+    "tileCaptured": "已記錄過",
+    "tileExcluded": "已排除內部轉帳",
+    "tileSkipped": "已略過",
+    "attentionTitle": "{count} 筆交易需要分類",
+    "attentionBody": "為它們分類，讓預算保持準確。",
+    "attentionAction": "立即分類",
+    "allCategorized": "全部已分類",
+    "importAnotherFile": "匯入其他檔案"
   },
   "bills": {
     "newRecurring": "新增定期項目",

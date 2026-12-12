@@ -1,4 +1,5 @@
 "use client";
+import { StatTile } from "./StatTile";
 
 import { useState, type ReactNode } from "react";
 import { CircleCheck, FileText, Info, SlidersHorizontal } from "lucide-react";
@@ -108,9 +109,17 @@ export function MappingCard({
 
       {validation && validation.totalRows > 0 && (
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <Stat label={t("statReady")} value={validation.validRows} tone="good" />
-          <Stat label={t("statSkipped")} value={skipped} tone={skipped > 0 ? "warn" : "muted"} />
-          <Stat label={t("statCategorize")} value={validation.unmatchedCategories} tone="muted" />
+          <StatTile label={t("statReady")} value={validation.validRows} tone="good" />
+          <StatTile
+            label={t("statSkipped")}
+            value={skipped}
+            tone={skipped > 0 ? "warn" : "muted"}
+          />
+          <StatTile
+            label={t("statCategorize")}
+            value={validation.unmatchedCategories}
+            tone="muted"
+          />
         </div>
       )}
 
@@ -171,26 +180,6 @@ export function MappingCard({
         >
           {ctaLabel}
         </button>
-      </div>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "good" | "warn" | "muted";
-}) {
-  const color = tone === "good" ? "text-green" : tone === "warn" ? "text-danger" : "text-ink";
-  return (
-    <div className="rounded-[12px] bg-bg px-3 py-2.5">
-      <div className="text-[11px] font-semibold text-muted">{label}</div>
-      <div className={`mt-0.5 text-[20px] font-bold tabular-nums tracking-[-.02em] ${color}`}>
-        {value}
       </div>
     </div>
   );

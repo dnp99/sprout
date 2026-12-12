@@ -4,6 +4,8 @@ import {
   groupRowsByDay,
   formatImportDay,
   importDateRange,
+  importedTotals,
+  importIsoRange,
   matchesReviewFilter,
   reviewSummary,
   importDay,
@@ -146,5 +148,35 @@ describe("reviewSummary", () => {
 describe("formatImportDay", () => {
   it("shows the CSV's own day in any time zone", () => {
     expect(formatImportDay(importDay("2026-12-09")!, "en-CA")).toBe("Dec 9");
+  });
+});
+
+describe("importedTotals", () => {
+  it("nets budget rows and spans every day", () => {
+    const out = importedTotals([
+      { amountCents: -2695, occurredAt: "2026-12-09", kind: "expense" },
+      { amountCents: -50000, occurredAt: "2026-12-01", kind: "payment" },
+      { amountCents: 1000, occurredAt: "2026-12-05" },
+    ]);
+    expect(out.totalCents).toBe(-1695);
+    expect(out.from?.getDate()).toBe(1);
+    expect(out.to?.getDate()).toBe(9);
+  });
+
+  it("handles an empty file", () => {
+    expect(importedTotals([])).toEqual({ totalCents: 0, from: null, to: null });
+  });
+});
+
+describe("importIsoRange", () => {
+  it("returns the first and last valid day", () => {
+    expect(
+      importIsoRange([
+        { occurredAt: "2026-12-09" },
+        { occurredAt: "bad" },
+        { occurredAt: "2026-11-24" },
+      ]),
+    ).toEqual({ from: "2026-11-24", to: "2026-12-09" });
+    expect(importIsoRange([])).toBeNull();
   });
 });

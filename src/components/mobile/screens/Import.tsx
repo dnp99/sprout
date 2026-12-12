@@ -1,7 +1,7 @@
 "use client";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
-import { CheckCircle2, Download, FileUp, ShieldCheck } from "lucide-react";
+import { Download, FileUp, ShieldCheck } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { ImportSourceCard } from "@/components/shared/ImportSourceCard";
 import { ImportHighlights } from "@/components/shared/ImportHighlights";
@@ -16,6 +16,8 @@ import { ReviewImportBar } from "@/components/shared/import-review/ReviewImportB
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { MappingCard } from "@/components/shared/import-map/MappingCard";
 import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
+import { ImportComplete } from "@/components/shared/ImportComplete";
+import { importIsoRange } from "@/lib/import/display";
 import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { useImport } from "@/components/shared/useImport";
@@ -25,14 +27,13 @@ import { ScreenHeader } from "@/components/ui/headers";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useStore } from "@/state/store";
 import { useTranslations } from "next-intl";
-import { useToast } from "@/components/ui/Toast";
 
 /** Mobile Import / Export: CSV export + import wizard (upload → map → done).
  *  Shares all import logic with the web screen via useImport. */
 export function Import() {
   const goMobile = useStore((s) => s.goMobile);
+  const set = useStore((s) => s.set);
   const categories = useStore((s) => s.categories);
-  const { showToast } = useToast();
   const t = useTranslations("importer");
   const fmt = useFormatters();
   const csvInputId = useId();
@@ -68,15 +69,19 @@ export function Import() {
   );
   const inReview = step === "review";
 
-  async function confirmImport() {
-    if (await doImport()) {
-      showToast(
-        t("importComplete"),
-        "success",
-        { label: t("viewTransactions"), onClick: () => goMobile("history") },
-        8000,
-      );
-    }
+  // No success toast: the Done step already says it, with its own actions.
+  const confirmImport = () => doImport();
+
+  // Done step: open Transactions on just this import's uncategorized rows.
+  function viewUncategorized() {
+    const range = importIsoRange(reviewRows);
+    set({
+      searchType: "uncategorized",
+      mobileTxnAllDates: !range,
+      searchDateFrom: range?.from ?? "",
+      searchDateTo: range?.to ?? "",
+    });
+    goMobile("history");
   }
 
   return (
@@ -94,41 +99,18 @@ export function Import() {
               <ExportPanel />
             </div>
           ) : result ? (
-            <div className="mt-4 rounded-[22px] border border-soft-border bg-primary-soft p-5 text-center">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-card text-primary">
-                <CheckCircle2 size={28} strokeWidth={2.2} />
-              </span>
-              <div className="mt-3.5 text-[20px] font-bold tracking-[-.02em] text-ink">
-                {t("importComplete")}
-              </div>
-              <div className="mt-1.5 text-[12.5px] font-medium leading-relaxed text-muted">
-                {[
-                  t("resAddedM", { count: result.imported }),
-                  t("resExcluded", { count: result.excluded }),
-                  ...(result.aiCategorized > 0
-                    ? [t("resAi", { count: result.aiCategorized })]
-                    : []),
-                  ...(result.reconciled > 0
-                    ? [t("resReconciledM", { count: result.reconciled })]
-                    : []),
-                  t("resUncatM", { count: result.uncategorized }),
-                ].join(" · ")}
-              </div>
-              <button
-                type="button"
-                onClick={() => goMobile("history")}
-                className="mt-5 w-full rounded-[14px] bg-primary py-3 text-[14px] font-semibold text-onprimary"
-              >
-                {t("viewTransactions")}
-              </button>
-              <button
-                type="button"
-                onClick={reset}
-                className="mt-1 flex min-h-11 w-full items-center justify-center text-[13px] font-semibold text-primary-dark"
-              >
-                {t("importAnother")}
-              </button>
-            </div>
+            <>
+              <ImportStepper step={step} complete />
+              <ImportComplete
+                result={result}
+                rows={reviewRows}
+                fileName={fileName}
+                compact
+                onViewTransactions={() => goMobile("history")}
+                onViewUncategorized={viewUncategorized}
+                onImportAnother={reset}
+              />
+            </>
           ) : !fileName ? (
             <>
               <ImportStepper step={step} />

@@ -183,6 +183,26 @@ a pill.
   `formatImportDay`, in local time, because `formatShortDate` formats in UTC and
   would show a local-midnight import day one day early east of UTC.
 
+### Done step
+
+[`ImportComplete`](../src/components/shared/ImportComplete.tsx) is shared by desktop,
+mobile and group imports. The stepper stays on screen with every step checked
+(`ImportStepper complete`).
+
+- **Header:** "N transactions imported", with a check line underneath: date range ·
+  net total · source file. These come from `importedTotals` over the submitted
+  rows (the net leaves out transfers and card payments), so the API is unchanged.
+- **Tiles:** Added (always shown), plus Categorized by AI, Already captured and
+  Internal moves excluded when they're above zero. Groups label the last one
+  "Skipped". The tiles use the shared `StatTile`, the same one as the Map step.
+- **Uncategorized card:** when anything landed without a category, a card links
+  to Transactions filtered to uncategorized rows within the import's date range
+  (`importIsoRange`; `webTxnType`/`webDate*` on desktop, `searchType`/`searchDate*`
+  on mobile). Groups have no such filter, so their card only informs. With no
+  uncategorized rows, it says "Everything's categorized".
+- **No success toast:** the Done step already says the import finished and offers
+  the same actions.
+
 Importing also opens a confirmation dialog with a direct link to the complete
 preview. The preview is available for review before writing transactions, but
 users can proceed when they are ready without opening every row.

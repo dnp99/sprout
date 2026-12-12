@@ -2,7 +2,8 @@
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
 import { useEffect, useMemo, useState } from "react";
-import { DesktopImportComplete } from "@/components/shared/ImportComplete";
+import { ImportComplete } from "@/components/shared/ImportComplete";
+import { importIsoRange } from "@/lib/import/display";
 import type { ImportTarget } from "@/components/shared/useImport";
 import type { ExportSource } from "@/components/shared/ExportPanel";
 import { ExportPanel } from "@/components/shared/ExportPanel";
@@ -20,7 +21,6 @@ import { DesktopImportLanding, ImportInfoPanel } from "@/components/web/DesktopI
 import { useFormatters } from "@/i18n/useFormatters";
 import { useStore } from "@/state/store";
 import { useTranslations } from "next-intl";
-import { useToast } from "@/components/ui/Toast";
 
 export function Import({
   target,
@@ -39,7 +39,6 @@ export function Import({
 } = {}) {
   const set = useStore((s) => s.set);
   const categories = useStore((s) => s.categories);
-  const { showToast } = useToast();
   const t = useTranslations("importer");
   const fmt = useFormatters();
   const [tab, setTab] = useState<PortTab>("import");
@@ -51,6 +50,7 @@ export function Import({
     flipSigns,
     setFlipSigns,
     result,
+    fileName,
     busy,
     error,
     mapping,
@@ -81,6 +81,17 @@ export function Import({
     return () => onBusyChange?.(false);
   }, [busy, onBusyChange]);
   const viewTransactions = onViewTransactions ?? (() => set({ webView: "transactions" }));
+  // Done step: open Transactions on just this import's uncategorized rows.
+  const viewUncategorized = () => {
+    const range = importIsoRange(reviewRows);
+    set({
+      webView: "transactions",
+      webTxnType: "uncategorized",
+      webDateFrom: range?.from ?? "",
+      webDateTo: range?.to ?? "",
+      webTxnSelectedMonth: false,
+    });
+  };
 
   const continueDisabled =
     busy ||
@@ -91,15 +102,8 @@ export function Import({
   const continueFromMapping = () => (group ? setImportConfirmOpen(true) : void goToReview());
 
   async function confirmImport() {
-    if (await doImport()) {
-      setImportConfirmOpen(false);
-      showToast(
-        t("importComplete"),
-        "success",
-        { label: t("viewTxnsWeb"), onClick: viewTransactions },
-        8000,
-      );
-    }
+    // No success toast: the Done step already says it, with its own actions.
+    if (await doImport()) setImportConfirmOpen(false);
   }
 
   return (
@@ -133,12 +137,18 @@ export function Import({
               </fieldset>
             </>
           ) : result ? (
-            <DesktopImportComplete
-              group={target?.group}
-              result={result}
-              onViewTransactions={viewTransactions}
-              onImportAnother={reset}
-            />
+            <>
+              {!group && <ImportStepper step={step} complete />}
+              <ImportComplete
+                result={result}
+                rows={group ? mappedRows : reviewRows}
+                fileName={fileName}
+                group={group}
+                onViewTransactions={viewTransactions}
+                onViewUncategorized={group ? undefined : viewUncategorized}
+                onImportAnother={reset}
+              />
+            </>
           ) : inReview ? (
             <>
               <ImportStepper step={step} />

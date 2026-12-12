@@ -717,7 +717,19 @@
     "reviewFilterNeeds": "Sans catégorie",
     "reviewFilterAi": "Suggérées par l’IA",
     "reviewFilterDuplicate": "Doublons possibles",
-    "reviewNeedsCount": "{count, plural, one {# sans catégorie} other {# sans catégorie}}"
+    "reviewNeedsCount": "{count, plural, one {# sans catégorie} other {# sans catégorie}}",
+    "doneTitle": "{count, plural, one {# transaction importée} other {# transactions importées}}",
+    "doneFrom": "depuis {file}",
+    "tileAdded": "Ajoutées",
+    "tileAi": "Catégorisées par l’IA",
+    "tileCaptured": "Déjà saisies",
+    "tileExcluded": "Virements internes exclus",
+    "tileSkipped": "Ignorées",
+    "attentionTitle": "{count, plural, one {# transaction sans catégorie} other {# transactions sans catégorie}}",
+    "attentionBody": "Catégorisez-les pour garder un budget exact.",
+    "attentionAction": "Catégoriser",
+    "allCategorized": "Tout est catégorisé",
+    "importAnotherFile": "Importer un autre fichier"
   },
   "bills": {
     "newRecurring": "Nouveau récurrent",

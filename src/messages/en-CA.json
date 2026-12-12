@@ -717,7 +717,19 @@
     "reviewFilterNeeds": "Needs a category",
     "reviewFilterAi": "AI-suggested",
     "reviewFilterDuplicate": "Possible duplicates",
-    "reviewNeedsCount": "{count, plural, one {# needs a category} other {# need a category}}"
+    "reviewNeedsCount": "{count, plural, one {# needs a category} other {# need a category}}",
+    "doneTitle": "{count, plural, one {# transaction imported} other {# transactions imported}}",
+    "doneFrom": "from {file}",
+    "tileAdded": "Added",
+    "tileAi": "Categorized by AI",
+    "tileCaptured": "Already captured",
+    "tileExcluded": "Internal moves excluded",
+    "tileSkipped": "Skipped",
+    "attentionTitle": "{count, plural, one {# transaction needs a category} other {# transactions need a category}}",
+    "attentionBody": "Categorize them so your budget stays accurate.",
+    "attentionAction": "Categorize now",
+    "allCategorized": "Everything’s categorized",
+    "importAnotherFile": "Import another file"
   },
   "bills": {
     "newRecurring": "New recurring",

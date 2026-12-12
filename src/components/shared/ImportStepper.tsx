@@ -12,7 +12,14 @@ import type { ImportStep } from "./useImport";
  *  `border-edge`: some themes (elegant light) make hairline borders transparent. Purely presentational; the active step comes from the hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
-export function ImportStepper({ step }: { step: ImportStep }) {
+export function ImportStepper({
+  step,
+  complete = false,
+}: {
+  step: ImportStep;
+  /** The import finished: every step, Done included, shows a check. */
+  complete?: boolean;
+}) {
   const t = useTranslations("importer");
   const labels: Record<ImportStep, string> = {
     upload: t("stepUpload"),
@@ -27,8 +34,8 @@ export function ImportStepper({ step }: { step: ImportStep }) {
       aria-label={t("stepperLabel")}
     >
       {ORDER.map((s, i) => {
-        const done = i < current;
-        const active = i === current;
+        const done = complete || i < current;
+        const active = !complete && i === current;
         return (
           <li
             key={s}
