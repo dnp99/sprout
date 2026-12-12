@@ -3,7 +3,7 @@
 export interface SelectionPresentation {
   shape?: "pill" | "rounded";
   size?: "compact" | "regular";
-  appearance?: "standard" | "calendar" | "surface" | "choices" | "quiet";
+  appearance?: "standard" | "calendar" | "surface" | "choices";
 }
 
 export function selectionPresentation({

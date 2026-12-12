@@ -36,7 +36,6 @@ export function ImportSourceCard({
             onChange={setSource}
             shape="rounded"
             size="compact"
-            appearance="quiet"
             className={compact ? "choice-track--block" : ""}
             options={[
               {

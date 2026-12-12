@@ -7,8 +7,8 @@ import { TabList } from "@/components/ui/Tabs";
 export type PortTab = "export" | "import";
 
 /** Import/export owners supply Tabs so the control and its panel share IDs and
- *  scroll policy. Uses the quiet segment style so it never outweighs the
- *  page's primary action. `fullWidth` stretches the track to fill its
+ *  scroll policy. Matches the Trends Cash flow/Spending segments
+ *  (rounded, compact) so every page toggle looks the same. `fullWidth` stretches the track to fill its
  *  container (mobile); on desktop the owner portals it into the page header. */
 export function PortTabs({
   fullWidth = false,
@@ -37,7 +37,6 @@ export function PortTabs({
       ]}
       shape="rounded"
       size="compact"
-      appearance="quiet"
     />
   );
 }

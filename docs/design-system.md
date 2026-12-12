@@ -301,7 +301,7 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   uses `bg-card` + `border-edge`, and auto-dismisses after 4.5 seconds. Reuse
   [`ToastProvider`](../src/components/ui/Toast.tsx) rather than adding local
   success banners for an action that should be acknowledged transiently.
-- **Import upload step (desktop + mobile):** one source card with a quiet
+- **Import upload step (desktop + mobile):** one source card with a
   **CSV file | Receipt photo** switch
   ([`ImportSourceCard`](../src/components/shared/ImportSourceCard.tsx)). Each
   source uses the shared dashed
@@ -310,9 +310,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   action (Browse / Choose image) sits beside a secondary one (template download /
   Enter items manually). Don't repeat the import steps in a side panel — the
   stepper owns that; Smart import is the only desktop sidebar panel.
-- **Import/Export toggle:** uses the `quiet` segment appearance (selected option
-  lifts as `--card` with a hairline ring, not a primary fill) so it never
-  outweighs the page's primary action. On desktop it is portaled into the page
+- **Import/Export toggle and source switch:** use the same segments as the
+  Trends Cash flow/Spending toggle (`shape="rounded" size="compact"`, standard
+  appearance) — page toggles stay consistent everywhere. On desktop the toggle it is portaled into the page
   header via [`HeaderActions`](../src/components/shared/HeaderActions.tsx) (the
   shell renders `HeaderActionsSlot` in place of the month selector); on mobile it
   stays full width under the screen title.
