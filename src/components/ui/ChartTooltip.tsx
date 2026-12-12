@@ -21,6 +21,7 @@ export function ChartTooltip({
         : "left-1/2 -translate-x-1/2";
   return (
     <div
+      role="tooltip"
       className={`pointer-events-none absolute ${positionClass} ${alignClass} z-20 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[11px] font-bold text-bg shadow-lg`}
     >
       {label}

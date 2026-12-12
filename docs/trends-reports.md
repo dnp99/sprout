@@ -47,7 +47,9 @@ renders — pure, colocated tests in `reports.test.ts`. Internal moves
   chart also returns the exact localized prior `comparisonLabel`, plus a shared
   rounded currency axis (`yTicks` and `axisMaxCents`). Web and mobile render
   those values through `SpendingBarChart`, which keeps day/month ticks in a
-  separate x-axis row and shows visible y-axis labels and gridlines. A live
+  separate x-axis row and shows visible y-axis labels and gridlines. Hovering
+  or focusing a bar shows a `ChartTooltip` pill ("Day 6 · $102.18"); Group
+  Trends reuses the identical tooltip (see `docs/group-trends.md`). A live
   single-month report compares month-to-date spend with the previous month
   through the same day, exposed as `comparisonThroughDay`, rather than comparing
   a partial month against a completed one. The chart header displays this

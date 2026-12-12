@@ -34,6 +34,15 @@ export function SpendingBarChart({
       timeZone: "UTC",
     }).format(new Date(key.length === 10 ? key + "T12:00:00Z" : key + "-01T12:00:00Z"));
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  // Hover/focus drives the shared "Day N · $X" tooltip in both ledgers. Group
+  // keeps its click selection separate, so hovering never selects a Group bar;
+  // Personal has no selection and reuses one key for hover, focus and tap.
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
+  const tooltipKey = expanded ? hoverKey : activeKey;
+  const setTooltipKey = expanded ? setHoverKey : setActiveKey;
+  const showTooltip = (key: string) => setTooltipKey(key);
+  const hideTooltip = (key: string) =>
+    setTooltipKey((current) => (current === key ? null : current));
   // A monthly drill replaces keys with day keys; never display a stale point as
   // a fabricated zero after that transition.
   const activePoint = chart.points.find((point) => point.key === activeKey);
@@ -60,7 +69,10 @@ export function SpendingBarChart({
       onKeyDown={
         expanded
           ? (event) => {
-              if (event.key === "Escape") setActiveKey(null);
+              if (event.key === "Escape") {
+                setActiveKey(null);
+                setHoverKey(null);
+              }
             }
           : undefined
       }
@@ -142,24 +154,13 @@ export function SpendingBarChart({
                     if (chart.granularity === "month") onSelectMonth(point.key);
                     else setActiveKey((current) => (current === point.key ? null : point.key));
                   }}
-                  title={expanded ? accessibleLabel : undefined}
-                  onMouseEnter={() => {
-                    if (!expanded) setActiveKey(point.key);
-                  }}
-                  onMouseLeave={() => {
-                    if (!expanded)
-                      setActiveKey((current) => (current === point.key ? null : current));
-                  }}
-                  onFocus={() => {
-                    if (!expanded) setActiveKey(point.key);
-                  }}
-                  onBlur={() => {
-                    if (!expanded)
-                      setActiveKey((current) => (current === point.key ? null : current));
-                  }}
+                  onMouseEnter={() => showTooltip(point.key)}
+                  onMouseLeave={() => hideTooltip(point.key)}
+                  onFocus={() => showTooltip(point.key)}
+                  onBlur={() => hideTooltip(point.key)}
                   className="relative flex h-full min-w-0 flex-1 items-end outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
-                  {activeKey === point.key && !expanded && (
+                  {tooltipKey === point.key && (
                     <div
                       className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2"
                       style={{ bottom: `${barPct}%` }}
