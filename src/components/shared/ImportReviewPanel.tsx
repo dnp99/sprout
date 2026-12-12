@@ -76,7 +76,7 @@ export function ImportReviewPanel(props: ImportReviewPanelProps) {
           ))}
         </div>
       ) : (
-        <div className="mt-3 space-y-2">
+        <div className="record-list record-list-connected mt-3 flex flex-col gap-1">
           {visible.map((row) => (
             <CardRow key={row.clientId} row={row} {...props} />
           ))}
@@ -122,30 +122,33 @@ function TableRow({ row, categories, onEdit, onRemove, locale, money }: RowProps
   );
 }
 
-/** Mobile: a transaction-like card — symbol, merchant and amount on top, then
- *  date and category; the same click-to-edit cells as desktop. */
+/** Mobile: the Transactions list row — symbol, bold name over a muted
+ *  "Category · Date" line, amount, then remove where Transactions has its ⋯
+ *  menu. Built from the same record-row classes, so every palette (cozy pills,
+ *  connected hairline lists) styles both lists alike. */
 function CardRow({ row, categories, onEdit, onRemove, locale, money }: RowProps) {
   return (
-    <div className="group rounded-[14px] border border-edge bg-card px-3 py-2.5">
-      <div className="flex items-center gap-2.5">
-        <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-[18px] text-muted">
-          <EntitySymbol emoji={categoryEmoji(row, categories)} />
-        </span>
-        <div className="flex min-w-0 flex-1">
-          <MerchantCell row={row} onEdit={onEdit} wrap />
-        </div>
-        <AmountCell row={row} onEdit={onEdit} locale={locale} money={money} />
-      </div>
-      {/* Remove sits on the second line so the merchant keeps the top line. */}
-      <div className="flex min-w-0 items-center gap-2 pl-[40px]">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-          <DateCell row={row} onEdit={onEdit} locale={locale} />
-          <CategoryCell row={row} categories={categories} onEdit={onEdit} />
+    <article className="record-row cozy-transaction-row flex items-center gap-3 rounded-pill bg-card px-[15px] py-1.5">
+      <span className="transaction-row-icon shrink-0 text-xl leading-none">
+        <EntitySymbol emoji={categoryEmoji(row, categories)} />
+      </span>
+      <div className="flex min-h-14 min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <MerchantCell row={row} onEdit={onEdit} inline />
           <DuplicateTag row={row} />
         </div>
-        <RemoveRowButton onClick={() => onRemove(row.clientId)} />
+        <div className="flex min-w-0 items-center gap-1 text-meta text-muted">
+          {/* The category keeps its width; the line truncates after it. */}
+          <span className="flex min-w-0 shrink-[0.2] items-center">
+            <CategoryCell row={row} categories={categories} onEdit={onEdit} inline />
+          </span>
+          <span aria-hidden="true">·</span>
+          <DateCell row={row} onEdit={onEdit} locale={locale} inline />
+        </div>
       </div>
-    </div>
+      <AmountCell row={row} onEdit={onEdit} locale={locale} money={money} inline />
+      <RemoveRowButton onClick={() => onRemove(row.clientId)} />
+    </article>
   );
 }
 

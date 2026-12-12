@@ -42,6 +42,15 @@ function EditHint() {
   );
 }
 
+/** Phone list variant: the cells sit inside a Transactions-style row (bold
+ *  name, muted "Category · Date" line), so instead of chips they carry a dotted
+ *  underline — always on touch screens, on hover elsewhere. */
+export const inlineButtonClass =
+  "group/cell inline-flex min-w-0 max-w-full cursor-text items-center gap-1 text-left outline-none decoration-subtle decoration-dotted underline-offset-[3px] hover:underline focus-visible:underline [@media(hover:none)]:underline";
+
+/** Props shared by every cell: `inline` picks the phone list look. */
+type CellLook = { inline?: boolean };
+
 export const cellInputClass =
   "w-full min-w-0 rounded-[8px] border border-primary bg-card px-2 py-1 text-ink outline-none";
 
@@ -50,12 +59,10 @@ export const cellInputClass =
 export function MerchantCell({
   row,
   onEdit,
-  wrap = false,
-}: {
+  inline = false,
+}: CellLook & {
   row: ReviewRow;
   onEdit: EditRow;
-  /** Mobile cards let long names wrap to two lines instead of truncating. */
-  wrap?: boolean;
 }) {
   const t = useTranslations("importer");
   const [draft, setDraft] = useState<string | null>(null);
@@ -77,7 +84,7 @@ export function MerchantCell({
           if (e.key === "Enter") commit();
           if (e.key === "Escape") setDraft(null);
         }}
-        className={`${cellInputClass} -ml-2 flex-1 text-[13.5px] font-semibold`}
+        className={`${cellInputClass} flex-1 ${inline ? "text-sm font-bold" : "-ml-2 text-[13.5px] font-semibold"}`}
       />
     );
   }
@@ -87,9 +94,13 @@ export function MerchantCell({
       onClick={() => setDraft(row.merchant)}
       title={row.merchant !== shown ? row.merchant : t("reviewClickToEdit")}
       aria-label={`${t("reviewMerchant")}: ${shown}`}
-      className={`${cellButtonClass} -ml-2 text-[13.5px] font-semibold text-ink`}
+      className={
+        inline
+          ? `${inlineButtonClass} text-sm font-bold text-ink`
+          : `${cellButtonClass} -ml-2 text-[13.5px] font-semibold text-ink`
+      }
     >
-      <span className={wrap ? "line-clamp-2 break-words" : "truncate"}>{shown}</span>
+      <span className="truncate">{shown}</span>
       <EditHint />
     </button>
   );
@@ -103,7 +114,8 @@ export function AmountCell({
   locale,
   money,
   align = "right",
-}: {
+  inline = false,
+}: CellLook & {
   row: ReviewRow;
   onEdit: EditRow;
   locale: AppLocale;
@@ -143,9 +155,9 @@ export function AmountCell({
       onClick={() => setDraft(formatBudgetInput(Math.abs(row.amountCents), locale))}
       title={t("reviewClickToEdit")}
       aria-label={`${t("reviewAmount")}: ${money(row.amountCents)}`}
-      className={`${cellButtonClass} ${alignClass} whitespace-nowrap text-[13.5px] font-semibold tabular-nums ${tone}`}
+      className={`${inline ? `${inlineButtonClass} text-sm` : `${cellButtonClass} text-[13.5px]`} ${alignClass} whitespace-nowrap font-semibold tabular-nums ${tone}`}
     >
-      <EditHint />
+      {!inline && <EditHint />}
       {money(row.amountCents)}
     </button>
   );
@@ -157,7 +169,8 @@ export function DateCell({
   row,
   onEdit,
   locale,
-}: {
+  inline = false,
+}: CellLook & {
   row: ReviewRow;
   onEdit: EditRow;
   locale: AppLocale;
@@ -194,10 +207,14 @@ export function DateCell({
       onClick={() => setEditing(true)}
       title={t("reviewClickToEdit")}
       aria-label={`${t("reviewDate")}: ${label}`}
-      className={`${cellButtonClass} -ml-2 whitespace-nowrap text-[12.5px] font-medium text-muted`}
+      className={
+        inline
+          ? `${inlineButtonClass} whitespace-nowrap text-meta text-muted`
+          : `${cellButtonClass} -ml-2 whitespace-nowrap text-[12.5px] font-medium text-muted`
+      }
     >
       {label}
-      <EditHint />
+      {!inline && <EditHint />}
     </button>
   );
 }
@@ -209,7 +226,8 @@ export function CategoryCell({
   row,
   categories,
   onEdit,
-}: {
+  inline = false,
+}: CellLook & {
   row: ReviewRow;
   categories: TransactionCategoryOption[];
   onEdit: EditRow;
@@ -235,11 +253,7 @@ export function CategoryCell({
           required={false}
           disabled={false}
           invalid={false}
-          className={`max-w-full rounded-[8px] border py-1 pl-2.5 pr-2 text-[12px] font-semibold outline-none transition ${
-            needs
-              ? "border-soft-border bg-primary-soft text-primary"
-              : "border-edge bg-transparent text-ink hover:border-soft-border hover:bg-track focus:border-primary"
-          }`}
+          className={inline ? inlineCategoryClass(needs) : tableCategoryClass(needs)}
         />
       </span>
       {row.categorySource === "ai" && (
@@ -249,6 +263,26 @@ export function CategoryCell({
       )}
     </span>
   );
+}
+
+/** Table: the Transactions inline-picker look (hairline pill). */
+function tableCategoryClass(needs: boolean) {
+  return `max-w-full rounded-[8px] border py-1 pl-2.5 pr-2 text-[12px] font-semibold outline-none transition ${
+    needs
+      ? "border-soft-border bg-primary-soft text-primary"
+      : "border-edge bg-transparent text-ink hover:border-soft-border hover:bg-track focus:border-primary"
+  }`;
+}
+
+/** Phone list: plain muted text in the subtitle line, dotted-underlined like the
+ *  other cells (no chevron, to save room); only a missing category stays a
+ *  highlighted pill with its chevron so it still stands out. */
+function inlineCategoryClass(needs: boolean) {
+  return `max-w-full gap-0.5 outline-none [&>svg]:h-3 [&>svg]:w-3 ${
+    needs
+      ? "rounded-full bg-primary-soft px-2 py-0.5 text-[11.5px] font-semibold text-primary"
+      : "text-meta text-muted [&>svg]:hidden decoration-subtle decoration-dotted underline-offset-[3px] hover:underline [@media(hover:none)]:underline"
+  }`;
 }
 
 /** Inline "possible duplicate" marker beside the merchant. */

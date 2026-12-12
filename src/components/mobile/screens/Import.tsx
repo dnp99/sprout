@@ -175,7 +175,9 @@ export function Import() {
           ) : inReview ? (
             <>
               <ImportStepper step={step} />
-              <SectionCard title={t("stepReview")} className="mt-4">
+              {/* No card wrapper: like the Transactions list, rows use the full
+                  screen width so names and categories aren't cut short. */}
+              <div className="mt-4">
                 {reviewError && (
                   <div
                     role="alert"
@@ -194,7 +196,7 @@ export function Import() {
                   locale={fmt.locale}
                   money={(c) => fmt.money(c, { signed: true })}
                 />
-              </SectionCard>
+              </div>
               <ReviewImportBar
                 rows={reviewRows}
                 money={(c) => fmt.money(c, { signed: true })}
@@ -261,27 +263,5 @@ export function Import() {
         </TabPanel>
       </div>
     </Tabs>
-  );
-}
-
-function SectionCard({
-  title,
-  subtitle,
-  className,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`rounded-[20px] border border-edge bg-card p-4 ${className ?? ""}`.trim()}>
-      <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">{title}</div>
-      {subtitle ? (
-        <div className="mt-1 text-[12.5px] font-medium leading-relaxed text-muted">{subtitle}</div>
-      ) : null}
-      <div className="mt-4">{children}</div>
-    </div>
   );
 }

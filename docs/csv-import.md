@@ -148,8 +148,12 @@ gets imported.
 [`ImportReviewPanel`](../src/components/shared/ImportReviewPanel.tsx) mirrors the
 Transactions table on desktop: the same column order (Merchant · Category · Date ·
 Amount), header style, 56px rows and category symbol, so rows look the same before
-and after import. Phones use transaction-like cards (name and amount on top; date,
-category and remove below).
+and after import. Phones use the Transactions list itself: the same
+`record-list-connected` / `record-row` classes, full screen width with no card
+around it, a bold name over a muted "Category · Date" line, the amount, and remove
+where Transactions has its ⋯ menu. There, editable parts carry a dotted underline
+instead of chips (always on touch screens), and only a missing category shows as
+a pill.
 
 - **Click to edit.** Cells
   ([`ReviewCells`](../src/components/shared/import-review/ReviewCells.tsx)) read as
