@@ -28,7 +28,7 @@ export function ImportHighlights({ channelMatch = true }: { channelMatch?: boole
       {channelMatch && (
         <div className="mt-4 rounded-[14px] bg-primary p-4 text-onprimary">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-onprimary/15">
+            <span className="feature-icon flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-primary-soft text-primary">
               <CopyX size={18} strokeWidth={2} />
             </span>
             <div className="text-[15px] font-bold tracking-[-.01em]">{t("whyMatchTitle")}</div>
@@ -117,7 +117,7 @@ function HighlightTile({
 }) {
   return (
     <div className={`rounded-[14px] border border-edge p-3 ${card ? "bg-card" : ""}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
+      <span className="feature-icon flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
         {icon}
       </span>
       <div className="mt-2.5 text-[13.5px] font-bold leading-snug text-ink">{title}</div>
