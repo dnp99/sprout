@@ -1181,7 +1181,6 @@
     "confirmAction": "Confirmer",
     "groupImportLimits": "Choisissez un CSV de 8 Mo maximum avec au plus 5 000 lignes.",
     "groupImportAi": "Suggérer les catégories de ce groupe pour les commerçants non reconnus. Les imports de groupe ne consultent ni ne créent de règles personnelles.",
-    "groupImportTitle": "Importer dans ce groupe",
     "groupImportHint": "Utilisez le même CSV, mappage de colonnes ou examen de reçu que dans Personnel. Toutes les lignes utilisent le payeur choisi ci-dessous. Vos finances personnelles restent inchangées. Maximum : 5 000 lignes / 8 Mo par fichier. Les virements, paiements de carte et remboursements sont ignorés; saisissez séparément les règlements et remboursements liés du groupe.",
     "importPayer": "Payé / reçu par (fichier entier)",
     "importDestination": "Destination : {name} · Payeur : {payer}.",
@@ -1455,7 +1454,6 @@
     "saveRatios": "Enregistrer les pourcentages",
     "ratioSaveHint": "Les pourcentages enregistrés serviront au prochain calcul. Les répartitions existantes restent inchangées.",
     "splitCalculate": "Calcul de répartition",
-    "splitCalculateHint": "Choisissez les périodes et les écritures, puis calculez. Un nouveau calcul remplace leurs répartitions sans modifier les écritures originales ni les paiements.",
     "splitPeriod": "Période",
     "splitByMonth": "Par mois",
     "splitByWeek": "Par semaine",
@@ -1594,7 +1592,9 @@
     "splitShowMore": "Afficher plus",
     "splitReversalHint": "L’annulation retire l’effet de ce paiement sur les soldes. Le paiement original reste dans l’historique.",
     "memberShare": "Part de {name} ce mois-ci",
-    "memberPaid": "{name} a payé"
+    "memberPaid": "{name} a payé",
+    "groupImportInto": "Importation dans <b>{name}</b>",
+    "groupImportRules": "Fonctionnement"
   },
   "everydayCalendar": {
     "previousMonth": "Mois précédent",

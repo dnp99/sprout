@@ -1181,7 +1181,6 @@
     "confirmAction": "确认",
     "groupImportLimits": "请选择不超过 8 MB 且最多 5,000 行的 CSV。",
     "groupImportAi": "为未匹配的商户推荐本群组分类。群组导入不会读取或创建个人商户规则。",
-    "groupImportTitle": "导入到此群组",
     "groupImportHint": "使用与个人空间相同的 CSV、列映射或收据审核流程。所有导入行使用下方所选付款人，不影响个人收支。每个文件最多 5,000 行 / 8 MB。转账、信用卡还款和报销会被跳过；请单独记录群组还款和关联退款。",
     "importPayer": "付款 / 收款人（整个文件）",
     "importDestination": "目标：{name} · 付款人：{payer}。",
@@ -1455,7 +1454,6 @@
     "saveRatios": "保存比例",
     "ratioSaveHint": "已保存比例将用于下一次计算，已有分摊结果不变。",
     "splitCalculate": "分摊计算器",
-    "splitCalculateHint": "选择期间与记录后计算。重复分摊会替换这些记录的结果，原始记录和付款不变。",
     "splitPeriod": "期间",
     "splitByMonth": "按月",
     "splitByWeek": "按周",
@@ -1594,7 +1592,9 @@
     "splitShowMore": "显示更多",
     "splitReversalHint": "撤销会取消此还款对余额的影响，原记录仍保留在历史中。",
     "memberShare": "{name} 本月的分摊额",
-    "memberPaid": "{name} 已支付"
+    "memberPaid": "{name} 已支付",
+    "groupImportInto": "导入到 <b>{name}</b>",
+    "groupImportRules": "群组导入说明"
   },
   "everydayCalendar": {
     "previousMonth": "上个月",

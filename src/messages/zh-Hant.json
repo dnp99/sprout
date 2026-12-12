@@ -1181,7 +1181,6 @@
     "confirmAction": "確認",
     "groupImportLimits": "請選擇不超過 8 MB 且最多 5,000 行的 CSV。",
     "groupImportAi": "為未匹配的商戶推薦本群組分類。群組匯入不會讀取或創建個人商戶規則。",
-    "groupImportTitle": "匯入到此群組",
     "groupImportHint": "使用與個人空間相同的 CSV、列映射或收據審核流程。所有匯入行使用下方所選付款人，不影響個人收支。每個檔案最多 5,000 行 / 8 MB。轉帳、信用卡還款和報銷會被跳過；請單獨記錄群組還款和關聯退款。",
     "importPayer": "付款 / 收款人（整個檔案）",
     "importDestination": "目標：{name} · 付款人：{payer}。",
@@ -1455,7 +1454,6 @@
     "saveRatios": "儲存比例",
     "ratioSaveHint": "已儲存比例將用於下一次計算，已有分攤結果不變。",
     "splitCalculate": "分攤計算器",
-    "splitCalculateHint": "選擇期間與記錄後計算。重復分攤會替換這些記錄的結果，原始記錄和付款不變。",
     "splitPeriod": "期間",
     "splitByMonth": "按月",
     "splitByWeek": "按周",
@@ -1594,7 +1592,9 @@
     "splitShowMore": "顯示更多",
     "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。",
     "memberShare": "{name} 本月的分攤額",
-    "memberPaid": "{name} 已支付"
+    "memberPaid": "{name} 已支付",
+    "groupImportInto": "匯入到 <b>{name}</b>",
+    "groupImportRules": "群組匯入說明"
   },
   "everydayCalendar": {
     "previousMonth": "上個月",

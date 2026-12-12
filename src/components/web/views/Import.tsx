@@ -13,7 +13,7 @@ import { ReviewImportBar } from "@/components/shared/import-review/ReviewImportB
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { MappingCard } from "@/components/shared/import-map/MappingCard";
 import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
-import { ImportStepper } from "@/components/shared/ImportStepper";
+import { GROUP_IMPORT_STEPS, ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { HeaderActions } from "@/components/shared/HeaderActions";
 import { useImport } from "@/components/shared/useImport";
@@ -127,7 +127,7 @@ export function Import({
             </div>
           ) : headers.length === 0 ? (
             <>
-              {!group && <ImportStepper step={step} />}
+              <ImportStepper step={step} steps={group ? GROUP_IMPORT_STEPS : undefined} />
               <fieldset disabled={target?.disabled}>
                 <DesktopImportLanding
                   onFile={onFile}
@@ -138,7 +138,7 @@ export function Import({
             </>
           ) : result ? (
             <>
-              {!group && <ImportStepper step={step} complete />}
+              <ImportStepper step={step} complete steps={group ? GROUP_IMPORT_STEPS : undefined} />
               <ImportComplete
                 result={result}
                 rows={group ? mappedRows : reviewRows}
@@ -194,7 +194,7 @@ export function Import({
             </>
           ) : (
             <>
-              {!group && <ImportStepper step={step} />}
+              <ImportStepper step={step} steps={group ? GROUP_IMPORT_STEPS : undefined} />
               <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
                 <MappingCard
                   imp={imp}

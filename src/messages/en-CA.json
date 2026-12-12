@@ -1181,7 +1181,6 @@
     "confirmAction": "Confirm",
     "groupImportLimits": "Choose a CSV up to 8 MB with at most 5,000 rows.",
     "groupImportAi": "Suggest categories from this group for unmatched merchants. Group imports do not read or create personal merchant rules.",
-    "groupImportTitle": "Import into this group",
     "groupImportHint": "Use the same CSV, column mapping or receipt review as Personal. All imported rows use the payer selected below. Personal finances are unchanged. Maximum 5,000 rows / 8 MB per file. Transfers, card payments and reimbursements are skipped; record group repayments and linked refunds separately.",
     "importPayer": "Paid / received by (whole file)",
     "importDestination": "Destination: {name} · Payer: {payer}.",
@@ -1455,7 +1454,6 @@
     "saveRatios": "Save percentages",
     "ratioSaveHint": "Saved percentages are used for the next calculation. Existing split results stay unchanged.",
     "splitCalculate": "Split calculator",
-    "splitCalculateHint": "Choose periods and records, then calculate. Repeating a split replaces those records’ results and keeps original records and payments unchanged.",
     "splitPeriod": "Period",
     "splitByMonth": "By month",
     "splitByWeek": "By week",
@@ -1594,7 +1592,9 @@
     "splitShowMore": "Show more",
     "splitReversalHint": "Reversing removes this payment’s effect on balances. The original payment remains in history.",
     "memberShare": "{name}'s share this month",
-    "memberPaid": "{name} paid"
+    "memberPaid": "{name} paid",
+    "groupImportInto": "Importing into <b>{name}</b>",
+    "groupImportRules": "How group import works"
   },
   "everydayCalendar": {
     "previousMonth": "Previous month",

@@ -12,13 +12,19 @@ import type { ImportStep } from "./useImport";
  *  `border-edge`: some themes (elegant light) make hairline borders transparent. Purely presentational; the active step comes from the hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
+/** Group imports have no Review step: upload → map → done. */
+export const GROUP_IMPORT_STEPS: ImportStep[] = ["upload", "mapping", "result"];
+
 export function ImportStepper({
   step,
   complete = false,
+  steps = ORDER,
 }: {
   step: ImportStep;
   /** The import finished: every step, Done included, shows a check. */
   complete?: boolean;
+  /** Which steps to show, in order (defaults to the personal four). */
+  steps?: ImportStep[];
 }) {
   const t = useTranslations("importer");
   const labels: Record<ImportStep, string> = {
@@ -27,13 +33,13 @@ export function ImportStepper({
     review: t("stepReview"),
     result: t("stepDone"),
   };
-  const current = ORDER.indexOf(step);
+  const current = steps.indexOf(step);
   return (
     <ol
-      className="mx-auto mt-5 grid w-full max-w-[640px] grid-cols-4"
+      className={`mx-auto mt-5 grid w-full ${steps.length === 3 ? "max-w-[480px] grid-cols-3" : "max-w-[640px] grid-cols-4"}`}
       aria-label={t("stepperLabel")}
     >
-      {ORDER.map((s, i) => {
+      {steps.map((s, i) => {
         const done = complete || i < current;
         const active = !complete && i === current;
         return (
@@ -42,7 +48,7 @@ export function ImportStepper({
             aria-current={active ? "step" : undefined}
             className="relative flex flex-col items-center gap-2"
           >
-            {i < ORDER.length - 1 && (
+            {i < steps.length - 1 && (
               // Connector to the next circle: starts past this circle's edge
               // (16px radius + 8px gap) and stops the same distance short of
               // the next one, whose centre sits a full column to the right.
