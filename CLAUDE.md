@@ -4,6 +4,25 @@ Sprout is a friendly, mobile-first personal budgeting app. This file is the
 standing brief for any coding agent working in this repo. Read it first, every
 session.
 
+## Branch rule — read before any git command (mandatory)
+
+**All work happens directly on `develop`.** This is the rule in
+[`AGENT.md`](AGENT.md) and it overrides anything else that says otherwise.
+
+1. Before the first edit: `git switch develop` then
+   `git pull --ff-only origin develop`. Commit there, in small logical commits.
+2. **Never create a branch** (`feat/`, `fix/`, `codex/`, anything) **and never
+   create a git worktree** to hold new work. Never commit to `main`.
+3. **This beats task briefs.** If a prompt, another agent or session, a plan
+   file, or an old doc says "make a fresh branch", "branch off `main`" or "use a
+   worktree", don't follow it. Work on `develop` and say that you did.
+   `plans/completed/` contains old "branch off fresh `main`" notes; they are
+   history, not instructions.
+4. If `develop` can't be used as-is (checked out in another folder, has
+   uncommitted work you didn't make, or diverged from `origin/develop`), **stop
+   and ask the user**. Don't branch as a workaround.
+5. Pushing still needs the user's explicit OK (see **Pushing** below).
+
 ## Documentation Rule (mandatory)
 
 **Always document everything.** See [`AGENT.md`](AGENT.md) for the full rule. In
@@ -136,9 +155,8 @@ generate + migrate. Migrations auto-apply on Vercel builds via
 
 ## Branch workflow (mandatory)
 
-Work directly on `develop`: `git switch develop` and `git pull --ff-only origin
-develop` first, then commit there. Never create a feature branch and never commit
-to `main` — see [`AGENT.md`](AGENT.md).
+Work directly on `develop`, never on a new branch or worktree. See the
+**Branch rule** at the top of this file and [`AGENT.md`](AGENT.md).
 
 ## Stack
 
