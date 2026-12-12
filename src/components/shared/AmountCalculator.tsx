@@ -9,8 +9,11 @@ export function AmountCalculator({
   cents = 0,
   onApply,
   children,
+  actions,
 }: {
   children?: ReactNode;
+  /** Extra row actions placed before Calculator (the phone Scan receipt action). */
+  actions?: ReactNode;
   cents?: number;
   onApply: (cents: number) => void;
 }) {
@@ -34,6 +37,7 @@ export function AmountCalculator({
     <div className="my-2 text-sm text-ink">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">{children}</div>
+        {actions}
         <button
           type="button"
           aria-expanded={open}

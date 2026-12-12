@@ -212,3 +212,53 @@
     width: 100%;
   }
 }
+
+/* Phone Add-sheet receipt scan (ReceiptScan.tsx). While the scan reads, the
+   fields it fills shimmer under a muted veil; once filled they get a brief
+   primary ring. Tokens only, so every theme and dark mode follow. */
+[data-receipt-pending] {
+  position: relative;
+  border-radius: 10px;
+}
+[data-receipt-pending]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--fg) 9%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100%,
+    color-mix(in srgb, var(--muted-bg) 70%, transparent);
+  animation: receipt-shimmer 1.2s linear infinite;
+}
+[data-receipt-filled] {
+  border-radius: 10px;
+  animation: receipt-filled 1.8s ease-out;
+}
+.receipt-scan-spinner {
+  animation: receipt-spin 0.8s linear infinite;
+}
+@keyframes receipt-shimmer {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: -100% 0, 0 0; }
+}
+@keyframes receipt-filled {
+  0%, 40% { box-shadow: 0 0 0 2px var(--primary-outline); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+@keyframes receipt-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-receipt-pending]::after,
+  [data-receipt-filled],
+  .receipt-scan-spinner {
+    animation: none;
+  }
+  .receipt-scan-spinner { border-top-color: var(--border); }
+}

@@ -16,7 +16,8 @@ import { useGroupMutation } from "@/components/groups/ui";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { useDesktop } from "@/hooks/useDesktop";
 import { AddForm } from "./AddForm";
-import { ReceiptScanButton, type ReceiptEntry } from "./ReceiptScanButton";
+import { ReceiptScanContext } from "./ReceiptScan";
+import { useReceiptScan, type ReceiptEntry } from "@/hooks/useReceiptScan";
 import { TransactionDialog, TransactionEntryForm } from "./TransactionEntryForm";
 
 type Destination = { id: string; name: string };
@@ -145,6 +146,10 @@ export function NewTransactionDialog({
   };
   // Phone-only: desktop already has receipt import under Import & export.
   const desktop = useDesktop();
+  const receipt = useReceiptScan(fillFromReceipt);
+  // Save waits for the scan so a half-filled draft can't be saved; closing the
+  // sheet stays allowed and aborts the request on unmount.
+  const scanning = receipt.status === "scanning";
   const noteTooLong = state.note.length > 280;
   // Spell out the action and running total on the desktop footer Save.
   const saveLabelKey =
@@ -157,6 +162,7 @@ export function NewTransactionDialog({
     state.amountCents > 0 ? t(saveLabelKey, { amount: fmt.money(state.amountCents) }) : undefined;
   const personalDisabled =
     busy ||
+    scanning ||
     noteTooLong ||
     !state.merchant.trim() ||
     transactionRequiredIssues({
@@ -166,79 +172,78 @@ export function NewTransactionDialog({
     }).length > 0;
 
   return (
-    <TransactionDialog
-      groupName={destination?.name}
-      onClose={() => {
-        if (!busy) close();
-      }}
-      ledgerSwitcher={
-        <ContextSwitch
-          disabled={busy}
-          selection={{ id: destination?.id ?? null, name: destination?.name, onSelect: switchTo }}
-        />
-      }
-    >
-      {!desktop && (destination ? loaded : true) && (
-        <ReceiptScanButton disabled={busy} onScanned={fillFromReceipt} />
-      )}
-      {destination ? (
-        loaded ? (
-          <EntryForm
-            key={destination.id}
-            data={loaded}
-            existing={null}
-            refund={null}
-            busy={busy}
-            run={(operation) => mutation.run(operation, loaded.group)}
-            onDone={close}
-            draft={{
-              cents: state.amountCents,
-              merchant: state.merchant,
-              date: state.date || occurredAtInputValue(new Date()),
-              note: state.note,
-              kind: state.mode === "income" ? "income" : "expense",
-              onAmountKey: state.pressKey,
-              onChange: ({ cents, merchant, date, note, kind }) => {
-                if (kind) setModeChanged(false);
-                state.set({
-                  ...(cents !== undefined && { addAmountCents: cents }),
-                  ...(merchant !== undefined && { addMerchant: merchant }),
-                  ...(date !== undefined && { addOccurredAt: date }),
-                  ...(note !== undefined && { addNote: note }),
-                  ...(kind && { addMode: kind === "income" ? "income" : "expense" }),
-                });
-              },
-            }}
-            destinationNotice={modeChanged ? t("groupExpenseAfterSwitch") : undefined}
+    <ReceiptScanContext.Provider value={desktop ? null : receipt}>
+      <TransactionDialog
+        groupName={destination?.name}
+        onClose={() => {
+          if (!busy) close();
+        }}
+        ledgerSwitcher={
+          <ContextSwitch
+            disabled={busy}
+            selection={{ id: destination?.id ?? null, name: destination?.name, onSelect: switchTo }}
           />
-        ) : failed ? (
-          <div className="grid justify-items-start gap-2">
-            <p role="alert" className="text-body text-danger">
-              {t("ledgerLoadFailed")}
-            </p>
-            <button
-              type="button"
-              className="min-h-11 rounded-[8px] border border-edge bg-track px-3 text-label"
-              onClick={() => setDestination({ ...destination })}
-            >
-              {groups("reload")}
-            </button>
-          </div>
+        }
+      >
+        {destination ? (
+          loaded ? (
+            <EntryForm
+              key={destination.id}
+              data={loaded}
+              existing={null}
+              refund={null}
+              busy={busy || scanning}
+              run={(operation) => mutation.run(operation, loaded.group)}
+              onDone={close}
+              draft={{
+                cents: state.amountCents,
+                merchant: state.merchant,
+                date: state.date || occurredAtInputValue(new Date()),
+                note: state.note,
+                kind: state.mode === "income" ? "income" : "expense",
+                onAmountKey: state.pressKey,
+                onChange: ({ cents, merchant, date, note, kind }) => {
+                  if (kind) setModeChanged(false);
+                  state.set({
+                    ...(cents !== undefined && { addAmountCents: cents }),
+                    ...(merchant !== undefined && { addMerchant: merchant }),
+                    ...(date !== undefined && { addOccurredAt: date }),
+                    ...(note !== undefined && { addNote: note }),
+                    ...(kind && { addMode: kind === "income" ? "income" : "expense" }),
+                  });
+                },
+              }}
+              destinationNotice={modeChanged ? t("groupExpenseAfterSwitch") : undefined}
+            />
+          ) : failed ? (
+            <div className="grid justify-items-start gap-2">
+              <p role="alert" className="text-body text-danger">
+                {t("ledgerLoadFailed")}
+              </p>
+              <button
+                type="button"
+                className="min-h-11 rounded-[8px] border border-edge bg-track px-3 text-label"
+                onClick={() => setDestination({ ...destination })}
+              >
+                {groups("reload")}
+              </button>
+            </div>
+          ) : (
+            <LoadingRegion />
+          )
         ) : (
-          <LoadingRegion />
-        )
-      ) : (
-        <TransactionEntryForm
-          key="personal"
-          disabled={personalDisabled}
-          busy={state.busy}
-          error={noteTooLong ? t("personalNoteTooLong") : state.error}
-          submitLabel={personalSubmitLabel}
-          onSubmit={() => void savePersonal()}
-        >
-          <AddForm onSourceBusyChange={setAddingSource} />
-        </TransactionEntryForm>
-      )}
-    </TransactionDialog>
+          <TransactionEntryForm
+            key="personal"
+            disabled={personalDisabled}
+            busy={state.busy}
+            error={noteTooLong ? t("personalNoteTooLong") : state.error}
+            submitLabel={personalSubmitLabel}
+            onSubmit={() => void savePersonal()}
+          >
+            <AddForm onSourceBusyChange={setAddingSource} />
+          </TransactionEntryForm>
+        )}
+      </TransactionDialog>
+    </ReceiptScanContext.Provider>
   );
 }

@@ -1651,9 +1651,10 @@
     "dropActive": "Déposez pour numériser",
     "chooseImage": "Choisir une image",
     "discard": "Abandonner",
-    "scanButton": "Numériser un reçu",
-    "scanFilled": "Rempli à partir de votre reçu. Vérifiez le montant, la date et la catégorie avant d’enregistrer.",
-    "scanPrivacy": "La photo est envoyée à notre fournisseur de reconnaissance et n’est pas conservée."
+    "scanButton": "Numériser",
+    "scanFilled": "Rempli à partir de votre reçu. Vérifiez avant d’enregistrer.",
+    "scanCancel": "Annuler",
+    "scanReading": "Lecture du reçu… La photo n’est pas conservée."
   },
   "whatsNew": {
     "title": "Du nouveau dans Sprout",
