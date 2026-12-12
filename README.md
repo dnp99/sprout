@@ -79,8 +79,8 @@ plans/              # design/implementation plans and roadmap
 
 ## Documentation
 
-- [`CLAUDE.md`](CLAUDE.md) — conventions and mandatory rules for contributors/agents
-- [`AGENT.md`](AGENT.md) — workflow rules (branching, money handling, push policy)
+- [`AGENT.md`](AGENT.md) / [`CLAUDE.md`](CLAUDE.md) — the same standing rules for
+  contributors and agents (identical copies, checked by `npm run lint`)
 - [`docs/design-system.md`](docs/design-system.md) — Sprout design tokens & components
 - [`docs/groups.md`](docs/groups.md) — group budgeting, permissions and accounting
 - [`docs/menus-and-calendar.md`](docs/menus-and-calendar.md) — themed selectors and everyday calendar

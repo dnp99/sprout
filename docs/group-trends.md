@@ -250,7 +250,9 @@ navigation matrix; those remain device acceptance checks.
 ## Final selection and header polish
 
 The Group spending chart starts without an active selection or empty panel.
-Native hover titles preserve date/value access without changing selection.
+Hovering or focusing a bar shows the same `ChartTooltip` pill as Personal
+Trends ("Day 6 · $102.18", or "Oct · $X" for monthly bars) without changing
+selection; see [Shared hover tooltip](#shared-hover-tooltip).
 Activating a daily bar toggles a compact selected detail; repeat activation,
 Escape or a pointer outside the chart clears it. Chart keys reset selection on
 month/period changes. Zero-spending days remain real selectable points, and
@@ -275,3 +277,15 @@ combinations plus outside-pointer dismissal and month reconciliation. Expanded
 cards also passed the existing 180-case theme/data/width matrix. Desktop dark
 mode and mobile screenshots were inspected. Lint and production build/type
 checks pass. The physical Safari/PWA safe-area limitation remains unchanged.
+
+## Shared hover tooltip
+
+Group and Personal spending charts share one hover/focus tooltip:
+`SpendingBarChart` renders `ChartTooltip` (`role="tooltip"`, `bg-ink` /
+`text-bg`, so it stays high-contrast in every theme, light and dark) above the
+hovered or focused bar, with the same label and edge alignment in both ledgers.
+In Group's `expanded` mode the tooltip uses its own hover key, so it never
+selects a bar or opens the selected-day detail; click/tap/Enter still own
+selection, and Escape clears both. The old native `title` hover text was
+removed because it duplicated the pill. `ReportCharts.test.tsx` runs the same
+hover/focus assertions for both modes.

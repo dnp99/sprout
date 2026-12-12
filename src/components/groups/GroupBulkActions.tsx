@@ -1,4 +1,6 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Tag } from "lucide-react";
 import {
   DesktopSelectionToolbar,
@@ -267,9 +269,8 @@ export function GroupBulkActions({
             <fieldset disabled={busy} className="space-y-4">
               {editor === "date" && (
                 <Field label={t("date")}>
-                  <input
+                  <DatePicker
                     aria-label={t("date")}
-                    type="date"
                     required
                     className={inputClass}
                     value={date}

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { badRequest, ok, unauthorized } from "@/lib/http";
-import { validateReceipt } from "@/lib/import/receipt";
+import { isReceiptImage, validateReceipt } from "@/lib/import/receipt";
 
 /** Extraction only: no ledger writes until the normal import review confirms. */
 export async function POST(request: Request) {
@@ -15,12 +15,7 @@ export async function POST(request: Request) {
     return badRequest("Image is too large (maximum 5 MB).");
   try {
     const file = (await request.formData()).get("image");
-    if (
-      !(file instanceof File) ||
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 5 * 1024 * 1024 ||
-      !file.size
-    )
+    if (!(file instanceof File) || !isReceiptImage(file))
       return badRequest("Choose a JPEG, PNG or WebP image up to 5 MB.");
     const response = await new Anthropic().messages.create({
       model: "claude-haiku-4-5",

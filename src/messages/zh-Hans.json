@@ -1650,7 +1650,10 @@
     "dropTitle": "上传收据照片",
     "dropActive": "松开即可扫描",
     "chooseImage": "选择图片",
-    "discard": "放弃"
+    "discard": "放弃",
+    "scanButton": "扫描收据",
+    "scanFilled": "已根据收据填写。保存前请检查金额、日期和类别。",
+    "scanPrivacy": "照片会发送给我们的识别服务提供商处理，不会被保存。"
   },
   "whatsNew": {
     "title": "Sprout 有哪些新变化",
@@ -1758,5 +1761,13 @@
     "detailedAnalysis": "详细支出分析",
     "budgetRemaining": "预算余额",
     "currentBudgetScope": "使用当前预算设置；不保存历史预算快照。"
+  },
+  "datePicker": {
+    "placeholder": "选择日期",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "clear": "清除",
+    "cancel": "取消",
+    "today": "今天"
   }
 }

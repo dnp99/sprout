@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && npm run check:es-compat && npm run check:i18n",
+    "lint": "eslint . && npm run check:es-compat && npm run check:i18n && npm run check:agent-docs",
     "check:es-compat": "node scripts/check-es-compat.mjs src",
     "prepare": "husky",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
@@ -19,7 +19,8 @@
     "capture:landing": "node scripts/capture-landing-hero.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "check:i18n": "node scripts/check-i18n-catalogs.mjs"
+    "check:i18n": "node scripts/check-i18n-catalogs.mjs",
+    "check:agent-docs": "node scripts/check-agent-docs.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

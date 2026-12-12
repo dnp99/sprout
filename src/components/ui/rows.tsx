@@ -13,6 +13,7 @@ import { TxnTags } from "./TxnTags";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
 import { transactionLabel } from "@/lib/transactions/label";
+import { recordName } from "@/lib/record-name";
 
 const INCOME_GREEN = "text-green";
 
@@ -57,7 +58,7 @@ export function TransactionCard({
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-bold text-ink">{txn.merchant}</span>
+          <span className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</span>
         </div>
         <RecordSummary
           category={transactionLabel(txn, t("unassignedIncome"))}

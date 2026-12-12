@@ -1650,7 +1650,10 @@
     "dropTitle": "Upload a receipt photo",
     "dropActive": "Drop to scan",
     "chooseImage": "Choose image",
-    "discard": "Discard"
+    "discard": "Discard",
+    "scanButton": "Scan receipt",
+    "scanFilled": "Filled from your receipt. Check the amount, date and category before saving.",
+    "scanPrivacy": "The photo is sent to our recognition provider and isn't saved."
   },
   "whatsNew": {
     "title": "What’s new in Sprout",
@@ -1758,5 +1761,13 @@
     "detailedAnalysis": "Detailed spending analysis",
     "budgetRemaining": "Budget remaining",
     "currentBudgetScope": "Uses your current budget settings; historical budget snapshots are not stored."
+  },
+  "datePicker": {
+    "placeholder": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "today": "Today"
   }
 }

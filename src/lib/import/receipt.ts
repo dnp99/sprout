@@ -45,3 +45,31 @@ export function validateReceipt(value: unknown): ReceiptDraft | null {
         : null,
   };
 }
+
+/** Receipt image types and size the scan endpoint accepts; shared by the client
+ * pre-check and the server route so the two limits can never drift apart. */
+export const RECEIPT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
+
+export function isReceiptImage(file: { type: string; size: number }): boolean {
+  return (
+    (RECEIPT_IMAGE_TYPES as readonly string[]).includes(file.type) &&
+    file.size > 0 &&
+    file.size <= RECEIPT_MAX_BYTES
+  );
+}
+
+/** Collapses a scanned receipt into one Add-transaction draft. The printed total
+ * wins because it already includes tax, tips and discounts; the item sum is the
+ * fallback when no total was readable. Never both, which would double count. */
+export function receiptEntryDraft(draft: ReceiptDraft): {
+  merchant: string;
+  amountCents: number;
+  date: string;
+} {
+  return {
+    merchant: draft.merchant,
+    amountCents: draft.totalCents ?? draft.items.reduce((sum, item) => sum + item.amountCents, 0),
+    date: draft.date,
+  };
+}

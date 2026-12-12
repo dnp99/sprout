@@ -231,7 +231,14 @@ it("retains Bar/Line switching and exports the six-month series as CSV", () => {
 
 it("starts unselected and resets Spending selection when the report month changes", () => {
   const report = (month: string) => (
-    <GroupSpendingReport transactions={rows} period="month" month={month} onDrillMonth={vi.fn()} />
+    <GroupSpendingReport
+      transactions={rows}
+      period="month"
+      month={month}
+      onDrillMonth={vi.fn()}
+      shareCents={0}
+      paidCents={0}
+    />
   );
   render(report("2026-10"));
   const bar = container.querySelector<HTMLButtonElement>(".soft-chart button")!;

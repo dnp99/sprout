@@ -1,5 +1,8 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
+import { SuggestionChips } from "./SuggestionChips";
 
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
@@ -32,45 +35,6 @@ export type TransactionCategoryOption = {
   emoji?: string;
   parentId?: string | null;
 };
-
-/** One row of quick-pick chips kept to a single line until expanded. Frequent
- *  categories and recent merchants share this so both collapse consistently; the
- *  label and toggle keep a chip-height box so they stay aligned to the first row
- *  whether the chips sit on one line or wrap. */
-function SuggestionChips({
-  label,
-  count,
-  collapsedCount = 3,
-  children,
-}: {
-  label: string;
-  count: number;
-  collapsedCount?: number;
-  children: ReactNode[];
-}) {
-  const entry = useTranslations("transactionEntry");
-  const [showAll, setShowAll] = useState(false);
-  const canToggle = count > collapsedCount;
-  const shown = showAll || !canToggle ? children : children.slice(0, collapsedCount);
-  return (
-    <div className="mt-2 flex items-start gap-2">
-      <span className="inline-flex min-h-11 shrink-0 items-center text-meta text-subtle">
-        {label}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{shown}</div>
-      {canToggle && (
-        <button
-          type="button"
-          aria-expanded={showAll}
-          onClick={() => setShowAll((value) => !value)}
-          className="inline-flex min-h-11 shrink-0 items-center text-label font-semibold text-primary hover:underline"
-        >
-          {showAll ? entry("seeLess") : entry("seeMore")}
-        </button>
-      )}
-    </div>
-  );
-}
 
 /** Layout is independent of store/domain. Only ledger-specific extras are slots;
  * cents-style typing and the numbered keypad feed the same amount callback. */
@@ -160,7 +124,7 @@ export function TransactionEntryFields({
   });
   const amountInteracted = useRef(false);
   const merchantRef = useRef<HTMLInputElement>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLButtonElement>(null);
   const categoryRef = useRef<HTMLDivElement>(null);
   const focusField = (field: HTMLElement | null) => {
     if (!field) return;
@@ -372,7 +336,7 @@ export function TransactionEntryFields({
           </p>
         )}
         {frequentCategories && frequentCategories.length > 0 && (
-          <SuggestionChips label={entry("frequent")} count={frequentCategories.length}>
+          <SuggestionChips label={entry("frequent")}>
             {frequentCategories.map((option) => {
               const active = option.id === categoryId;
               return (
@@ -459,7 +423,7 @@ export function TransactionEntryFields({
           </p>
         )}
         {recentMerchants && recentMerchants.length > 0 && (
-          <SuggestionChips label={entry("recent")} count={recentMerchants.length}>
+          <SuggestionChips label={entry("recent")}>
             {recentMerchants.map((name) => (
               <button
                 key={name}
@@ -483,10 +447,8 @@ export function TransactionEntryFields({
         <div className="min-w-0">
           <TransactionField label={t("transactionDate")} required>
             <div className="flex items-center gap-2">
-              <input
-                type="date"
+              <DatePicker
                 ref={dateRef}
-                enterKeyHint="next"
                 required
                 aria-invalid={dateError || undefined}
                 aria-describedby={dateError ? `${id}-date-error` : undefined}

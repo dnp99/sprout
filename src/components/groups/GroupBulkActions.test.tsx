@@ -54,6 +54,6 @@ it("keeps desktop selection compact and opens one focused action dialog without 
   expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
   click("bulkDate");
   expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
-  expect(document.querySelector('input[type="date"]')).not.toBeNull();
+  expect(document.querySelector(".date-picker-trigger")).not.toBeNull();
   expect(run).not.toHaveBeenCalled();
 });

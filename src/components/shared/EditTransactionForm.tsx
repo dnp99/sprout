@@ -1,4 +1,6 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { appendAmountKey } from "@/lib/amount-entry";
 import {
@@ -307,8 +309,7 @@ export function EditTransactionForm({
         <RecordedTime value={txn.createdAt} />
       </div>
       <Field label={t("date")} required>
-        <input
-          type="date"
+        <DatePicker
           required
           aria-invalid={(magnitude > 0 && !date) || undefined}
           value={date}

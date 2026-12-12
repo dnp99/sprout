@@ -1,4 +1,6 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -99,8 +101,7 @@ export function SplitPeriodFields({
         <>
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("weekContaining")}>
-              <input
-                type="date"
+              <DatePicker
                 required
                 className={inputClass}
                 value={week}
@@ -143,8 +144,7 @@ export function SplitPeriodFields({
       {mode === "custom" && (
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t("splitFrom")}>
-            <input
-              type="date"
+            <DatePicker
               className={inputClass}
               value={from}
               max={to}
@@ -155,8 +155,7 @@ export function SplitPeriodFields({
             />
           </Field>
           <Field label={t("splitTo")}>
-            <input
-              type="date"
+            <DatePicker
               className={inputClass}
               value={to}
               min={from}

@@ -4,6 +4,7 @@ import { EverydayCalendar, type CalendarCardLayout } from "@/components/shared/E
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { useTranslations } from "next-intl";
 import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
+import { recordName } from "@/lib/record-name";
 
 /** Calendar rows are returned independently of the 50-row ledger page so day
  * and history totals never silently omit older records in a busy household. */
@@ -49,7 +50,7 @@ export function GroupCalendar({
           createdAt: row.createdAt,
           note: row.note,
           date: row.occurredOn,
-          name: row.merchant || t(row.kind),
+          name: recordName(row.merchant || t(row.kind)),
           emoji: category?.emoji ?? (income ? "💰" : "🏷️"),
           category: income
             ? (groupIncomeSourceName(data, row) ?? txns("unassignedIncome"))

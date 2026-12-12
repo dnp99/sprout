@@ -13,6 +13,7 @@ import {
 } from "@/lib/import/display";
 import type { AppLocale } from "@/lib/locale";
 import type { ReviewRow } from "@/lib/import/types";
+import { DatePicker } from "@/components/ui/DatePicker";
 
 /** Review-step cells read as plain text, like the Transactions table, and turn
  *  into an input only when clicked (or focused and activated by keyboard).
@@ -164,7 +165,7 @@ export function AmountCell({
 }
 
 /** Date: "Dec 9" at rest (parsed as a local day, never shifted by UTC); the
- *  native date picker while editing. */
+ *  shared DatePicker, opened straight away, while editing. */
 export function DateCell({
   row,
   onEdit,
@@ -181,22 +182,13 @@ export function DateCell({
   const label = day ? formatImportDay(day, locale) : row.occurredAt;
   if (editing) {
     return (
-      <input
+      <DatePicker
         autoFocus
-        type="date"
+        defaultOpen
         aria-label={t("reviewDate")}
         value={row.occurredAt}
-        ref={(el) => {
-          // Open the calendar straight away where the browser allows it.
-          try {
-            el?.showPicker?.();
-          } catch {
-            /* showPicker needs a user gesture in some browsers; typing still works. */
-          }
-        }}
         onChange={(e) => e.target.value && onEdit(row.clientId, { occurredAt: e.target.value })}
-        onBlur={() => setEditing(false)}
-        onKeyDown={(e) => (e.key === "Enter" || e.key === "Escape") && setEditing(false)}
+        onClose={() => setEditing(false)}
         className={`${cellInputClass} text-[12.5px] font-medium tabular-nums`}
       />
     );

@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/overlays";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { Transaction } from "@/lib/types";
 import { transactionLabel } from "@/lib/transactions/label";
+import { recordName } from "@/lib/record-name";
 
 /** Show the contributing ledger rows in place so the report and Transactions
  * each keep their own date and filter selections. */
@@ -35,7 +36,9 @@ export function SpendingReportTransactions({
           {rows.map((row) => (
             <li key={row.id} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0 break-words">
-                <p className="text-body font-medium text-ink">{row.merchant || row.categoryName}</p>
+                <p className="text-body font-medium text-ink">
+                  {recordName(row.merchant || row.categoryName)}
+                </p>
                 <p className="text-meta text-muted">
                   {fmt.txnSearchDate(`${row.occurredAt.slice(0, 10)}T12:00:00`)}
                   {" · "}

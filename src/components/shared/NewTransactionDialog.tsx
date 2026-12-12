@@ -14,7 +14,9 @@ import { ContextSwitch } from "@/components/groups/ContextSwitch";
 import { EntryForm } from "@/components/groups/EntryForm";
 import { useGroupMutation } from "@/components/groups/ui";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
+import { useDesktop } from "@/hooks/useDesktop";
 import { AddForm } from "./AddForm";
+import { ReceiptScanButton, type ReceiptEntry } from "./ReceiptScanButton";
 import { TransactionDialog, TransactionEntryForm } from "./TransactionEntryForm";
 
 type Destination = { id: string; name: string };
@@ -128,6 +130,21 @@ export function NewTransactionDialog({
     const saved = await state.commit({ preserveNavigation: Boolean(originGroup) });
     if (saved && originGroup) close();
   };
+  // Receipts are purchases: a scan always lands as an expense in either ledger.
+  // Both forms read these shared draft fields, so one setter fills Personal and
+  // Group alike; an unreadable date keeps whatever date the form already had.
+  const fillFromReceipt = ({ merchant, amountCents, date }: ReceiptEntry) => {
+    setModeChanged(false);
+    state.set({
+      addMode: "expense",
+      addMerchant: merchant,
+      addAmountCents: amountCents,
+      ...(date && { addOccurredAt: date }),
+      addSaveError: null,
+    });
+  };
+  // Phone-only: desktop already has receipt import under Import & export.
+  const desktop = useDesktop();
   const noteTooLong = state.note.length > 280;
   // Spell out the action and running total on the desktop footer Save.
   const saveLabelKey =
@@ -161,6 +178,9 @@ export function NewTransactionDialog({
         />
       }
     >
+      {!desktop && (destination ? loaded : true) && (
+        <ReceiptScanButton disabled={busy} onScanned={fillFromReceipt} />
+      )}
       {destination ? (
         loaded ? (
           <EntryForm

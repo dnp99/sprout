@@ -23,9 +23,12 @@
 }
 /* Personal's two-card hero row: Spending + Income, each with a delta chip and a
    supporting line (net cash flow / savings rate). Stacks on narrow widths. */
+/* Spending and Income always sit side by side, phones included, so the first
+   screen shows both totals at a glance. Narrow cards tighten their padding and
+   let the comparison wrap under the value (see .dashboard-hero-headline). */
 .dashboard-hero-metrics {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -44,9 +47,12 @@
 .dashboard-hero-metric .dashboard-budget-value {
   margin: 4px 0 0;
 }
-@media (min-width: 640px) {
+@media (max-width: 639px) {
   .dashboard-hero-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dashboard-hero-metric {
+    padding: 14px;
   }
 }
 .dashboard-metric-value {

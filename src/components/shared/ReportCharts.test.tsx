@@ -171,3 +171,28 @@ it("selects only on activation and clears on repeat activation, Escape or outsid
   act(() => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
   expect(container.querySelector('[role="status"]')).toBeNull();
 });
+
+it.each([
+  ["Personal", false],
+  ["Group", true],
+])("shows the shared day tooltip on hover and focus in %s charts", (_, expanded) => {
+  render(
+    <SpendingBarChart
+      chart={buildTrendsReport(rows, "month", "2026-10").chart}
+      expanded={expanded}
+      onSelectMonth={vi.fn()}
+    />,
+  );
+  const bar = container.querySelectorAll<HTMLButtonElement>(".soft-chart button")[1];
+  const tooltip = () => container.querySelector('[role="tooltip"]');
+  act(() => bar.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+  expect(tooltip()?.textContent).toBe("dayN · $12");
+  act(() => bar.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })));
+  expect(tooltip()).toBeNull();
+  act(() => bar.focus());
+  expect(tooltip()?.textContent).toBe("dayN · $12");
+  // Group selection stays click-only: hover and focus never select a bar.
+  if (expanded) expect(bar.getAttribute("aria-pressed")).toBe("false");
+  act(() => bar.blur());
+  expect(tooltip()).toBeNull();
+});
