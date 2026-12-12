@@ -301,10 +301,28 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   uses `bg-card` + `border-edge`, and auto-dismisses after 4.5 seconds. Reuse
   [`ToastProvider`](../src/components/ui/Toast.tsx) rather than adding local
   success banners for an action that should be acknowledged transiently.
-- **Desktop CSV import:** keep the template download as a secondary button beside
-  the primary Browse CSV files action. How it works and Smart import belong in
-  the upper guidance sidebar aligned with the upload card, not below the main
-  workflow or stretched into full-height grid cells.
+- **Import upload step (desktop + mobile):** one source card with a
+  **CSV file | Receipt photo** switch
+  ([`ImportSourceCard`](../src/components/shared/ImportSourceCard.tsx)). Each
+  source uses the shared dashed
+  [`FileDropZone`](../src/components/shared/FileDropZone.tsx), which highlights
+  (`border-primary bg-primary-soft`) while a file is dragged over; its primary
+  action (Browse / Choose image) sits beside a secondary one (template download /
+  Enter items manually). Don't repeat the import steps in a side panel — the
+  stepper owns that. The only side panel is **Why Sprout**
+  ([`ImportHighlights`](../src/components/shared/ImportHighlights.tsx)): one
+  `bg-primary` hero card for the strongest differentiator (no double counting
+  with WhatsApp/Siri captures, personal only), a 2×2 grid of
+  `bg-primary-soft` icon tiles with bold headlines, and an "Also supported" chip
+  row for table-stakes formats. The Export tab ends with the matching
+  `ExportHighlights` strip. Keep every claim true to the code and phrased as
+  what Sprout does — never as claims about named competitors.
+- **Import/Export toggle and source switch:** use the same segments as the
+  Trends Cash flow/Spending toggle (`shape="rounded" size="compact"`, standard
+  appearance) — page toggles stay consistent everywhere. On desktop the toggle it is portaled into the page
+  header via [`HeaderActions`](../src/components/shared/HeaderActions.tsx) (the
+  shell renders `HeaderActionsSlot` in place of the month selector); on mobile it
+  stays full width under the screen title.
 
 ## 7) Empty states
 

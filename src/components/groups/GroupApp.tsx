@@ -34,6 +34,7 @@ import { GroupOverview } from "./GroupOverview";
 import { useSettlementLeaveGuard } from "./useSettlementLeaveGuard";
 import { GroupSettlements } from "./GroupSettlements";
 import { GroupTransactionsBack } from "./GroupTransactionsBack";
+import { HeaderActionsSlot } from "@/components/shared/HeaderActions";
 import { GroupImport } from "./GroupImport";
 import { GroupSettings } from "./GroupSettings";
 import { GroupSpendingInsights } from "./GroupSpendingInsights";
@@ -303,6 +304,7 @@ export function GroupApp() {
                 </div>
               </div>
               {headerReportControls}
+              {tab === "import" && <HeaderActionsSlot />}
             </header>
           )}
           {id && (tab === "overview" || (!desktop && tab === "transactions")) && (

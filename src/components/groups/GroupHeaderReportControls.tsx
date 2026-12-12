@@ -20,7 +20,8 @@ export function GroupHeaderReportControls({
   onDateChange: (date: string | undefined) => void;
 }) {
   // Split has its own multi-period picker; this header must not reset its drafts.
-  if (tab === "settlements" || tab === "trends" || tab === "goals") return null;
+  // Import has no month scope (matches the personal Import header).
+  if (tab === "settlements" || tab === "trends" || tab === "goals" || tab === "import") return null;
   const budget = tab === "budget";
   return (
     <div

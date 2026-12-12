@@ -1,17 +1,31 @@
 "use client";
-import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ImportStep } from "./useImport";
 
 /** Progress indicator for the personal import stepper (plan 034). Four steps —
- *  Upload → Map → Review → Done — centered and joined by arrows. Every step
- *  keeps its number; completed steps read as filled, and the current step adds
- *  a soft pill so it stands out. All states use theme tokens, so light and dark
- *  come for free. Purely presentational; the active step comes from the hook. */
+ *  Upload → Map → Review → Done — as numbered circles joined by connector lines,
+ *  labels underneath. Equal-width columns keep it on one row at phone widths
+ *  (no wrapping). Completed steps show a check and fill their outgoing line;
+ *  the current step is filled with a soft ring. Theme tokens only, so light and
+ *  dark come for free. Lines and upcoming circles use `bg-track`, not
+ *  `border-edge`: some themes (elegant light) make hairline borders transparent. Purely presentational; the active step comes from the hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
-export function ImportStepper({ step }: { step: ImportStep }) {
+/** Group imports have no Review step: upload → map → done. */
+export const GROUP_IMPORT_STEPS: ImportStep[] = ["upload", "mapping", "result"];
+
+export function ImportStepper({
+  step,
+  complete = false,
+  steps = ORDER,
+}: {
+  step: ImportStep;
+  /** The import finished: every step, Done included, shows a check. */
+  complete?: boolean;
+  /** Which steps to show, in order (defaults to the personal four). */
+  steps?: ImportStep[];
+}) {
   const t = useTranslations("importer");
   const labels: Record<ImportStep, string> = {
     upload: t("stepUpload"),
@@ -19,47 +33,55 @@ export function ImportStepper({ step }: { step: ImportStep }) {
     review: t("stepReview"),
     result: t("stepDone"),
   };
-  const current = ORDER.indexOf(step);
+  const current = steps.indexOf(step);
   return (
     <ol
-      className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2"
+      className={`mx-auto mt-5 grid w-full ${steps.length === 3 ? "max-w-[480px] grid-cols-3" : "max-w-[640px] grid-cols-4"}`}
       aria-label={t("stepperLabel")}
     >
-      {ORDER.map((s, i) => {
-        const done = i < current;
-        const active = i === current;
+      {steps.map((s, i) => {
+        const done = complete || i < current;
+        const active = !complete && i === current;
         return (
-          <Fragment key={s}>
-            <li
-              aria-current={active ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition ${
-                active ? "bg-primary-soft" : ""
-              }`}
-            >
+          <li
+            key={s}
+            aria-current={active ? "step" : undefined}
+            className="relative flex flex-col items-center gap-2"
+          >
+            {i < steps.length - 1 && (
+              // Connector to the next circle: starts past this circle's edge
+              // (16px radius + 8px gap) and stops the same distance short of
+              // the next one, whose centre sits a full column to the right.
               <span
-                className={`flex h-8 w-8 flex-none items-center justify-center rounded-full text-[13px] font-bold ${
-                  done || active ? "bg-primary text-onprimary" : "bg-track text-subtle"
-                }`}
-              >
-                {i + 1}
-              </span>
-              <span
-                className={`text-[14px] font-semibold ${
-                  active ? "text-primary-dark" : done ? "text-ink" : "text-subtle"
-                }`}
-              >
-                {labels[s]}
-              </span>
-            </li>
-            {i < ORDER.length - 1 && (
-              <ChevronRight
-                size={16}
-                strokeWidth={2.4}
                 aria-hidden="true"
-                className={`flex-none ${done ? "text-primary" : "text-subtle/60"}`}
+                className={`absolute left-[calc(50%+24px)] right-[calc(-50%+24px)] top-4 h-[2px] -translate-y-1/2 rounded-full ${
+                  done ? "bg-primary" : "bg-track"
+                }`}
               />
             )}
-          </Fragment>
+            <span
+              className={`step-indicator relative flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold transition ${
+                done
+                  ? "bg-primary text-onprimary"
+                  : active
+                    ? "bg-primary text-onprimary ring-4 ring-primary-soft"
+                    : "bg-track text-muted"
+              }`}
+            >
+              {done ? <Check size={15} strokeWidth={3} aria-hidden="true" /> : i + 1}
+            </span>
+            <span
+              className={`text-center text-[12.5px] leading-tight ${
+                active
+                  ? "font-bold text-ink"
+                  : done
+                    ? "font-semibold text-ink"
+                    : "font-medium text-muted"
+              }`}
+            >
+              {labels[s]}
+            </span>
+          </li>
         );
       })}
     </ol>

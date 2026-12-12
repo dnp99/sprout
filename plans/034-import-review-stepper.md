@@ -71,9 +71,14 @@ wrapper around that contract change.
    picker and `formatMoney` (never `/100` in a component). Step 4 confirms and
    shows the summary.
 
-5. **i18n, docs, verification.** New keys across all four locales; update
-   `docs/csv-import.md` and the mobile import/nav docs; add a stepper doc;
-   verify live with `activity.csv` in light and dark.
+5. **i18n, docs, verification.** ✅ **Done.** Stepper + review keys land in all
+   four locales (en-CA, fr-CA, zh-Hans, zh-Hant), catalogs in sync. `docs/csv-import.md`
+   documents the stepper UI (now covering the centered arrow stepper, per-step
+   visibility, and the full-width mobile toggle); the mobile Import/nav behavior
+   (routes highlight Transactions) is already recorded in
+   `account-and-ledger-navigation.md`. Verified live with `activity.csv`: the
+   desktop review table and stepper render correctly in French (localized headers,
+   `−64,20 $` money format, AI badges) and across light/dark via theme tokens.
 
 6. **Group import parity.** Mirror the preview + resolved-row import and the
    stepper for `/api/groups/[id]/import`.

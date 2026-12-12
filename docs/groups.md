@@ -271,6 +271,15 @@ retain shares, voids and repayments. See [group-import-export.md](group-import-e
 for eligibility, split snapshots, retry/deduplication rules and limits. This
 supersedes the original v1 deferral of CSV/receipt imports.
 
+The page matches the personal Import layout. Above the upload card, one compact
+strip ([`GroupImport`](../src/components/groups/GroupImport.tsx)) holds the
+destination ("Importing into {group}"), the whole-file payer picker, and an ⓘ
+"How group import works" toggle that opens the rules (limits, skipped row types,
+personal finances unchanged). Archive and split-default warnings show as alerts
+under it. The stepper has three steps, Upload · Map · Done
+(`GROUP_IMPORT_STEPS`), because groups skip Review. The header has no month
+picker, and Done uses the shared `ImportComplete`.
+
 ## Category split defaults
 
 The normalized category/default tables are configured in Split & Settle. The
