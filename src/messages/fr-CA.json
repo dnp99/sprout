@@ -1181,7 +1181,7 @@
     "confirmAction": "Confirmer",
     "groupImportLimits": "Choisissez un CSV de 8 Mo maximum avec au plus 5 000 lignes.",
     "groupImportAi": "Suggérer les catégories de ce groupe pour les commerçants non reconnus. Les imports de groupe ne consultent ni ne créent de règles personnelles.",
-    "groupImportHint": "Utilisez le même CSV, mappage de colonnes ou examen de reçu que dans Personnel. Toutes les lignes utilisent le payeur choisi ci-dessous. Vos finances personnelles restent inchangées. Maximum : 5 000 lignes / 8 Mo par fichier. Les virements, paiements de carte et remboursements sont ignorés; saisissez séparément les règlements et remboursements liés du groupe.",
+    "groupImportHint": "Utilisez le même CSV, mappage de colonnes ou examen de reçu que dans Personnel. Toutes les lignes utilisent le payeur sélectionné. Vos finances personnelles restent inchangées. Maximum : 5 000 lignes / 8 Mo par fichier. Les virements, paiements de carte et remboursements sont ignorés; saisissez séparément les règlements et remboursements liés du groupe.",
     "importPayer": "Payé / reçu par (fichier entier)",
     "importDestination": "Destination : {name} · Payeur : {payer}.",
     "importSettlementOn": "Les dépenses créent des soldes selon la répartition enregistrée du groupe. Les revenus ne créent pas de dette.",

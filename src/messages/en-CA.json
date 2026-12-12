@@ -1181,7 +1181,7 @@
     "confirmAction": "Confirm",
     "groupImportLimits": "Choose a CSV up to 8 MB with at most 5,000 rows.",
     "groupImportAi": "Suggest categories from this group for unmatched merchants. Group imports do not read or create personal merchant rules.",
-    "groupImportHint": "Use the same CSV, column mapping or receipt review as Personal. All imported rows use the payer selected below. Personal finances are unchanged. Maximum 5,000 rows / 8 MB per file. Transfers, card payments and reimbursements are skipped; record group repayments and linked refunds separately.",
+    "groupImportHint": "Use the same CSV, column mapping or receipt review as Personal. All imported rows use the selected payer. Personal finances are unchanged. Maximum 5,000 rows / 8 MB per file. Transfers, card payments and reimbursements are skipped; record group repayments and linked refunds separately.",
     "importPayer": "Paid / received by (whole file)",
     "importDestination": "Destination: {name} · Payer: {payer}.",
     "importSettlementOn": "Expenses create balances using the group’s saved split. Income does not create debt.",
