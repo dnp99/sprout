@@ -113,6 +113,14 @@ describe("DatePicker", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
+  it("can open on mount and reports every close", () => {
+    const onClose = vi.fn();
+    render({ defaultOpen: true, onClose });
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    press("Escape");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("opens as a modal bottom sheet on phones", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const trigger = render();

@@ -294,7 +294,9 @@ it.each(["keyboard", "keypad", "calculator"])(
       click("= apply");
     }
     const merchant = container.querySelector<HTMLInputElement>('input[maxlength="120"]')!;
-    const date = container.querySelector<HTMLInputElement>('input[type="date"]')!;
+    // DatePicker: the trigger carries validity; its hidden input carries the value.
+    const date = container.querySelector<HTMLButtonElement>(".date-picker-trigger")!;
+    const dateValue = date.nextElementSibling as HTMLInputElement;
     const category = container.querySelector<HTMLSelectElement>('select[aria-label="category"]')!;
     for (const field of [merchant, date, category])
       expect(field.getAttribute("aria-invalid")).toBe("true");
@@ -308,7 +310,7 @@ it.each(["keyboard", "keypad", "calculator"])(
         input.dispatchEvent(new Event("input", { bubbles: true }));
       });
     fill(merchant, "Maple Market");
-    fill(date, "2026-11-03");
+    fill(dateValue, "2026-11-03");
     act(() => {
       category.value = "food";
       category.dispatchEvent(new Event("change", { bubbles: true }));
@@ -519,16 +521,17 @@ it.each(
     category.addEventListener("click", clicked);
     expect(press(merchant, "Enter").defaultPrevented).toBe(true);
     if (missingDate) {
-      const date = container.querySelector<HTMLInputElement>('input[type="date"]')!;
+      const date = container.querySelector<HTMLButtonElement>(".date-picker-trigger")!;
       expect(document.activeElement).toBe(date);
       expect(press(date, "Enter").defaultPrevented).toBe(true);
       expect(document.activeElement).toBe(date);
+      const dateValue = date.nextElementSibling as HTMLInputElement;
       act(() => {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
-          date,
+          dateValue,
           "2026-11-04",
         );
-        date.dispatchEvent(new Event("input", { bubbles: true }));
+        dateValue.dispatchEvent(new Event("input", { bubbles: true }));
       });
       press(date, "Enter");
     }

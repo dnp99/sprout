@@ -9,6 +9,7 @@ import { formatBudgetInput, formatMoney, parseMoneyInput } from "@/lib/format";
 import { calculatorInput } from "@/lib/calculator";
 import type { AppLocale } from "@/lib/locale";
 import type { ReceiptDraft } from "@/lib/import/receipt";
+import { DatePicker } from "@/components/ui/DatePicker";
 
 type Row = { description: string; amount: string };
 /** Receipt source of the import card. Image extraction produces editable local
@@ -164,8 +165,7 @@ export function ReceiptImport({
             </label>
             <label className="grid gap-1 text-sm">
               {t("date")}
-              <input
-                type="date"
+              <DatePicker
                 className={inputClass}
                 value={date}
                 onChange={(e) => {

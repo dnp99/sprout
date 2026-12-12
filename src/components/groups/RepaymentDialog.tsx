@@ -1,4 +1,6 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { canRecordRepayment } from "@/lib/groups/repayment-permissions";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -169,9 +171,8 @@ export function RepaymentDialog({
                 />
               </Field>
               <Field label={t("date")}>
-                <input
+                <DatePicker
                   required
-                  type="date"
                   className={inputClass}
                   value={date}
                   onChange={(e) => change({ date: e.target.value })}

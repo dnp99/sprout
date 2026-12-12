@@ -1,4 +1,6 @@
 "use client";
+
+import { DatePicker } from "@/components/ui/DatePicker";
 import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
 
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
@@ -160,7 +162,7 @@ export function TransactionEntryFields({
   });
   const amountInteracted = useRef(false);
   const merchantRef = useRef<HTMLInputElement>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLButtonElement>(null);
   const categoryRef = useRef<HTMLDivElement>(null);
   const focusField = (field: HTMLElement | null) => {
     if (!field) return;
@@ -483,10 +485,8 @@ export function TransactionEntryFields({
         <div className="min-w-0">
           <TransactionField label={t("transactionDate")} required>
             <div className="flex items-center gap-2">
-              <input
-                type="date"
+              <DatePicker
                 ref={dateRef}
-                enterKeyHint="next"
                 required
                 aria-invalid={dateError || undefined}
                 aria-describedby={dateError ? `${id}-date-error` : undefined}

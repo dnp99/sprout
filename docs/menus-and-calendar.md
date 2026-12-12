@@ -25,6 +25,56 @@ Theme rules live in `src/app/controls.css`, imported after global tokens.
 The category Add form and bulk assignment use the same visual language; icon
 palette buttons become circular in Cozy. Light/dark are CSS-token variants.
 
+## Date picker
+
+`src/components/ui/DatePicker.tsx` replaces every native `<input type="date">`
+(personal and group add/edit transaction, receipt import, import review rows,
+group bulk date, repayments and split periods). The browser's own calendar is
+OS-styled and ignores our themes, so it is never shown. Do not add a native date
+input; use `DatePicker`.
+
+- **Value API.** `value` and `onChange` keep the native contract: ISO
+  `YYYY-MM-DD` (or `""`), and `onChange` receives a real input change event, so
+  callers read `event.target.value` unchanged. A hidden text input after the
+  trigger carries `name`, `required` validation and the change event (written
+  through the native value setter so React reports it). `min`, `max`,
+  `disabled`, `aria-*`, `onBlur`, `onKeyDown` and `ref` (the trigger button) are
+  supported. A caller's `onKeyDown` runs first; `preventDefault()` keeps the
+  picker from opening (the transaction form uses Enter to advance fields).
+- **Trigger.** Shows the date localized with the store locale
+  (`Dec 9, 2026`), or a muted "Choose a date" placeholder, plus a lucide
+  calendar icon. Enter, Space or ArrowDown opens it.
+- **Calendar.** Month title with previous/next arrows, a Monday-first weekday
+  row (matching `EverydayCalendar`), and a fixed six-week grid so the height
+  never jumps between months. Today has an inset primary ring; the selected day
+  is filled `--primary` with `--add-fg` (`bg-primary text-onprimary`).
+  Out-of-range days are disabled. The footer has **Clear** (or **Cancel** when
+  the field is required, so a required date can't be emptied) and **Today**.
+- **Keyboard and ARIA.** WAI-ARIA date picker dialog pattern: `role="dialog"`
+  labelled by the month title, `role="grid"` with rows, column headers and
+  gridcells (`aria-selected`, `aria-current="date"`). One roving `tabIndex=0`
+  day; arrows move by day/week, Home/End to the week edges, PageUp/PageDown by
+  month (Shift: year), Enter/Space choose, Escape closes. Focus returns to the
+  trigger after choosing or Escape. Keys inside the overlay stop propagating so
+  forms/dialogs above the portal don't react to them.
+- **Desktop vs phone.** At `max-width: 1023px` it opens as a modal bottom sheet
+  (backdrop, grabber, safe-area padding, 44px day and button targets).
+  Otherwise it is a popover measured after render and clamped inside the
+  viewport, below the trigger or above when there is more room there. Like
+  `Select`, it portals into the nearest `[role="dialog"]` and copies
+  `data-ledger-context`. The anchored popover closes on outside pointer, scroll
+  or resize.
+- **Themes.** `src/app/date-picker.css` reads only palette variables, so light
+  and dark and the default/cozy/elegant themes need no forks. Cozy and elegant
+  light share the select popover's mint-tinted surface. Elegant light's borders
+  are transparent, so states use fills and inset rings, and the popover keeps
+  its shadow. No icon sits alone in a `span`, so the cozy rule that strips
+  icon-tile backgrounds doesn't apply.
+- **Logic.** Pure helpers in `src/lib/date-picker.ts` (grid, month
+  arithmetic with day clamping, range checks, key-to-day movement, UTC
+  formatting) are unit-tested in `date-picker.test.ts`. The component is
+  covered by `DatePicker.test.tsx`.
+
 ## Everyday ledger calendar
 
 `EverydayCalendar` is shared by desktop/mobile Personal Overview and Group

@@ -464,6 +464,11 @@ calendar in both ledger contexts and responsive layouts. See
 [menus-and-calendar.md](menus-and-calendar.md) for keyboard behavior, complete
 calendar data, accounting, and theme treatments. Together remains read-only.
 
+Dates use the shared `DatePicker`, never a native `<input type="date">`. It is a
+themed popover on desktop and a bottom sheet on phones, filling the selected day
+with `bg-primary text-onprimary` and ringing today. See
+[menus-and-calendar.md#date-picker](menus-and-calendar.md#date-picker).
+
 ## Feature workspace refinement
 
 Cozy feature panels now share Overview's interleaved surface roles. Icons across

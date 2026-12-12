@@ -159,7 +159,8 @@ CI, Husky, and the documentation discipline above.
 ## Shared selectors and everyday calendar
 
 Use `src/components/ui/Select.tsx` for value dropdowns instead of adding visible
-native selects. Pass entity identity with option `data-icon`, preserving values
+native selects, and `src/components/ui/DatePicker.tsx` (ISO `YYYY-MM-DD` value)
+instead of `<input type="date">`. Pass entity identity with option `data-icon`, preserving values
 and accessible names. Cozy uses circular icon grids; Vibrant uses compact rows.
 Use `EverydayCalendar` with its Personal/Group wrappers for ledger day/month/week
 views; keep scheduled recurring completion separate. See

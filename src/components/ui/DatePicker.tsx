@@ -42,6 +42,11 @@ type Props = {
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
   /** Points at the trigger button, so callers can focus the field. */
   ref?: Ref<HTMLButtonElement>;
+  /** Open the calendar on mount, for click-to-edit cells that swap a label
+   * for the picker (e.g. import review rows). */
+  defaultOpen?: boolean;
+  /** Fires whenever the calendar closes: a pick, Clear, Escape or a click away. */
+  onClose?: () => void;
 };
 
 /** Write through the native value setter, then dispatch `input`: React's value
@@ -74,6 +79,8 @@ export function DatePicker({
   onBlur,
   onKeyDown,
   ref,
+  defaultOpen,
+  onClose,
   ...aria
 }: Props) {
   const t = useTranslations("datePicker");
@@ -108,11 +115,18 @@ export function DatePicker({
   function close(refocus = true) {
     setOpen(false);
     if (refocus) trigger.current?.focus();
+    onClose?.();
   }
   function commit(day: string) {
     if (native.current) commitNativeValue(native.current, day);
     close();
   }
+
+  // Mount-only: a click-to-edit caller asks for the calendar straight away.
+  useEffect(() => {
+    if (defaultOpen) show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Measure the rendered popover, then place it below the trigger (or above
   // when there is more room there), clamped so it never leaves the viewport.
@@ -146,6 +160,10 @@ export function DatePicker({
       document.removeEventListener("scroll", reflow, true);
       window.removeEventListener("resize", reflow);
     };
+    // Re-subscribe only when the overlay opens or changes form. close() uses
+    // refs, setters and the onClose captured at open; callers pass a plain
+    // state reset there, so that copy behaves the same as a fresh one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, sheet]);
 
   const calendar = (
