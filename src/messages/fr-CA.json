@@ -652,7 +652,6 @@
     "resUncatM": "{count} sans catégorie",
     "viewTransactions": "Voir les transactions",
     "importAnother": "Importer un autre fichier",
-    "bankOrMonarch": "Monarch, YNAB et plus",
     "uploadTitleMobile": "Téléversez un CSV et vérifiez-le d'abord",
     "uploadBodyMobile": "Sprout détecte automatiquement les exports Monarch, YNAB, Goodbudget et Mint, et vous aide à mapper tout autre relevé bancaire.",
     "chooseFile": "Choisir un fichier",
@@ -706,7 +705,11 @@
     "reviewDuplicate": "Doublon possible",
     "aiRunning": "Catégorisation…",
     "aiReady": "Suggestions IA prêtes",
-    "aiBadge": "IA"
+    "aiBadge": "IA",
+    "sourceLabel": "Source d’importation",
+    "sourceCsv": "Fichier CSV",
+    "sourceReceipt": "Photo de reçu",
+    "receiptFormats": "JPG, PNG ou WebP"
   },
   "bills": {
     "newRecurring": "Nouveau récurrent",
@@ -1606,7 +1609,6 @@
   },
   "receipt": {
     "title": "Numériser un reçu",
-    "subtitle": "Transformez la photo d’un reçu en transactions à vérifier.",
     "hint": "Téléversez une image du reçu. Corrigez chaque article, puis vérifiez l’importation avant de sauvegarder. Les images sont envoyées à notre fournisseur de reconnaissance.",
     "image": "Image du reçu · JPG, PNG ou WebP, maximum 5 Mo",
     "fileError": "Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.",
@@ -1624,7 +1626,11 @@
     "mismatch": "Les totaux diffèrent. Vérifiez les rabais, taxes, pourboires et articles illisibles.",
     "reviewed": "J’ai vérifié les articles, la date, la devise et les montants.",
     "preview": "Vérifier l’importation",
-    "manual": "Saisir les articles manuellement"
+    "manual": "Saisir les articles manuellement",
+    "dropTitle": "Téléversez la photo d’un reçu",
+    "dropActive": "Déposez pour numériser",
+    "chooseImage": "Choisir une image",
+    "discard": "Abandonner"
   },
   "whatsNew": {
     "title": "Du nouveau dans Sprout",

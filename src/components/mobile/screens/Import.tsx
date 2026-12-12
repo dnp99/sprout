@@ -13,8 +13,13 @@ import {
   Sparkles,
   Tags,
 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { ReceiptImport } from "@/components/shared/ReceiptImport";
+import { useId, useMemo, useState } from "react";
+import { ImportSourceCard } from "@/components/shared/ImportSourceCard";
+import {
+  FileDropZone,
+  dropPrimaryClass,
+  dropSecondaryClass,
+} from "@/components/shared/FileDropZone";
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
@@ -38,6 +43,7 @@ export function Import() {
   const { showToast } = useToast();
   const t = useTranslations("importer");
   const fmt = useFormatters();
+  const csvInputId = useId();
   const [tab, setTab] = useState<PortTab>("import");
   const [allRowsOpen, setAllRowsOpen] = useState(false);
   const {
@@ -99,8 +105,6 @@ export function Import() {
         </div>
 
         <TabPanel values={["export", "import"]}>
-          {tab === "import" && <ReceiptImport onFile={onFile} />}
-
           {tab === "export" ? (
             <div className="mt-4">
               <ExportPanel />
@@ -144,52 +148,46 @@ export function Import() {
           ) : !fileName ? (
             <>
               <ImportStepper step={step} />
-              <label className="mt-4 flex cursor-pointer flex-col rounded-[22px] border border-edge bg-card p-5 text-center">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-primary-soft px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[.05em] text-primary-dark">
-                    {t("csvImport")}
-                  </span>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[.08em] text-subtle">
-                    {t("bankOrMonarch")}
-                  </span>
-                </div>
-
-                <div className="mt-8 flex flex-col items-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-track text-muted">
-                    <FileUp size={28} strokeWidth={1.8} />
-                  </span>
-                  <div className="mt-4 text-[22px] font-bold tracking-[-.03em] text-ink">
-                    {t("uploadTitleMobile")}
-                  </div>
-                  <div className="mt-2 text-[13px] font-medium leading-relaxed text-muted">
-                    {t("uploadBodyMobile")}
-                  </div>
-                  <span className="mt-5 rounded-[14px] bg-primary px-5 py-3 text-[13px] font-semibold text-onprimary">
-                    {t("chooseFile")}
-                  </span>
-                </div>
-
-                <div className="mt-5 space-y-2 text-left">
-                  <SupportRow title={t("supPreviewTitle")} body={t("supPreviewBody")} />
-                  <SupportRow title={t("supAnyTitle")} body={t("supAnyBody")} />
-                  <SupportRow title={t("supDupTitle")} body={t("supDupBody")} />
-                </div>
-
-                <input
-                  type="file"
-                  accept=".csv,text/csv"
-                  className="hidden"
-                  onChange={(e) => onFile(e.target.files?.[0])}
+              <div className="mt-4">
+                <ImportSourceCard
+                  compact
+                  onFile={onFile}
+                  csv={
+                    <>
+                      <FileDropZone
+                        inputId={csvInputId}
+                        accept=".csv,text/csv"
+                        onFile={(file) => void onFile(file)}
+                        icon={<FileUp size={24} strokeWidth={2} />}
+                        title={t("uploadTitleMobile")}
+                        activeTitle={t("dropActive")}
+                        body={t("uploadBodyMobile")}
+                        actions={
+                          <>
+                            <label htmlFor={csvInputId} className={dropPrimaryClass}>
+                              <FileUp size={16} strokeWidth={2} /> {t("chooseFile")}
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadTextFile(SPROUT_TEMPLATE_FILENAME, SPROUT_TEMPLATE_CSV)
+                              }
+                              className={dropSecondaryClass}
+                            >
+                              <Download size={16} strokeWidth={2} /> {t("downloadTemplate")}
+                            </button>
+                          </>
+                        }
+                      />
+                      <div className="mt-3 space-y-2 text-left">
+                        <SupportRow title={t("supPreviewTitle")} body={t("supPreviewBody")} />
+                        <SupportRow title={t("supAnyTitle")} body={t("supAnyBody")} />
+                        <SupportRow title={t("supDupTitle")} body={t("supDupBody")} />
+                      </div>
+                    </>
+                  }
                 />
-              </label>
-
-              <button
-                type="button"
-                onClick={() => downloadTextFile(SPROUT_TEMPLATE_FILENAME, SPROUT_TEMPLATE_CSV)}
-                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-edge bg-card px-4 text-[13px] font-semibold text-primary"
-              >
-                <Download size={16} strokeWidth={2} /> {t("downloadTemplate")}
-              </button>
+              </div>
 
               <div className="mt-3 rounded-[16px] border border-edge bg-track/30 p-4">
                 <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">

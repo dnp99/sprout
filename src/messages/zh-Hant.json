@@ -652,7 +652,6 @@
     "resUncatM": "{count} 筆未分類",
     "viewTransactions": "查看交易",
     "importAnother": "繼續匯入",
-    "bankOrMonarch": "Monarch、YNAB 等",
     "uploadTitleMobile": "上傳 CSV，先檢查再匯入",
     "uploadBodyMobile": "Sprout 自動識別 Monarch、YNAB、Goodbudget 和 Mint 匯出檔案，也能幫助映射其他銀行帳單。",
     "chooseFile": "選擇檔案",
@@ -706,7 +705,11 @@
     "reviewDuplicate": "可能重複",
     "aiRunning": "正在分類…",
     "aiReady": "AI 建議已就緒",
-    "aiBadge": "AI"
+    "aiBadge": "AI",
+    "sourceLabel": "匯入來源",
+    "sourceCsv": "CSV 檔案",
+    "sourceReceipt": "收據照片",
+    "receiptFormats": "JPG、PNG 或 WebP"
   },
   "bills": {
     "newRecurring": "新增定期項目",
@@ -1606,7 +1609,6 @@
   },
   "receipt": {
     "title": "掃描收據",
-    "subtitle": "將收據照片轉換為可審核的交易。",
     "hint": "上傳收據圖片，逐項校正後檢查匯入結果再儲存。圖片會發送給識別服務提供商處理。",
     "image": "收據圖片 · JPG、PNG 或 WebP，不超過 5 MB",
     "fileError": "請選擇不超過 5 MB 的 JPG、PNG 或 WebP 圖片。",
@@ -1624,7 +1626,11 @@
     "mismatch": "合計不一致。繼續前請檢查折扣、稅費、小費及無法識別的項目。",
     "reviewed": "我已檢查項目、日期、貨幣和金額。",
     "preview": "檢查匯入",
-    "manual": "手動輸入項目"
+    "manual": "手動輸入項目",
+    "dropTitle": "上傳收據照片",
+    "dropActive": "放開即可掃描",
+    "chooseImage": "選擇圖片",
+    "discard": "捨棄"
   },
   "whatsNew": {
     "title": "Sprout 有哪些新變化",

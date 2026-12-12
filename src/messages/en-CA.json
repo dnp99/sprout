@@ -652,7 +652,6 @@
     "resUncatM": "{count} uncategorized",
     "viewTransactions": "View transactions",
     "importAnother": "Import another",
-    "bankOrMonarch": "Monarch, YNAB & more",
     "uploadTitleMobile": "Upload a CSV and review it first",
     "uploadBodyMobile": "Sprout auto-detects Monarch, YNAB, Goodbudget, and Mint exports, and helps you map any other bank statement.",
     "chooseFile": "Choose file",
@@ -706,7 +705,11 @@
     "reviewDuplicate": "Possible duplicate",
     "aiRunning": "Categorizing…",
     "aiReady": "AI suggestions ready",
-    "aiBadge": "AI"
+    "aiBadge": "AI",
+    "sourceLabel": "Import source",
+    "sourceCsv": "CSV file",
+    "sourceReceipt": "Receipt photo",
+    "receiptFormats": "JPG, PNG or WebP"
   },
   "bills": {
     "newRecurring": "New recurring",
@@ -1606,7 +1609,6 @@
   },
   "receipt": {
     "title": "Scan a receipt",
-    "subtitle": "Turn a photo of a receipt into transactions you can review.",
     "hint": "Upload a receipt image. Correct every item, then review the import before saving. Images are sent to our recognition provider for processing.",
     "image": "Receipt image · JPG, PNG or WebP, up to 5 MB",
     "fileError": "Choose a JPG, PNG or WebP image up to 5 MB.",
@@ -1624,7 +1626,11 @@
     "mismatch": "Totals differ. Check discounts, taxes, tips and unreadable items before continuing.",
     "reviewed": "I checked the items, date, currency and amounts.",
     "preview": "Review import",
-    "manual": "Enter items manually"
+    "manual": "Enter items manually",
+    "dropTitle": "Upload a receipt photo",
+    "dropActive": "Drop to scan",
+    "chooseImage": "Choose image",
+    "discard": "Discard"
   },
   "whatsNew": {
     "title": "What’s new in Sprout",

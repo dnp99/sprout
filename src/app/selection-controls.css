@@ -135,6 +135,17 @@
   --choice-ink: var(--add-fg);
   --choice-shadow: none;
 }
+/* Quiet segments: the selected option lifts as a card instead of a solid
+   primary fill, for secondary switches (Import/Export, import source) that
+   must not outweigh the page's primary action. */
+.choice-track[data-layout="segments"][data-appearance="quiet"] {
+  --choice-fill: var(--card);
+  --choice-ink: var(--fg);
+  --choice-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px var(--border);
+}
+.choice-track[data-layout="segments"][data-appearance="quiet"] > .choice-item[data-active="true"] .choice-icon {
+  color: var(--primary);
+}
 /* Page navigation deliberately keeps its rail/bottom-bar geometry, while using
    the same item, focus, shape and state foundation as content selections. */
 .choice-navigation-track {

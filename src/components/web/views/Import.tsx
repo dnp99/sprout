@@ -5,7 +5,6 @@ import { Select as ThemedSelect } from "@/components/ui/Select";
 
 import { ArrowUpDown, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { ReceiptImport } from "@/components/shared/ReceiptImport";
 import { DesktopImportComplete } from "@/components/shared/ImportComplete";
 import type { ImportTarget } from "@/components/shared/useImport";
 import type { ExportSource } from "@/components/shared/ExportPanel";
@@ -15,6 +14,7 @@ import { ImportConfirmDialog } from "@/components/shared/ImportConfirmDialog";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
+import { HeaderActions } from "@/components/shared/HeaderActions";
 import { type AmountMode, PRESET_PICKER, useImport } from "@/components/shared/useImport";
 import { DesktopImportLanding, ImportInfoPanel } from "@/components/web/DesktopImportLanding";
 import { getPreset } from "@/lib/import/presets";
@@ -106,7 +106,10 @@ export function Import({
   return (
     <Tabs value={tab} onChange={setTab} stabilize>
       <fieldset disabled={busy} className="mt-4 min-w-0 w-full border-0 p-0">
-        <PortTabs />
+        <HeaderActions>
+          {/* Portaled out of the fieldset, so it needs its own busy lock. */}
+          <PortTabs disabled={busy} />
+        </HeaderActions>
         <TabPanel values={["export", "import"]}>
           {tab === "import" && controls}
           {tab === "import" && error && headers.length === 0 && (
@@ -114,7 +117,6 @@ export function Import({
               {error}
             </p>
           )}
-          {tab === "import" && !target?.disabled && <ReceiptImport onFile={onFile} />}
 
           {tab === "export" ? (
             <div className="mt-4">
@@ -124,7 +126,7 @@ export function Import({
             <>
               {!group && <ImportStepper step={step} />}
               <fieldset disabled={target?.disabled}>
-                <DesktopImportLanding onFile={onFile} />
+                <DesktopImportLanding onFile={onFile} receiptEnabled={!target?.disabled} />
               </fieldset>
             </>
           ) : result ? (
