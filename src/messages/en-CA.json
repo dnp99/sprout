@@ -1758,5 +1758,13 @@
     "detailedAnalysis": "Detailed spending analysis",
     "budgetRemaining": "Budget remaining",
     "currentBudgetScope": "Uses your current budget settings; historical budget snapshots are not stored."
+  },
+  "datePicker": {
+    "placeholder": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "today": "Today"
   }
 }

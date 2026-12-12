@@ -1758,5 +1758,13 @@
     "detailedAnalysis": "详细支出分析",
     "budgetRemaining": "预算余额",
     "currentBudgetScope": "使用当前预算设置；不保存历史预算快照。"
+  },
+  "datePicker": {
+    "placeholder": "选择日期",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "clear": "清除",
+    "cancel": "取消",
+    "today": "今天"
   }
 }

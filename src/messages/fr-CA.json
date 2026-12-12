@@ -1758,5 +1758,13 @@
     "detailedAnalysis": "Analyse détaillée des dépenses",
     "budgetRemaining": "Budget restant",
     "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés."
+  },
+  "datePicker": {
+    "placeholder": "Choisir une date",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "clear": "Effacer",
+    "cancel": "Annuler",
+    "today": "Aujourd’hui"
   }
 }

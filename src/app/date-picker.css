@@ -1,0 +1,229 @@
+/* Shared DatePicker (src/components/ui/DatePicker.tsx). Only palette variables
+   are read here, so light/dark and the default/cozy/elegant themes all apply
+   without per-theme forks. Elegant light sets --border to transparent, so the
+   popover also carries a shadow and every state uses a fill, never a border. */
+
+.date-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  text-align: start;
+  cursor: pointer;
+}
+.date-picker-trigger:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.date-picker-trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.date-picker-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.date-picker-trigger[data-empty] .date-picker-value {
+  color: var(--muted);
+}
+.date-picker-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* Desktop popover, positioned by the component (fixed, viewport-clamped). */
+.date-picker-popover {
+  z-index: 160;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--fg) 16%, transparent);
+}
+:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .date-picker-popover:not([data-sheet]) {
+  background: color-mix(in srgb, var(--panel-mint) 42%, var(--bg));
+}
+:root.dark[data-visual-theme="elegant"] .date-picker-popover:not([data-sheet]) {
+  background: var(--card);
+}
+
+/* Phone bottom sheet: full width, safe-area aware, 44px touch targets. */
+.date-picker-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 170;
+  display: flex;
+  align-items: flex-end;
+  background: color-mix(in srgb, var(--fg) 32%, transparent);
+  animation: date-picker-fade 160ms ease-out;
+}
+.date-picker-popover[data-sheet] {
+  width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 20px 20px 0 0;
+  animation: date-picker-rise 200ms ease-out;
+}
+.date-picker-grabber {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 8px;
+  border-radius: 999px;
+  background: var(--muted-bg);
+}
+
+.date-picker-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.date-picker-title {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.date-picker-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--fg);
+}
+.date-picker-nav:hover:not(:disabled) {
+  background: var(--muted-bg);
+}
+.date-picker-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-picker-grid {
+  display: grid;
+  gap: 2px;
+}
+.date-picker-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.date-picker-row > span {
+  display: flex;
+  justify-content: center;
+}
+.date-picker-weekday {
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.date-picker-day {
+  position: relative;
+  width: 100%;
+  max-width: 40px;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.date-picker-day[data-outside] {
+  color: var(--subtle);
+}
+.date-picker-day:hover:not(:disabled):not([data-selected]) {
+  background: var(--muted-bg);
+}
+/* Today: an inset ring that survives transparent borders in elegant light. */
+.date-picker-day[aria-current="date"]:not([data-selected]) {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+  color: var(--primary-ink, var(--primary));
+  font-weight: 600;
+}
+.date-picker-day[data-selected] {
+  background: var(--primary);
+  color: var(--add-fg);
+  font-weight: 600;
+}
+.date-picker-day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.date-picker-day:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.date-picker-popover[data-sheet] .date-picker-day {
+  max-width: none;
+  min-height: 44px;
+  aspect-ratio: auto;
+  font-size: 15px;
+}
+.date-picker-popover[data-sheet] .date-picker-nav {
+  width: 44px;
+  height: 44px;
+}
+
+.date-picker-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.date-picker-action {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.date-picker-action[data-primary] {
+  color: var(--primary-ink, var(--primary));
+}
+.date-picker-action:hover:not(:disabled) {
+  background: var(--muted-bg);
+}
+.date-picker-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.date-picker-popover[data-sheet] .date-picker-action {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+@keyframes date-picker-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes date-picker-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .date-picker-sheet-backdrop,
+  .date-picker-popover[data-sheet] {
+    animation: none;
+  }
+}

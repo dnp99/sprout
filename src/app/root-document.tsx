@@ -5,6 +5,7 @@ import "./globals.css";
 import "./controls.css";
 import "./cozy-workspaces.css";
 import "./date-controls.css";
+import "./date-picker.css";
 import "./cozy-palette.css";
 import "./cozy-colors.css";
 import "./transaction-dialog.css";
