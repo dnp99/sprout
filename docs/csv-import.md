@@ -331,11 +331,14 @@ endpoint with a stable `mutationId`) until it reaches parity.
 ([`ImportStepper.tsx`](../src/components/shared/ImportStepper.tsx)) renders the
 four-step progress indicator (Upload → Map → Review → Done) above the personal
 flow, on **every** step including Upload so the path is visible from the start.
-The steps are centered and joined by chevron arrows; each keeps its number;
-completed and active steps read as filled (the active one adds a soft pill), and
-every state uses theme tokens so light and dark come for free. On mobile the
-Export/Import toggle (`PortTabs fullWidth`) spans the column; on desktop it stays
-content-sized. The Review step is
+The steps are numbered circles in four equal columns joined by connector lines,
+labels underneath, so it stays on one row at phone widths. Completed steps show
+a check and fill their outgoing line; the active step is filled with a soft ring;
+upcoming steps are outlined. The circle carries `step-indicator` so the cozy/
+elegant "strip decorative icon tiles" rule doesn't clear the completed fill.
+Every state uses theme tokens, so light and dark come for free. On mobile the
+Export/Import toggle (`PortTabs fullWidth`) spans the column; on desktop it sits
+in the page header. The Review step is
 `ImportReviewPanel` ([`ImportReviewPanel.tsx`](../src/components/shared/ImportReviewPanel.tsx)):
 a desktop **table** / mobile **card** list where each row's merchant, amount,
 date, and category are editable (or the row removed). It uses the shared

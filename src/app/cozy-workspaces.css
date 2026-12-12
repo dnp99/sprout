@@ -121,8 +121,9 @@
 }
 
 /* Remove decorative icon tiles while preserving real button/select hit areas.
-   Lucide-only holders inherit the same ink as their surrounding label. */
-:is(span, div):not(.checkbox-indicator):not(.sprout-loading-indicator):has(> .lucide:only-child),
+   Lucide-only holders inherit the same ink as their surrounding label. State
+   indicators (checkbox, completed import step) keep their fill: it carries meaning. */
+:is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.sprout-loading-indicator):has(> .lucide:only-child),
 :is(span, div):has(> .entity-symbol:only-child) {
   background: transparent;
   border-color: transparent;
