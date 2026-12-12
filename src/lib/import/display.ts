@@ -2,13 +2,15 @@
  *  never change what gets imported: the raw merchant and ISO date stay on the
  *  row; these only make the preview easier to scan. */
 
-import type { MappedRow } from "./types";
+import type { MappedRow, ReviewRow } from "./types";
 
 /** Bank exports often SHOUT ("UBER EATS TORONTO"). Title-case text that is
  *  mostly uppercase, but keep codes intact: short tokens (SP, CA) and tokens
  *  with digits (086, T9DH52XD25, EQ3) stay as written. Mixed-case input is
- *  assumed deliberate and returned unchanged. */
-export function displayMerchant(raw: string): string {
+ *  assumed deliberate and only has its spacing collapsed. */
+export function displayMerchant(input: string): string {
+  // Bank exports pad fields with runs of spaces ("UBER EATS      TORONTO").
+  const raw = input.replace(/\s+/g, " ").trim();
   const letters = raw.replace(/[^A-Za-z]/g, "");
   if (!letters) return raw;
   const upper = letters.replace(/[^A-Z]/g, "").length;
@@ -25,6 +27,13 @@ export function importDay(iso: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return null;
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+/** "Dec 9" for a day from `importDay`. `formatShortDate` formats in UTC (it is
+ *  built for UTC-midnight dates), which would show a local-midnight import day
+ *  one day early anywhere east of UTC, so import days format in local time. */
+export function formatImportDay(day: Date, locale: string): string {
+  return day.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
 export interface ImportDayGroup {
@@ -60,4 +69,33 @@ export function importDateRange(rows: readonly MappedRow[]): { from: Date; to: D
  *  indexes so the dialog can mark rows that won't import. */
 export function skippedRowIndexes(invalidRows: readonly { row: number; reason: string }[]) {
   return new Map(invalidRows.map((r) => [r.row - 2, r.reason]));
+}
+
+/** Review-step filters. "needs" is an expense with no category yet — income,
+ *  transfers and payments are fine without one, so they never nag. */
+export type ReviewFilter = "all" | "needs" | "ai" | "duplicate";
+
+export function reviewNeedsCategory(row: ReviewRow): boolean {
+  return row.kind === "expense" && !row.suggestedCategoryId;
+}
+
+export function matchesReviewFilter(row: ReviewRow, filter: ReviewFilter): boolean {
+  if (filter === "needs") return reviewNeedsCategory(row);
+  if (filter === "ai") return row.categorySource === "ai";
+  if (filter === "duplicate") return row.duplicate;
+  return true;
+}
+
+/** Counts for the filter chips and the pinned import bar. Summing signed cents
+ *  stays here so components only ever format the result. */
+export function reviewSummary(rows: ReviewRow[]) {
+  let totalCents = 0;
+  const counts: Record<ReviewFilter, number> = { all: rows.length, needs: 0, ai: 0, duplicate: 0 };
+  for (const row of rows) {
+    totalCents += row.amountCents;
+    if (reviewNeedsCategory(row)) counts.needs += 1;
+    if (row.categorySource === "ai") counts.ai += 1;
+    if (row.duplicate) counts.duplicate += 1;
+  }
+  return { totalCents, counts };
 }

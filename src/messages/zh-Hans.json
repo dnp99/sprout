@@ -673,7 +673,6 @@
     "reviewDuplicate": "可能重复",
     "aiRunning": "正在分类…",
     "aiReady": "AI 建议已就绪",
-    "aiBadge": "AI",
     "sourceLabel": "导入来源",
     "sourceCsv": "CSV 文件",
     "sourceReceipt": "收据照片",
@@ -710,7 +709,15 @@
     "allRowsTotal": "合计 {amount}",
     "skippedReason": "不会导入：{reason}",
     "noDate": "无日期",
-    "close": "关闭"
+    "close": "关闭",
+    "reviewClickToEdit": "点击编辑",
+    "reviewAiSuggested": "AI 建议",
+    "reviewFilterLabel": "显示行",
+    "reviewFilterAll": "全部",
+    "reviewFilterNeeds": "需要分类",
+    "reviewFilterAi": "AI 建议",
+    "reviewFilterDuplicate": "可能重复",
+    "reviewNeedsCount": "{count} 笔需要分类"
   },
   "bills": {
     "newRecurring": "新增定期项目",

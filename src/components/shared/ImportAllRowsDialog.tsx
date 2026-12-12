@@ -4,10 +4,11 @@ import { X } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
-import { formatShortDate, formatWeekdayDate } from "@/lib/format";
+import { formatWeekdayDate } from "@/lib/format";
 import {
   displayMerchant,
   groupRowsByDay,
+  formatImportDay,
   importDateRange,
   importDay,
   skippedRowIndexes,
@@ -53,8 +54,8 @@ export function ImportAllRowsDialog({
     t("allRowsCount", { count: rows.length }),
     range
       ? range.from.getTime() === range.to.getTime()
-        ? formatShortDate(range.from, fmt.locale)
-        : `${formatShortDate(range.from, fmt.locale)} – ${formatShortDate(range.to, fmt.locale)}`
+        ? formatImportDay(range.from, fmt.locale)
+        : `${formatImportDay(range.from, fmt.locale)} – ${formatImportDay(range.to, fmt.locale)}`
       : null,
     totalCents !== undefined
       ? t("allRowsTotal", { amount: fmt.money(totalCents, { signed: true, forceCents: true }) })

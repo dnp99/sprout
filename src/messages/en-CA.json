@@ -673,7 +673,6 @@
     "reviewDuplicate": "Possible duplicate",
     "aiRunning": "Categorizing…",
     "aiReady": "AI suggestions ready",
-    "aiBadge": "AI",
     "sourceLabel": "Import source",
     "sourceCsv": "CSV file",
     "sourceReceipt": "Receipt photo",
@@ -710,7 +709,15 @@
     "allRowsTotal": "{amount} total",
     "skippedReason": "Won’t import: {reason}",
     "noDate": "No date",
-    "close": "Close"
+    "close": "Close",
+    "reviewClickToEdit": "Click to edit",
+    "reviewAiSuggested": "Suggested by AI",
+    "reviewFilterLabel": "Show rows",
+    "reviewFilterAll": "All",
+    "reviewFilterNeeds": "Needs a category",
+    "reviewFilterAi": "AI-suggested",
+    "reviewFilterDuplicate": "Possible duplicates",
+    "reviewNeedsCount": "{count, plural, one {# needs a category} other {# need a category}}"
   },
   "bills": {
     "newRecurring": "New recurring",

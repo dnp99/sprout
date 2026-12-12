@@ -3,8 +3,7 @@
 import { ArrowUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
-import { displayMerchant, importDay } from "@/lib/import/display";
-import { formatShortDate } from "@/lib/format";
+import { displayMerchant, formatImportDay, importDay } from "@/lib/import/display";
 import type { MappedRow } from "@/lib/import/types";
 
 /** Compact sample of the mapped file beside (desktop) or below (mobile) the
@@ -69,7 +68,7 @@ export function MappingPreview({
                   {displayMerchant(r.merchant) || "—"}
                 </div>
                 <div className="mt-0.5 text-[12px] font-medium text-muted">
-                  {day ? formatShortDate(day, fmt.locale) : r.occurredAt}
+                  {day ? formatImportDay(day, fmt.locale) : r.occurredAt}
                   {r.sourceCategory ? ` · ${r.sourceCategory}` : ""}
                 </div>
               </div>

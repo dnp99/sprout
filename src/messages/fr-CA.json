@@ -673,7 +673,6 @@
     "reviewDuplicate": "Doublon possible",
     "aiRunning": "Catégorisation…",
     "aiReady": "Suggestions IA prêtes",
-    "aiBadge": "IA",
     "sourceLabel": "Source d’importation",
     "sourceCsv": "Fichier CSV",
     "sourceReceipt": "Photo de reçu",
@@ -710,7 +709,15 @@
     "allRowsTotal": "{amount} au total",
     "skippedReason": "Non importée : {reason}",
     "noDate": "Sans date",
-    "close": "Fermer"
+    "close": "Fermer",
+    "reviewClickToEdit": "Cliquez pour modifier",
+    "reviewAiSuggested": "Suggéré par l’IA",
+    "reviewFilterLabel": "Afficher les lignes",
+    "reviewFilterAll": "Toutes",
+    "reviewFilterNeeds": "Sans catégorie",
+    "reviewFilterAi": "Suggérées par l’IA",
+    "reviewFilterDuplicate": "Doublons possibles",
+    "reviewNeedsCount": "{count, plural, one {# sans catégorie} other {# sans catégorie}}"
   },
   "bills": {
     "newRecurring": "Nouveau récurrent",

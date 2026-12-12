@@ -143,6 +143,38 @@ underneath or as a tooltip. Import dates are parsed as local days (`importDay`)
 so `2026-12-09` never renders as Dec 8 west of UTC. Nothing here changes what
 gets imported.
 
+### Review step
+
+[`ImportReviewPanel`](../src/components/shared/ImportReviewPanel.tsx) mirrors the
+Transactions table on desktop: the same column order (Merchant · Category · Date ·
+Amount), header style, 56px rows and category symbol, so rows look the same before
+and after import. Phones use transaction-like cards (name and amount on top; date,
+category and remove below).
+
+- **Click to edit.** Cells
+  ([`ReviewCells`](../src/components/shared/import-review/ReviewCells.tsx)) read as
+  text and become an input on click; Enter saves, Escape cancels. To show what is
+  editable, hovering a row lifts each editable cell onto a card-coloured chip, and
+  the hovered cell gets a primary outline and a pencil. Touch screens have no hover,
+  so the chips always show there. The category keeps the Transactions inline-picker
+  look; an expense with no category gets the highlighted "Categorize…" pill.
+- **Filters.** Chips for All · Needs a category · AI-suggested · Possible duplicates
+  (`reviewSummary` / `matchesReviewFilter` in `src/lib/import/display.ts`). Zero-count
+  chips hide, and a filter that empties falls back to All. Only expenses count as
+  needing a category; income, transfers and payments don't.
+- **AI marker.** A sparkle beside the category, not a badge under the name, so rows
+  stay the same height. Picking a category by hand clears it (the source is
+  preview-only and never sent).
+- **Pinned bar.**
+  [`ReviewImportBar`](../src/components/shared/import-review/ReviewImportBar.tsx)
+  sticks to the bottom: row count · net total · how many need a category, then Back
+  and Import. On phones the scroll area's bottom padding already clears the tab bar,
+  so no extra offset is needed.
+- **Display only.** Names are tidied with `displayMerchant` (which also collapses
+  bank padding spaces); editing starts from the stored text. Dates format with
+  `formatImportDay`, in local time, because `formatShortDate` formats in UTC and
+  would show a local-midnight import day one day early east of UTC.
+
 Importing also opens a confirmation dialog with a direct link to the complete
 preview. The preview is available for review before writing transactions, but
 users can proceed when they are ready without opening every row.

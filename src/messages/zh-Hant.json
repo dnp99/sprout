@@ -673,7 +673,6 @@
     "reviewDuplicate": "可能重複",
     "aiRunning": "正在分類…",
     "aiReady": "AI 建議已就緒",
-    "aiBadge": "AI",
     "sourceLabel": "匯入來源",
     "sourceCsv": "CSV 檔案",
     "sourceReceipt": "收據照片",
@@ -710,7 +709,15 @@
     "allRowsTotal": "合計 {amount}",
     "skippedReason": "不會匯入：{reason}",
     "noDate": "無日期",
-    "close": "關閉"
+    "close": "關閉",
+    "reviewClickToEdit": "點擊編輯",
+    "reviewAiSuggested": "AI 建議",
+    "reviewFilterLabel": "顯示列",
+    "reviewFilterAll": "全部",
+    "reviewFilterNeeds": "需要分類",
+    "reviewFilterAi": "AI 建議",
+    "reviewFilterDuplicate": "可能重複",
+    "reviewNeedsCount": "{count} 筆需要分類"
   },
   "bills": {
     "newRecurring": "新增定期項目",

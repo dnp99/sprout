@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/FileDropZone";
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
+import { ReviewImportBar } from "@/components/shared/import-review/ReviewImportBar";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { MappingCard } from "@/components/shared/import-map/MappingCard";
 import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
@@ -174,11 +175,7 @@ export function Import() {
           ) : inReview ? (
             <>
               <ImportStepper step={step} />
-              <SectionCard
-                title={t("stepReview")}
-                subtitle={t("reviewCount", { count: reviewRows.length })}
-                className="mt-4"
-              >
+              <SectionCard title={t("stepReview")} className="mt-4">
                 {reviewError && (
                   <div
                     role="alert"
@@ -198,21 +195,14 @@ export function Import() {
                   money={(c) => fmt.money(c, { signed: true })}
                 />
               </SectionCard>
-              <button
-                type="button"
-                onClick={() => void confirmImport()}
-                disabled={busy || reviewRows.length === 0}
-                className="mt-4 w-full rounded-[16px] bg-primary py-3.5 text-[15px] font-semibold text-onprimary disabled:opacity-50"
-              >
-                {busy ? t("importing") : t("importN", { count: reviewRows.length })}
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep("mapping")}
-                className="mt-1 flex min-h-11 w-full items-center justify-center text-[13px] font-semibold text-muted"
-              >
-                {t("back")}
-              </button>
+              <ReviewImportBar
+                rows={reviewRows}
+                money={(c) => fmt.money(c, { signed: true })}
+                busy={busy}
+                onBack={() => setStep("mapping")}
+                onImport={() => void confirmImport()}
+                compact
+              />
             </>
           ) : (
             <>

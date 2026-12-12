@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   displayMerchant,
   groupRowsByDay,
+  formatImportDay,
   importDateRange,
+  matchesReviewFilter,
+  reviewSummary,
   importDay,
   skippedRowIndexes,
 } from "./display";
@@ -33,6 +36,11 @@ describe("displayMerchant", () => {
     expect(displayMerchant("PRESTO AUTO/T9DH52XD25 TORONTO")).toBe(
       "Presto Auto/T9DH52XD25 Toronto",
     );
+  });
+
+  it("collapses bank padding spaces", () => {
+    expect(displayMerchant("UBER EATS          TORONTO")).toBe("Uber Eats Toronto");
+    expect(displayMerchant("  Propeller   Coffee ")).toBe("Propeller Coffee");
   });
 
   it("leaves mixed-case names alone", () => {
@@ -76,5 +84,67 @@ describe("skippedRowIndexes", () => {
     expect(skippedRowIndexes([{ row: 2, reason: "missing merchant" }]).get(0)).toBe(
       "missing merchant",
     );
+  });
+});
+
+describe("reviewSummary", () => {
+  const base = {
+    clientId: "a",
+    merchant: "X",
+    occurredAt: "2026-12-09",
+    excludeFromBudget: false,
+    sourceCategory: null,
+    incomeSourceId: null,
+    sourceAccount: null,
+    note: null,
+  };
+  const rows = [
+    {
+      ...base,
+      clientId: "1",
+      amountCents: -2695,
+      kind: "expense" as const,
+      suggestedCategoryId: "c",
+      categorySource: "ai" as const,
+      duplicate: false,
+    },
+    {
+      ...base,
+      clientId: "2",
+      amountCents: -3164,
+      kind: "expense" as const,
+      suggestedCategoryId: null,
+      categorySource: null,
+      duplicate: true,
+    },
+    {
+      ...base,
+      clientId: "3",
+      amountCents: 50000,
+      kind: "income" as const,
+      suggestedCategoryId: null,
+      categorySource: null,
+      duplicate: false,
+    },
+  ];
+
+  it("totals cents and counts what needs attention", () => {
+    expect(reviewSummary(rows)).toEqual({
+      totalCents: 44141,
+      counts: { all: 3, needs: 1, ai: 1, duplicate: 1 },
+    });
+  });
+
+  it("filters rows", () => {
+    expect(rows.filter((r) => matchesReviewFilter(r, "needs")).map((r) => r.clientId)).toEqual([
+      "2",
+    ]);
+    expect(rows.filter((r) => matchesReviewFilter(r, "all"))).toHaveLength(3);
+  });
+});
+
+describe("formatImportDay", () => {
+  it("shows the CSV's own day in any time zone", () => {
+    expect(formatImportDay(importDay("2026-12-09")!, "en-CA")).toBe("Dec 9");
   });
 });

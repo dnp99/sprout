@@ -8,6 +8,7 @@ import type { ExportSource } from "@/components/shared/ExportPanel";
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
 import { ImportConfirmDialog } from "@/components/shared/ImportConfirmDialog";
+import { ReviewImportBar } from "@/components/shared/import-review/ReviewImportBar";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { MappingCard } from "@/components/shared/import-map/MappingCard";
 import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
@@ -172,23 +173,13 @@ export function Import({
                     money={(c) => fmt.money(c, { signed: true })}
                   />
                 </div>
-                <div className="mt-5 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep("mapping")}
-                    className="rounded-[12px] border border-edge px-5 py-3 text-[14px] font-semibold text-muted transition hover:border-soft-border hover:text-ink"
-                  >
-                    {t("back")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void confirmImport()}
-                    disabled={busy || reviewRows.length === 0}
-                    className="rounded-[12px] bg-primary px-5 py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
-                  >
-                    {busy ? t("importing") : t("importN", { count: reviewRows.length })}
-                  </button>
-                </div>
+                <ReviewImportBar
+                  rows={reviewRows}
+                  money={(c) => fmt.money(c, { signed: true })}
+                  busy={busy}
+                  onBack={() => setStep("mapping")}
+                  onImport={() => void confirmImport()}
+                />
               </div>
             </>
           ) : (
