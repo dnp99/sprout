@@ -8,7 +8,8 @@ import type { ImportStep } from "./useImport";
  *  labels underneath. Equal-width columns keep it on one row at phone widths
  *  (no wrapping). Completed steps show a check and fill their outgoing line;
  *  the current step is filled with a soft ring. Theme tokens only, so light and
- *  dark come for free. Purely presentational; the active step comes from the hook. */
+ *  dark come for free. Lines and upcoming circles use `bg-track`, not
+ *  `border-edge`: some themes (elegant light) make hairline borders transparent. Purely presentational; the active step comes from the hook. */
 const ORDER: ImportStep[] = ["upload", "mapping", "review", "result"];
 
 export function ImportStepper({ step }: { step: ImportStep }) {
@@ -41,7 +42,7 @@ export function ImportStepper({ step }: { step: ImportStep }) {
               <span
                 aria-hidden="true"
                 className={`absolute left-[calc(50%+24px)] right-[calc(-50%+24px)] top-4 h-[2px] -translate-y-1/2 rounded-full ${
-                  done ? "bg-primary" : "bg-edge"
+                  done ? "bg-primary" : "bg-track"
                 }`}
               />
             )}
@@ -51,7 +52,7 @@ export function ImportStepper({ step }: { step: ImportStep }) {
                   ? "bg-primary text-onprimary"
                   : active
                     ? "bg-primary text-onprimary ring-4 ring-primary-soft"
-                    : "border-2 border-edge bg-card text-muted"
+                    : "bg-track text-muted"
               }`}
             >
               {done ? <Check size={15} strokeWidth={3} aria-hidden="true" /> : i + 1}

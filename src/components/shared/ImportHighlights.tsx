@@ -26,14 +26,14 @@ export function ImportHighlights({ channelMatch = true }: { channelMatch?: boole
         {t("whyTitle")}
       </h2>
       {channelMatch && (
-        <div className="mt-4 rounded-[14px] bg-primary p-4 text-onprimary">
+        <div className="mt-4 rounded-[14px] bg-primary-soft p-4 text-primary-dark">
           <div className="flex items-center gap-3">
-            <span className="feature-icon flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-primary-soft text-primary">
+            <span className="feature-icon flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-card text-primary">
               <CopyX size={18} strokeWidth={2} />
             </span>
             <div className="text-[15px] font-bold tracking-[-.01em]">{t("whyMatchTitle")}</div>
           </div>
-          <p className="mt-2 text-[12.5px] font-medium leading-relaxed opacity-85">
+          <p className="mt-2 text-[12.5px] font-medium leading-relaxed text-muted">
             {t("whyMatchBody")}
           </p>
         </div>
@@ -116,7 +116,7 @@ function HighlightTile({
   card?: boolean;
 }) {
   return (
-    <div className={`rounded-[14px] border border-edge p-3 ${card ? "bg-card" : ""}`}>
+    <div className={`rounded-[14px] border border-edge p-3 ${card ? "bg-card" : "bg-bg"}`}>
       <span className="feature-icon flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
         {icon}
       </span>
