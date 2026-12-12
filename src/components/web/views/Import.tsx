@@ -126,7 +126,11 @@ export function Import({
             <>
               {!group && <ImportStepper step={step} />}
               <fieldset disabled={target?.disabled}>
-                <DesktopImportLanding onFile={onFile} receiptEnabled={!target?.disabled} />
+                <DesktopImportLanding
+                  onFile={onFile}
+                  receiptEnabled={!target?.disabled}
+                  channelMatch={!group}
+                />
               </fieldset>
             </>
           ) : result ? (

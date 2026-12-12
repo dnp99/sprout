@@ -3,18 +3,10 @@ import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
 import { Select as ThemedSelect } from "@/components/ui/Select";
 
-import {
-  ArrowUpDown,
-  CheckCircle2,
-  Download,
-  FileText,
-  FileUp,
-  ShieldCheck,
-  Sparkles,
-  Tags,
-} from "lucide-react";
+import { ArrowUpDown, CheckCircle2, Download, FileText, FileUp, ShieldCheck } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { ImportSourceCard } from "@/components/shared/ImportSourceCard";
+import { ImportHighlights } from "@/components/shared/ImportHighlights";
 import {
   FileDropZone,
   dropPrimaryClass,
@@ -179,34 +171,13 @@ export function Import() {
                           </>
                         }
                       />
-                      <div className="mt-3 space-y-2 text-left">
-                        <SupportRow title={t("supPreviewTitle")} body={t("supPreviewBody")} />
-                        <SupportRow title={t("supAnyTitle")} body={t("supAnyBody")} />
-                        <SupportRow title={t("supDupTitle")} body={t("supDupBody")} />
-                      </div>
                     </>
                   }
                 />
               </div>
 
-              <div className="mt-3 rounded-[16px] border border-edge bg-track/30 p-4">
-                <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
-                  <Sparkles size={15} strokeWidth={2} className="text-primary" />
-                  {t("smartImport")}
-                </div>
-                <p className="mt-1.5 text-[12px] font-medium leading-relaxed text-muted">
-                  {t("smartBodyMobile")}
-                </p>
-              </div>
-
-              <div className="mt-3 rounded-[16px] border border-soft-border bg-primary-soft p-4">
-                <div className="flex items-center gap-2 text-[12.5px] font-semibold text-primary-dark">
-                  <Tags size={15} strokeWidth={2} />
-                  {t("rulesTitle")}
-                </div>
-                <p className="mt-1.5 text-[12px] font-medium leading-relaxed text-primary-dark">
-                  {t("rulesBody")}
-                </p>
+              <div className="mt-3">
+                <ImportHighlights />
               </div>
             </>
           ) : inReview ? (
@@ -576,15 +547,6 @@ function SectionCard({
         <div className="mt-1 text-[12.5px] font-medium leading-relaxed text-muted">{subtitle}</div>
       ) : null}
       <div className="mt-4">{children}</div>
-    </div>
-  );
-}
-
-function SupportRow({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="rounded-[14px] border border-edge bg-track/30 p-3">
-      <div className="text-[12.5px] font-semibold text-ink">{title}</div>
-      <div className="mt-1 text-[11.5px] font-medium leading-relaxed text-muted">{body}</div>
     </div>
   );
 }

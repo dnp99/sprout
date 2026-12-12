@@ -309,7 +309,14 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   (`border-primary bg-primary-soft`) while a file is dragged over; its primary
   action (Browse / Choose image) sits beside a secondary one (template download /
   Enter items manually). Don't repeat the import steps in a side panel — the
-  stepper owns that; Smart import is the only desktop sidebar panel.
+  stepper owns that. The only side panel is **Why Sprout**
+  ([`ImportHighlights`](../src/components/shared/ImportHighlights.tsx)): one
+  `bg-primary` hero card for the strongest differentiator (no double counting
+  with WhatsApp/Siri captures, personal only), a 2×2 grid of
+  `bg-primary-soft` icon tiles with bold headlines, and an "Also supported" chip
+  row for table-stakes formats. The Export tab ends with the matching
+  `ExportHighlights` strip. Keep every claim true to the code and phrased as
+  what Sprout does — never as claims about named competitors.
 - **Import/Export toggle and source switch:** use the same segments as the
   Trends Cash flow/Spending toggle (`shape="rounded" size="compact"`, standard
   appearance) — page toggles stay consistent everywhere. On desktop the toggle it is portaled into the page

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ExportHighlights } from "./ImportHighlights";
 import { Download, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EXPORT_RANGES, type ExportRange, exportRangeStart } from "@/lib/export";
@@ -125,6 +126,8 @@ export function ExportPanel({ source }: { source?: ExportSource } = {}) {
         {t("exportN", { count })}
       </button>
       {source?.footer}
+      {/* Group exports describe their own scope; the Sprout pitch is personal. */}
+      {!source && <ExportHighlights />}
     </div>
   );
 }
