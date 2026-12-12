@@ -15,6 +15,7 @@ import {
 import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
+import { RemoveFileButton } from "@/components/shared/RemoveFileButton";
 import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { type AmountMode, PRESET_PICKER, useImport } from "@/components/shared/useImport";
@@ -236,13 +237,7 @@ export function Import() {
                     {t("rowsDetected", { count: rowCount })}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="-mr-2 flex min-h-11 flex-none items-center px-2 text-[12px] font-semibold text-muted"
-                >
-                  {t("remove")}
-                </button>
+                <RemoveFileButton fileName={fileName} onClick={reset} />
               </div>
 
               <SectionCard

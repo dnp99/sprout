@@ -12,6 +12,7 @@ import { ExportPanel } from "@/components/shared/ExportPanel";
 import { ImportAllRowsDialog } from "@/components/shared/ImportAllRowsDialog";
 import { ImportConfirmDialog } from "@/components/shared/ImportConfirmDialog";
 import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
+import { RemoveFileButton } from "@/components/shared/RemoveFileButton";
 import { ImportStepper } from "@/components/shared/ImportStepper";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { HeaderActions } from "@/components/shared/HeaderActions";
@@ -208,13 +209,7 @@ export function Import({
                         {t("rowsDetected", { count: rowCount })}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={reset}
-                      className="rounded-[10px] border border-edge px-3 py-2 text-[12px] font-semibold text-muted transition hover:border-soft-border hover:text-ink"
-                    >
-                      {t("remove")}
-                    </button>
+                    <RemoveFileButton fileName={fileName} onClick={reset} />
                   </div>
 
                   <div
