@@ -1650,7 +1650,10 @@
     "dropTitle": "Upload a receipt photo",
     "dropActive": "Drop to scan",
     "chooseImage": "Choose image",
-    "discard": "Discard"
+    "discard": "Discard",
+    "scanButton": "Scan receipt",
+    "scanFilled": "Filled from your receipt. Check the amount, date and category before saving.",
+    "scanPrivacy": "The photo is sent to our recognition provider and isn't saved."
   },
   "whatsNew": {
     "title": "What’s new in Sprout",

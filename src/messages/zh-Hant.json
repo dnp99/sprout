@@ -1650,7 +1650,10 @@
     "dropTitle": "上傳收據照片",
     "dropActive": "放開即可掃描",
     "chooseImage": "選擇圖片",
-    "discard": "捨棄"
+    "discard": "捨棄",
+    "scanButton": "掃描收據",
+    "scanFilled": "已根據收據填寫。儲存前請檢查金額、日期和類別。",
+    "scanPrivacy": "相片會傳送給我們的辨識服務供應商處理，不會被儲存。"
   },
   "whatsNew": {
     "title": "Sprout 有哪些新變化",

@@ -1650,7 +1650,10 @@
     "dropTitle": "Téléversez la photo d’un reçu",
     "dropActive": "Déposez pour numériser",
     "chooseImage": "Choisir une image",
-    "discard": "Abandonner"
+    "discard": "Abandonner",
+    "scanButton": "Numériser un reçu",
+    "scanFilled": "Rempli à partir de votre reçu. Vérifiez le montant, la date et la catégorie avant d’enregistrer.",
+    "scanPrivacy": "La photo est envoyée à notre fournisseur de reconnaissance et n’est pas conservée."
   },
   "whatsNew": {
     "title": "Du nouveau dans Sprout",
