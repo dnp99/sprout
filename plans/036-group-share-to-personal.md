@@ -65,8 +65,14 @@ A per-member, per-group section (only you see your own):
 |---|---|---|
 | **Show "Add my share to Personal" when I add or edit** | **On** | Shows the option in the group Add/Edit modals. Off hides it entirely. |
 | **Checked by default** | **On** | Starting state of that option; after that it remembers your last choice in this group. |
-| **Also add my share when others record expenses** | Off — see Q-A | Server adds your share for expenses other members record. |
+| **Also add my share when others record expenses** | **On** | Server adds your share for expenses other members record. |
 | **Default Personal category** | — | Fallback when a group category has no remembered mapping. |
+
+Because "others' records" is on by default, every member sees a one-time
+notice the first time a share is added to their Personal from someone else's
+record ("Your share of *Costco* was added to Personal · Change in Group
+Settings"). Nothing is back-filled when the feature ships; only records saved
+afterwards are added.
 
 Turning a setting off never deletes existing linked rows; it only stops new
 ones. A separate **"Remove linked shares from Personal"** action (with confirm)
@@ -134,7 +140,7 @@ group_member_personal_prefs        -- the Group Settings section above
   user_id                  uuid    → users.id         (cascade)
   show_option              boolean default true
   last_checked             boolean default true      -- "checked by default", then last choice
-  add_from_others          boolean default false     -- see Q-A
+  add_from_others          boolean default true
   default_category_id      uuid null → categories.id (set null)
 ```
 
@@ -297,9 +303,6 @@ linked group record and offer "Replace with my share".
 7. **Group Settings:** members opt in to see the option — **opted in by
    default**.
 8. **D0 rule change:** approved.
+9. **Others' records:** "Also add my share when others record expenses" is
+   **on by default**. Members can turn it off per group in Group Settings.
 
-## Remaining questions
-
-- **Q-A** — "Also add my share when others record expenses": default **off**
-  (recommended — it writes to your ledger without you acting each time) or
-  **on**?
