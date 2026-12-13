@@ -96,7 +96,11 @@ All totals use signed integer cents and the shared money formatter.
 
 Calendar arithmetic uses date-only UTC-noon keys and UTC date labels, matching
 ledger reporting buckets rather than shifting imported midnight dates locally.
-The highlighted current day uses the device's local calendar date. English and
+The highlighted current day uses the device's local calendar date, and so do
+the Add dialogs' default date and Today/Yesterday shortcuts (`localCalendarDate`).
+Never derive "today" from `occurredAtInputValue(new Date())`: that reads the UTC
+day, which in Toronto rolls over to tomorrow after 7 pm EST and once mis-dated
+evening entries. `occurredAtInputValue` is only for displaying stored instants. English and
 French labels are maintained in the existing message catalogs. No database
 schema or stored entity identity changes are required.
 

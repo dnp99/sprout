@@ -8,7 +8,7 @@ import {
   TransactionField,
   transactionInputClass,
 } from "./TransactionEntryForm";
-import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { localCalendarDate } from "@/lib/calendar";
 import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
 import type { AddMode, Frequency } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -85,7 +85,7 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
       merchant={state.merchant}
       merchantRequired
       onMerchantChange={(addMerchant) => state.set({ addMerchant })}
-      date={state.date || occurredAtInputValue(new Date())}
+      date={state.date || localCalendarDate()}
       onDateChange={(addOccurredAt) => state.set({ addOccurredAt })}
       categoryId={state.mode === "income" ? state.incomeSourceId : state.categoryId}
       categories={state.mode === "income" ? state.incomeSources : state.categories}

@@ -7,7 +7,7 @@ import { useStore } from "@/state/store";
 import { groupFetch } from "@/state/groups";
 import { groupToday } from "@/lib/groups/navigation";
 import type { GroupSnapshot } from "@/lib/groups/dto";
-import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { localCalendarDate } from "@/lib/calendar";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { useFormatters } from "@/i18n/useFormatters";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
@@ -116,7 +116,7 @@ export function NewTransactionDialog({
   const switchTo = (id: string | null, name?: string) => {
     const incompatibleMode = id !== null && state.mode === "reimbursement";
     state.set({
-      addOccurredAt: state.date || occurredAtInputValue(new Date()),
+      addOccurredAt: state.date || localCalendarDate(),
       addCategoryId: "",
       addIncomeSourceId: "",
       addBusinessId: "",
@@ -198,7 +198,7 @@ export function NewTransactionDialog({
               draft={{
                 cents: state.amountCents,
                 merchant: state.merchant,
-                date: state.date || occurredAtInputValue(new Date()),
+                date: state.date || localCalendarDate(),
                 note: state.note,
                 kind: state.mode === "income" ? "income" : "expense",
                 onAmountKey: state.pressKey,
