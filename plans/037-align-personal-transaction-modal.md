@@ -1,6 +1,6 @@
 # 037 — Align the Personal transaction modal with Group
 
-**Status:** Proposed. Plan only.
+**Status:** Approved scope (decisions recorded 2026-12-12). Not built yet.
 
 ## Problem
 
@@ -145,7 +145,11 @@ details for Edit.
 3. Business as date companion; extras into More details; auto-open on Edit.
 4. Verification pass + docs.
 
-## Open questions (with recommendations)
+## Decisions (2026-12-12)
+
+All three recommendations below were accepted.
+
+### Questions as asked
 
 1. **What sits beside the date in Personal?** Business (closest match to
    Group's Paid by), or keep the date full-width? → *Business.*
