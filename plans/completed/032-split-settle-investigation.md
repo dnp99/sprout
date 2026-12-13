@@ -1,6 +1,7 @@
 # Split & settle — investigation and UI/UX proposal
 
-Status: investigation complete; UI/UX proposal for review. Implementation is not
+Status: Done — implemented (`ebd718a4`, `ba619c1c`, `78a972b0`, `ddd8a01d`). Standing doc:
+[split and settle](../../docs/split-and-settle.md). Original note: implementation was not
 authorized and has not started. Updating this plan is documentation-only.
 Reviewed November 5, 2026. Scope: desktop and mobile, as explicitly requested.
 

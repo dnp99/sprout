@@ -1,5 +1,7 @@
 # 019 — Income sources
 
+**Status:** Done — shipped in `0800d14f` with follow-ups (`21603cfd`, `45e45bd8`, `a64c1248`, `f6d9c798`).
+
 ## Outcome
 
 Users can label positive transactions with a source such as Main job, Side

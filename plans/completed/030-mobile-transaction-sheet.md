@@ -1,5 +1,7 @@
 # Mobile transaction entry sheet — local trial
 
+**Status:** Done — shipped (`8769099f` and earlier mobile-entry work). Physical iPhone checks are tracked under plan 016.
+
 User scope: Personal and Groups on mobile; keep desktop centered editing.
 
 - Fill the current visual viewport, including when a native keyboard opens.

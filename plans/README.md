@@ -34,38 +34,6 @@ lives in [`../docs/`](../docs/) instead.
   — approved scope: a one-off split (percent, amount or shares) on a single
   group expense from the Add/Edit modals, overriding its category rule.
 
-- [`032-split-settle-investigation.md`](032-split-settle-investigation.md)
-  — desktop/mobile investigation and UI/UX proposal, including layout sketches,
-  record review, repayment flows and state/accessibility criteria. Documentation
-  only; implementation awaits explicit approval.
-
-- [`030-mobile-transaction-sheet.md`](030-mobile-transaction-sheet.md)
-  — local trial of full-viewport mobile entry with header Save and compact native inputs.
-
-- [`029-settings-investigation-plan.md`](029-settings-investigation-plan.md)
-  — implemented locally: shared desktop section navigation and mobile settings
-  index, focused ledger workspaces and consolidated account preferences. See
-  [settings layout](../docs/settings-layout.md) for behavior and verification.
-
-- [`028-unified-selection-and-navigation.md`](028-unified-selection-and-navigation.md)
-  — implemented shared visual foundation for Tabs, SegmentedControl and
-  Navigation, including Personal/Groups. Automated verification complete;
-  live browser and physical touch/PWA verification remain outstanding.
-
-- [`027-category-and-context-followups.md`](027-category-and-context-followups.md)
-  — backlog only: clarify the category issue and move group context/switching
-  into the top header. No implementation requested yet.
-
-- [`021-reimbursements.md`](021-reimbursements.md) — incoming repayments can
-  offset an expense category without inflating income.
-
-- [`020-business-activity-reporting.md`](020-business-activity-reporting.md) —
-  optional business assignment on both income and expenses, plus Yoga-style
-  period reporting and saved business views.
-
-- [`019-income-sources.md`](019-income-sources.md) — first-class Main job, Side
-  business, Refunds, and custom income sources, separate from expense budgets.
-
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md) —
   self-serve **Security** in Settings. **Slices 1–3 shipped** (`00cc3a8`): change
   password (+ sign out other devices) and irreversible re-authenticated **account
@@ -91,6 +59,26 @@ lives in [`../docs/`](../docs/) instead.
 
 Finished plans live in [`completed/`](completed/):
 
+- [`032-split-settle-investigation.md`](completed/032-split-settle-investigation.md)
+  — Split & settle workspace: balance-first settlement, member shares on record
+  rows, repayment flows. Standing doc: [`../docs/split-and-settle.md`](../docs/split-and-settle.md).
+- [`030-mobile-transaction-sheet.md`](completed/030-mobile-transaction-sheet.md)
+  — full-viewport mobile entry with header Save and compact native inputs.
+- [`029-settings-investigation-plan.md`](completed/029-settings-investigation-plan.md)
+  — shared desktop section navigation, mobile settings index, focused ledger
+  workspaces. Standing doc: [`../docs/settings-layout.md`](../docs/settings-layout.md).
+- [`028-unified-selection-and-navigation.md`](completed/028-unified-selection-and-navigation.md)
+  — one visual foundation for Tabs, SegmentedControl and Navigation, including
+  Personal/Groups.
+- [`027-category-and-context-followups.md`](completed/027-category-and-context-followups.md)
+  — superseded: the space switcher now names the current group beside the title.
+- [`021-reimbursements.md`](completed/021-reimbursements.md) — incoming
+  repayments offset an expense category without inflating income.
+- [`020-business-activity-reporting.md`](completed/020-business-activity-reporting.md)
+  — business assignment on income and expenses with period reporting. Standing
+  doc: [`../docs/business-activity.md`](../docs/business-activity.md).
+- [`019-income-sources.md`](completed/019-income-sources.md) — first-class
+  income sources, separate from expense budgets.
 - [`014-import-presets-acquisition-wedge.md`](completed/014-import-presets-acquisition-wedge.md) —
   fixture-backed Monarch, YNAB, Goodbudget, and legacy Mint transaction-history
   presets on a hardened parser/preflight (comma/tab + BOM, per-preset decimal
