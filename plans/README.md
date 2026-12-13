@@ -22,8 +22,9 @@ lives in [`../docs/`](../docs/) instead.
   (pinned Save, same field order and chips).
 
 - [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
-  — proposed: opt-in to add my share of a group expense to my Personal
-  ledger. Needs approval to change the "never copy group activity" rule.
+  — scope agreed: add my share of group expenses (mine, and optionally
+  others') to Personal, controlled in Group Settings. Rule change still
+  needs explicit approval.
 
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
   — approved scope: a one-off split (percent, amount or shares) on a single
