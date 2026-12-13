@@ -1,7 +1,6 @@
 # 035 — Custom split on a single group transaction
 
-**Status:** Proposed. No implementation yet; waiting for answers to the open
-questions below.
+**Status:** Approved scope (open questions answered 2026-12-12). Not built yet.
 
 ## Problem
 
@@ -14,21 +13,29 @@ category rules alone.
 
 ## Goal
 
-- Any active member can give one expense a **custom split** (percentages per
-  member) from the add/edit transaction form.
+- Any active member can give one expense a **custom split** from both the
+  **Add transaction** and **Edit transaction** modals (desktop dialog and the
+  mobile sheet).
+- Three ways to enter it:
+  - **Percent** — e.g. You 30% · Alex 70%
+  - **Amount** — exact dollars, e.g. You $12.00 · Alex $28.00
+  - **Shares** — whole-number parts, e.g. You 1 · Alex 2 (⅓ / ⅔)
 - The custom split wins over the category rule for that record only — in the
   form preview, record rows, the Split & settle calculator and saved results.
-- Removing the custom split returns the record to its category rule.
+- **Reset** returns the record to its category rule.
+- The custom split is **kept when the amount or category is edited later**
+  (see "Amount edits" for how Amount mode handles a changed total).
 - Nothing else about the explicit Split workflow changes: saving a record still
   never allocates debt by itself; Split & settle still applies results.
 
 ### Out of scope (v1)
 
-- Exact-amount splits ("$12 / $28"). Percentages only; see Q1.
+- Bulk "set custom split" on selected rows, and an import-file column.
+- Editing a custom split from Split & settle rows (the modals are the entry
+  point; rows only display it).
 - Custom splits on income or shared-funds expenses (they create no debt).
 - Custom splits typed directly on a refund — refunds keep following their
   original expense's shares, as today.
-- Setting a custom split from import files or bulk edit (see Q4).
 
 ## How it works today (relevant pieces)
 
@@ -42,137 +49,174 @@ category rules alone.
 | Edit → review prompt | `financialEdit()` in `split.ts`; "Include this edit in the next split" in `EntryForm.tsx` |
 | Legacy column | `group_entries.split_method` (`equal`/`percentage`), unused by the calculator today |
 
-Weights are integer basis points (0–10000, summing to 10000), validated by
-`validWeights()`. Money stays integer cents; `allocate()` already distributes
-remainders deterministically.
+`allocate(amount, weights)` already divides by the **sum of the weights** and
+hands out leftover cents deterministically. That means all three modes reduce
+to one call with no new rounding code:
+
+| Mode | Values stored | Passed to `allocate()` | Extra rule |
+|---|---|---|---|
+| Percent | basis points (3000 = 30%) | as-is | must sum to 10000 |
+| Shares | whole numbers (1, 2) | as-is | sum > 0 |
+| Amount | cents (1200) | as-is | must sum to the record's amount |
+
+Money stays integer cents end-to-end; only `formatMoney()` formats it.
 
 ## Design
 
 ### 1. Data model
 
-Add one normalized table, mirroring the category weight table so member
-references keep their foreign keys:
+Two normalized tables, mirroring the category rule tables so member references
+keep their foreign keys:
 
 ```
-group_entry_split_weights
+group_entry_splits
+  entry_id   uuid pk → group_entries.id (on delete cascade)
+  group_id   uuid    → groups.id (on delete cascade)
+  method     text    CHECK IN ('percentage', 'amount', 'shares')
+
+group_entry_split_values
   id         uuid pk
-  entry_id   uuid → group_entries.id (on delete cascade)
-  group_id   uuid → groups.id (on delete cascade)
+  entry_id   uuid → group_entry_splits.entry_id (on delete cascade)
   member_id  uuid → group_members.id
-  weight     integer  CHECK 0..10000
+  value      integer CHECK value >= 0
   UNIQUE (entry_id, member_id)
 ```
 
-- **Rows present = custom split. No rows = follow the category rule.**
-- Zero-percent members are stored explicitly (same as category rules), so
-  "100% Alex" is two rows: Alex 10000, me 0.
+- **A `group_entry_splits` row = custom split. None = follow the category rule.**
+- Every participating member gets a value row, including zeros, so "All Alex"
+  is explicit (Alex 10000, me 0).
+- Per-method bounds are enforced in validation (percent ≤ 10000; shares ≤ a
+  sane cap, e.g. 1000; amount ≤ the record amount).
 - Generated via `npm run db:generate` + `db:migrate` (never hand-written). No
   existing rows are rewritten. Update `docs/er-diagram.md`.
-- `group_entries.split_method` stays as-is (legacy). We do not repurpose it,
-  to avoid mixing old meaning with the new override.
+- `group_entries.split_method` stays as-is (legacy); not repurposed.
 
 ### 2. Domain logic (`src/lib/groups/`)
 
-- `GroupEntry` DTO gains `customSplit: SplitWeights | null`.
+- `GroupEntry` DTO gains
+  `customSplit: { method: "percentage" | "amount" | "shares"; values: { memberId: string; value: number }[] } | null`.
 - New pure helper `entryWeights(entry, categories, rules, baseline)` in
-  `split.ts`: `entry.customSplit ?? resolveWeights(entry.categoryId, …)`.
-  `calculateSplit()` and `validCategoryWeights()`/`estimateExpenseSplit()` call
-  it instead of `resolveWeights()` directly — one source of truth, so the
-  form preview, row breakdowns and the calculator can never disagree.
-- `SplitSnapshot` gains `source: "rule" | "custom"` so saved results and CSV
-  exports show *why* a record was split that way. Old snapshots without the
-  field read as `"rule"`.
-- `financialEdit()` treats a changed custom split (added, removed or different
-  weights) as a financial edit, so an already-calculated record gets the
-  existing "Include this edit in the next split" review — old debt is never
-  silently rewritten.
-- Validation (`validation.ts`): custom split allowed only for `kind:
-  "expense"` with a member payer; weights must pass `validWeights()` against
-  the group's **active** members; total exactly 10000.
-- Membership changes: a custom split naming a member who has left behaves like
-  an invalid category rule today — the record shows "needs a valid split" in
-  Split & settle and cannot be applied until edited. Already-saved results are
-  untouched.
+  `split.ts`: custom values when present, otherwise `resolveWeights(...)`.
+  `calculateSplit()`, `estimateExpenseSplit()` and `transactionSplitBreakdown()`
+  all call it — one source of truth, so the modal preview, row breakdowns and
+  the calculator never disagree.
+- New pure helper `customSplitIssue(split, amountCents, activeMemberIds)` that
+  returns `null` or a reason (`"total"`, `"amountMismatch"`, `"formerMember"`,
+  `"empty"`). Used by both the modal (to explain and block Save) and server
+  validation (to reject), so the rules live in one place.
+- `SplitSnapshot` gains `source: "rule" | "custom"` and, when custom, the
+  `method`, so saved results and CSV exports show *why* a record split that
+  way. Old snapshots without the field read as `"rule"`.
+- `financialEdit()` treats an added, removed or changed custom split as a
+  financial edit, so an already-calculated record gets the existing "Include
+  this edit in the next split" review — old debt is never silently rewritten.
+- Refunds of a custom-split expense keep using `refundShares()` against the
+  original's calculated shares — no change needed.
 
-### 3. API / repository
+### 3. Amount edits and category edits
 
-- Entry create/update payloads accept optional `customSplit: { memberId,
-  weight }[] | null` (`null` = clear). Written in the same transaction, lock,
-  revision check and idempotency receipt as the entry itself
-  (`entries.ts`).
-- Group snapshot read joins the new table so every client gets `customSplit`.
+- **Category change:** custom split is kept unchanged (it's independent of
+  the category).
+- **Amount change, Percent or Shares mode:** kept unchanged; amounts are
+  recomputed by `allocate()`.
+- **Amount change, Amount mode:** the stored dollar values no longer add up.
+  The modal shows "Splits add up to $40.00 of $45.00" and blocks Save until
+  fixed, offering one-tap **Scale to $45.00** (proportional, via `allocate()`
+  on the old values) or **Switch to percent**. The server rejects a mismatched
+  Amount split with the same `amountMismatch` reason. Amount only changes
+  through the Edit modal in v1 (bulk edit doesn't touch amounts), so no other
+  path can leave a mismatch behind.
+
+### 4. API / repository
+
+- Entry create/update payloads accept optional `customSplit` (`null` = clear,
+  omitted = leave unchanged). Written in the same transaction, lock, revision
+  check and idempotency receipt as the entry itself (`entries.ts`).
+- Validation (`validation.ts`): only for `kind: "expense"` with a member payer;
+  members must be **active** members of the group; `customSplitIssue()` must
+  return `null`.
+- Group snapshot read joins the new tables so every client gets `customSplit`.
 - Copy-to-another-group drops the custom split (member IDs belong to the
   source group). Void keeps it for history.
-- Activity log records "custom split set/cleared" with before/after weights.
+- Activity log records "custom split set/changed/cleared" with before/after.
+- Membership changes: a custom split naming a member who has left reports
+  `formerMember`; Split & settle shows the record as needing a valid split and
+  can't apply it until edited. Already-saved results are untouched.
 
-### 4. UI
+### 5. UI
 
-**Add/edit transaction form (`EntryForm.tsx`)** — the existing read-only Split
-preview becomes the entry point:
+The existing read-only Split preview in `EntryForm.tsx` becomes the entry
+point, in both Add and Edit:
 
 ```
 Split                                   By category: Groceries
-  You 50%  ·  Alex 50%                         [ Customize ]
+  You $20.00  ·  Alex $20.00                   [ Customize ]
 ```
 
-Tapping **Customize** expands an inline editor:
+**Customize** expands an inline editor:
 
 ```
-Split                                         Custom  [Reset]
-  [ 50/50 ] [ 30/70 ] [ 70/30 ] [ All me ] [ All Alex ]   ← quick picks (2-member groups)
-  You    [ 30 ] %      $12.00
-  Alex   [ 70 ] %      $28.00
-                       Total 100%
+Split                                           Custom  [ Reset ]
+  ( Percent | Amount | Shares )                  ← segmented control
+  [ 50/50 ] [ 30/70 ] [ 70/30 ] [ All me ] [ All Alex ]   ← quick picks
+  You    [ 30 ] %        $12.00
+  Alex   [ 70 ] %        $28.00
+                         100% of $40.00 ✓
 ```
 
-- Two-member groups: editing one percentage auto-fills the other (same
-  behavior as the category rule editor in `GroupSplitSettings.tsx`). Quick
-  picks mirror the payer ("All me" / "All {name}").
-- 3+ members: one percentage field per member, live total, save disabled until
-  it equals 100%.
-- Amount column uses `allocate()` + `formatMoney()` — no cents math in the
-  component.
-- **Reset** returns to the category rule.
-- Reuse the percentage-field row from `GroupSplitSettings` by extracting a small
-  shared `SplitWeightsEditor` component (keeps both files under ~500 lines
-  and avoids copy-paste).
-- Desktop dialog and the mobile transaction sheet both use the same editor.
+- **Mode switch keeps the split:** switching Percent → Amount → Shares
+  converts the current values (e.g. 30/70 of $40 → $12/$28 → 3/7) instead of
+  clearing them.
+- **Two-member groups:** editing one field auto-fills the other in Percent
+  and Amount modes (same as the category rule editor). Quick picks set the
+  values in whichever mode is active.
+- **3+ members:** one field per member and a live total line: "85% of 100%",
+  "$34.00 of $40.00", or "6 shares". Save stays disabled with the reason shown
+  until `customSplitIssue()` is clear.
+- The right-hand column always shows each member's dollar share, computed by
+  `allocate()` and shown with `formatMoney()` — no cents math in components.
+- Amount fields use the same money input as the transaction amount.
+- **Reset** returns to the category rule (clears `customSplit`).
+- Uses the shared `SegmentedControl` and `Select`/field primitives; tokens
+  only, works in light/dark and every visual theme; touch targets ≥ 44px.
+- Extract a shared `SplitValuesEditor` component (reusing the percentage row
+  from `GroupSplitSettings.tsx`) so `EntryForm.tsx` and the settings file stay
+  under ~500 lines and nothing is copy-pasted.
 
-**Record rows / Split & settle** — a small "Custom" tag next to the split
-icon (`SplitBadge`/`GroupSplitBreakdown`) so people can tell a one-off apart
-from a category rule. The calculator's preview uses the custom weights
-automatically via `entryWeights()`.
+**Record rows / Split & settle:** a small "Custom" tag next to the split icon
+(`SplitBadge` / `GroupSplitBreakdown`) so a one-off is distinguishable from a
+category rule. The calculator uses the custom split automatically via
+`entryWeights()`.
 
-**Copy:** all new strings go through `next-intl` catalogs (en + fr), with
-`ux-copy` review.
+**Copy:** all new strings through `next-intl` catalogs (en + fr).
 
 ## Build slices
 
-1. **Schema + domain** — table, migration, DTO field, `entryWeights()`,
-   snapshot `source`, `financialEdit()` change, validation. Unit tests for
-   resolution order, cent totals (e.g. $40.01 at 30/70), zero shares, refund
-   inheritance from a custom-split original, and edit-review triggering.
+1. **Schema + domain** — tables, generated migration, DTO field,
+   `entryWeights()`, `customSplitIssue()`, snapshot `source`/`method`,
+   `financialEdit()` change. Unit tests: resolution order; each mode's cent
+   totals (e.g. $40.01 at 30/70, 1:2 shares, exact amounts); zeros; Amount
+   mismatch; refund of a custom-split expense; edit-review triggering.
 2. **API + persistence** — create/update/read, copy/void behavior, activity
-   log, CSV export column. PostgreSQL integration tests
+   log, CSV export columns. PostgreSQL integration tests
    (`node scripts/test-groups-db.mjs`): permissions, revision conflicts,
-   clearing, former-member handling.
-3. **UI** — extract `SplitWeightsEditor`, wire into `EntryForm` (desktop +
-   mobile), "Custom" tag on rows and in Split & settle. Component tests.
+   clearing, former member, Amount mismatch rejection.
+3. **UI** — `SplitValuesEditor`, wired into Add and Edit (desktop dialog +
+   mobile sheet), mode conversion, quick picks, Scale/Switch actions on amount
+   change, "Custom" tag on rows and in Split & settle. Component tests.
 4. **Docs + verification** — update `docs/split-and-settle.md`,
    `docs/groups.md`, `docs/group-transactions.md`, `docs/er-diagram.md`;
-   browser check at desktop and phone sizes in both themes.
+   browser check at desktop and phone sizes in light/dark.
 
-## Open questions
+## Decisions (2026-12-12)
 
-1. **Percentages only, or exact amounts too?** Recommendation: percentages in
-   v1 (fits the existing basis-point model and survives amount edits). Exact
-   amounts would need a second storage shape and re-validation whenever the
-   amount changes.
-2. **Should a custom split be editable from Split & settle rows too**, not only
-   the transaction form? Recommendation: form only in v1; add a row action
-   later if it's missed.
-3. **When the amount or category changes later**, keep the custom split?
-   Recommendation: keep it on amount/category edits (it's a percentage), and
-   show it in the form so the editor sees it.
-4. **Bulk "set custom split" for selected rows, or an import column?**
-   Recommendation: not in v1.
+1. **Entry modes:** Percent, Amount and Shares in v1.
+2. **Where:** both the Add and Edit transaction modals.
+3. **Later amount/category edits:** keep the custom split (Amount mode asks
+   to rebalance when the total changes).
+4. **Bulk / import:** not in v1.
+
+## Remaining question
+
+- Migration needs a live `DATABASE_URL_UNPOOLED` for `npm run db:generate`; if
+  the build environment doesn't have it, the user runs that step.

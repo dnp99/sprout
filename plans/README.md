@@ -18,8 +18,8 @@ lives in [`../docs/`](../docs/) instead.
 ## Active
 
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
-  — proposed: a one-off percentage split on a single group expense that
-  overrides its category rule. Awaiting answers to open questions.
+  — approved scope: a one-off split (percent, amount or shares) on a single
+  group expense from the Add/Edit modals, overriding its category rule.
 
 - [`032-split-settle-investigation.md`](032-split-settle-investigation.md)
   — desktop/mobile investigation and UI/UX proposal, including layout sketches,
