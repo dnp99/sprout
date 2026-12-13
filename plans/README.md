@@ -17,6 +17,10 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
+  — proposed: a one-off percentage split on a single group expense that
+  overrides its category rule. Awaiting answers to open questions.
+
 - [`032-split-settle-investigation.md`](032-split-settle-investigation.md)
   — desktop/mobile investigation and UI/UX proposal, including layout sketches,
   record review, repayment flows and state/accessibility criteria. Documentation
