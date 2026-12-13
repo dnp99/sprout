@@ -1,6 +1,6 @@
 # 021 — Reimbursements
 
-**Status:** In progress · **Created:** 2026-09-06
+**Status:** Done — shipped in `803ed16b` (PR #61) with follow-ups `b539ce14`, `cea4d332`. · **Created:** 2026-09-06
 
 ## Outcome
 

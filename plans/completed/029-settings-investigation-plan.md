@@ -1,6 +1,6 @@
 # Settings investigation plan
 
-Status: implemented locally. See [settings layout](../docs/settings-layout.md) for the final behavior.
+Status: Done — implemented and shipped. See [settings layout](../../docs/settings-layout.md) for the final behavior.
 Reviewed November 4, 2026.
 
 ## Evidence and limits

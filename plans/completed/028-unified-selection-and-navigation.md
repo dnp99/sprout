@@ -1,6 +1,6 @@
 # Unified selection and navigation controls
 
-Status: implemented locally; automated verification complete, live browser and physical touch/PWA verification pending.
+Status: Done — implemented and shipped. Physical touch/PWA checks are tracked under plan 016.
 Implementation authorized by the user on 2026-11-04.
 Created: 2026-11-04.
 

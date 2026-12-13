@@ -1,6 +1,6 @@
 # 020 — Business activity reporting
 
-**Status:** Proposed · **Created:** 2026-09-06
+**Status:** Done — shipped in `d872bc0c`, `486b8339`, `278eef2c`. Standing doc: [business activity](../../docs/business-activity.md). · **Created:** 2026-09-06
 
 ## Outcome
 
@@ -61,7 +61,7 @@ Add indexes that support the primary report query:
 - `(user_id, business_id, occurred_at)` on `transactions`
 - `(user_id, sort_order)` on `businesses`
 
-Update [`src/db/schema.ts`](../src/db/schema.ts), then generate the migration
+Update [`src/db/schema.ts`](../../src/db/schema.ts), then generate the migration
 with `npm run db:generate`; never hand-author the Drizzle SQL or snapshot. Run
 `npm run db:migrate` only with the required live database configuration.
 
@@ -154,9 +154,9 @@ separate representation.
 
 ## Documentation and verification
 
-- Update [`docs/transactions.md`](../docs/transactions.md) with Business scope,
+- Update [`docs/transactions.md`](../../docs/transactions.md) with Business scope,
   preset semantics, report totals, and saved-view behavior.
-- Update [`docs/er-diagram.md`](../docs/er-diagram.md) to include businesses and
+- Update [`docs/er-diagram.md`](../../docs/er-diagram.md) to include businesses and
   the nullable transaction relationship.
 - Add comments for the calendar-boundary and deletion semantics where the code
   is non-obvious.
