@@ -17,6 +17,10 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
+  — proposed: opt-in to add my share of a group expense to my Personal
+  ledger. Needs approval to change the "never copy group activity" rule.
+
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
   — approved scope: a one-off split (percent, amount or shares) on a single
   group expense from the Add/Edit modals, overriding its category rule.
