@@ -14,7 +14,7 @@ import { AmountEntry } from "./AmountEntry";
 import { AmountCalculator } from "./AmountCalculator";
 import { ReceiptScanAction, ReceiptScanStatusLine, useReceiptScanFields } from "./ReceiptScan";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
-import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { localCalendarDate, shiftCalendarDate } from "@/lib/calendar";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
 import { revealTransactionField } from "@/hooks/useTransactionFieldVisibility";
@@ -206,9 +206,10 @@ export function TransactionEntryFields({
         />
       </div>
     ) : null;
-  // Date quick-picks use the same UTC calendar day as the default date value.
-  const today = occurredAtInputValue(new Date());
-  const yesterday = occurredAtInputValue(new Date(new Date().getTime() - 86_400_000));
+  // Date quick-picks use the device-local day, like the default date value:
+  // the UTC day rolls over to tomorrow during local evenings (e.g. after 7 pm EST).
+  const today = localCalendarDate();
+  const yesterday = shiftCalendarDate(today, -1);
   const dateShortcut = (value: string, label: string) => (
     <button
       type="button"

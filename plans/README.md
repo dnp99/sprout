@@ -17,6 +17,18 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
+  — approved scope: move desktop Personal Edit onto the shared Group modal shell
+  (pinned Save, same field order and chips).
+
+- [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
+  — approved: add my share of group expenses (mine, and optionally others')
+  to Personal, controlled in Group Settings. Rule change approved.
+
+- [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
+  — approved scope: a one-off split (percent, amount or shares) on a single
+  group expense from the Add/Edit modals, overriding its category rule.
+
 - [`032-split-settle-investigation.md`](032-split-settle-investigation.md)
   — desktop/mobile investigation and UI/UX proposal, including layout sketches,
   record review, repayment flows and state/accessibility criteria. Documentation

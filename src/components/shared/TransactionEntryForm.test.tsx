@@ -8,7 +8,7 @@ import {
   TransactionEntryForm,
 } from "./TransactionEntryForm";
 import { appendAmountKey } from "@/lib/amount-entry";
-import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { localCalendarDate } from "@/lib/calendar";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { name?: string }) =>
@@ -395,13 +395,31 @@ it("shows Today/Yesterday date shortcuts only without a date companion", () => {
   const today = [...container.querySelectorAll("button")].find((b) => b.textContent === "today")!;
   expect(today).toBeTruthy();
   act(() => today.click());
-  expect(onDateChange).toHaveBeenCalledWith(occurredAtInputValue(new Date()));
+  expect(onDateChange).toHaveBeenCalledWith(localCalendarDate());
 
   act(() => root.unmount());
   render(<TransactionEntryFields {...baseFieldProps()} dateCompanion={<span>Paid by</span>} />);
   expect([...container.querySelectorAll("button")].some((b) => b.textContent === "today")).toBe(
     false,
   );
+});
+
+it("dates Today/Yesterday by the local day during a late evening", () => {
+  // 11:30 pm local on Dec 12 is already Dec 13 in UTC for anyone west of UTC
+  // (e.g. Toronto); the shortcuts must still say Dec 12 / Dec 11.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 12, 23, 30));
+  try {
+    const onDateChange = vi.fn();
+    render(<TransactionEntryFields {...baseFieldProps()} onDateChange={onDateChange} />);
+    const button = (label: string) =>
+      [...container.querySelectorAll("button")].find((b) => b.textContent === label)!;
+    act(() => button("today").click());
+    act(() => button("yesterday").click());
+    expect(onDateChange.mock.calls).toEqual([["2026-12-12"], ["2026-12-11"]]);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("uses the rich submit label only on the desktop footer", () => {

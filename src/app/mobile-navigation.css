@@ -7,9 +7,12 @@
     margin-inline: var(--mobile-page-gutter);
     /* Keep the gap inside the measured nav so the pager and Add clear the pill. */
     padding-block: 4px calc(14px + env(safe-area-inset-bottom));
-    overflow-x: auto;
-    scrollbar-width: none;
-    pointer-events: none;
+    /* The whole bar takes touches and is never a scroll container. A
+       pointer-events:none / overflow-x:auto wrapper over the page scroller let
+       iOS hand the first tap to the scroller (stopping its momentum) instead
+       of the tab, so tabs needed a second tap. `clip` trims rather than
+       scrolls if a very narrow phone ever overflows the five tabs. */
+    overflow-x: clip;
   }
   .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
     grid-template-columns: repeat(5, minmax(min-content, 1fr));
@@ -18,10 +21,11 @@
     padding: 4px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--card) 94%, transparent);
-    backdrop-filter: blur(12px);
+    /* Solid card, no backdrop blur: the blur was barely visible at 94% and
+       had to be recomputed every frame content scrolled or faded beneath it,
+       which made tab switches (Home especially) feel slow on phones. */
+    background: var(--card);
     box-shadow: 0 3px 12px color-mix(in srgb, var(--fg) 10%, transparent);
-    pointer-events: auto;
   }
   [data-ledger-context="group"] .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
     border-color: color-mix(in srgb, var(--primary-outline) 55%, var(--border));
