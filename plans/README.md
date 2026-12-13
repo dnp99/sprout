@@ -22,9 +22,8 @@ lives in [`../docs/`](../docs/) instead.
   (pinned Save, same field order and chips).
 
 - [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
-  — scope agreed: add my share of group expenses (mine, and optionally
-  others') to Personal, controlled in Group Settings. Rule change still
-  needs explicit approval.
+  — approved: add my share of group expenses (mine, and optionally others')
+  to Personal, controlled in Group Settings. Rule change approved.
 
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
   — approved scope: a one-off split (percent, amount or shares) on a single

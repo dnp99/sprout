@@ -1,7 +1,7 @@
 # 036 — Add my group share to Personal
 
-**Status:** Scope agreed (answers recorded 2026-12-13). Plan only — not built.
-The rule change (D0) still needs an explicit yes before building.
+**Status:** Approved (answers and rule change approved 2026-12-13). Plan only —
+not built.
 
 ## Problem
 
@@ -28,7 +28,9 @@ This feature needs that rule replaced with a narrower one, proposed as:
 > private to them, linked to the group record, and never changes group data.
 > Group history is never read from, or deleted with, personal data.
 
-**D0 (blocking):** approve that rule change.
+**D0: approved 2026-12-13.** The rule text in `AGENT.md`/`CLAUDE.md` is updated
+in build slice 1, together with the code, so the rules never describe a feature
+that doesn't exist yet.
 
 ## Goal
 
@@ -294,10 +296,10 @@ linked group record and offer "Replace with my share".
 6. **Editing the copy:** allowed; detaches from sync; Re-sync relinks.
 7. **Group Settings:** members opt in to see the option — **opted in by
    default**.
+8. **D0 rule change:** approved.
 
 ## Remaining questions
 
-- **D0** — approve the rule change above. *(Blocking.)*
 - **Q-A** — "Also add my share when others record expenses": default **off**
   (recommended — it writes to your ledger without you acting each time) or
   **on**?
