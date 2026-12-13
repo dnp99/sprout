@@ -17,6 +17,10 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
+  — proposed: move desktop Personal Edit onto the shared Group modal shell
+  (pinned Save, same field order and chips).
+
 - [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
   — proposed: opt-in to add my share of a group expense to my Personal
   ledger. Needs approval to change the "never copy group activity" rule.
