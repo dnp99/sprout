@@ -22,12 +22,12 @@ the same control (`src/components/groups/GroupSearch.tsx`).
    desktop filters disappear on the phone layout and return on desktop. The two
    layouts can also show different filter sets for the same user.
 
-   | Filter         | Desktop field                   | Phone field                           |
-   | -------------- | ------------------------------- | ------------------------------------- |
-   | Categories     | `webTxnCategoryIds`             | `searchCategoryIds` (+ `searchCategoryId`) |
-   | Search text    | `webTxnQuery`                   | `searchQuery`                         |
-   | Min / max      | `webAmountMin` / `webAmountMax` | `searchAmountMin` / `searchAmountMax` |
-   | Quick type     | `webTxnQuickType`               | `searchType`                          |
+   | Filter      | Desktop field                   | Phone field                                |
+   | ----------- | ------------------------------- | ------------------------------------------ |
+   | Categories  | `webTxnCategoryIds`             | `searchCategoryIds` (+ `searchCategoryId`) |
+   | Search text | `webTxnQuery`                   | `searchQuery`                              |
+   | Min / max   | `webAmountMin` / `webAmountMax` | `searchAmountMin` / `searchAmountMax`      |
+   | Quick type  | `webTxnQuickType`               | `searchType`                               |
 
    The switch between them is in
    [`TransactionFilters.tsx`](../src/components/web/TransactionFilters.tsx)
