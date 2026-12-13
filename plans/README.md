@@ -17,6 +17,11 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`038-compact-filter-chips.md`](038-compact-filter-chips.md)
+  — planned: smaller filter chips (44px touch target kept on phone), one chip
+  per fully selected parent category, and one filter state shared by phone and
+  desktop. Awaiting approval.
+
 - [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
   — approved scope: move desktop Personal Edit onto the shared Group modal shell
   (pinned Save, same field order and chips).
