@@ -90,7 +90,12 @@ export type GroupOperation =
       categoryId?: string | null;
       participants: { memberId: string; weight: number }[];
     }
-  | { type: "entry"; entry: EntryInput }
+  | {
+      type: "entry";
+      entry: EntryInput;
+      /** Plan 036: the signed-in author's own "Add my share to Personal" choice. */
+      personalShare?: { enabled: boolean; personalCategoryId?: string | null };
+    }
   | { type: "incomeSource"; name: string }
   | { type: "void"; id: string; version: number; reason: string }
   | {
@@ -123,6 +128,16 @@ function bool(v: unknown): boolean {
 function ids(v: unknown): string[] {
   if (!Array.isArray(v) || v.length > 100) throw new GroupError("Invalid members.");
   return v.map(id);
+}
+/** Only the author's own choice is accepted; it can never name another member. */
+function personalShare(v: unknown): { enabled: boolean; personalCategoryId?: string | null } {
+  const o = object(v);
+  return {
+    enabled: bool(o.enabled),
+    ...(o.personalCategoryId !== undefined && {
+      personalCategoryId: o.personalCategoryId === null ? null : id(o.personalCategoryId),
+    }),
+  };
 }
 /** Parse a closed operation vocabulary; actors and group ownership never come from payloads. */
 export function parseOperation(value: unknown): {
@@ -275,6 +290,7 @@ export function parseOperation(value: unknown): {
           reason: text(e.reason ?? "", 300, false),
           includeNextSplit: e.includeNextSplit === undefined ? true : bool(e.includeNextSplit),
         },
+        ...(o.personalShare !== undefined && { personalShare: personalShare(o.personalShare) }),
       };
       break;
     }
