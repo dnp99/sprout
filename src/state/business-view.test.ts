@@ -8,10 +8,9 @@ it("opens all dates and clears unrelated filters on both surfaces", () => {
     txnBusinessPeriod: "all",
     webView: "transactions",
     mobileScreen: "history",
-    webTxnQuery: "",
+    txnQuery: "",
     webDateFrom: "",
-    searchQuery: "",
-    searchCategoryIds: [],
+    txnCategoryIds: [],
   });
 });
 it("encodes drill-down URLs and keeps business scopes in saved views", () => {

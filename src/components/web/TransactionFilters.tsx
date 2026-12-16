@@ -57,18 +57,19 @@ export function TransactionFilters({
       period: s.txnBusinessPeriod,
       month: s.viewMonthKey,
       transactions: s.transactions,
-      query: mobile ? s.searchQuery : s.webTxnQuery,
-      categoryIds: mobile ? s.searchCategoryIds : s.webTxnCategoryIds,
+      query: s.txnQuery,
+      categoryIds: s.txnCategoryIds,
       category: s.txnCategory,
-      min: mobile ? s.searchAmountMin : s.webAmountMin,
-      max: mobile ? s.searchAmountMax : s.webAmountMax,
+      min: s.txnAmountMin,
+      max: s.txnAmountMax,
       from: s.webDateFrom,
       to: s.webDateTo,
       allDates: s.mobileTxnAllDates,
       mobileScope: s.mobileTxnScope,
       selectedMonth: s.webTxnSelectedMonth,
       primary: s.webTxnType,
-      quick: mobile ? s.searchType : s.webTxnQuickType !== "all" ? s.webTxnQuickType : s.webTxnType,
+      // Desktop's primary chips (e.g. Refunds) also act as a quick type; phone has none.
+      quick: s.txnQuickType !== "all" ? s.txnQuickType : mobile ? "all" : s.webTxnType,
       sortKey: s.webSortKey,
       sortDir: s.webSortDir,
       set: s.set,
@@ -116,25 +117,21 @@ export function TransactionFilters({
       txnCategory: draft.categories.length === 1 ? draft.categories[0] : "all",
       webDateFrom: draft.from,
       webDateTo: draft.to,
+      // One filter set for both layouts, so resizing never drops or revives filters.
+      txnAmountMin: draft.min.trim().replace(",", "."),
+      txnAmountMax: draft.max.trim().replace(",", "."),
+      txnCategoryIds: draft.categories,
+      txnQuickType: (draft.quick || "all") as TxnFilter,
       ...(mobile
         ? {
-            ...(options && { searchQuery: options.query, mobileTxnScope: options.scope }),
-            searchAmountMin: draft.min.trim().replace(",", "."),
-            searchAmountMax: draft.max.trim().replace(",", "."),
-            searchCategoryIds: draft.categories,
-            searchCategoryId: draft.categories.length === 1 ? draft.categories[0] : "all",
-            searchType: (draft.quick || "all") as TxnFilter,
+            ...(options && { txnQuery: options.query, mobileTxnScope: options.scope }),
             searchDateFrom: draft.from,
             searchDateTo: draft.to,
             mobileTxnAllDates: draft.scope === "all",
           }
         : {
-            webAmountMin: draft.min.replace(",", "."),
             webTxnSelectedMonth: draft.from || draft.to ? s.selectedMonth : draft.scope === "month",
-            webAmountMax: draft.max.replace(",", "."),
-            webTxnCategoryIds: draft.categories,
             webTxnType: s.primary === "expense" || s.primary === "income" ? s.primary : "all",
-            webTxnQuickType: (draft.quick || "all") as TxnFilter,
             webSortKey: key as SortKey,
             webSortDir: dir as SortDir,
           }),
@@ -199,7 +196,7 @@ export function TransactionFilters({
         }
         query={s.query}
         shortcut={!mobile}
-        onQueryChange={(value) => s.set(mobile ? { searchQuery: value } : { webTxnQuery: value })}
+        onQueryChange={(value) => s.set({ txnQuery: value })}
         config={{
           multipleCategories: true,
           defaultMonth: mobile || s.selectedMonth,

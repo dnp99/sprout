@@ -76,7 +76,7 @@ export function Import() {
   function viewUncategorized() {
     const range = importIsoRange(reviewRows);
     set({
-      searchType: "uncategorized",
+      txnQuickType: "uncategorized",
       mobileTxnAllDates: !range,
       searchDateFrom: range?.from ?? "",
       searchDateTo: range?.to ?? "",

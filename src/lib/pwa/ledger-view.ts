@@ -8,14 +8,14 @@ type PersonalView = Pick<
   | "txnBusinessPeriod"
   | "mobileTxnScope"
   | "mobileTxnAllDates"
-  | "searchType"
+  | "txnQuickType"
   | "txnCategory"
-  | "searchQuery"
-  | "searchCategoryIds"
+  | "txnQuery"
+  | "txnCategoryIds"
   | "webDateFrom"
   | "webDateTo"
-  | "searchAmountMin"
-  | "searchAmountMax"
+  | "txnAmountMin"
+  | "txnAmountMax"
 >;
 
 /** Cache the requested view, never its result rows. Edits and refreshes must not
@@ -28,13 +28,13 @@ export function personalLedgerViewIdentity(state: PersonalView) {
     state.txnBusinessPeriod,
     state.mobileTxnScope,
     state.mobileTxnAllDates,
-    state.searchType,
+    state.txnQuickType,
     state.txnCategory,
-    state.searchQuery,
-    [...state.searchCategoryIds].sort(),
+    state.txnQuery,
+    [...state.txnCategoryIds].sort(),
     state.webDateFrom,
     state.webDateTo,
-    state.searchAmountMin,
-    state.searchAmountMax,
+    state.txnAmountMin,
+    state.txnAmountMax,
   ]);
 }

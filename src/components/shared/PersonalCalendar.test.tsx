@@ -51,7 +51,7 @@ it.each([false, true])(
         searchDateFrom: "",
         searchDateTo: "",
         webTxnType: "all",
-        webTxnQuickType: "all",
+        txnQuickType: "all",
         mobileTxnScope: "all",
         txnCategory: "all",
         txnBusinessId: "all",

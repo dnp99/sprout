@@ -69,7 +69,7 @@ it("synchronizes Personal category/sort and preserves Group payer and primary ki
       { id: "housing", name: "Housing", emoji: "house", parentId: null },
     ] as AppStore["categories"],
     txnCategory: "housing",
-    webTxnCategoryIds: ["housing"],
+    txnCategoryIds: ["housing"],
     webSortKey: "merchant",
     webSortDir: "asc",
     webTxnType: "income",
@@ -95,7 +95,7 @@ it("synchronizes Personal category/sort and preserves Group payer and primary ki
   act(() => dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
   expect(capture.store.getState()).toMatchObject({
     txnCategory: "all",
-    webTxnCategoryIds: [],
+    txnCategoryIds: [],
     webSortKey: "merchant",
     webSortDir: "asc",
     webTxnType: "income",
@@ -120,7 +120,7 @@ it("synchronizes Personal category/sort and preserves Group payer and primary ki
     }),
   );
   expect(capture.store.getState()).toMatchObject({
-    webTxnQuickType: "all",
+    txnQuickType: "all",
     webTxnType: "income",
     webSortKey: "merchant",
   });
@@ -133,11 +133,11 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
       { id: "housing", name: "Housing", emoji: "house", parentId: null },
     ] as AppStore["categories"],
     txnCategory: "all",
-    searchQuery: "market",
-    searchCategoryIds: [],
-    searchType: "all",
-    searchAmountMin: "",
-    searchAmountMax: "",
+    txnQuery: "market",
+    txnCategoryIds: [],
+    txnQuickType: "all",
+    txnAmountMin: "",
+    txnAmountMax: "",
     mobileTxnScope: "all",
     mobileTxnAllDates: false,
     webDateFrom: "",
@@ -190,11 +190,11 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
     name: "Market visits",
     filters: { categoryIds: ["housing"], query: "market", dateScope: "month" },
   });
-  expect(capture.store.getState().searchCategoryIds).toEqual([]);
+  expect(capture.store.getState().txnCategoryIds).toEqual([]);
 
   act(() => findButton(dialog(), "Market visits").click());
   expect(dialog()).toBeNull();
-  expect(capture.store.getState().searchCategoryIds).toEqual(["housing"]);
+  expect(capture.store.getState().txnCategoryIds).toEqual(["housing"]);
   expect(findButton(container, "Market visits")).toBeDefined();
   act(() => type(container.querySelector<HTMLInputElement>('input[type="search"]')!, "groceries"));
   expect(findButton(container, "Market visits")).toBeUndefined();
@@ -204,8 +204,8 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
   act(() => findButton(dialog(), "Market visits").click());
   act(() => findButton(container, "Market visits").click());
   expect(capture.store.getState()).toMatchObject({
-    searchQuery: "",
-    searchCategoryIds: [],
+    txnQuery: "",
+    txnCategoryIds: [],
     txnCategory: "all",
     mobileTxnScope: "all",
     mobileTxnAllDates: false,

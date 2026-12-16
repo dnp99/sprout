@@ -51,18 +51,18 @@ export function Transactions() {
     categories,
     incomeSources,
     viewMonthKey,
-    webTxnQuery,
+    txnQuery,
     webTxnType,
-    webTxnQuickType,
+    txnQuickType,
     txnCategory,
     webSortKey,
     webSortDir,
     webDateFrom,
     webTxnSelectedMonth,
     webDateTo,
-    webAmountMin,
-    webAmountMax,
-    webTxnCategoryIds,
+    txnAmountMin,
+    txnAmountMax,
+    txnCategoryIds,
     set,
     bulkCategorize,
     bulkSetIncomeSource,
@@ -75,18 +75,18 @@ export function Transactions() {
       categories: s.categories,
       incomeSources: s.incomeSources,
       viewMonthKey: s.viewMonthKey,
-      webTxnQuery: s.webTxnQuery,
+      txnQuery: s.txnQuery,
       webTxnType: s.webTxnType,
-      webTxnQuickType: s.webTxnQuickType,
+      txnQuickType: s.txnQuickType,
       txnCategory: s.txnCategory,
       webSortKey: s.webSortKey,
       webSortDir: s.webSortDir,
       webDateFrom: s.webDateFrom,
       webTxnSelectedMonth: s.webTxnSelectedMonth,
       webDateTo: s.webDateTo,
-      webAmountMin: s.webAmountMin,
-      webAmountMax: s.webAmountMax,
-      webTxnCategoryIds: s.webTxnCategoryIds,
+      txnAmountMin: s.txnAmountMin,
+      txnAmountMax: s.txnAmountMax,
+      txnCategoryIds: s.txnCategoryIds,
       set: s.set,
       bulkCategorize: s.bulkCategorize,
       bulkSetIncomeSource: s.bulkSetIncomeSource,
@@ -118,19 +118,19 @@ export function Transactions() {
   const scopeRows = filterTransactions(
     filterTransactions(sourceRows, {
       businessId,
-      query: webTxnQuery,
+      query: txnQuery,
       type: webTxnType,
       monthKey: transactionMonthKey,
       dateFrom,
       dateTo,
-      amountMin: amountBoundToCents(webAmountMin),
-      amountMax: amountBoundToCents(webAmountMax),
+      amountMin: amountBoundToCents(txnAmountMin),
+      amountMax: amountBoundToCents(txnAmountMax),
     }),
-    { type: webTxnQuickType },
+    { type: txnQuickType },
   );
   const filtered = filterTransactions(scopeRows, {
     categoryIds:
-      webTxnCategoryIds.length > 0 ? webTxnCategoryIds : txnCategory === "all" ? [] : [txnCategory],
+      txnCategoryIds.length > 0 ? txnCategoryIds : txnCategory === "all" ? [] : [txnCategory],
     incomeSourceId:
       webTxnType === "income" && incomeSourceId !== "all" ? incomeSourceId : undefined,
   });
@@ -196,15 +196,15 @@ export function Transactions() {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [
     webTxnType,
-    webTxnQuickType,
+    txnQuickType,
     webDateFrom,
     webDateTo,
-    webAmountMin,
-    webAmountMax,
+    txnAmountMin,
+    txnAmountMax,
     txnCategory,
     incomeSourceId,
-    webTxnCategoryIds,
-    webTxnQuery,
+    txnCategoryIds,
+    txnQuery,
     webSortKey,
     webSortDir,
     monthKey,
@@ -303,16 +303,16 @@ export function Transactions() {
             ),
           }))}
           onSelectionChange={(ids) =>
-            set({ txnCategory: ids.length === 1 ? ids[0] : "all", webTxnCategoryIds: ids })
+            set({ txnCategory: ids.length === 1 ? ids[0] : "all", txnCategoryIds: ids })
           }
-          selectedIds={webTxnCategoryIds}
+          selectedIds={txnCategoryIds}
           activeId={txnCategory}
           totalCount={scopeRows.length}
           counts={categoryCounts}
           onSelect={(categoryId) =>
             set({
               txnCategory: categoryId,
-              webTxnCategoryIds: categoryId === "all" ? [] : [categoryId],
+              txnCategoryIds: categoryId === "all" ? [] : [categoryId],
             })
           }
           collapsed={categoriesCollapsed}
@@ -374,7 +374,7 @@ export function Transactions() {
           }}
         />
         <BusinessActivitySummary rows={filtered} />
-        {(webTxnType === "reimbursement" || webTxnQuickType === "reimbursement") && (
+        {(webTxnType === "reimbursement" || txnQuickType === "reimbursement") && (
           <ReimbursementInfo />
         )}
 

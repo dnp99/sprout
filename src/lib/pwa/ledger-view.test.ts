@@ -9,37 +9,37 @@ const view: View = {
   txnBusinessPeriod: "month",
   mobileTxnScope: "all",
   mobileTxnAllDates: false,
-  searchType: "all",
+  txnQuickType: "all",
   txnCategory: "all",
-  searchQuery: "",
-  searchCategoryIds: [],
+  txnQuery: "",
+  txnCategoryIds: [],
   webDateFrom: "",
   webDateTo: "",
-  searchAmountMin: "",
-  searchAmountMax: "",
+  txnAmountMin: "",
+  txnAmountMax: "",
 };
 it("separates every requested filter without depending on record data", () => {
   const base = personalLedgerViewIdentity(view);
   for (const patch of [
-    { searchQuery: "market" },
+    { txnQuery: "market" },
     { viewMonthKey: "2026-10" },
     { txnBusinessId: "studio" },
     { txnBusinessPeriod: "all" },
     { mobileTxnScope: "income" },
     { mobileTxnAllDates: true },
-    { searchType: "excluded" },
+    { txnQuickType: "excluded" },
     { txnCategory: "food" },
-    { searchCategoryIds: ["food"] },
+    { txnCategoryIds: ["food"] },
     { webDateFrom: "2026-11-01" },
     { webDateTo: "2026-11-02" },
-    { searchAmountMin: "10" },
-    { searchAmountMax: "20" },
+    { txnAmountMin: "10" },
+    { txnAmountMax: "20" },
   ] as Partial<View>[])
     expect(personalLedgerViewIdentity({ ...view, ...patch })).not.toBe(base);
   expect(personalLedgerViewIdentity({ ...view })).toBe(base);
 });
 it("treats category membership order as the same view", () => {
-  expect(personalLedgerViewIdentity({ ...view, searchCategoryIds: ["a", "b"] })).toBe(
-    personalLedgerViewIdentity({ ...view, searchCategoryIds: ["b", "a"] }),
+  expect(personalLedgerViewIdentity({ ...view, txnCategoryIds: ["a", "b"] })).toBe(
+    personalLedgerViewIdentity({ ...view, txnCategoryIds: ["b", "a"] }),
   );
 });

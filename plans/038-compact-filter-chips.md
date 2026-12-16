@@ -1,6 +1,6 @@
 # Compact filter chips + one shared filter state
 
-Status: **In progress** — slices 1 and 2 built (compact chips, grouped category chips); slice 3 (one shared filter state) pending.
+Status: **In progress** — all three slices built locally; browser and device checks still open.
 
 Scope: the active-filter chip row under the Transactions search bar, on desktop
 (`src/components/web/views/Transactions.tsx`) and phone

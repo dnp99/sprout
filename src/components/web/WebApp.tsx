@@ -48,7 +48,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
     webAddCategoryOpen,
     webEditBudgetOpen,
     webEditTxnId,
-    webTxnQuery,
+    txnQuery,
     webTxnSelectedMonth,
     webDateFrom,
     webDateTo,
@@ -61,7 +61,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
       webAddCategoryOpen: s.webAddCategoryOpen,
       webEditBudgetOpen: s.webEditBudgetOpen,
       webEditTxnId: s.webEditTxnId,
-      webTxnQuery: s.webTxnQuery,
+      txnQuery: s.txnQuery,
       webTxnSelectedMonth: s.webTxnSelectedMonth,
       webDateFrom: s.webDateFrom,
       webDateTo: s.webDateTo,
@@ -84,7 +84,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
   const scrollRowsWithinView = webView === "transactions";
   const searchingAllDates =
     webView === "transactions" &&
-    webTxnQuery.trim().length > 0 &&
+    txnQuery.trim().length > 0 &&
     !webTxnSelectedMonth &&
     !webDateFrom &&
     !webDateTo;
