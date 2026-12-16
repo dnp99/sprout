@@ -93,45 +93,6 @@
   }
 }
 
-/* Applied chips are removable actions, with feedback derived from their ledger
-   palette rather than a fixed hover color. Keep focus inside the pill boundary. */
-@media (hover: hover) {
-  :root .transaction-filter-chip:not(:disabled):hover {
-    background-color: color-mix(in srgb, var(--primary-soft) 65%, var(--card));
-    border-color: var(--primary-outline);
-  }
-  /* The ✕ signals removal, so it turns the semantic danger red on hover. */
-  :root .transaction-filter-chip:not(:disabled):hover .transaction-filter-chip-x {
-    color: var(--danger);
-  }
-}
-:root .transaction-filter-chip:not(:disabled):focus-visible .transaction-filter-chip-x {
-  color: var(--danger);
-}
-:root .transaction-filter-chip:not(:disabled):active {
-  background-color: color-mix(in srgb, var(--primary-soft) 40%, var(--card));
-  border-color: var(--primary-outline);
-}
-:root .transaction-filter-chip:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--primary-outline));
-  outline-offset: -2px;
-}
-.transaction-filter-chip:disabled {
-  opacity: 0.5;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .transaction-filter-chip {
-    transition:
-      background-color 150ms ease-out,
-      border-color 150ms ease-out;
-  }
-}
-@media (forced-colors: active) {
-  :root .transaction-filter-chip:focus-visible {
-    outline-color: Highlight;
-  }
-}
-
 /* Phone categories scroll independently; keep their boundary and continuation
    visible even when the operating system hides native scrollbars. */
 .transaction-filter-category-list {
@@ -143,54 +104,3 @@
   pointer-events: auto;
 }
 
-/* Compact applied chips (plan 038). The visible pill stays small on every
-   layout; on a touch pointer an invisible ::before extends the tap area to the
-   44px minimum, and wider gaps keep neighbouring hit areas from overlapping.
-   Pointer capability, not viewport width, decides this (see typography.css). */
-.transaction-filter-chips {
-  gap: 6px;
-}
-.transaction-filter-chip,
-.transaction-filter-clear {
-  height: 28px;
-  font-size: 12px;
-  line-height: 1;
-}
-@media (any-pointer: coarse) {
-  .transaction-filter-chips {
-    gap: 12px 8px;
-  }
-  .transaction-filter-chip,
-  .transaction-filter-clear {
-    height: 32px;
-    font-size: 13px;
-  }
-  .transaction-filter-chip::before,
-  .transaction-filter-clear::before {
-    content: "";
-    position: absolute;
-    inset: -6px -4px;
-  }
-}
-
-/* Frequent / Recent quick-pick pills in the add and edit dialogs. Compact like
-   the applied filter chips: 28px with a mouse, 32px on a coarse pointer, where an
-   invisible ::before restores the 44px tap area (the row keeps a 44px band so
-   overflow clipping cannot cut it off). */
-.suggestion-chip {
-  position: relative;
-  height: 28px;
-  min-width: 44px; /* a one-word "hi" stays a pill, not a circle */
-  justify-content: center;
-  line-height: 1;
-}
-@media (any-pointer: coarse) {
-  .suggestion-chip {
-    height: 32px;
-  }
-  .suggestion-chip::before {
-    content: "";
-    position: absolute;
-    inset: -6px -2px;
-  }
-}

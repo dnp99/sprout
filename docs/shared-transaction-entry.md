@@ -176,8 +176,5 @@ labels, stacked full-width fields, Save at the bottom of the scroll) and the
 - Personal still saves through its own `updateTransaction` adapter; validation
   and money handling are unchanged.
 
-The Frequent and Recent quick-pick pills use the compact `.suggestion-chip` style
-(`transaction-filters.css`): 28px with a mouse, 32px on a coarse pointer with an
-invisible `::before` keeping the 44px tap area, and a 44px minimum width so very
-short names stay pill-shaped. Their row keeps a 44px band so clipping cannot cut
-the tap area.
+Frequent / Recent quick-picks and the date shortcuts render the shared `Pill` (see
+the design system); their row keeps a 44px band so clipping cannot cut the tap area.

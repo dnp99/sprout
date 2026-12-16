@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { Pill } from "@/components/ui/Pill";
 import type { ReviewFilter } from "@/lib/import/display";
 
 /** All · Needs a category · AI-suggested · Possible duplicates. Chips with a
@@ -22,27 +23,20 @@ export function ReviewFilterChips({
 }) {
   const t = useTranslations("importer");
   return (
-    <div role="group" aria-label={t("reviewFilterLabel")} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={t("reviewFilterLabel")} className="pill-row flex flex-wrap">
       {FILTERS.filter((f) => f.key === "all" || counts[f.key] > 0).map((f) => {
         const active = value === f.key;
         const attention = f.key === "needs";
         return (
-          <button
+          <Pill
             key={f.key}
-            type="button"
-            aria-pressed={active}
+            selected={active}
+            tone={attention ? "attention" : "default"}
             onClick={() => onChange(f.key)}
-            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition ${
-              active
-                ? "border-primary bg-primary text-onprimary"
-                : attention
-                  ? "border-soft-border bg-primary-soft text-primary hover:border-primary"
-                  : "border-edge bg-card text-muted hover:bg-track hover:text-ink"
-            }`}
           >
             {t(f.label)}
             <span className="tabular-nums opacity-80">{counts[f.key]}</span>
-          </button>
+          </Pill>
         );
       })}
     </div>

@@ -3,6 +3,7 @@
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
 import { RecentMerchantChips, SuggestionChips } from "./SuggestionChips";
+import { Pill } from "@/components/ui/Pill";
 
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
@@ -214,22 +215,16 @@ export function TransactionEntryFields({
   const today = localCalendarDate();
   const yesterday = shiftCalendarDate(today, -1);
   const dateShortcut = (value: string, label: string) => (
-    <button
-      type="button"
-      aria-pressed={date === value}
+    <Pill
+      selected={date === value}
       onClick={() => {
         setTouched((previous) => ({ ...previous, date: true }));
         clearScanStatus();
         onDateChange(value);
       }}
-      className={`min-h-11 shrink-0 rounded-full px-3 text-label font-semibold ${
-        date === value
-          ? "bg-primary-soft text-primary-dark"
-          : "border border-edge text-muted hover:bg-track"
-      }`}
     >
       {label}
-    </button>
+    </Pill>
   );
   return (
     <>
@@ -352,24 +347,18 @@ export function TransactionEntryFields({
             {frequentCategories.map((option) => {
               const active = option.id === categoryId;
               return (
-                <button
+                <Pill
                   key={option.id}
-                  type="button"
-                  aria-pressed={active}
+                  selected={active}
                   disabled={categoryDisabled}
+                  icon={option.emoji ? <span aria-hidden="true">{option.emoji}</span> : undefined}
                   onClick={() => {
                     setTouched((value) => ({ ...value, category: true }));
                     onCategoryChange(option.id);
                   }}
-                  className={`suggestion-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
-                    active
-                      ? "bg-primary text-onprimary"
-                      : "border border-edge bg-bg text-ink hover:bg-track"
-                  }`}
                 >
-                  {option.emoji && <span aria-hidden="true">{option.emoji}</span>}
                   {option.name}
-                </button>
+                </Pill>
               );
             })}
           </SuggestionChips>

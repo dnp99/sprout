@@ -162,7 +162,8 @@ viewport and retain their keyboard/touch behavior.
 
 ## Removable chip feedback
 
-Applied filter chips use a visible themed hover fill and primary-outline border
+Applied filter chips are the removable variant of the shared `Pill` (see the
+design system's "Pill" section) and use a visible themed hover fill and primary-outline border
 on hover-capable devices. Pressed feedback strengthens the same surface mix; disabled chips
 do not respond to hover/press. Both states mix the current primary-soft surface
 with the card surface, retaining the ledger/appearance palette in light and dark.
@@ -173,6 +174,6 @@ removal behavior and filtering remain unchanged on desktop and phones.
 ## Applied chips
 
 Applied filters render as a compact removable chip row (see the design system's
-"Applied filter chips"). `groupCategoryChips()` collapses a parent whose children
+"Pill" section). `groupCategoryChips()` collapses a parent whose children
 are all selected into a single chip and shortens children to their own name, so
 the Filters badge counts chips rather than raw category IDs.

@@ -43,27 +43,3 @@ export function Toggle({
     </button>
   );
 }
-
-export function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick?: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[12.5px] transition ${
-        active
-          ? "bg-primary font-semibold text-onprimary"
-          : "border border-edge font-medium text-ink hover:border-muted"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}

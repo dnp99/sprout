@@ -198,7 +198,7 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
   expect(findButton(container, "Market visits")).toBeDefined();
   act(() => type(container.querySelector<HTMLInputElement>('input[type="search"]')!, "groceries"));
   expect(findButton(container, "Market visits")).toBeUndefined();
-  expect(container.querySelector(".transaction-filter-chip")?.textContent).toContain("Housing");
+  expect(container.querySelector("[data-pill]")?.textContent).toContain("Housing");
 
   await open();
   act(() => findButton(dialog(), "Market visits").click());

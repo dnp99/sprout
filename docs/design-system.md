@@ -751,31 +751,30 @@ are inert during submission, preserving the visible draft while blocking edits.
 Reduced motion uses a static full-width bar. Existing adapter errors remain inline
 and preserve the draft; successful saves retain their normal close/toast flow.
 
-## Applied filter chips (Transactions, Personal and Group)
+## Pill (one component)
 
-The removable chip row under the Transactions search bar is compact on every
-layout: a 28px pill (32px on a coarse pointer), `px-2.5`, 12px text (13px coarse),
-a 12px ✕ and `gap-1.5`, with `bg-primary-soft`, `border-edge` and `rounded-full`.
-Pointer capability, not viewport width, picks the larger size, matching
-`typography.css`. On a coarse pointer an invisible `::before` extends each chip's
-tap area to the 44px minimum, and chip gaps widen so hit areas don't overlap.
-The "Clear filters" text button matches the chip height. Styles live in
-`src/app/transaction-filters.css`.
+Every interactive pill in the app is `Pill` (`src/components/ui/Pill.tsx`, styled
+in `src/app/pill.css`): applied filter chips, Frequent/Recent quick-picks, date
+shortcuts, the All / Expenses / Income row (Personal and Group), Saved and the
+import review filters. Do not hand-roll a `rounded-full` button; extend `Pill`.
 
-Category chips drop the `Category:` prefix and show the category's `EntitySymbol`.
-`groupCategoryChips()` (`src/lib/transactions/filter-category-chips.ts`) collapses a
-parent whose children are all selected into one chip, labelled with the parent
-name; its ✕ removes the parent and every child. Partial selections show each
-category by short name, using the full `Parent / Child` path only when two chips
-would otherwise share a name. The accessible label keeps the full meaning
-("Category Dining (all subcategories)"), and the Filters badge counts chips, so a
-whole parent reads as 1. Other chips (amount, dates, payer, sort) keep prefixes.
-
-The desktop All / Expenses / Income row and its Saved / Categorize tools are also
-32px (44px on a coarse pointer), set in `desktop-transactions.css`, so the row
-matches the applied chips below it. In Cozy and Elegant the **All** chip takes
-`--primary-soft` so it reads as a pill like the peach Expenses and mint Income
-chips instead of a borderless label on the white panel.
-
-The ✕ inside an applied filter chip turns `--danger` on hover and keyboard focus
-(`.transaction-filter-chip-x`), signalling removal in every appearance and mode.
+- **Size:** 28px with a mouse, 32px on a coarse pointer (pointer capability, not
+  viewport width, as in `typography.css`), `px-2.5`, 12px / 13px text, 44px minimum
+  width so a short word stays a pill. On a coarse pointer an invisible `::before`
+  keeps the 44px tap area; rows that clip overflow (`SuggestionChips`) keep a 44px
+  band, and wrapping rows use `.pill-row` for gaps that stop hit areas overlapping.
+- **States:** `selected` makes it a toggle (`aria-pressed`, filled `bg-primary` /
+  `text-onprimary`); `removable` adds a trailing ✕ that turns `--danger` on hover
+  and keyboard focus (the pill is the remove button and needs an `aria-label`);
+  `tone="attention"` tints an unselected pill. Unselected hover changes only text
+  and border so Cozy/Elegant per-kind tints (`data-filter-kind`) keep their fill.
+- **Hooks for palettes:** selected pills keep the `bg-primary` class, and the type
+  row passes `cozy-type-chip` plus `data-filter-kind`, which the Cozy and Elegant
+  stylesheets key on. Colours are semantic tokens only.
+- **Category filter chips:** no `Category:` prefix, the category's `EntitySymbol`
+  as icon. `groupCategoryChips()` (`src/lib/transactions/filter-category-chips.ts`)
+  collapses a parent whose children are all selected into one chip; partial
+  selections show short names, with the full path only when two would clash. The
+  accessible label keeps the full meaning and the Filters badge counts chips.
+- **Not pills:** small non-interactive status badges (Excluded, counts, tags) are
+  inline text, not controls, and keep their own compact sizing.

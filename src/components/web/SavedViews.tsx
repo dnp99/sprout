@@ -1,4 +1,5 @@
 "use client";
+import { Pill } from "@/components/ui/Pill";
 import { Bookmark, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -80,17 +81,15 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
 
   return (
     <Popover open={open} onClose={() => setOpen(false)} className="relative inline-flex max-w-full">
-      <button
-        type="button"
+      <Pill
+        icon={<Bookmark size={13} strokeWidth={2} />}
         onClick={() => {
           if (!open) void collection.load();
           setOpen(!open);
         }}
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-edge px-[13px] py-[7px] text-[12px] font-medium text-muted transition hover:text-ink"
       >
-        <Bookmark size={13} strokeWidth={2} />
         {t("saved")}
-      </button>
+      </Pill>
 
       {open && (
         <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">

@@ -1,4 +1,5 @@
 "use client";
+import { Pill } from "@/components/ui/Pill";
 import { categoryLabel } from "@/lib/categories/labels";
 import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
@@ -334,21 +335,16 @@ export function Transactions() {
                 {TXN_TYPE_CHIPS.filter((chip) =>
                   ["all", "expense", "income"].includes(chip.value),
                 ).map((chip) => (
-                  <button
+                  <Pill
                     key={chip.value}
-                    type="button"
-                    onClick={() => set({ webTxnType: chip.value })}
+                    selected={webTxnType === chip.value}
                     data-filter-kind={chip.value}
-                    aria-pressed={webTxnType === chip.value}
-                    className={`cozy-type-chip whitespace-nowrap rounded-full px-[13px] py-[7px] text-[12px] transition ${
-                      webTxnType === chip.value
-                        ? "bg-primary font-semibold text-onprimary"
-                        : "border border-edge bg-card font-medium text-muted hover:text-ink"
-                    }`}
+                    onClick={() => set({ webTxnType: chip.value })}
+                    className="cozy-type-chip"
                   >
                     <TransactionTypeIcon type={chip.value} />
                     {t(chip.labelKey)}
-                  </button>
+                  </Pill>
                 ))}
               </div>
             ),

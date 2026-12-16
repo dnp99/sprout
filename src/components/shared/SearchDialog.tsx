@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TransactionFilterOverlay } from "./TransactionFilterOverlay";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { Pill } from "@/components/ui/Pill";
 import type { ActiveFilterChip } from "./TransactionFilterChips";
 
 type DesktopTransactionToolbar = {
@@ -141,31 +142,29 @@ export function SearchDialog({
         </div>
       )}
       {activeFilters.length > 0 && (
-        <div className="transaction-filter-chips mt-2 flex flex-wrap items-center">
+        <div className="pill-row mt-2 flex flex-wrap items-center">
           {activeFilters.map((filter) => (
-            <button
+            <Pill
               key={filter.id}
-              type="button"
+              removable
               disabled={disabled}
               onClick={filter.onClear}
-              // Keep the ring inset even under stronger palette-level focus rules.
-              style={{ outlineOffset: "-2px" }}
               aria-label={t("removeFilter", { label: filter.description ?? filter.label })}
-              className="transaction-filter-chip relative inline-flex max-w-full items-center gap-1.5 rounded-full border border-edge bg-primary-soft px-2.5 text-ink"
+              icon={
+                filter.icon && (
+                  <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
+                )
+              }
             >
-              {filter.icon && (
-                <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
-              )}
               <span className="truncate">{filter.label}</span>
-              <X size={12} className="transaction-filter-chip-x shrink-0" aria-hidden="true" />
-            </button>
+            </Pill>
           ))}
           {activeFilters.length > 1 && onClearAll && (
             <button
               type="button"
               disabled={disabled}
               onClick={onClearAll}
-              className="transaction-filter-clear relative px-1 text-muted underline"
+              className="pill-clear relative px-1 text-muted underline"
             >
               {t("clearFilters")}
             </button>

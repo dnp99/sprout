@@ -3,6 +3,7 @@
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { chipFitCount } from "@/lib/chip-fit";
+import { Pill } from "@/components/ui/Pill";
 
 /** Matches the row's `gap-2`; chipFitCount needs it to add up chip widths. */
 const GAP = 8;
@@ -98,15 +99,9 @@ export function RecentMerchantChips({
   return (
     <SuggestionChips label={entry("recent")}>
       {names.map((name) => (
-        <button
-          key={name}
-          type="button"
-          disabled={disabled}
-          onClick={() => onPick(name)}
-          className="suggestion-chip inline-flex shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track disabled:opacity-50"
-        >
+        <Pill key={name} disabled={disabled} onClick={() => onPick(name)}>
           {name}
-        </button>
+        </Pill>
       ))}
     </SuggestionChips>
   );
