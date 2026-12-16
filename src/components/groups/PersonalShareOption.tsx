@@ -19,6 +19,7 @@ export function PersonalShareOption({
   onCategoryChange,
   categories,
   disabled,
+  incomplete = false,
 }: {
   basis: ShareBasis | null;
   enabled: boolean;
@@ -27,6 +28,8 @@ export function PersonalShareOption({
   onCategoryChange: (id: string) => void;
   categories: Pick<Category, "id" | "name" | "emoji">[];
   disabled?: boolean;
+  /** No amount yet: prompt for one instead of blaming the split rules. */
+  incomplete?: boolean;
 }) {
   const t = useTranslations("groupPersonal");
   const fmt = useFormatters();
@@ -61,14 +64,16 @@ export function PersonalShareOption({
         <label htmlFor={checkboxId} className="min-w-0 flex-1 cursor-pointer">
           <span className="block text-sm font-semibold text-ink">{t("optionLabel")}</span>
           <span className="block text-xs text-muted">
-            {unavailable
-              ? t("unavailable")
-              : t("optionDetail", {
-                  amount: fmt.money(personalAmountCents(basis)),
-                  percent: percent(basis.weight),
-                  total: fmt.money(basis.totalCents),
-                  source: t(basis.source === "saved" ? "sourceSaved" : "sourceEstimate"),
-                })}
+            {incomplete
+              ? t("enterAmount")
+              : unavailable
+                ? t("unavailable")
+                : t("optionDetail", {
+                    amount: fmt.money(personalAmountCents(basis)),
+                    percent: percent(basis.weight),
+                    total: fmt.money(basis.totalCents),
+                    source: t(basis.source === "saved" ? "sourceSaved" : "sourceEstimate"),
+                  })}
           </span>
         </label>
       </div>

@@ -356,6 +356,7 @@ export function EntryForm({
             onCategoryChange={share.setCategoryId}
             categories={share.showCategory ? share.personalCategories : []}
             disabled={busy || !!data.group.archivedAt}
+            incomplete={cents <= 0}
           />
         )}
         {share.refundEffect !== null && share.refundEffect > 0 && (

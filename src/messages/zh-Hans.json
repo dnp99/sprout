@@ -1813,6 +1813,7 @@
     "noticeOthersAdded": "你在 {group} 中 {merchant} 的份额已加入个人账本。可在群组设置中更改。",
     "noticeVoided": "已移除你在 {merchant} 的份额 — {group} 的记录已作废。",
     "needsCategory": "{count, plural, other {# 笔群组份额需要}}类别",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "enterAmount": "输入金额以查看你的份额。"
   }
 }

@@ -1813,6 +1813,7 @@
     "noticeOthersAdded": "Votre part de {merchant} ({group}) a été ajoutée à Personnel. Modifiez ce réglage dans les paramètres du groupe.",
     "noticeVoided": "Votre part de {merchant} a été retirée — la transaction de {group} a été annulée.",
     "needsCategory": "{count, plural, one {# part de groupe a besoin} other {# parts de groupe ont besoin}} d'une catégorie",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "enterAmount": "Saisissez un montant pour voir votre part."
   }
 }

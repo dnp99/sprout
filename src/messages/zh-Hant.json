@@ -1813,6 +1813,7 @@
     "noticeOthersAdded": "你在 {group} 中 {merchant} 的份額已加入個人帳本。可在群組設定中變更。",
     "noticeVoided": "已移除你在 {merchant} 的份額 — {group} 的紀錄已作廢。",
     "needsCategory": "{count, plural, other {# 筆群組份額需要}}類別",
-    "dismiss": "關閉"
+    "dismiss": "關閉",
+    "enterAmount": "輸入金額以查看你的份額。"
   }
 }

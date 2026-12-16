@@ -1813,6 +1813,7 @@
     "noticeOthersAdded": "Your share of {merchant} from {group} was added to Personal. Change this in Group Settings.",
     "noticeVoided": "Removed your share of {merchant} — the {group} record was voided.",
     "needsCategory": "{count, plural, one {# group share needs} other {# group shares need}} a category",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "enterAmount": "Enter an amount to see your share."
   }
 }
