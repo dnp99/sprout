@@ -31,8 +31,22 @@
     padding: 10px 12px;
   }
   .desktop-ledger-secondary { margin-top: 8px; }
+  /* Compact row (plan 038 follow-up): 32px visible controls to match the filter
+     chips below; a coarse pointer keeps the 44px touch target. */
   .desktop-ledger-secondary .cozy-type-chip,
-  .desktop-ledger-secondary .desktop-transaction-tools button { min-height: 44px; }
+  .desktop-ledger-secondary .desktop-transaction-tools button {
+    min-height: 32px;
+    padding-block: 0;
+  }
+  .desktop-ledger-secondary .cozy-type-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @media (any-pointer: coarse) {
+    .desktop-ledger-secondary .cozy-type-chip,
+    .desktop-ledger-secondary .desktop-transaction-tools button { min-height: 44px; }
+  }
   .desktop-transactions [data-desktop-toolbar] .record-create-action { flex-shrink: 0; }
   .desktop-transactions [data-ledger-row-actions] svg {
     box-sizing: content-box;

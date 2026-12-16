@@ -770,3 +770,9 @@ category by short name, using the full `Parent / Child` path only when two chips
 would otherwise share a name. The accessible label keeps the full meaning
 ("Category Dining (all subcategories)"), and the Filters badge counts chips, so a
 whole parent reads as 1. Other chips (amount, dates, payer, sort) keep prefixes.
+
+The desktop All / Expenses / Income row and its Saved / Categorize tools are also
+32px (44px on a coarse pointer), set in `desktop-transactions.css`, so the row
+matches the applied chips below it. In Cozy and Elegant the **All** chip takes
+`--primary-soft` so it reads as a pill like the peach Expenses and mint Income
+chips instead of a borderless label on the white panel.

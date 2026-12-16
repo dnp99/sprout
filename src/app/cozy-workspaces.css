@@ -53,6 +53,11 @@
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-filter-panel {
   background: var(--panel-rose);
 }
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="all"] {
+  /* All shares the pill vocabulary of Expenses and Income; a plain card fill
+     vanished against the white panel. */
+  background: var(--primary-soft);
+}
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="expense"] {
   background: var(--panel-peach);
 }
