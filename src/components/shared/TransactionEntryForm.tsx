@@ -361,7 +361,7 @@ export function TransactionEntryFields({
                     setTouched((value) => ({ ...value, category: true }));
                     onCategoryChange(option.id);
                   }}
-                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
+                  className={`suggestion-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 text-label font-medium disabled:opacity-50 ${
                     active
                       ? "bg-primary text-onprimary"
                       : "border border-edge bg-bg text-ink hover:bg-track"

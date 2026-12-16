@@ -172,3 +172,25 @@
     inset: -6px -4px;
   }
 }
+
+/* Frequent / Recent quick-pick pills in the add and edit dialogs. Compact like
+   the applied filter chips: 28px with a mouse, 32px on a coarse pointer, where an
+   invisible ::before restores the 44px tap area (the row keeps a 44px band so
+   overflow clipping cannot cut it off). */
+.suggestion-chip {
+  position: relative;
+  height: 28px;
+  min-width: 44px; /* a one-word "hi" stays a pill, not a circle */
+  justify-content: center;
+  line-height: 1;
+}
+@media (any-pointer: coarse) {
+  .suggestion-chip {
+    height: 32px;
+  }
+  .suggestion-chip::before {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+}

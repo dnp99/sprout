@@ -53,7 +53,7 @@ export function SuggestionChips({
       </span>
       <div
         ref={row}
-        className={`relative flex min-w-0 flex-1 items-center gap-2 ${
+        className={`relative flex min-h-11 min-w-0 flex-1 items-center gap-2 ${
           showAll ? "flex-wrap" : "overflow-hidden"
         }`}
       >
@@ -103,7 +103,7 @@ export function RecentMerchantChips({
           type="button"
           disabled={disabled}
           onClick={() => onPick(name)}
-          className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track disabled:opacity-50"
+          className="suggestion-chip inline-flex shrink-0 items-center rounded-full border border-edge px-3 text-label text-muted hover:bg-track disabled:opacity-50"
         >
           {name}
         </button>
