@@ -1,4 +1,5 @@
 "use client";
+import { GroupShareNotices } from "@/components/shared/GroupShareNotices";
 import {
   MobileTransactionTotals,
   MobileTransactionCount,
@@ -236,6 +237,7 @@ export function Activity() {
 
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
+      <GroupShareNotices className="mb-2" />
       <TransactionScopeSwitch
         value={mobileTxnScope}
         onChange={(scope) => {

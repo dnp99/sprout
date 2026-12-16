@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { normalizeMerchant } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { GroupLinkPanel } from "./GroupLinkPanel";
 import type { TxnKind } from "@/lib/import/types";
 import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -284,6 +285,19 @@ export function EditTransactionForm({
         ]}
         onModeChange={(value) => setKind(value as TxnKind)}
         afterFields={<RecordedTime value={txn.createdAt} />}
+        notice={
+          txn.groupLink && (
+            <GroupLinkPanel
+              transactionId={txn.id}
+              link={txn.groupLink}
+              handEdited={
+                magnitude !== Math.abs(txn.amountCents) ||
+                date !== occurredAtInputValue(txn.occurredAt)
+              }
+              onResynced={onDone}
+            />
+          )
+        }
       >
         {budgetControl}
       </TransactionEntryFields>

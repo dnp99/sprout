@@ -5,9 +5,20 @@ import type { Transaction } from "@/lib/types";
  *  or as having had its spare change swept into a goal. Renders nothing for an
  *  ordinary transaction. Shared by the web table + mobile card. */
 export function TxnTags({ txn, className = "" }: { txn: Transaction; className?: string }) {
-  if (!txn.excludeFromBudget && !txn.roundupSwept) return null;
+  const group = txn.groupLink?.groupName;
+  if (!txn.excludeFromBudget && !txn.roundupSwept && !group) return null;
   return (
     <span className={`inline-flex flex-none items-center gap-1 ${className}`}>
+      {group && (
+        // Plan 036: the member's own share of a group expense, tagged by group.
+        <span
+          data-group-tag=""
+          title={group}
+          className="max-w-[9rem] truncate rounded-full bg-primary-soft px-1.5 py-px text-[9.5px] font-medium text-primary"
+        >
+          {group}
+        </span>
+      )}
       {txn.excludeFromBudget && (
         <span className="rounded-full bg-track px-1.5 py-px text-[9.5px] font-medium text-muted">
           Excluded
