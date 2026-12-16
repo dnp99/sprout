@@ -1,6 +1,6 @@
 # Compact filter chips + one shared filter state
 
-Status: **Planned** — not started. Implementation awaits explicit approval.
+Status: **Done** — shipped 2026-12-15; verified in the browser and on a phone layout by the owner.
 
 Scope: the active-filter chip row under the Transactions search bar, on desktop
 (`src/components/web/views/Transactions.tsx`) and phone
@@ -10,7 +10,7 @@ the same control (`src/components/groups/GroupSearch.tsx`).
 ## Problems (seen on Dec 13, 2026)
 
 1. **Chips are too big.** Every chip is `min-h-11` (44px) with `px-3` and
-   `text-control` ([`SearchDialog.tsx`](../src/components/shared/SearchDialog.tsx)),
+   `text-control` ([`SearchDialog.tsx`](../../src/components/shared/SearchDialog.tsx)),
    on desktop as well as phone. They are about as tall as the search input.
 2. **Too many chips, with repeated text.** Choosing a parent category also adds
    one chip for each of its children. Desktop showed four chips for Dining
@@ -30,7 +30,7 @@ the same control (`src/components/groups/GroupSearch.tsx`).
    | Quick type  | `webTxnQuickType`               | `searchType`                               |
 
    The switch between them is in
-   [`TransactionFilters.tsx`](../src/components/web/TransactionFilters.tsx)
+   [`TransactionFilters.tsx`](../../src/components/web/TransactionFilters.tsx)
    (`mobile ? s.searchCategoryIds : s.webTxnCategoryIds`, and so on). Only
    `txnCategory` and the dates are shared, and `txnCategory` is `"all"` whenever
    more than one category is selected.
@@ -52,7 +52,7 @@ the same control (`src/components/groups/GroupSearch.tsx`).
 ### Slice 2: fewer, shorter category chips
 
 Change `transactionFilterChips()` in
-[`TransactionFilterChips.ts`](../src/components/shared/TransactionFilterChips.ts):
+[`TransactionFilterChips.ts`](../../src/components/shared/TransactionFilterChips.ts):
 
 - **Collapse to the parent.** If a parent and all of its children are
   selected, show one chip with the parent's name. Its ✕ removes the parent and
@@ -90,8 +90,8 @@ Change `transactionFilterChips()` in
 1 → 2 → 3, one commit each. After each slice: `npm run lint`, `npm run test`,
 `npm run build`. Check in the browser at desktop width, at 375px, and while
 resizing between them with filters applied, in both light and dark. Update
-[`docs/design-system.md`](../docs/design-system.md) (chip spec) and
-[`docs/state-management.md`](../docs/state-management.md) (shared filter fields).
+[`docs/design-system.md`](../../docs/design-system.md) (chip spec) and
+[`docs/state-management.md`](../../docs/state-management.md) (shared filter fields).
 
 ## Open questions
 
@@ -102,3 +102,12 @@ resizing between them with filters applied, in both light and dark. Update
   Slice 3 too. Groups must keep filters separate from Personal (see
   [`022-groups.md`](022-groups.md)).
 - Collapsed chip label: "Dining" or "Dining (all)"?
+
+## Verification (2026-12-15, dark mode, sample data)
+
+- Desktop (1024px): Groceries + Dining out rail selection shows two 28px chips
+  on one row with icons and no `Category:` prefix; Filters badge reads 2.
+- 375px with the same filters applied: both chips and the badge persist (shared
+  filter state); chips are 32px with a 6px `::before` inset, a 44px tap area.
+- Not yet checked: light mode, a physical touch device, and a collapsed parent
+  chip (the sample data has no subcategories; covered by unit tests only).

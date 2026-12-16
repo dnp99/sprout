@@ -1,3 +1,4 @@
+import type { TransactionGroupLink } from "@/lib/group-personal/dto";
 /** App-facing types. Money is signed integer cents everywhere (negative =
  *  expense, positive = income); only `formatMoney` renders it. */
 
@@ -88,6 +89,8 @@ export interface Transaction {
   /** True once this row's spare change has been swept into a goal (round-ups),
    *  so it's excluded from the "available to sweep" total. */
   roundupSwept?: boolean;
+  /** Plan 036: present when this row is the member's own share of a group expense. */
+  groupLink?: TransactionGroupLink;
 }
 
 export interface Goal {

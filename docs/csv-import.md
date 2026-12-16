@@ -197,8 +197,8 @@ mobile and group imports. The stepper stays on screen with every step checked
   "Skipped". The tiles use the shared `StatTile`, the same one as the Map step.
 - **Uncategorized card:** when anything landed without a category, a card links
   to Transactions filtered to uncategorized rows within the import's date range
-  (`importIsoRange`; `webTxnType`/`webDate*` on desktop, `searchType`/`searchDate*`
-  on mobile). Groups have no such filter, so their card only informs. With no
+  (`importIsoRange`; `txnQuickType` and `webDate*` on both layouts, plus `webTxnType` on desktop
+  and `searchDate*` on mobile). Groups have no such filter, so their card only informs. With no
   uncategorized rows, it says "Everything's categorized".
 - **No success toast:** the Done step already says the import finished and offers
   the same actions.
@@ -250,14 +250,14 @@ and a filename hint only breaks an exact tie. A unique top scorer with ≥1
 distinctive match and a margin ≥1 → `high`; a tie or zero-distinctive top →
 `ambiguous` → **Custom** (never a guessed mapping).
 
-| Source          | File           | Amount mode     | Dates       | Category col |
-| --------------- | -------------- | --------------- | ----------- | ------------ |
-| Monarch         | CSV            | `signed`        | ISO         | Category     |
-| Sprout template | CSV            | `signed`        | YYYY-MM-DD  | Category     |
-| YNAB            | CSV or **TSV** | `inflowOutflow` | MM/DD/YYYY* | Category     |
-| Goodbudget      | CSV            | `signed`        | MM/DD/YYYY  | Envelope     |
-| Mint (legacy)   | CSV            | `signedByType`  | MM/DD/YYYY  | Category     |
-| American Express| CSV            | `signed` (inv.) | DD MMM YYYY | —            |
+| Source           | File           | Amount mode     | Dates       | Category col |
+| ---------------- | -------------- | --------------- | ----------- | ------------ |
+| Monarch          | CSV            | `signed`        | ISO         | Category     |
+| Sprout template  | CSV            | `signed`        | YYYY-MM-DD  | Category     |
+| YNAB             | CSV or **TSV** | `inflowOutflow` | MM/DD/YYYY* | Category     |
+| Goodbudget       | CSV            | `signed`        | MM/DD/YYYY  | Envelope     |
+| Mint (legacy)    | CSV            | `signedByType`  | MM/DD/YYYY  | Category     |
+| American Express | CSV            | `signed` (inv.) | DD MMM YYYY | —            |
 
 Fixtures + expected-results manifests live in
 [`__fixtures__/`](../src/lib/import/__fixtures__/) and drive

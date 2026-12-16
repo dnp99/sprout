@@ -2,7 +2,8 @@
 import { GroupActivityHistory } from "./GroupActivityHistory";
 import { GroupDirectory } from "./GroupDirectory";
 import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
-import { Settings, Users, Tags, History, Sparkles, Shield } from "lucide-react";
+import { Settings, Users, Tags, History, Sparkles, Shield, Wallet } from "lucide-react";
+import { GroupPersonalSettings } from "./GroupPersonalSettings";
 import { GroupRulesPanel } from "./GroupRulesPanel";
 import { WhatsNewCard } from "@/components/settings/WhatsNew";
 import { PwaInstallCard } from "@/components/settings/PwaInstallCard";
@@ -23,13 +24,17 @@ export function GroupSettings({
   run,
   busy,
   onLeave,
+  onPersonalChange,
 }: {
   data: GroupSnapshot;
   run: (op: GroupOperation) => Promise<{ id?: string; token?: string } | null>;
   busy: boolean;
   onLeave: () => void;
+  /** Plan 036 prefs live outside the group revision; reload the snapshot after. */
+  onPersonalChange?: () => void;
 }) {
   const navigation = useTranslations("settingsNavigation");
+  const personalText = useTranslations("groupPersonal");
   const { confirm, confirmation } = useGroupConfirmation();
   const t = useTranslations("groups"),
     locale = useStore((s) => s.locale),
@@ -100,6 +105,17 @@ export function GroupSettings({
                 )}
                 <p className="my-4 text-xs text-muted">{t("separate")}</p>
               </Panel>
+            ),
+          },
+          {
+            id: "personal",
+            label: personalText("settingsTitle"),
+            icon: Wallet,
+            content: (
+              <GroupPersonalSettings
+                groupId={data.group.id}
+                onChanged={() => onPersonalChange?.()}
+              />
             ),
           },
           {

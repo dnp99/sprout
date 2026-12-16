@@ -5,17 +5,19 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useTranslations } from "next-intl";
 
 type ToastTone = "success" | "error";
+type ToastAction = { label: string; onClick: () => void };
 type ToastMessage = {
   message: string;
   tone: ToastTone;
-  action?: { label: string; onClick: () => void };
+  /** At most two, e.g. "View" and "Undo" after a group share lands in Personal. */
+  actions: ToastAction[];
 };
 
 const ToastContext = createContext<{
   showToast: (
     message: string,
     tone?: ToastTone,
-    action?: ToastMessage["action"],
+    action?: ToastAction | ToastAction[],
     durationMs?: number,
   ) => void;
 } | null>(null);
@@ -56,22 +58,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (
       message: string,
       tone: ToastTone = "success",
-      action?: ToastMessage["action"],
+      action?: ToastAction | ToastAction[],
       durationMs?: number,
     ) => {
+      const actions = (Array.isArray(action) ? action : action ? [action] : []).slice(0, 2);
       // Repeated feedback must not restart announcements or keep the same toast alive forever.
       const previous = current.current;
       if (
         previous?.message === message &&
         previous.tone === tone &&
-        previous.action?.onClick === action?.onClick &&
-        previous.action?.label === action?.label
+        previous.actions.length === actions.length &&
+        previous.actions.every(
+          (a, i) => a.onClick === actions[i].onClick && a.label === actions[i].label,
+        )
       )
         return;
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
-      current.current = { message, tone, action };
-      remaining.current = durationMs ?? (tone === "error" || action ? 8000 : 3500);
+      current.current = { message, tone, actions };
+      remaining.current = durationMs ?? (tone === "error" || actions.length ? 8000 : 3500);
       setToast(current.current);
       resume();
     },
@@ -112,18 +117,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <CircleAlert size={18} className="flex-none text-danger" />
           )}
           <p className="min-w-0 flex-1 text-sm font-medium leading-5 text-ink">{toast.message}</p>
-          {toast.action && (
+          {toast.actions.map((action) => (
             <button
+              key={action.label}
               type="button"
               onClick={() => {
-                toast.action?.onClick();
+                action.onClick();
                 dismiss();
               }}
               className="min-h-11 rounded-[8px] px-2 text-[12px] font-semibold text-primary hover:bg-primary-soft"
             >
-              {toast.action.label}
+              {action.label}
             </button>
-          )}
+          ))}
           <button
             type="button"
             onClick={dismiss}

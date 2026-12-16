@@ -11,11 +11,14 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
 import { estimateExpenseSplit } from "@/lib/groups/split-breakdown";
-import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
+import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { PersonalShareOption } from "./PersonalShareOption";
+import { usePersonalShare } from "./usePersonalShare";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AddIncomeSourceField } from "@/components/shared/AddIncomeSourceField";
 import {
   TransactionEntryFields,
@@ -63,6 +66,7 @@ export function EntryForm({
   const requiredText = useTranslations("transactionRequirements");
   const entry = useTranslations("addFlow");
   const t = useTranslations("groups");
+  const personalText = useTranslations("groupPersonal");
   const fmt = useFormatters();
   const [localDraft, setLocalDraft] = useState<DraftFields>(() => ({
     kind: existing?.kind ?? (refund ? "refund" : "expense"),
@@ -109,8 +113,19 @@ export function EntryForm({
       payer !== (existing.payerId ?? "") ||
       date !== existing.occurredOn ||
       settlement !== existing.settlement);
-  const save = async () => {
+  const share = usePersonalShare(
+    data,
+    { kind, cents, categoryId, payerId: payer || null, occurredOn: date, merchant },
+    existing,
+    refund,
+  );
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const save = async (removalConfirmed = false) => {
     if (busy || data.group.archivedAt) return;
+    if (share.needsRemoveConfirm && !removalConfirmed) {
+      setConfirmRemove(true);
+      return;
+    }
     setError("");
     // Shared fields render required errors beside their controls.
     if (!existing && newEntryIssues.length) return;
@@ -139,6 +154,7 @@ export function EntryForm({
           includeNextSplit,
           reason,
         },
+        ...(share.payload && { personalShare: share.payload }),
       });
       if (result) onDone();
     } catch (e) {
@@ -147,21 +163,20 @@ export function EntryForm({
   };
   // Quick-picks derived from the group's own ledger, matching the Personal form.
   const ledger = data.reportEntries ?? data.entries ?? [];
-  const frequentCategories = useMemo(() => {
-    if (income || kind === "refund") return undefined;
-    const byId = new Map(data.categories.map((c) => [c.id, c]));
-    return frequentCategoryIds(ledger)
-      .map((categoryId) => byId.get(categoryId))
-      .filter((c): c is NonNullable<typeof c> => c !== undefined && !c.archived)
-      .map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId }));
-  }, [income, kind, data.categories, ledger]);
-  const recentMerchants = useMemo(
+  const records = useMemo(
     () =>
-      recentMerchantNames(
-        ledger.map((e) => ({ merchant: e.merchant, date: e.occurredOn })),
-        8,
-      ),
+      ledger.map((e) => ({
+        categoryId: e.categoryId,
+        kind: e.kind,
+        merchant: e.merchant,
+        date: e.occurredOn,
+      })),
     [ledger],
+  );
+  const { frequentCategories, recentMerchants } = useEntryQuickPicks(
+    records,
+    data.categories,
+    !(income || kind === "refund"),
   );
   const submitLabel =
     !existing && cents > 0
@@ -331,6 +346,37 @@ export function EntryForm({
           <section className="rounded-[14px] border border-edge bg-card p-3">
             <GroupSplitBreakdown breakdown={splitPreview} members={data.members} preview />
           </section>
+        )}
+        {share.visible && (
+          <PersonalShareOption
+            basis={share.basis}
+            enabled={share.enabled}
+            onEnabledChange={share.setEnabled}
+            categoryId={share.categoryId}
+            onCategoryChange={share.setCategoryId}
+            categories={share.showCategory ? share.personalCategories : []}
+            disabled={busy || !!data.group.archivedAt}
+            incomplete={cents <= 0}
+          />
+        )}
+        {share.refundEffect !== null && share.refundEffect > 0 && (
+          <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
+            {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
+          </p>
+        )}
+        {confirmRemove && (
+          <ConfirmDialog
+            title={personalText("removeTitle")}
+            message={personalText("removeMessage", {
+              amount: fmt.money(share.linkedAmountCents),
+            })}
+            confirmLabel={personalText("removeConfirm")}
+            onCancel={() => setConfirmRemove(false)}
+            onConfirm={() => {
+              setConfirmRemove(false);
+              void save(true);
+            }}
+          />
         )}
         {splitChanged && (
           <div className="rounded-[10px] bg-track p-3">

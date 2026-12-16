@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { frequentCategoryIds, recentMerchantNames } from "./suggestions";
+import { entryQuickPicks, frequentCategoryIds, recentMerchantNames } from "./suggestions";
 
 describe("frequentCategoryIds", () => {
   it("orders by count, then first appearance, skipping income and null", () => {
@@ -49,5 +49,38 @@ describe("recentMerchantNames", () => {
       { merchant: "D", date: "2026-01-04" },
     ];
     expect(recentMerchantNames(records, 2)).toEqual(["D", "C"]);
+  });
+});
+
+describe("entryQuickPicks", () => {
+  const categories = [
+    { id: "food", name: "Food", emoji: "🛒" },
+    { id: "old", name: "Old", emoji: "📦", archived: true },
+  ];
+  const records = [
+    { categoryId: "old", merchant: "Corner Shop", date: "2026-11-01" },
+    { categoryId: "food", merchant: "Maple Market", date: "2026-11-03" },
+    { categoryId: "food", merchant: "maple market", date: "2026-11-04" },
+  ];
+
+  it("suggests frequent categories, skipping archived ones, and recent merchants", () => {
+    const picks = entryQuickPicks({ records, categories, withCategories: true });
+    expect(picks.frequentCategories?.map((c) => c.id)).toEqual(["food"]);
+    expect(picks.recentMerchants).toEqual(["maple market", "Corner Shop"]);
+  });
+
+  it("omits category chips for income but keeps merchants", () => {
+    const picks = entryQuickPicks({ records, categories, withCategories: false });
+    expect(picks.frequentCategories).toBeUndefined();
+    expect(picks.recentMerchants).toHaveLength(2);
+  });
+
+  it("ignores category IDs that no longer exist", () => {
+    const picks = entryQuickPicks({
+      records: [{ categoryId: "gone", date: "2026-11-01" }],
+      categories,
+      withCategories: true,
+    });
+    expect(picks.frequentCategories).toEqual([]);
   });
 });

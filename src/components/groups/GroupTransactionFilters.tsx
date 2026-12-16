@@ -1,4 +1,5 @@
 "use client";
+import { Pill } from "@/components/ui/Pill";
 import { TransactionScopeSwitch } from "@/components/shared/TransactionScopeSwitch";
 import { useTranslations } from "next-intl";
 import { Select } from "@/components/ui/Select";
@@ -54,18 +55,17 @@ export function GroupTypeFilters({
   return (
     <div className="flex flex-wrap gap-[9px]" role="group" aria-label={t("transactionScope")}>
       {kinds.map((kind) => (
-        <button
+        <Pill
           key={kind}
-          type="button"
           disabled={disabled}
-          aria-pressed={(filters.kind ?? "all") === kind}
+          selected={(filters.kind ?? "all") === kind}
           data-filter-kind={kind}
           onClick={() => changeKind(kind)}
-          className={`cozy-type-chip whitespace-nowrap rounded-full px-[13px] py-[7px] text-[12px] transition ${(filters.kind ?? "all") === kind ? "bg-primary font-semibold text-onprimary" : "border border-edge bg-card font-medium text-muted hover:text-ink"}`}
+          className="cozy-type-chip"
         >
           <TransactionTypeIcon type={kind} />
           {t(kindLabels[kind])}
-        </button>
+        </Pill>
       ))}
     </div>
   );

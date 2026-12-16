@@ -33,6 +33,7 @@ describe("shared filter drafts", () => {
       },
       {
         category: "Category",
+        categoryWithChildren: (label) => `${label} (all)`,
         min: "Minimum",
         max: "Maximum",
         payer: "Paid by",

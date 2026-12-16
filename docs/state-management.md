@@ -117,3 +117,11 @@ foreground load. Transient background failures retain rows; authorization loss
 still expires/clears inaccessible data. The 25-second poll never represents a
 page reload. Personal reconciliation also retains empty loaded ledgers without
 skeletons, and transient refresh failures no longer discard a usable shell.
+
+## Shared Personal transaction filters
+
+`txnQuery`, `txnCategoryIds`, `txnAmountMin`, `txnAmountMax` and `txnQuickType`
+are read and written by both the phone (`Activity`) and desktop (`Transactions`)
+layouts. They replaced the former `search*` / `web*` pairs. Group filters live in
+`GroupLedgerFilters` and are never mixed with them. See
+[transaction-filters.md](transaction-filters.md).

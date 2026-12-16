@@ -393,3 +393,5 @@ export * from "./group-schema";
 
 export * from "./notification-schema";
 export * from "./group-rule-schema";
+
+export * from "./group-personal-schema";

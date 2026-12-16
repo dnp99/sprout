@@ -164,8 +164,8 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               onClick={() => {
                 s.set(
                   mobile
-                    ? { searchType: "uncategorized", txnCategory: "all" }
-                    : { webTxnType: "all", webTxnQuickType: "uncategorized" },
+                    ? { txnQuickType: "uncategorized", txnCategory: "all" }
+                    : { webTxnType: "all", txnQuickType: "uncategorized" },
                 );
                 transactions();
               }}

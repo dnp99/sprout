@@ -31,8 +31,15 @@
     padding: 10px 12px;
   }
   .desktop-ledger-secondary { margin-top: 8px; }
-  .desktop-ledger-secondary .cozy-type-chip,
-  .desktop-ledger-secondary .desktop-transaction-tools button { min-height: 44px; }
+  /* Pills size themselves (pill.css); the row's plain tool buttons stay compact
+     on a mouse and keep the 44px touch target on a coarse pointer. */
+  .desktop-ledger-secondary .desktop-transaction-tools button:not([data-pill]) {
+    min-height: 32px;
+    padding-block: 0;
+  }
+  @media (any-pointer: coarse) {
+    .desktop-ledger-secondary .desktop-transaction-tools button:not([data-pill]) { min-height: 44px; }
+  }
   .desktop-transactions [data-desktop-toolbar] .record-create-action { flex-shrink: 0; }
   .desktop-transactions [data-ledger-row-actions] svg {
     box-sizing: content-box;

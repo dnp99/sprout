@@ -325,3 +325,55 @@ it("switches to a separate optional income source and saves it without an expens
     }),
   );
 });
+it("sends the author's own Add-my-share choice and hides it when the setting is off", async () => {
+  const personal = {
+    prefs: { showOption: true, lastChecked: true, addFromOthers: true, defaultCategoryId: null },
+    linkedEntryIds: [],
+    categoryMaps: {},
+  };
+  const run = vi.fn().mockResolvedValue({ id: "new" });
+  render(
+    <EntryForm
+      data={{ ...data, entries: [], personal }}
+      existing={null}
+      refund={null}
+      run={run}
+      busy={false}
+      onDone={vi.fn()}
+      initialDate="2026-10-15"
+    />,
+  );
+  const amount = container.querySelector('input[aria-label="amount"]')!;
+  for (const key of ["1", "0", "0", "0", "0"])
+    act(() => {
+      amount.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+  select("category", "food");
+  const card = container.querySelector("[data-personal-share]")!;
+  expect(card.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+  await act(async () => {
+    container
+      .querySelector("form")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  expect(run).toHaveBeenCalledWith(
+    expect.objectContaining({ personalShare: { enabled: true, personalCategoryId: null } }),
+  );
+  act(() => root.unmount());
+  container.remove();
+  render(
+    <EntryForm
+      data={{
+        ...data,
+        entries: [],
+        personal: { ...personal, prefs: { ...personal.prefs, showOption: false } },
+      }}
+      existing={null}
+      refund={null}
+      run={run}
+      busy={false}
+      onDone={vi.fn()}
+    />,
+  );
+  expect(container.querySelector("[data-personal-share]")).toBeNull();
+});

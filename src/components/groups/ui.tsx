@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePersonalShareToast } from "./usePersonalShareToast";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
 import { Modal } from "@/components/ui/overlays";
@@ -66,6 +67,7 @@ export function useGroupMutation(refresh: () => Promise<void>) {
   const save = useStore((s) => s.saveGroup),
     t = useTranslations("groups"),
     { showToast } = useToast();
+  const personalToast = usePersonalShareToast(refresh);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
   const lock = useRef(false),
@@ -85,7 +87,8 @@ export function useGroupMutation(refresh: () => Promise<void>) {
       const result = destination ? await save(operation, destination) : await save(operation);
       if (active.current) {
         await refresh();
-        showToast(t("saved"));
+        if (result.personalShare) personalToast(result.personalShare);
+        else showToast(t("saved"));
       }
       return result;
     } catch (e) {

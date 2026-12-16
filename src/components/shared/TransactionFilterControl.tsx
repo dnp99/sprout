@@ -45,6 +45,7 @@ export function TransactionFilterControl({
     config,
     {
       category: config.categoryLabel ?? t("category"),
+      categoryWithChildren: (label) => t("categoryWithChildren", { label }),
       payer: g("paidBy"),
       min: t("min"),
       max: t("max"),

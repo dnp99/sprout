@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Wallet } from "lucide-react";
 import { Popover } from "@/components/ui/Popover";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/overlays";
@@ -101,6 +101,7 @@ export function GroupTransactionRow({
   selectionDisabled?: boolean;
 }) {
   const t = useTranslations("groups"),
+    personalText = useTranslations("groupPersonal"),
     txns = useTranslations("txns"),
     fmt = useFormatters();
   const income = entry.kind === "income";
@@ -124,6 +125,17 @@ export function GroupTransactionRow({
     <span className="block min-w-0">
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate font-semibold">{name}</span>
+        {/* Plan 036: only the viewer's own links reach their snapshot. */}
+        {data.personal?.linkedEntryIds.includes(entry.id) && (
+          <span
+            role="img"
+            aria-label={personalText("inPersonal")}
+            title={personalText("inPersonal")}
+            className="shrink-0 text-primary"
+          >
+            <Wallet size={13} strokeWidth={2} aria-hidden />
+          </span>
+        )}
         {desktop && <SplitBadge entry={entry} />}
         {desktop && recentlyEdited && (
           <span className="shrink-0 rounded-full bg-primary-soft px-1.5 text-[10px] text-primary">

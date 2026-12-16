@@ -2,6 +2,7 @@ import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search
 import type { GroupListItem, GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import type { AppStore } from "./types";
+import type { PersonalShareResult } from "@/lib/group-personal/dto";
 
 export type GroupWriteTarget = Pick<GroupListItem, "id" | "revision">;
 
@@ -23,8 +24,11 @@ export interface GroupState {
   saveGroup: (
     operation: GroupOperation,
     destination?: GroupWriteTarget,
-  ) => Promise<{ id?: string; token?: string }>;
+  ) => Promise<GroupSaveResult>;
 }
+/** What a group write returns; personalShare reports plan-036 effects on the
+ * signed-in member's own Personal ledger. */
+export type GroupSaveResult = { id?: string; token?: string; personalShare?: PersonalShareResult };
 export class GroupApiError extends Error {
   constructor(
     message: string,
@@ -161,10 +165,11 @@ export function groupSlice(
         pending.set(signature, { mutationId: crypto.randomUUID(), revision: destination.revision });
       const receipt = pending.get(signature)!;
       try {
-        const result = await groupFetch<{ id?: string; token?: string }>(
-          `/api/groups/${destination.id}`,
-          { ...operation, mutationId: receipt.mutationId, revision: receipt.revision },
-        );
+        const result = await groupFetch<GroupSaveResult>(`/api/groups/${destination.id}`, {
+          ...operation,
+          mutationId: receipt.mutationId,
+          revision: receipt.revision,
+        });
         pending.delete(signature);
         if (get().user.id !== user) throw new Error("Account changed. Reload before continuing.");
         return result;

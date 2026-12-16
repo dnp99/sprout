@@ -7,6 +7,8 @@ import { normalizeMerchant, saveMerchantRules } from "@/lib/import/merchant-rule
 import type { BudgetSummary, Category, Transaction } from "@/lib/types";
 import type { ExportRow } from "@/lib/export";
 import { toCategory, toTransaction } from "./dto";
+import { detachIfHandEdited, linksForTransactions } from "@/lib/group-personal/repository";
+import type { TransactionGroupLink } from "@/lib/group-personal/dto";
 import type { CreateTransactionInput, UpdateTransactionInput } from "./validation";
 
 /**
@@ -96,9 +98,23 @@ export async function listRecentTransactions(
     .limit(limit)
     .offset(offset);
 
-  return rows.map(({ txn, category, incomeSource, business }) =>
-    toTransaction(txn, category ?? null, incomeSource ?? null, business ?? null),
+  // Plan 036: linked group shares carry their group tag and share basis.
+  const links = await linksForTransactions(
+    db,
+    userId,
+    rows.flatMap(({ txn }) => (txn.source === "group" ? [txn.id] : [])),
   );
+  return rows.map(({ txn, category, incomeSource, business }) =>
+    withGroupLink(
+      toTransaction(txn, category ?? null, incomeSource ?? null, business ?? null),
+      links,
+    ),
+  );
+}
+
+function withGroupLink(txn: Transaction, links: Map<string, TransactionGroupLink>): Transaction {
+  const groupLink = links.get(txn.id);
+  return groupLink ? { ...txn, groupLink } : txn;
 }
 
 /** All of a user's transactions from `start` (inclusive), or all if null, as
@@ -203,6 +219,11 @@ export async function updateTransaction(
   input: UpdateTransactionInput,
 ): Promise<Transaction | null> {
   const db = getDb();
+  const [before] = await db
+    .select({ amountCents: transactions.amountCents, occurredAt: transactions.occurredAt })
+    .from(transactions)
+    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)));
+  if (!before) return null;
   const [row] = await db
     .update(transactions)
     .set({
@@ -232,7 +253,10 @@ export async function updateTransaction(
   const business = row.businessId
     ? ((await db.select().from(businesses).where(eq(businesses.id, row.businessId)))[0] ?? null)
     : null;
-  return toTransaction(row, category, incomeSource, business);
+  // A hand-edited group share stops following the group record (plan 036).
+  if (row.source === "group") await detachIfHandEdited(db, userId, id, before, input);
+  const links = await linksForTransactions(db, userId, row.source === "group" ? [id] : []);
+  return withGroupLink(toTransaction(row, category, incomeSource, business), links);
 }
 
 /** Apply a category to every transaction from the same merchant (matched by the

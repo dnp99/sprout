@@ -18,16 +18,39 @@ import {
   groupInvites,
   groupMutations,
   groupInviteAttempts,
+  groupEntries,
 } from "@/db/schema";
+import { syncGroupPersonal } from "@/lib/group-personal/sync";
+import { groupPersonalContext } from "@/lib/group-personal/repository";
 import { buildDefaultCategories } from "@/lib/categories/default-tree";
 import { groupContext, lockUser, activity, type GroupTx } from "./context";
 import { balances, transfers, monthlySummary } from "./accounting";
 import { ledger } from "./context";
 import { GroupError } from "./validation";
 import type { GroupSnapshot, GroupListItem } from "./dto";
-import type { parseOperation } from "./validation";
+import type { GroupOperation, parseOperation } from "./validation";
 import { applyOperation } from "./operations";
 import { listGroupIncomeSources } from "./income-sources";
+
+/** Operations that can create, change or void records, or change the split
+ * rules an estimate depends on. Others skip the Personal share sync. */
+const ENTRY_AFFECTING = new Set<GroupOperation["type"]>([
+  "entry",
+  "void",
+  "split",
+  "splitRules",
+  "defaults",
+  "categoryDelete",
+  "categoryTree",
+  "recurringPaid",
+]);
+async function entryIds(tx: GroupTx, groupId: string) {
+  const rows = await tx
+    .select({ id: groupEntries.id })
+    .from(groupEntries)
+    .where(eq(groupEntries.groupId, groupId));
+  return new Set(rows.map((r) => r.id));
+}
 
 /** Raw invitation codes must never be persisted with shared group data. */
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -284,6 +307,7 @@ export async function getGroup(
             : "",
         createdAt: e.createdAt.toISOString(),
       })),
+      personal: await groupPersonalContext(tx, actor),
       invites: invites.map((i) => ({
         id: i.id,
         expiresAt: i.expiresAt.toISOString(),
@@ -331,7 +355,22 @@ export async function mutateGroup(
       )
     )
       throw new GroupError("This group is archived and read-only.", 409);
-    const result = await applyOperation(tx, group, actor, input.operation);
+    const op = input.operation;
+    const touchesEntries = ENTRY_AFFECTING.has(op.type);
+    const beforeIds = touchesEntries ? await entryIds(tx, groupId) : null;
+    const applied = await applyOperation(tx, group, actor, op);
+    // Plan 036: keep members' own Personal copies in step with this write.
+    const personalShare = beforeIds
+      ? await syncGroupPersonal(tx, group, actor, {
+          newEntryIds: [...(await entryIds(tx, groupId))].filter((id) => !beforeIds.has(id)),
+          ...(op.type === "entry" &&
+            applied.id &&
+            (op.entry.kind === "refund"
+              ? { focusEntryId: op.entry.refundOf ?? undefined }
+              : op.personalShare && { choice: { entryId: applied.id, ...op.personalShare } })),
+        })
+      : null;
+    const result = personalShare ? { ...applied, personalShare } : applied;
     await tx
       .update(groups)
       .set({ revision: group.revision + 1, updatedAt: new Date() })

@@ -28,7 +28,7 @@ export function PersonalCategoryFilter({
       categories: s.categories,
       sources: s.incomeSources,
       activeId: s.txnCategory,
-      selectedIds: s.searchCategoryIds,
+      selectedIds: s.txnCategoryIds,
       set: s.set,
     })),
   );
@@ -75,8 +75,7 @@ export function PersonalCategoryFilter({
           : (ids) =>
               set({
                 txnCategory: ids.length === 1 ? ids[0] : "all",
-                searchCategoryId: ids.length === 1 ? ids[0] : "all",
-                searchCategoryIds: ids,
+                txnCategoryIds: ids,
               })
       }
       selectedIds={income ? undefined : selectedIds}
@@ -88,8 +87,7 @@ export function PersonalCategoryFilter({
           ? onSource(id)
           : set({
               txnCategory: id,
-              searchCategoryId: id,
-              searchCategoryIds: id === "all" ? [] : [id],
+              txnCategoryIds: id === "all" ? [] : [id],
             })
       }
       collapsed={false}

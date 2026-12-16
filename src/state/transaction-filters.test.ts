@@ -7,9 +7,21 @@ it.each([false, true])(
     expect(reset).not.toHaveProperty("viewMonthKey");
     expect(reset).not.toHaveProperty("mobileTxnScope");
     expect(reset).not.toHaveProperty("webTxnType");
-    expect(reset).not.toHaveProperty("searchQuery");
-    expect(reset).not.toHaveProperty("webTxnQuery");
+    expect(reset).not.toHaveProperty("txnQuery");
+    expect(reset).not.toHaveProperty("txnQuery");
     expect(reset).not.toHaveProperty("groups");
     expect(reset).toMatchObject({ txnCategory: "all", webDateFrom: "", webDateTo: "" });
+  },
+);
+
+it.each([false, true])(
+  "resets the one shared filter set on either layout (mobile=%s)",
+  (mobile) => {
+    expect(personalAdvancedReset(mobile)).toMatchObject({
+      txnCategoryIds: [],
+      txnQuickType: "all",
+      txnAmountMin: "",
+      txnAmountMax: "",
+    });
   },
 );

@@ -1,4 +1,5 @@
 "use client";
+import { Pill } from "@/components/ui/Pill";
 import { Bookmark, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -21,15 +22,15 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
       txnBusinessId: s.txnBusinessId,
       txnBusinessPeriod: s.txnBusinessPeriod,
       webTxnType: s.webTxnType,
-      webTxnQuickType: s.webTxnQuickType,
+      txnQuickType: s.txnQuickType,
       txnCategory: s.txnCategory,
-      webTxnCategoryIds: s.webTxnCategoryIds,
-      webTxnQuery: s.webTxnQuery,
+      txnCategoryIds: s.txnCategoryIds,
+      txnQuery: s.txnQuery,
       webDateFrom: s.webDateFrom,
       webTxnSelectedMonth: s.webTxnSelectedMonth,
       webDateTo: s.webDateTo,
-      webAmountMin: s.webAmountMin,
-      webAmountMax: s.webAmountMax,
+      txnAmountMin: s.txnAmountMin,
+      txnAmountMax: s.txnAmountMax,
       webSortKey: s.webSortKey,
       webSortDir: s.webSortDir,
       set: s.set,
@@ -40,16 +41,16 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
   const currentFilters = (): ViewFilters => ({
     businessId: store.txnBusinessId,
     businessPeriod: store.txnBusinessPeriod,
-    quickType: store.webTxnQuickType,
+    quickType: store.txnQuickType,
     type: store.webTxnType,
     categoryId: store.txnCategory,
-    categoryIds: store.webTxnCategoryIds,
-    query: store.webTxnQuery,
+    categoryIds: store.txnCategoryIds,
+    query: store.txnQuery,
     dateFrom: store.webDateFrom,
     dateTo: store.webDateTo,
     dateScope: store.webTxnSelectedMonth ? "month" : "all",
-    amountMin: store.webAmountMin,
-    amountMax: store.webAmountMax,
+    amountMin: store.txnAmountMin,
+    amountMax: store.txnAmountMax,
     sortKey: store.webSortKey,
     sortDir: store.webSortDir,
   });
@@ -60,18 +61,18 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
       txnBusinessPeriod: f.businessPeriod === "month" ? "month" : "all",
       webTxnType: f.type === "expense" || f.type === "income" ? f.type : "all",
       webTxnSelectedMonth: f.dateScope === "month",
-      webTxnQuickType: (f.quickType ??
+      txnQuickType: (f.quickType ??
         (["reimbursement", "uncategorized", "excluded"].includes(f.type ?? "")
           ? f.type
           : "all")) as TxnFilter,
       txnCategory: f.categoryId ?? "all",
-      webTxnCategoryIds:
+      txnCategoryIds:
         f.categoryIds ?? (f.categoryId && f.categoryId !== "all" ? [f.categoryId] : []),
-      webTxnQuery: f.query ?? "",
+      txnQuery: f.query ?? "",
       webDateFrom: f.dateFrom ?? "",
       webDateTo: f.dateTo ?? "",
-      webAmountMin: f.amountMin ?? "",
-      webAmountMax: f.amountMax ?? "",
+      txnAmountMin: f.amountMin ?? "",
+      txnAmountMax: f.amountMax ?? "",
       webSortKey: (f.sortKey as SortKey) ?? "date",
       webSortDir: (f.sortDir as SortDir) ?? "desc",
     });
@@ -80,17 +81,15 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
 
   return (
     <Popover open={open} onClose={() => setOpen(false)} className="relative inline-flex max-w-full">
-      <button
-        type="button"
+      <Pill
+        icon={<Bookmark size={13} strokeWidth={2} />}
         onClick={() => {
           if (!open) void collection.load();
           setOpen(!open);
         }}
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-edge px-[13px] py-[7px] text-[12px] font-medium text-muted transition hover:text-ink"
       >
-        <Bookmark size={13} strokeWidth={2} />
         {t("saved")}
-      </button>
+      </Pill>
 
       {open && (
         <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">

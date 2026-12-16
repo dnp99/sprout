@@ -17,18 +17,9 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
-- [`038-compact-filter-chips.md`](038-compact-filter-chips.md)
-  — planned: smaller filter chips (44px touch target kept on phone), one chip
-  per fully selected parent category, and one filter state shared by phone and
-  desktop. Awaiting approval.
-
 - [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
   — approved scope: move desktop Personal Edit onto the shared Group modal shell
   (pinned Save, same field order and chips).
-
-- [`036-group-share-to-personal.md`](036-group-share-to-personal.md)
-  — approved: add my share of group expenses (mine, and optionally others')
-  to Personal, controlled in Group Settings. Rule change approved.
 
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
   — approved scope: a one-off split (percent, amount or shares) on a single
@@ -59,6 +50,12 @@ lives in [`../docs/`](../docs/) instead.
 
 Finished plans live in [`completed/`](completed/):
 
+- [`036-group-share-to-personal.md`](completed/036-group-share-to-personal.md)
+  — shipped: a member's own share of group expenses lands in their Personal
+  ledger per their Group Settings. See `docs/group-share-to-personal.md`.
+- [`038-compact-filter-chips.md`](completed/038-compact-filter-chips.md)
+  — compact filter chips, one chip per fully selected parent category, and one
+  filter state shared by phone and desktop. Shipped 2026-12-15.
 - [`032-split-settle-investigation.md`](completed/032-split-settle-investigation.md)
   — Split & settle workspace: balance-first settlement, member shares on record
   rows, repayment flows. Standing doc: [`../docs/split-and-settle.md`](../docs/split-and-settle.md).

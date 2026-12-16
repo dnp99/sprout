@@ -1,4 +1,5 @@
 import type { Goal, RecurringItem } from "@/lib/types";
+import type { GroupPersonalContext } from "@/lib/group-personal/dto";
 /** App-facing group records keep dates as strings and money as integer cents. */
 export interface GroupMember {
   id: string;
@@ -123,4 +124,6 @@ export interface GroupSnapshot {
     createdAt: string;
   }[];
   invites: { id: string; expiresAt: string; used: boolean; revoked: boolean }[];
+  /** Requester-only Personal share context (plan 036); never other members'. */
+  personal?: GroupPersonalContext;
 }

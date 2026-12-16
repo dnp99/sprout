@@ -24,6 +24,7 @@ import {
 } from "./import-preview";
 export { MAX_GROUP_IMPORT_BYTES, MAX_GROUP_IMPORT_ROWS } from "./import-preview";
 import { groupContext, activity, type GroupTx } from "./context";
+import { syncGroupPersonal } from "@/lib/group-personal/sync";
 import { GroupError, object, id } from "./validation";
 
 /** Stable UUIDs deduplicate overlapping statements within a group and payer.
@@ -205,6 +206,7 @@ export async function importGroup(
       const chunk = values.slice(offset, offset + 250);
       await tx.insert(groupEntries).values(chunk);
     }
+    await syncGroupPersonal(tx, group, actor, { newEntryIds: values.map((v) => v.id) });
     const summary: ImportSummary = {
       imported: values.length,
       excluded: input.skipped,

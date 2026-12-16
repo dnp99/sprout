@@ -79,17 +79,17 @@ export interface AppState extends GroupState, BusinessLedgerState {
   addSubmitting: boolean;
   addSaveError: string | null;
 
-  // Mobile search
-  searchQuery: string;
-  searchType: TxnFilter;
+  // Transaction filters shared by the phone and desktop layouts (plan 038):
+  // resizing between them keeps the same query, categories, amounts and quick type.
+  txnQuery: string;
+  txnQuickType: TxnFilter;
   mobileTxnScope: "all" | "expense" | "income";
-  searchCategoryId: string;
-  searchCategoryIds: string[];
+  txnCategoryIds: string[];
   mobileTxnAllDates: boolean;
   searchDateFrom: string;
   searchDateTo: string;
-  searchAmountMin: string;
-  searchAmountMax: string;
+  txnAmountMin: string;
+  txnAmountMax: string;
 
   /** Category-id filter shared by the web + mobile Transactions views, or "all".
    *  Set when you tap a category on the dashboard to see just its transactions. */
@@ -109,9 +109,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
    *  header hosts the "New goal" action so the tabs don't shift between tabs). */
   goalComposerOpen: boolean;
   webUserMenuOpen: boolean;
-  webTxnQuery: string;
   webTxnType: TxnFilter;
-  webTxnQuickType: TxnFilter;
   webSortKey: SortKey;
   webSortDir: SortDir;
   // Advanced (popover) filters on the Transactions table. Dates are ISO
@@ -119,9 +117,6 @@ export interface AppState extends GroupState, BusinessLedgerState {
   webDateFrom: string;
   webTxnSelectedMonth: boolean;
   webDateTo: string;
-  webAmountMin: string;
-  webAmountMax: string;
-  webTxnCategoryIds: string[];
   webBudgets: Record<string, number>;
   // Transaction id being edited in the web edit modal, or null when closed.
   webEditTxnId: string | null;

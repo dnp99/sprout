@@ -243,24 +243,24 @@ They are separate from all personal financial tables. The stable membership ID
 is the identity referenced by shared financial records, even after an account
 leaves or is deleted. See [groups.md](groups.md).
 
-| Table                          | Key fields and relationships                                                                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `groups`                       | UUID PK, name, CAD currency, revision, split method, archived_at, timestamps                                                                                                               |
-| `group_members`                | UUID PK, group FK (cascade), nullable user FK (set null), name, role, status, timestamps; unique group/user; partial unique group for active owner                                         |
-| `group_invites`                | UUID PK, group FK (cascade), unique token hash, creator member FK, optional reactivation member FK, expires/used/revoked timestamps                                                        |
-| `group_categories`             | UUID PK, group FK (cascade), nullable parent self-FK, name, emoji, accent, archived, timestamps; group/parent index; no self-parent                                                        |
-| `group_income_sources`         | UUID PK, group FK (cascade), name; unique group plus case-insensitive name                                                                                                                  |
-| `group_budgets`                | UUID PK, group FK (cascade), month, nonnegative pool cents, timestamps; unique group/month                                                                                                 |
-| `group_budget_allocations`     | UUID PK, budget FK (cascade), category FK, nonnegative cents; unique budget/category                                                                                                       |
+| Table                          | Key fields and relationships                                                                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `groups`                       | UUID PK, name, CAD currency, revision, split method, archived_at, timestamps                                                                                                                                                     |
+| `group_members`                | UUID PK, group FK (cascade), nullable user FK (set null), name, role, status, timestamps; unique group/user; partial unique group for active owner                                                                               |
+| `group_invites`                | UUID PK, group FK (cascade), unique token hash, creator member FK, optional reactivation member FK, expires/used/revoked timestamps                                                                                              |
+| `group_categories`             | UUID PK, group FK (cascade), nullable parent self-FK, name, emoji, accent, archived, timestamps; group/parent index; no self-parent                                                                                              |
+| `group_income_sources`         | UUID PK, group FK (cascade), name; unique group plus case-insensitive name                                                                                                                                                       |
+| `group_budgets`                | UUID PK, group FK (cascade), month, nonnegative pool cents, timestamps; unique group/month                                                                                                                                       |
+| `group_budget_allocations`     | UUID PK, budget FK (cascade), category FK, nonnegative cents; unique budget/category                                                                                                                                             |
 | `group_entries`                | UUID PK, group FK (cascade), author/payer member FKs, category FK, nullable income-source FK (set null), kind, signed amount, merchant/note, date, refund_of, settlement flag, split method, version, void timestamp, timestamps |
-| `group_entry_shares`           | UUID PK, entry FK (cascade), member FK, nonnegative amount cents/weight; unique entry/member                                                                                               |
-| `group_repayments`             | UUID PK, group FK (cascade), sender/recipient/recorder/reverser member FKs, positive cents, date/note, reversal timestamp/reason, created timestamp                                        |
-| `group_activity`               | UUID PK, group FK (cascade), actor member FK, action/entity UUID, JSON detail, timestamp                                                                                                   |
-| `group_mutations`              | UUID PK, group/actor FKs, UUID key, payload hash, JSON receipt; unique group/actor/key                                                                                                     |
-| `group_invite_attempts`        | UUID PK, user FK (cascade), timestamp; indexed by user/date                                                                                                                                |
-| `group_category_splits`        | Category UUID PK/FK (cascade), group FK (cascade), equal/percentage method; group index                                                                                                    |
-| `group_category_split_weights` | UUID PK, category rule FK (cascade), member FK, basis-point weight 0–10000; unique category/member                                                                                         |
-| `group_split_defaults`         | UUID PK, group/member FKs, basis-point weight (0–10000); unique group/member                                                                                                               |
+| `group_entry_shares`           | UUID PK, entry FK (cascade), member FK, nonnegative amount cents/weight; unique entry/member                                                                                                                                     |
+| `group_repayments`             | UUID PK, group FK (cascade), sender/recipient/recorder/reverser member FKs, positive cents, date/note, reversal timestamp/reason, created timestamp                                                                              |
+| `group_activity`               | UUID PK, group FK (cascade), actor member FK, action/entity UUID, JSON detail, timestamp                                                                                                                                         |
+| `group_mutations`              | UUID PK, group/actor FKs, UUID key, payload hash, JSON receipt; unique group/actor/key                                                                                                                                           |
+| `group_invite_attempts`        | UUID PK, user FK (cascade), timestamp; indexed by user/date                                                                                                                                                                      |
+| `group_category_splits`        | Category UUID PK/FK (cascade), group FK (cascade), equal/percentage method; group index                                                                                                                                          |
+| `group_category_split_weights` | UUID PK, category rule FK (cascade), member FK, basis-point weight 0–10000; unique category/member                                                                                                                               |
+| `group_split_defaults`         | UUID PK, group/member FKs, basis-point weight (0–10000); unique group/member                                                                                                                                                     |
 
 Expense/refund entry shares and repayment amounts are positive magnitudes; entry
 amounts are signed. Income has no shares or settlement impact. `refund_of` is an
@@ -331,7 +331,6 @@ activity; weekly jobs are deduplicated per device and local Sunday. No monetary
 amounts or transaction contents are stored in the notification outbox. See
 [push-notifications.md](push-notifications.md).
 
-
 ## Group merchant rules
 
 ```mermaid
@@ -353,3 +352,55 @@ Both foreign keys cascade on physical deletion; application writes validate that
 the category belongs to the same group and is active. Rules are group-owned,
 shared by all active members, and independent of Personal merchant rules.
 Archived categories are ignored; merges remap rules to the surviving category.
+
+## Group share to Personal (plan 036)
+
+```mermaid
+erDiagram
+  transactions ||--o| transaction_group_links : "is a copy"
+  users ||--o{ transaction_group_links : owns
+  group_entries |o--o{ transaction_group_links : "source record"
+  users ||--o{ group_category_personal_maps : remembers
+  group_categories ||--o{ group_category_personal_maps : maps
+  categories ||--o{ group_category_personal_maps : "to"
+  group_members ||--o| group_member_personal_prefs : configures
+  users ||--o{ group_personal_notices : receives
+  transaction_group_links {
+    uuid transaction_id PK "FK transactions, cascade"
+    uuid user_id FK "cascade"
+    uuid group_id FK "set null"
+    uuid group_entry_id FK "set null; unique with user_id"
+    text origin "mine | others"
+    jsonb share_basis "totalCents, shareCents, refundShareCents, weight, source"
+    timestamptz detached_at "set by a hand edit; stops sync"
+  }
+  group_category_personal_maps {
+    uuid user_id PK
+    uuid group_category_id PK
+    uuid personal_category_id FK
+  }
+  group_member_personal_prefs {
+    uuid member_id PK
+    uuid user_id FK
+    boolean show_option "default true"
+    boolean last_checked "default true"
+    boolean add_from_others "default true"
+    uuid default_category_id FK "set null"
+  }
+  group_personal_notices {
+    uuid id PK
+    uuid user_id FK
+    uuid group_id FK "set null"
+    text kind "othersAdded | voided"
+    text merchant
+    text group_name
+    timestamptz seen_at
+  }
+```
+
+The tables live in `src/db/group-personal-schema.ts`, re-exported by
+`schema.ts`. All four are **personal data**: they cascade with the account.
+Group-side deletes only `set null` a link, so a personal copy never disappears
+because the group changed; no group table references them. The copy itself is
+an ordinary `transactions` row with `source = 'group'`. See
+[group-share-to-personal.md](group-share-to-personal.md).

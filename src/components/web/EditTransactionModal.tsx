@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { EditTransactionForm } from "@/components/shared/EditTransactionForm";
-import { Modal } from "@/components/ui/overlays";
+import { TransactionDialog } from "@/components/shared/TransactionEntryShell";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 
-/** Web modal for editing the transaction referenced by `webEditTxnId`. */
+/** Desktop edit for the transaction referenced by `webEditTxnId`. It uses the
+ * same dialog and fields as Group and mobile Personal, so Save stays pinned. */
 export function EditTransactionModal() {
   const t = useTranslations("addFlow");
+  const [busy, setBusy] = useState(false);
   const { transactions, webEditTxnId, set } = useStore(
     useShallow((s) => ({
       transactions: s.transactions,
@@ -16,16 +19,20 @@ export function EditTransactionModal() {
       set: s.set,
     })),
   );
-  const txn = transactions.find((t) => t.id === webEditTxnId);
+  const txn = transactions.find((row) => row.id === webEditTxnId);
   if (!txn) return null;
 
   const close = () => set({ webEditTxnId: null });
 
   return (
-    <Modal title={t("editTransactionModal")} onClose={close}>
-      <div className="mt-4">
-        <EditTransactionForm txn={txn} onDone={close} />
-      </div>
-    </Modal>
+    <TransactionDialog
+      title={t("editTransactionModal")}
+      onClose={() => {
+        // Ignore close while a save or delete is in flight.
+        if (!busy) close();
+      }}
+    >
+      <EditTransactionForm key={txn.id} txn={txn} onDone={close} onBusyChange={setBusy} />
+    </TransactionDialog>
   );
 }

@@ -1,6 +1,6 @@
 # 037 — Align the Personal transaction modal with Group
 
-**Status:** Approved scope (decisions recorded 2026-12-12). Not built yet.
+**Status:** Slices 1–3 built (2026-12-15); phone/size matrix, light mode and Group checks still open. See `docs/shared-transaction-entry.md`.
 
 ## Problem
 
@@ -18,12 +18,12 @@ save.
 
 ## What the code shows
 
-| Modal | Shell | Fields | Save |
-|---|---|---|---|
-| Group Add/Edit (desktop + mobile) | `TransactionDialog` | `EntryForm` → shared `TransactionEntryFields` | pinned (footer / mobile header) |
-| Personal **Add** (desktop + mobile) | `TransactionDialog` (`NewTransactionDialog`) | `AddForm` → shared `TransactionEntryFields` | pinned |
-| Personal **Edit — mobile** | `TransactionDialog` (`TransactionDetail.tsx`) | `EditTransactionForm sharedLayout` → shared fields | pinned |
-| Personal **Edit — desktop** | old `Modal` (`web/EditTransactionModal.tsx`) | `EditTransactionForm` **legacy branch** + its own uppercase `Field` | at the bottom of the scroll ❌ |
+| Modal                               | Shell                                         | Fields                                                              | Save                            |
+| ----------------------------------- | --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------- |
+| Group Add/Edit (desktop + mobile)   | `TransactionDialog`                           | `EntryForm` → shared `TransactionEntryFields`                       | pinned (footer / mobile header) |
+| Personal **Add** (desktop + mobile) | `TransactionDialog` (`NewTransactionDialog`)  | `AddForm` → shared `TransactionEntryFields`                         | pinned                          |
+| Personal **Edit — mobile**          | `TransactionDialog` (`TransactionDetail.tsx`) | `EditTransactionForm sharedLayout` → shared fields                  | pinned                          |
+| Personal **Edit — desktop**         | old `Modal` (`web/EditTransactionModal.tsx`)  | `EditTransactionForm` **legacy branch** + its own uppercase `Field` | at the bottom of the scroll ❌  |
 
 So the shared shell and fields already exist, and mobile Personal Edit
 already uses them. **The outlier is desktop Personal Edit**, which skips the
@@ -152,9 +152,9 @@ All three recommendations below were accepted.
 ### Questions as asked
 
 1. **What sits beside the date in Personal?** Business (closest match to
-   Group's Paid by), or keep the date full-width? → *Business.*
+   Group's Paid by), or keep the date full-width? → _Business._
 2. **More details on Edit:** always collapsed, or open when it has saved
-   values? → *Open when it has saved values.*
+   values? → _Open when it has saved values._
 3. **Reimbursement** is a third segment in Personal. Keep it in the
-   segmented control (three options) or move it into More details? → *Keep it
-   in the segmented control; it changes what the record is.*
+   segmented control (three options) or move it into More details? → _Keep it
+   in the segmented control; it changes what the record is._

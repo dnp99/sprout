@@ -53,7 +53,7 @@ it.each(["expense", "income", "reimbursement"] as const)(
       occurredAt: "2026-11-02T12:00:00Z",
       createdAt: "2026-11-02T12:00:00Z",
     } as Transaction;
-    act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} sharedLayout />));
+    act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} />));
     expect(container.querySelector(".transaction-entry-form")).not.toBeNull();
     expect(
       container.querySelector('.transaction-entry-actions button[type="submit"]'),
@@ -79,43 +79,80 @@ it.each(["expense", "income", "reimbursement"] as const)(
   },
 );
 
-it.each([false, true])(
-  "guides required merchant entry in the editor (shared: %s)",
-  (sharedLayout) => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    container = document.createElement("div");
-    document.body.append(container);
-    root = createRoot(container);
-    const txn = {
-      id: "record",
-      merchant: "",
-      amountCents: -1234,
-      isIncome: false,
-      kind: "expense",
-      categoryId: null,
-      occurredAt: "2026-11-02T12:00:00Z",
-      createdAt: "2026-11-02T12:00:00Z",
-    } as Transaction;
-    act(() =>
-      root.render(
-        <EditTransactionForm txn={txn} onDone={mocks.done} sharedLayout={sharedLayout} />,
-      ),
+it("guides required merchant entry in the editor", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const txn = {
+    id: "record",
+    merchant: "",
+    amountCents: -1234,
+    isIncome: false,
+    kind: "expense",
+    categoryId: null,
+    occurredAt: "2026-11-02T12:00:00Z",
+    createdAt: "2026-11-02T12:00:00Z",
+  } as Transaction;
+  act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} />));
+  const merchant = container.querySelector<HTMLInputElement>(
+    'input[required][aria-invalid="true"]',
+  )!;
+  expect(merchant).not.toBeNull();
+  expect(merchant.value).toBe("");
+  // Existing records may remain uncategorized; guidance must not invent a new requirement.
+  expect(container.querySelector('select[aria-invalid="true"]')).toBeNull();
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+      merchant,
+      "Maple Market",
     );
-    const merchant = container.querySelector<HTMLInputElement>(
-      'input[required][aria-invalid="true"]',
-    )!;
-    expect(merchant).not.toBeNull();
-    expect(merchant.value).toBe("");
-    // Existing records may remain uncategorized; guidance must not invent a new requirement.
-    expect(container.querySelector('select[aria-invalid="true"]')).toBeNull();
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
-        merchant,
-        "Maple Market",
-      );
-      merchant.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    expect(merchant.getAttribute("aria-invalid")).toBeNull();
-    expect(mocks.update).not.toHaveBeenCalled();
-  },
-);
+    merchant.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(merchant.getAttribute("aria-invalid")).toBeNull();
+  expect(mocks.update).not.toHaveBeenCalled();
+});
+
+const base = {
+  id: "record",
+  merchant: "Maple Market",
+  amountCents: -1234,
+  isIncome: false,
+  kind: "expense",
+  categoryId: "groceries",
+  occurredAt: "2026-11-02T12:00:00Z",
+  createdAt: "2026-11-02T12:00:00Z",
+} as Transaction;
+function renderEdit(txn: Transaction) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} />));
+}
+
+it("puts Business beside the date and keeps Delete in the pinned actions", () => {
+  renderEdit(base);
+  const row = container.querySelector(".transaction-date-details")!;
+  expect(row.querySelector('select[aria-label="business"]')).not.toBeNull();
+  expect(container.querySelector(".transaction-entry-actions")?.textContent).toContain("delete");
+});
+
+it("keeps More details collapsed unless the record has a note or is excluded", () => {
+  renderEdit(base);
+  expect(container.querySelector("details.transaction-more-details")!.hasAttribute("open")).toBe(
+    false,
+  );
+  act(() => root.unmount());
+  container.remove();
+  renderEdit({ ...base, note: "Weekly shop" });
+  expect(container.querySelector("details.transaction-more-details")!.hasAttribute("open")).toBe(
+    true,
+  );
+  act(() => root.unmount());
+  container.remove();
+  renderEdit({ ...base, excludeFromBudget: true });
+  expect(container.querySelector("details.transaction-more-details")!.hasAttribute("open")).toBe(
+    true,
+  );
+});

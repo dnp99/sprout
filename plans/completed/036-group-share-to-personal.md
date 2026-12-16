@@ -1,7 +1,9 @@
 # 036 — Add my group share to Personal
 
-**Status:** Approved (answers and rule change approved 2026-12-13). Plan only —
-not built.
+**Status:** Built 2026-12-15 on `develop` (see [docs/group-share-to-personal.md](../../docs/group-share-to-personal.md)).
+Deviation: no server-formatted note is stored on copies; the UI renders the
+share detail from the link's basis so it is translated. Custom splits (plan 035)
+are not built yet, so shares use the saved result or category rules.
 
 ## Problem
 
@@ -17,8 +19,8 @@ over when it happens.
 
 > Never copy group activity into personal transactions …
 
-and [plan 022](022-groups.md) lists "personal transaction linking/copying" as
-deferred. [docs/groups.md](../docs/groups.md) says no personal transaction
+and [plan 022](../022-groups.md) lists "personal transaction linking/copying" as
+deferred. [docs/groups.md](../../docs/groups.md) says no personal transaction
 linking exists.
 
 This feature needs that rule replaced with a narrower one, proposed as:
@@ -90,7 +92,7 @@ personal budget.
 Share source, in order:
 
 1. The record's saved split result (after Split & settle applied it).
-2. Otherwise the estimate: custom split ([plan 035](035-custom-transaction-split.md))
+2. Otherwise the estimate: custom split ([plan 035](../035-custom-transaction-split.md))
    or the category rule — the same `estimateExpenseSplit()` /
    `transactionSplitBreakdown()` used for the modal preview.
 

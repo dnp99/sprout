@@ -15,9 +15,14 @@ chip or using Clear filters commits immediately. Changes to applied values while
 open remount the draft so sidebar selection and table sorting cannot silently
 conflict with an old draft.
 
-Personal retains its existing Zustand fields, separate phone sort owner, business
-scope, income-source selection and saved views. Desktop `webTxnType` owns the
-primary All/Expenses/Income selection; `webTxnQuickType` owns the exclusive
+Personal keeps **one filter set for phone and desktop**, so resizing between the
+layouts never drops or revives filters: `txnQuery`, `txnCategoryIds`,
+`txnAmountMin`/`txnAmountMax` and `txnQuickType` (plus the shared `txnCategory`
+and `webDateFrom`/`webDateTo`). Layout-specific state stays separate: the phone
+sort owner, `mobileTxnScope`/`mobileTxnAllDates`, and desktop sort and month
+selection. Business scope, income-source selection and saved views are
+unchanged. Desktop `webTxnType` owns the
+primary All/Expenses/Income selection; `txnQuickType` owns the exclusive
 Refunds/Uncategorized/Excluded view. Older saved views and drill-downs that used
 an advanced `type` remain readable. New saved views include `quickType`.
 Personal amount strings remain canonical period decimals in applied state;
@@ -157,10 +162,18 @@ viewport and retain their keyboard/touch behavior.
 
 ## Removable chip feedback
 
-Applied filter chips use a visible themed hover fill and primary-outline border
+Applied filter chips are the removable variant of the shared `Pill` (see the
+design system's "Pill" section) and use a visible themed hover fill and primary-outline border
 on hover-capable devices. Pressed feedback strengthens the same surface mix; disabled chips
 do not respond to hover/press. Both states mix the current primary-soft surface
 with the card surface, retaining the ledger/appearance palette in light and dark.
 Keyboard focus has an inset semantic ring with a forced-colors fallback. Color
 transitions are 150ms and disabled for reduced motion. Chip dimensions, labels,
 removal behavior and filtering remain unchanged on desktop and phones.
+
+## Applied chips
+
+Applied filters render as a compact removable chip row (see the design system's
+"Pill" section). `groupCategoryChips()` collapses a parent whose children
+are all selected into a single chip and shortens children to their own name, so
+the Filters badge counts chips rather than raw category IDs.

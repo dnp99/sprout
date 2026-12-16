@@ -1,0 +1,115 @@
+/* The single pill (components/ui/Pill.tsx): filter chips, quick-pick suggestions,
+   the All/Expenses/Income row, Saved and import review filters.
+
+   Geometry: 28px with a mouse, 32px on a coarse pointer. Pointer capability, not
+   viewport width, decides this (see typography.css). On a coarse pointer an
+   invisible ::before restores the 44px minimum tap area, so containers that
+   clip overflow must keep a 44px band around a pill row (SuggestionChips does).
+   Colours come from semantic tokens only, so every appearance and mode works;
+   per-kind tints in the Cozy/Elegant palettes hook on `data-filter-kind`. */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  min-width: 44px; /* a one-word "hi" stays a pill, not a circle */
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill:disabled {
+  opacity: 0.5;
+}
+.pill[aria-pressed="true"] {
+  border-color: transparent;
+}
+/* A removable pill is never "selected": its ✕ is the whole interaction. */
+.pill[data-pill-removable] {
+  min-width: 0;
+}
+.pill > span:not(.pill-remove),
+.pill > .truncate {
+  min-width: 0;
+}
+@media (any-pointer: coarse) {
+  .pill {
+    height: 32px;
+    font-size: 13px;
+  }
+  .pill::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pill {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+}
+/* Unselected pills respond with text and border only, so Cozy/Elegant per-kind
+   tints keep their own background. */
+@media (hover: hover) {
+  :root .pill:not(:disabled):not([aria-pressed="true"]):not([data-pill-removable]):hover {
+    color: var(--fg);
+    border-color: var(--muted);
+  }
+  :root .pill[data-pill-removable]:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--primary-soft) 65%, var(--card));
+    border-color: var(--primary-outline);
+  }
+  /* The ✕ signals removal, so it turns the semantic danger red on hover. */
+  :root .pill[data-pill-removable]:not(:disabled):hover .pill-remove {
+    color: var(--danger);
+  }
+}
+:root .pill[data-pill-removable]:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--primary-soft) 40%, var(--card));
+  border-color: var(--primary-outline);
+}
+:root .pill[data-pill-removable]:not(:disabled):focus-visible .pill-remove {
+  color: var(--danger);
+}
+:root .pill:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  :root .pill:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* A wrapping row of pills (applied filters). Wider gaps on touch keep the
+   invisible 44px tap areas of neighbours from overlapping. */
+.pill-row {
+  gap: 6px;
+}
+.pill-clear {
+  height: 28px;
+  font-size: 12px;
+  line-height: 1;
+}
+@media (any-pointer: coarse) {
+  .pill-row {
+    gap: 12px 8px;
+  }
+  .pill-clear {
+    height: 32px;
+    font-size: 13px;
+  }
+  .pill-clear::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}

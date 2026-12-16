@@ -6,6 +6,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groups, groupCategories, groupMembers, groupEntries, groupMutations } from "@/db/schema";
 import { activity, groupContext, ledger, lockUser } from "./context";
+import { syncGroupPersonal } from "@/lib/group-personal/sync";
 import { listGroupMembers } from "./members";
 import { groupTransactionsCsv } from "./export-csv";
 import { readSplitDefaults } from "./split-repository";
@@ -81,6 +82,7 @@ export async function bulkGroup(
       };
     if (source.group.archivedAt || target?.group.archivedAt)
       throw new GroupError("Archived groups are read-only.", 409);
+    let copiedIds: string[] = [];
     if (input.action === "copy" && target) {
       const members = await tx
         .select()
@@ -105,6 +107,7 @@ export async function bulkGroup(
         input,
         randomUUID,
       );
+      copiedIds = copies.map((entry) => entry.id);
       await tx.insert(groupEntries).values(
         copies.map((entry) => ({
           id: entry.id,
@@ -165,6 +168,10 @@ export async function bulkGroup(
         input.action === "delete" ? input.reason : "",
       );
     }
+    // Plan 036: copies land in the destination as new records; edits re-sync.
+    await syncGroupPersonal(tx, source.group, source.actor);
+    if (input.action === "copy" && target)
+      await syncGroupPersonal(tx, target.group, target.actor, { newEntryIds: copiedIds });
     const result = {
       count: input.action === "aiCategory" ? aiAssignments.size : selected.length,
       ...(input.action === "copy" ? { targetId: input.targetId } : {}),

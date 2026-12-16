@@ -1,4 +1,5 @@
 "use client";
+import { GroupShareNotices } from "@/components/shared/GroupShareNotices";
 import {
   MobileTransactionTotals,
   MobileTransactionCount,
@@ -45,7 +46,7 @@ export function Activity() {
     transactions,
     categories,
     incomeSources,
-    searchType,
+    txnQuickType,
     mobileTxnScope,
     txnCategory,
     set,
@@ -59,7 +60,7 @@ export function Activity() {
       transactions: s.transactions,
       categories: s.categories,
       incomeSources: s.incomeSources,
-      searchType: s.searchType,
+      txnQuickType: s.txnQuickType,
       mobileTxnScope: s.mobileTxnScope,
       txnCategory: s.txnCategory,
       set: s.set,
@@ -89,13 +90,13 @@ export function Activity() {
 
   const search = useStore(
     useShallow((s) => ({
-      query: s.searchQuery,
+      query: s.txnQuery,
       allDates: s.mobileTxnAllDates,
       from: s.webDateFrom,
       to: s.webDateTo,
-      categoryIds: s.searchCategoryIds,
-      min: s.searchAmountMin,
-      max: s.searchAmountMax,
+      categoryIds: s.txnCategoryIds,
+      min: s.txnAmountMin,
+      max: s.txnAmountMax,
     })),
   );
   const scopeRows = useMemo(
@@ -108,14 +109,14 @@ export function Activity() {
           period,
           search.allDates || !!search.from || !!search.to,
         ),
-        type: searchType,
+        type: txnQuickType,
         query: search.query,
         dateFrom: search.from || undefined,
         dateTo: search.to || undefined,
         amountMin: amountBoundToCents(search.min),
         amountMax: amountBoundToCents(search.max),
       }),
-    [sourceRows, mobileTxnScope, businessId, month, transactions, period, searchType, search],
+    [sourceRows, mobileTxnScope, businessId, month, transactions, period, txnQuickType, search],
   );
   const filtered = useMemo(
     () =>
@@ -236,16 +237,16 @@ export function Activity() {
 
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
+      <GroupShareNotices className="mb-2" />
       <TransactionScopeSwitch
         value={mobileTxnScope}
         onChange={(scope) => {
           setIncomeSourceFilter("all");
           set({
             mobileTxnScope: scope,
-            searchType: "all",
+            txnQuickType: "all",
             txnCategory: "all",
-            searchCategoryId: "all",
-            searchCategoryIds: [],
+            txnCategoryIds: [],
           });
         }}
       />
@@ -271,7 +272,7 @@ export function Activity() {
           />
         </div>
       )}
-      {businessId === "all" && searchType === "uncategorized" && (
+      {businessId === "all" && txnQuickType === "uncategorized" && (
         <CategorizeBacklogButton className="mt-3" />
       )}
 
