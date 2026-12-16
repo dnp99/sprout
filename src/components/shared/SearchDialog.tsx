@@ -157,7 +157,7 @@ export function SearchDialog({
                 <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
               )}
               <span className="truncate">{filter.label}</span>
-              <X size={12} className="shrink-0" aria-hidden="true" />
+              <X size={12} className="transaction-filter-chip-x shrink-0" aria-hidden="true" />
             </button>
           ))}
           {activeFilters.length > 1 && onClearAll && (

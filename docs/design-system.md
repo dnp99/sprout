@@ -776,3 +776,6 @@ The desktop All / Expenses / Income row and its Saved / Categorize tools are als
 matches the applied chips below it. In Cozy and Elegant the **All** chip takes
 `--primary-soft` so it reads as a pill like the peach Expenses and mint Income
 chips instead of a borderless label on the white panel.
+
+The ✕ inside an applied filter chip turns `--danger` on hover and keyboard focus
+(`.transaction-filter-chip-x`), signalling removal in every appearance and mode.

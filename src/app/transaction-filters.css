@@ -100,6 +100,13 @@
     background-color: color-mix(in srgb, var(--primary-soft) 65%, var(--card));
     border-color: var(--primary-outline);
   }
+  /* The ✕ signals removal, so it turns the semantic danger red on hover. */
+  :root .transaction-filter-chip:not(:disabled):hover .transaction-filter-chip-x {
+    color: var(--danger);
+  }
+}
+:root .transaction-filter-chip:not(:disabled):focus-visible .transaction-filter-chip-x {
+  color: var(--danger);
 }
 :root .transaction-filter-chip:not(:disabled):active {
   background-color: color-mix(in srgb, var(--primary-soft) 40%, var(--card));
