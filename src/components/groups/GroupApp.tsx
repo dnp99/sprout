@@ -446,6 +446,7 @@ export function GroupApp() {
                     run={run}
                     busy={busy}
                     onLeave={() => navigate("/groups")}
+                    onPersonalChange={() => void refresh(true)}
                   />
                 )}
               </>

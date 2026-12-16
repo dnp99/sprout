@@ -16,6 +16,9 @@ import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { PersonalShareOption } from "./PersonalShareOption";
+import { usePersonalShare } from "./usePersonalShare";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AddIncomeSourceField } from "@/components/shared/AddIncomeSourceField";
 import {
   TransactionEntryFields,
@@ -63,6 +66,7 @@ export function EntryForm({
   const requiredText = useTranslations("transactionRequirements");
   const entry = useTranslations("addFlow");
   const t = useTranslations("groups");
+  const personalText = useTranslations("groupPersonal");
   const fmt = useFormatters();
   const [localDraft, setLocalDraft] = useState<DraftFields>(() => ({
     kind: existing?.kind ?? (refund ? "refund" : "expense"),
@@ -109,8 +113,19 @@ export function EntryForm({
       payer !== (existing.payerId ?? "") ||
       date !== existing.occurredOn ||
       settlement !== existing.settlement);
-  const save = async () => {
+  const share = usePersonalShare(
+    data,
+    { kind, cents, categoryId, payerId: payer || null, occurredOn: date, merchant },
+    existing,
+    refund,
+  );
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const save = async (removalConfirmed = false) => {
     if (busy || data.group.archivedAt) return;
+    if (share.needsRemoveConfirm && !removalConfirmed) {
+      setConfirmRemove(true);
+      return;
+    }
     setError("");
     // Shared fields render required errors beside their controls.
     if (!existing && newEntryIssues.length) return;
@@ -139,6 +154,7 @@ export function EntryForm({
           includeNextSplit,
           reason,
         },
+        ...(share.payload && { personalShare: share.payload }),
       });
       if (result) onDone();
     } catch (e) {
@@ -330,6 +346,36 @@ export function EntryForm({
           <section className="rounded-[14px] border border-edge bg-card p-3">
             <GroupSplitBreakdown breakdown={splitPreview} members={data.members} preview />
           </section>
+        )}
+        {share.visible && (
+          <PersonalShareOption
+            basis={share.basis}
+            enabled={share.enabled}
+            onEnabledChange={share.setEnabled}
+            categoryId={share.categoryId}
+            onCategoryChange={share.setCategoryId}
+            categories={share.showCategory ? share.personalCategories : []}
+            disabled={busy || !!data.group.archivedAt}
+          />
+        )}
+        {share.refundEffect !== null && share.refundEffect > 0 && (
+          <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
+            {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
+          </p>
+        )}
+        {confirmRemove && (
+          <ConfirmDialog
+            title={personalText("removeTitle")}
+            message={personalText("removeMessage", {
+              amount: fmt.money(share.linkedAmountCents),
+            })}
+            confirmLabel={personalText("removeConfirm")}
+            onCancel={() => setConfirmRemove(false)}
+            onConfirm={() => {
+              setConfirmRemove(false);
+              void save(true);
+            }}
+          />
         )}
         {splitChanged && (
           <div className="rounded-[10px] bg-track p-3">
