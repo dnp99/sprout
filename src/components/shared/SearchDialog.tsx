@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TransactionFilterOverlay } from "./TransactionFilterOverlay";
+import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import type { ActiveFilterChip } from "./TransactionFilterChips";
 
 type DesktopTransactionToolbar = {
   primary: ReactNode;
@@ -35,7 +37,7 @@ export function SearchDialog({
   onClearAll?: () => void;
   onOpenFilters?: () => void;
   desktopToolbar?: DesktopTransactionToolbar;
-  activeFilters?: { id: string; label: string; onClear: () => void }[];
+  activeFilters?: ActiveFilterChip[];
 }) {
   const t = useTranslations("txns");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -139,7 +141,7 @@ export function SearchDialog({
         </div>
       )}
       {activeFilters.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="transaction-filter-chips mt-2 flex flex-wrap items-center">
           {activeFilters.map((filter) => (
             <button
               key={filter.id}
@@ -148,11 +150,14 @@ export function SearchDialog({
               onClick={filter.onClear}
               // Keep the ring inset even under stronger palette-level focus rules.
               style={{ outlineOffset: "-2px" }}
-              aria-label={t("removeFilter", { label: filter.label })}
-              className="transaction-filter-chip inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-edge bg-primary-soft px-3 text-control text-ink"
+              aria-label={t("removeFilter", { label: filter.description ?? filter.label })}
+              className="transaction-filter-chip relative inline-flex max-w-full items-center gap-1.5 rounded-full border border-edge bg-primary-soft px-2.5 text-ink"
             >
+              {filter.icon && (
+                <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
+              )}
               <span className="truncate">{filter.label}</span>
-              <X size={14} className="shrink-0" aria-hidden="true" />
+              <X size={12} className="shrink-0" aria-hidden="true" />
             </button>
           ))}
           {activeFilters.length > 1 && onClearAll && (
@@ -160,7 +165,7 @@ export function SearchDialog({
               type="button"
               disabled={disabled}
               onClick={onClearAll}
-              className="min-h-11 px-2 text-label text-muted underline"
+              className="transaction-filter-clear relative px-1 text-muted underline"
             >
               {t("clearFilters")}
             </button>

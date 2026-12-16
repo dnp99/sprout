@@ -1,6 +1,17 @@
 import type { FilterDraft } from "@/lib/transactions/filter-draft";
 import { emptyFilterDraft } from "@/lib/transactions/filter-draft";
+import { groupCategoryChips, withoutCategoryChip } from "@/lib/transactions/filter-category-chips";
 import type { FilterConfig } from "./TransactionFilterEditor";
+
+/** One removable applied filter. Category chips carry an icon instead of a
+ * "Category:" prefix, so `description` keeps the full meaning for screen readers. */
+export interface ActiveFilterChip {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: { emoji: string; color?: string };
+  onClear: () => void;
+}
 
 /** Derive chips and the badge from applied values, never from unsaved edits. */
 export function transactionFilterChips(
@@ -8,6 +19,8 @@ export function transactionFilterChips(
   config: FilterConfig,
   labels: {
     category: string;
+    /** Wraps a collapsed parent's name, e.g. "{label} (all subcategories)". */
+    categoryWithChildren: (label: string) => string;
     payer: string;
     min: string;
     max: string;
@@ -20,15 +33,30 @@ export function transactionFilterChips(
   },
   onApply: (next: FilterDraft) => void,
 ) {
-  const chips: { id: string; label: string; onClear: () => void }[] = [];
+  const chips: ActiveFilterChip[] = [];
   const add = (id: string, label: string, patch: Partial<FilterDraft>) =>
     chips.push({ id, label, onClear: () => onApply({ ...applied, ...patch }) });
-  for (const id of applied.categories)
-    add(
-      `category:${id}`,
-      `${labels.category}: ${config.categories.find((o) => o.value === id)?.label ?? id}`,
-      { categories: applied.categories.filter((c) => c !== id) },
-    );
+  const groups = groupCategoryChips(
+    applied.categories,
+    config.categories.map((o) => ({
+      id: o.value,
+      name: o.name ?? o.label,
+      path: o.label,
+      parentId: o.parentId,
+    })),
+  );
+  for (const group of groups) {
+    const option = config.categories.find((o) => o.value === group.id);
+    const name = group.whole ? labels.categoryWithChildren(group.label) : group.label;
+    chips.push({
+      id: `category:${group.id}`,
+      label: group.label,
+      description: `${labels.category} ${name}`,
+      icon: { emoji: option?.emoji ?? "", color: option?.color },
+      onClear: () =>
+        onApply({ ...applied, categories: withoutCategoryChip(applied.categories, group) }),
+    });
+  }
   if (applied.payer)
     add(
       "payer",

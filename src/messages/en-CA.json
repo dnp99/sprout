@@ -1014,6 +1014,7 @@
     "loadMore": "Show more transactions",
     "activeFilters": "Filters ({count} active)",
     "removeFilter": "Remove {label} filter",
+    "categoryWithChildren": "{label} (all subcategories)",
     "filterTransactions": "Filter transactions",
     "sortLabel": "Sort by",
     "ascending": "Ascending",

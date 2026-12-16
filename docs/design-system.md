@@ -48,7 +48,6 @@ existing geometry and behavior remain unchanged. Personal and Groups share the
 same selected palette; [context labels](context-color-balance.md) identify the
 active space instead of changing its colors.
 
-
 The **Sprout** design language is a **shadcn-hybrid** system (from the "Overview
 Revised" claude.ai/design handoff): clean neutral surfaces, hairline borders, a
 warm terracotta accent, restrained type, and full **light + dark** mode.
@@ -75,25 +74,25 @@ Every token is a CSS variable, so **dark mode comes for free** — the same clas
 resolves to the light value under `:root` and the dark value under `.dark`.
 Never fork styles by theme.
 
-| Token (class)        | Light                       | Dark                        | Use                                |
-| -------------------- | --------------------------- | --------------------------- | ---------------------------------- |
-| `bg-bg`              | `#faf8f5`                   | `#0f0f11`                   | App canvas (= nav rail + header)   |
-| `bg-card`            | `#ffffff`                   | `#141416`                   | Elevated card surface              |
+| Token (class)        | Light                                | Dark                                 | Use                                   |
+| -------------------- | ------------------------------------ | ------------------------------------ | ------------------------------------- |
+| `bg-bg`              | `#faf8f5`                            | `#0f0f11`                            | App canvas (= nav rail + header)      |
+| `bg-card`            | `#ffffff`                            | `#141416`                            | Elevated card surface                 |
 | `bg-sidebar`         | `#a4bdad` Personal / `#d3ab7f` Group | `#0e1612` Personal / `#17130f` Group | Deeper context-tinted navigation rail |
-| `bg-header`          | translucent sidebar surface | translucent sidebar surface | Sticky app/marketing headers       |
-| `bg-track`           | `#f4f4f5`                   | `#27272a`                   | Muted fills / progress track       |
-| `border-edge`        | `#e4e4e7`                   | `#27272a`                   | Hairline borders                   |
-| `border-soft-border` | `#f0d4c7`                   | `#3a2519`                   | Primary-tinted borders (banners)   |
-| `text-ink`           | `#18181b`                   | `#fafafa`                   | Primary text                       |
-| `text-muted`         | `#71717a`                   | `#a1a1aa`                   | Secondary text                     |
-| `text-subtle`        | `#a1a1aa`                   | `#71717a`                   | Tertiary / hints                   |
-| `bg/text-primary`    | `#d9714e`                   | `#c97553`                   | Brand terracotta / actions         |
-| `text-primary-dark`  | `#c25b3a`                   | `#b86544`                   | Pressed / over-budget              |
-| `bg-primary-soft`    | `#fbeee8`                   | `#2a1a12`                   | Primary tint (active nav, banners) |
-| `text-onprimary`     | `#ffffff`                   | `#fff7f2`                   | Text/icon **on** a primary fill    |
-| `text-green`         | `#5f8a52`                   | `#7fae6a`                   | Income / positive                  |
-| `text/bg-warning`    | semantic                    | semantic                    | Approaching a budget limit         |
-| `text/bg-danger`     | semantic                    | semantic                    | Over budget / destructive status   |
+| `bg-header`          | translucent sidebar surface          | translucent sidebar surface          | Sticky app/marketing headers          |
+| `bg-track`           | `#f4f4f5`                            | `#27272a`                            | Muted fills / progress track          |
+| `border-edge`        | `#e4e4e7`                            | `#27272a`                            | Hairline borders                      |
+| `border-soft-border` | `#f0d4c7`                            | `#3a2519`                            | Primary-tinted borders (banners)      |
+| `text-ink`           | `#18181b`                            | `#fafafa`                            | Primary text                          |
+| `text-muted`         | `#71717a`                            | `#a1a1aa`                            | Secondary text                        |
+| `text-subtle`        | `#a1a1aa`                            | `#71717a`                            | Tertiary / hints                      |
+| `bg/text-primary`    | `#d9714e`                            | `#c97553`                            | Brand terracotta / actions            |
+| `text-primary-dark`  | `#c25b3a`                            | `#b86544`                            | Pressed / over-budget                 |
+| `bg-primary-soft`    | `#fbeee8`                            | `#2a1a12`                            | Primary tint (active nav, banners)    |
+| `text-onprimary`     | `#ffffff`                            | `#fff7f2`                            | Text/icon **on** a primary fill       |
+| `text-green`         | `#5f8a52`                            | `#7fae6a`                            | Income / positive                     |
+| `text/bg-warning`    | semantic                             | semantic                             | Approaching a budget limit            |
+| `text/bg-danger`     | semantic                             | semantic                             | Over budget / destructive status      |
 
 Semantic pairing: **green = income/positive, primary = brand/actions,
 primary-dark = over-budget/destructive text, onprimary = anything sitting on a
@@ -500,7 +499,6 @@ Progress fills mix their category/status token with the card surface (Cozy 66%, 
 
 The budget summary's **Spent this month** fill uses the positive green token rather than the pale primary button token. This preserves a visible green fill on the Cozy yellow summary card; overspend remains explicit in the amount and “over” text. Desktop and mobile share the same choice.
 
-
 ### Group category accent controls
 
 Group category icons retain their unframed monochrome Lucide shape but use the
@@ -604,7 +602,6 @@ subtle inset edge so it remains visible on muted rows in both modes. On uses the
 primary (or explicit accent) track and on-primary thumb; off uses a card thumb.
 The thumb translates within the same 44×26px track over 150ms, respecting reduced
 motion. Both appearances, ledgers and viewport layouts share this control.
-
 
 ## Three visual palettes
 
@@ -753,3 +750,23 @@ label without a second spinner; the form is aria-busy and its scrolling fields
 are inert during submission, preserving the visible draft while blocking edits.
 Reduced motion uses a static full-width bar. Existing adapter errors remain inline
 and preserve the draft; successful saves retain their normal close/toast flow.
+
+## Applied filter chips (Transactions, Personal and Group)
+
+The removable chip row under the Transactions search bar is compact on every
+layout: a 28px pill (32px on a coarse pointer), `px-2.5`, 12px text (13px coarse),
+a 12px ✕ and `gap-1.5`, with `bg-primary-soft`, `border-edge` and `rounded-full`.
+Pointer capability, not viewport width, picks the larger size, matching
+`typography.css`. On a coarse pointer an invisible `::before` extends each chip's
+tap area to the 44px minimum, and chip gaps widen so hit areas don't overlap.
+The "Clear filters" text button matches the chip height. Styles live in
+`src/app/transaction-filters.css`.
+
+Category chips drop the `Category:` prefix and show the category's `EntitySymbol`.
+`groupCategoryChips()` (`src/lib/transactions/filter-category-chips.ts`) collapses a
+parent whose children are all selected into one chip, labelled with the parent
+name; its ✕ removes the parent and every child. Partial selections show each
+category by short name, using the full `Parent / Child` path only when two chips
+would otherwise share a name. The accessible label keeps the full meaning
+("Category Dining (all subcategories)"), and the Filters badge counts chips, so a
+whole parent reads as 1. Other chips (amount, dates, payer, sort) keep prefixes.

@@ -17,6 +17,12 @@ import {
 export interface FilterOption {
   value: string;
   label: string;
+  /** Category options only: short name, parent and icon, so applied chips can
+   * collapse a whole parent and show the category's symbol (plan 038). */
+  name?: string;
+  parentId?: string | null;
+  emoji?: string;
+  color?: string;
 }
 export interface FilterConfig {
   multipleCategories?: boolean;

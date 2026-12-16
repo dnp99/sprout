@@ -1014,6 +1014,7 @@
     "loadMore": "显示更多交易",
     "activeFilters": "筛选（{count} 项已启用）",
     "removeFilter": "移除筛选：{label}",
+    "categoryWithChildren": "{label}（全部子类别）",
     "filterTransactions": "筛选交易",
     "sortLabel": "排序方式",
     "ascending": "升序",

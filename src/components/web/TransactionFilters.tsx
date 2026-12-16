@@ -209,6 +209,10 @@ export function TransactionFilters({
             : s.categories.map((c) => ({
                 value: c.id,
                 label: categoryLabel(s.categories, c),
+                name: c.name,
+                parentId: c.parentId,
+                emoji: c.emoji,
+                color: c.color,
               })),
           sorts: sortKeys.flatMap((key) =>
             (["desc", "asc"] as const).map((dir) => ({

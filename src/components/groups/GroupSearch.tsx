@@ -90,7 +90,14 @@ export function GroupSearch({
             ? (data.incomeSources ?? []).map((source) => ({ value: source.id, label: source.name }))
             : orderGroupCategories(data.categories)
                 .filter((o) => !o.archived || groupCategoryIds(filters).includes(o.id))
-                .map((o) => ({ value: o.id, label: groupCategoryLabel(data.categories, o.id) }))),
+                .map((o) => ({
+                  value: o.id,
+                  label: groupCategoryLabel(data.categories, o.id),
+                  name: o.name,
+                  parentId: o.parentId,
+                  emoji: o.emoji,
+                  color: o.color,
+                }))),
         ],
         payers: [
           { value: "", label: g("allMembers") },

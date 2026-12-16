@@ -135,3 +135,33 @@
 .transaction-filter-category-more {
   pointer-events: auto;
 }
+
+/* Compact applied chips (plan 038). The visible pill stays small on every
+   layout; on a touch pointer an invisible ::before extends the tap area to the
+   44px minimum, and wider gaps keep neighbouring hit areas from overlapping.
+   Pointer capability, not viewport width, decides this (see typography.css). */
+.transaction-filter-chips {
+  gap: 6px;
+}
+.transaction-filter-chip,
+.transaction-filter-clear {
+  height: 28px;
+  font-size: 12px;
+  line-height: 1;
+}
+@media (any-pointer: coarse) {
+  .transaction-filter-chips {
+    gap: 12px 8px;
+  }
+  .transaction-filter-chip,
+  .transaction-filter-clear {
+    height: 32px;
+    font-size: 13px;
+  }
+  .transaction-filter-chip::before,
+  .transaction-filter-clear::before {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}

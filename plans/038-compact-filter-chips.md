@@ -1,6 +1,6 @@
 # Compact filter chips + one shared filter state
 
-Status: **Planned** — not started. Implementation awaits explicit approval.
+Status: **In progress** — slices 1 and 2 built (compact chips, grouped category chips); slice 3 (one shared filter state) pending.
 
 Scope: the active-filter chip row under the Transactions search bar, on desktop
 (`src/components/web/views/Transactions.tsx`) and phone
