@@ -1,6 +1,6 @@
 # Compact filter chips + one shared filter state
 
-Status: **In progress** — all three slices built locally; browser and device checks still open.
+Status: **In progress** — all three slices built locally; browser-checked in dark mode (below); light mode, real-device and collapsed-parent checks still open.
 
 Scope: the active-filter chip row under the Transactions search bar, on desktop
 (`src/components/web/views/Transactions.tsx`) and phone
@@ -102,3 +102,12 @@ resizing between them with filters applied, in both light and dark. Update
   Slice 3 too. Groups must keep filters separate from Personal (see
   [`022-groups.md`](022-groups.md)).
 - Collapsed chip label: "Dining" or "Dining (all)"?
+
+## Verification (2026-12-15, dark mode, sample data)
+
+- Desktop (1024px): Groceries + Dining out rail selection shows two 28px chips
+  on one row with icons and no `Category:` prefix; Filters badge reads 2.
+- 375px with the same filters applied: both chips and the badge persist (shared
+  filter state); chips are 32px with a 6px `::before` inset, a 44px tap area.
+- Not yet checked: light mode, a physical touch device, and a collapsed parent
+  chip (the sample data has no subcategories; covered by unit tests only).
