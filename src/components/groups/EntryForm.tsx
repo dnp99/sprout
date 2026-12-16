@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
 import { estimateExpenseSplit } from "@/lib/groups/split-breakdown";
-import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
+import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
@@ -147,21 +147,20 @@ export function EntryForm({
   };
   // Quick-picks derived from the group's own ledger, matching the Personal form.
   const ledger = data.reportEntries ?? data.entries ?? [];
-  const frequentCategories = useMemo(() => {
-    if (income || kind === "refund") return undefined;
-    const byId = new Map(data.categories.map((c) => [c.id, c]));
-    return frequentCategoryIds(ledger)
-      .map((categoryId) => byId.get(categoryId))
-      .filter((c): c is NonNullable<typeof c> => c !== undefined && !c.archived)
-      .map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, parentId: c.parentId }));
-  }, [income, kind, data.categories, ledger]);
-  const recentMerchants = useMemo(
+  const records = useMemo(
     () =>
-      recentMerchantNames(
-        ledger.map((e) => ({ merchant: e.merchant, date: e.occurredOn })),
-        8,
-      ),
+      ledger.map((e) => ({
+        categoryId: e.categoryId,
+        kind: e.kind,
+        merchant: e.merchant,
+        date: e.occurredOn,
+      })),
     [ledger],
+  );
+  const { frequentCategories, recentMerchants } = useEntryQuickPicks(
+    records,
+    data.categories,
+    !(income || kind === "refund"),
   );
   const submitLabel =
     !existing && cents > 0

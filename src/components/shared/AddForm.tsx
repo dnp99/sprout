@@ -9,11 +9,10 @@ import {
   transactionInputClass,
 } from "./TransactionEntryForm";
 import { localCalendarDate } from "@/lib/calendar";
-import { frequentCategoryIds, recentMerchantNames } from "@/lib/transactions/suggestions";
+import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { AddMode, Frequency } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
-import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { AddIncomeSourceField } from "./AddIncomeSourceField";
 
@@ -28,7 +27,6 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
   const state = useStore(
     useShallow((s) => ({
       categories: s.categories,
-      transactions: s.transactions,
       businesses: s.businesses,
       incomeSources: s.incomeSources,
       saveIncomeSource: s.saveIncomeSource,
@@ -47,35 +45,28 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
       pressKey: s.pressKey,
     })),
   );
-  // Expense/reimbursement quick-picks: the categories used most and merchants
-  // entered most recently. Income categorizes by source, so it has no chips.
-  const frequentCategories = useMemo(() => {
-    if (state.mode === "income") return undefined;
-    const byId = new Map(state.categories.map((category) => [category.id, category]));
-    return frequentCategoryIds(state.transactions)
-      .map((categoryId) => byId.get(categoryId))
-      .filter((category): category is NonNullable<typeof category> => category !== undefined)
-      .map((category) => ({
-        id: category.id,
-        name: category.name,
-        emoji: category.emoji,
-        parentId: category.parentId,
-      }));
-  }, [state.mode, state.categories, state.transactions]);
-  const recentMerchants = useMemo(
-    () =>
-      recentMerchantNames(
-        state.transactions.map((transaction) => ({
-          merchant: transaction.merchant,
-          date: transaction.occurredAt,
-        })),
-        8,
-      ),
-    [state.transactions],
-  );
+  // Expense/reimbursement quick-picks; income categorizes by source, so it has none.
+  const { frequentCategories, recentMerchants } = usePersonalQuickPicks(state.mode !== "income");
   return (
     <TransactionEntryFields
       extrasInDetails
+      dateCompanion={
+        <TransactionField label={t("business")}>
+          <Select
+            aria-label={t("business")}
+            value={state.businessId}
+            onChange={(event) => state.set({ addBusinessId: event.target.value })}
+            className={transactionInputClass}
+          >
+            <option value="">{t("noBusiness")}</option>
+            {state.businesses.map((business) => (
+              <option data-icon={business.emoji} key={business.id} value={business.id}>
+                {business.name}
+              </option>
+            ))}
+          </Select>
+        </TransactionField>
+      }
       frequentCategories={frequentCategories}
       recentMerchants={recentMerchants}
       amountCents={state.cents}
@@ -148,22 +139,6 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
           )}
         </>
       }
-    >
-      <TransactionField label={t("business")}>
-        <Select
-          aria-label={t("business")}
-          value={state.businessId}
-          onChange={(event) => state.set({ addBusinessId: event.target.value })}
-          className={transactionInputClass}
-        >
-          <option value="">{t("noBusiness")}</option>
-          {state.businesses.map((business) => (
-            <option data-icon={business.emoji} key={business.id} value={business.id}>
-              {business.name}
-            </option>
-          ))}
-        </Select>
-      </TransactionField>
-    </TransactionEntryFields>
+    ></TransactionEntryFields>
   );
 }

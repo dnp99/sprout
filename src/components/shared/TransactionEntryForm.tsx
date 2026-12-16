@@ -71,8 +71,11 @@ export function TransactionEntryFields({
   frequentCategories,
   recentMerchants,
   extrasInDetails = false,
+  detailsOpen = false,
 }: {
   extrasInDetails?: boolean;
+  /** Start More details expanded, e.g. when an edited record already has values. */
+  detailsOpen?: boolean;
   context?: ReactNode;
   amountCents: number;
   income: boolean;
@@ -494,7 +497,10 @@ export function TransactionEntryFields({
       </div>
       {!extrasInDetails && children}
       {
-        <details className="transaction-more-details rounded-[10px] border border-edge">
+        <details
+          open={detailsOpen || undefined}
+          className="transaction-more-details rounded-[10px] border border-edge"
+        >
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-control font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {entry("moreDetails")} <ChevronDown size={16} aria-hidden="true" />
           </summary>

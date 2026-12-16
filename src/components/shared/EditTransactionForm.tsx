@@ -1,20 +1,20 @@
 "use client";
 
-import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { appendAmountKey } from "@/lib/amount-entry";
 import {
   TransactionEntryForm,
   TransactionEntryFields,
-  TransactionSaveDestination,
+  TransactionField,
+  transactionInputClass,
 } from "./TransactionEntryForm";
 import { RecordedTime } from "@/components/shared/RecordedTime";
-import { categoryLabel } from "@/lib/categories/labels";
+import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { Select } from "@/components/ui/Select";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { normalizeMerchant } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
@@ -31,12 +31,10 @@ import { AddIncomeSourceField } from "./AddIncomeSourceField";
 export function EditTransactionForm({
   txn,
   onDone,
-  sharedLayout = false,
   onBusyChange,
 }: {
   txn: Transaction;
   onDone: () => void;
-  sharedLayout?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const t = useTranslations("addFlow");
@@ -116,8 +114,6 @@ export function EditTransactionForm({
   // Reimbursements are individual repayments, never a merchant-wide category rule.
   const offerApply = kind === "expense" && categoryChanged && similarCount > 0;
 
-  const destinationId = useId();
-
   async function save() {
     const magnitude = parseMoneyInput(amount, locale) ?? 0;
     if (!merchant.trim()) return setError(t("merchantRequired"));
@@ -161,67 +157,50 @@ export function EditTransactionForm({
     }
   }
 
-  const supportingFields = (
-    <>
-      {!sharedLayout && kind === "income" && (
-        <div>
-          <Field label={t("incomeSource")}>
-            <Select
-              aria-label={t("incomeSource")}
-              value={incomeSourceId}
-              onChange={(e) => setIncomeSourceId(e.target.value)}
-              className={inputClass}
-            >
-              <option value="">{t("unassignedIncome")}</option>
-              {incomeSources.map((source) => (
-                <option data-icon={source.emoji} key={source.id} value={source.id}>
-                  {source.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {addSource}
-        </div>
-      )}
-
-      <Field label={t("business")}>
-        <Select
-          aria-label={t("business")}
-          value={businessId}
-          onChange={(e) => setBusinessId(e.target.value)}
-          className={inputClass}
-        >
-          <option value="">{t("noBusiness")}</option>
-          {businesses.map((business) => (
-            <option data-icon={business.emoji} key={business.id} value={business.id}>
-              {business.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-
-      {!txn.isIncome && offerApply && (
-        <button
-          type="button"
-          onClick={() => setApplyToMerchant((v) => !v)}
-          aria-pressed={applyToMerchant}
-          className="flex items-start gap-3 rounded-xl border border-primary/30 bg-peach-soft/50 px-3 py-2.5 text-left"
-        >
-          <span
-            className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border-2 ${
-              applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-muted bg-card"
-            }`}
-          >
-            {applyToMerchant ? "✓" : ""}
-          </span>
-          <span className="min-w-0 text-[12.5px] font-semibold text-ink">
-            Also apply to the {similarCount} other “{merchant.trim()}”{" "}
-            {similarCount === 1 ? "transaction" : "transactions"} and future ones.
-          </span>
-        </button>
-      )}
-    </>
+  // Shown beside the category (not inside More details) because it appears the
+  // moment the category changes and must not be hidden in a collapsed section.
+  const applyControl = !txn.isIncome && offerApply && (
+    <button
+      type="button"
+      onClick={() => setApplyToMerchant((v) => !v)}
+      aria-pressed={applyToMerchant}
+      className="mt-2 flex items-start gap-3 rounded-xl border border-primary/30 bg-peach-soft/50 px-3 py-2.5 text-left"
+    >
+      <span
+        className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border-2 ${
+          applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-muted bg-card"
+        }`}
+      >
+        {applyToMerchant ? "✓" : ""}
+      </span>
+      <span className="min-w-0 text-[12.5px] font-semibold text-ink">
+        Also apply to the {similarCount} other “{merchant.trim()}”{" "}
+        {similarCount === 1 ? "transaction" : "transactions"} and future ones.
+      </span>
+    </button>
   );
+  // Business sits beside the date, where Group puts "Paid by".
+  const businessField = (
+    <TransactionField label={t("business")}>
+      <Select
+        aria-label={t("business")}
+        value={businessId}
+        onChange={(e) => setBusinessId(e.target.value)}
+        className={transactionInputClass}
+      >
+        <option value="">{t("noBusiness")}</option>
+        {businesses.map((business) => (
+          <option data-icon={business.emoji} key={business.id} value={business.id}>
+            {business.name}
+          </option>
+        ))}
+      </Select>
+    </TransactionField>
+  );
+  // Collapsed by default, but never hide a saved value: open when the record
+  // already has a note or is excluded from the budget.
+  const [detailsOpen] = useState(Boolean(txn.note?.trim() || txn.excludeFromBudget));
+  const { frequentCategories, recentMerchants } = usePersonalQuickPicks(kind !== "income");
   const budgetControl = (
     <button
       type="button"
@@ -250,195 +229,64 @@ export function EditTransactionForm({
   );
   const magnitude = parseMoneyInput(amount, locale) ?? 0;
   const changeAmount = (cents: number) => setAmount(formatBudgetInput(cents, locale));
-  if (sharedLayout)
-    return (
-      <TransactionEntryForm
-        editing
-        onSubmit={() => void save()}
-        disabled={!merchant.trim() || magnitude <= 0}
-        busy={busy}
-        error={error}
-        secondaryActions={
-          <ConfirmAction
-            type="button"
-            onClick={() => void remove()}
-            disabled={busy}
-            className="min-h-12 rounded-[10px] border border-danger px-4 text-sm font-semibold text-danger disabled:opacity-50"
-          >
-            {tTxns("delete")}
-          </ConfirmAction>
-        }
-      >
-        <TransactionEntryFields
-          extrasInDetails
-          amountCents={magnitude}
-          income={kind !== "expense"}
-          onAmountKey={(key) => changeAmount(appendAmountKey(magnitude, key))}
-          onAmountChange={changeAmount}
-          merchant={merchant}
-          onMerchantChange={setMerchant}
-          merchantRequired
-          date={date}
-          onDateChange={setDate}
-          categoryId={kind === "income" ? incomeSourceId : categoryId}
-          onCategoryChange={kind === "income" ? setIncomeSourceId : setCategoryId}
-          categories={kind === "income" ? incomeSources : categories}
-          categoryRequired={false}
-          categoryFieldLabel={kind === "income" ? t("incomeSource") : undefined}
-          categoryPlaceholder={kind === "income" ? t("unassignedIncome") : undefined}
-          afterCategory={addSource}
-          note={note}
-          onNoteChange={setNote}
-          mode={kind}
-          modeOptions={[
-            { value: "expense", label: t("expense") },
-            { value: "income", label: t("income") },
-            { value: "reimbursement", label: t("reimbursement") },
-          ]}
-          onModeChange={(value) => setKind(value as TxnKind)}
-          afterFields={<RecordedTime value={txn.createdAt} />}
-        >
-          {supportingFields}
-          {budgetControl}
-        </TransactionEntryFields>
-      </TransactionEntryForm>
-    );
   return (
-    <div className="transaction-required-fields flex flex-col gap-3">
-      <div className="lg:hidden">
-        <RecordedTime value={txn.createdAt} />
-      </div>
-      <Field label={t("date")} required>
-        <DatePicker
-          required
-          aria-invalid={(magnitude > 0 && !date) || undefined}
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className={`${inputClass} transaction-required-field`}
-        />
-      </Field>
-
-      <Field label={t("merchant")} required>
-        <input
-          required
-          aria-invalid={(magnitude > 0 && !merchant.trim()) || undefined}
-          value={merchant}
-          onChange={(e) => setMerchant(e.target.value)}
-          className={`${inputClass} transaction-required-field`}
-          placeholder={t("merchant")}
-        />
-      </Field>
-
-      <Field label={txn.isIncome ? t("amountIncome") : t("amount")} required>
-        <div className="flex items-center gap-2">
-          <span className="text-[15px] font-semibold text-muted">$</span>
-          <input
-            required
-            aria-invalid={magnitude <= 0 || undefined}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            inputMode="decimal"
-            className={`${inputClass} transaction-required-field`}
-            placeholder="0.00"
-          />
-        </div>
-      </Field>
-
-      <Field label={t("transactionType")}>
-        <Select
-          aria-label={t("transactionType")}
-          value={kind}
-          onChange={(e) => setKind(e.target.value as TxnKind)}
-          className={inputClass}
-        >
-          <option value="expense">{t("expense")}</option>
-          <option value="income">{t("income")}</option>
-          <option value="reimbursement">{t("reimbursement")}</option>
-        </Select>
-      </Field>
-
-      {kind !== "income" && (
-        <Field label={t("category")}>
-          <Select
-            aria-label={t("category")}
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">{t("uncategorized")}</option>
-            {categories.map((c) => (
-              <option data-icon={c.emoji} key={c.id} value={c.id}>
-                {categoryLabel(categories, c)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      )}
-
-      {supportingFields}
-
-      <Field label={t("note")}>
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className={inputClass}
-          placeholder={t("addNote")}
-        />
-      </Field>
-
-      {budgetControl}
-      {error && <div className="text-[13px] font-semibold text-primary-dark">{error}</div>}
-
-      <div className="mt-1 flex items-end gap-2.5">
+    <TransactionEntryForm
+      editing
+      onSubmit={() => void save()}
+      disabled={!merchant.trim() || magnitude <= 0}
+      busy={busy}
+      error={error}
+      secondaryActions={
         <ConfirmAction
           type="button"
           onClick={() => void remove()}
           disabled={busy}
-          className="rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
+          className="min-h-12 rounded-[10px] border border-danger px-4 text-sm font-semibold text-danger disabled:opacity-50"
         >
-          Delete
+          {tTxns("delete")}
         </ConfirmAction>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <TransactionSaveDestination id={destinationId} />
-          <button
-            type="button"
-            onClick={save}
-            aria-describedby={destinationId}
-            disabled={busy}
-            className="rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
-          >
-            {busy ? t("saving") : t("saveChanges")}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const inputClass =
-  "w-full rounded-xl border border-track bg-card px-3 py-2.5 text-[14px] font-semibold text-ink outline-none";
-
-function Field({
-  label,
-  children,
-  required,
-}: {
-  label: string;
-  children: React.ReactNode;
-  required?: boolean;
-}) {
-  return (
-    <label className="block">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-        {label}
-        {required && (
-          <span aria-hidden="true" className="text-danger">
-            {" "}
-            *
-          </span>
-        )}
-      </span>
-      <div className="mt-1">{children}</div>
-    </label>
+      }
+    >
+      <TransactionEntryFields
+        extrasInDetails
+        detailsOpen={detailsOpen}
+        dateCompanion={businessField}
+        frequentCategories={frequentCategories}
+        recentMerchants={recentMerchants}
+        amountCents={magnitude}
+        income={kind !== "expense"}
+        onAmountKey={(key) => changeAmount(appendAmountKey(magnitude, key))}
+        onAmountChange={changeAmount}
+        merchant={merchant}
+        onMerchantChange={setMerchant}
+        merchantRequired
+        date={date}
+        onDateChange={setDate}
+        categoryId={kind === "income" ? incomeSourceId : categoryId}
+        onCategoryChange={kind === "income" ? setIncomeSourceId : setCategoryId}
+        categories={kind === "income" ? incomeSources : categories}
+        categoryRequired={false}
+        categoryFieldLabel={kind === "income" ? t("incomeSource") : undefined}
+        categoryPlaceholder={kind === "income" ? t("unassignedIncome") : undefined}
+        afterCategory={
+          <>
+            {addSource}
+            {applyControl}
+          </>
+        }
+        note={note}
+        onNoteChange={setNote}
+        mode={kind}
+        modeOptions={[
+          { value: "expense", label: t("expense") },
+          { value: "income", label: t("income") },
+          { value: "reimbursement", label: t("reimbursement") },
+        ]}
+        onModeChange={(value) => setKind(value as TxnKind)}
+        afterFields={<RecordedTime value={txn.createdAt} />}
+      >
+        {budgetControl}
+      </TransactionEntryFields>
+    </TransactionEntryForm>
   );
 }

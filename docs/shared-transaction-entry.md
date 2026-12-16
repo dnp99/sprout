@@ -148,3 +148,30 @@ The amount input nominates itself as the modal's initial focus target. The focus
 boundary honors this after mounting instead of moving focus to Close, so typing
 works immediately in both viewport layouts. Other dialogs retain their existing
 first-control focus fallback and opener focus restoration.
+
+## One layout for Personal and Group, Add and Edit
+
+Personal Add, Personal Edit (desktop and mobile) and Group Add/Edit all render
+`TransactionDialog` with `TransactionEntryFields` and the pinned Save footer, so
+Save is reachable without scrolling. The legacy desktop Edit layout (uppercase
+labels, stacked full-width fields, Save at the bottom of the scroll) and the
+`sharedLayout` switch on `EditTransactionForm` were removed.
+
+- **Date row:** Personal passes **Business** as `dateCompanion`, the slot Group
+  uses for **Paid by**. With a companion the Today/Yesterday shortcuts are
+  omitted, as in Group.
+- **More details:** Note, Exclude from budget, Recorded time (Edit) and Repeat
+  automatically (Add) live there, collapsed by default. On Edit it starts open
+  (`detailsOpen`) when the record already has a note or is excluded from the
+  budget, so saved values are never hidden.
+- **Apply to merchant:** the "also apply to other transactions" choice appears
+  under the category, not in More details, because it surfaces as soon as the
+  category changes.
+- **Quick picks:** Frequent categories and Recent merchants come from
+  `entryQuickPicks()` (`src/lib/transactions/suggestions.ts`), used through
+  `useEntryQuickPicks` / `usePersonalQuickPicks` by Personal Add, Personal Edit
+  and Group. Income shows no category chips, and archived categories are never
+  suggested.
+- **Reimbursement** stays a third segment in the Personal type control.
+- Personal still saves through its own `updateTransaction` adapter; validation
+  and money handling are unchanged.

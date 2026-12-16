@@ -44,3 +44,43 @@ export function recentMerchantNames(
     .slice(0, limit)
     .map((entry) => entry.name);
 }
+
+/** A ledger record reduced to what quick-picks need, so Personal transactions
+ * and Group entries (which name their date field differently) share one path. */
+export interface QuickPickRecord {
+  categoryId?: string | null;
+  kind?: string;
+  merchant?: string | null;
+  date: string;
+}
+
+export interface QuickPickCategory {
+  id: string;
+  name: string;
+  emoji: string;
+  parentId?: string | null;
+  archived?: boolean;
+}
+
+/** Frequent-category and recent-merchant chips for the add/edit form.
+ * `withCategories` is false for income, which categorizes by source and so has
+ * no category chips; archived categories are never suggested. Both ledgers call
+ * this with their own records, so the rules exist once. */
+export function entryQuickPicks({
+  records,
+  categories,
+  withCategories,
+}: {
+  records: ReadonlyArray<QuickPickRecord>;
+  categories: ReadonlyArray<QuickPickCategory>;
+  withCategories: boolean;
+}) {
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const frequentCategories = withCategories
+    ? frequentCategoryIds(records)
+        .map((id) => byId.get(id))
+        .filter((category): category is QuickPickCategory => !!category && !category.archived)
+        .map(({ id, name, emoji, parentId }) => ({ id, name, emoji, parentId }))
+    : undefined;
+  return { frequentCategories, recentMerchants: recentMerchantNames(records, 8) };
+}

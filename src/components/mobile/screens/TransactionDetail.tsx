@@ -34,13 +34,7 @@ export function TransactionDetail() {
         if (!busy) close();
       }}
     >
-      <EditTransactionForm
-        key={txn.id}
-        txn={txn}
-        onDone={close}
-        onBusyChange={setBusy}
-        sharedLayout
-      />
+      <EditTransactionForm key={txn.id} txn={txn} onDone={close} onBusyChange={setBusy} />
     </TransactionDialog>
   );
 }
