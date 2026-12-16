@@ -61,6 +61,8 @@ Nothing is back-filled for records saved before the feature shipped.
   whenever the author picks one) → same-name personal category → default →
   Uncategorized (`resolvePersonalCategory`). Only the member's own categories
   are candidates.
+- Merchant: the group record's description, or the group's name when the
+  record has none (Personal rows require a merchant to stay editable).
 - No note text is stored on the copy; the UI renders "your 40% of $100" from
   the link's `share_basis`, in the reader's language.
 

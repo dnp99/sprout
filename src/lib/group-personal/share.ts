@@ -81,9 +81,12 @@ export const personalAmountCents = (basis: ShareBasis) => basis.refundShareCents
 export function personalCopyDraft(
   entry: Pick<GroupEntry, "merchant" | "occurredOn">,
   basis: ShareBasis,
+  groupName: string,
 ) {
   return {
-    merchant: entry.merchant,
+    // Group records may have no description, but Personal rows need a
+    // merchant to stay editable: fall back to the group's name.
+    merchant: entry.merchant.trim() || groupName,
     amountCents: personalAmountCents(basis),
     occurredAt: new Date(normalizeOccurredAtInput(entry.occurredOn) ?? entry.occurredOn),
   };
@@ -126,11 +129,12 @@ export function syncLinkedCopy(
   copy: CopyState,
   entry: GroupEntry | undefined,
   basis: ShareBasis | null,
+  groupName: string,
 ): SyncAction {
   if (link.detachedAt || !entry) return { type: "skip" };
   if (entry.voidedAt) return { type: "delete" };
   if (!basis) return { type: "skip" };
-  const values = personalCopyDraft(entry, basis);
+  const values = personalCopyDraft(entry, basis, groupName);
   const changed =
     values.amountCents !== copy.amountCents ||
     values.merchant !== copy.merchant ||

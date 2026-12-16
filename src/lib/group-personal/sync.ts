@@ -84,7 +84,7 @@ async function insertCopy(
     categoryId,
     kind: "expense",
     source: "group",
-    ...personalCopyDraft(entry, basis),
+    ...personalCopyDraft(entry, basis, group.name),
   });
   await tx.insert(transactionGroupLinks).values({
     transactionId: id,
@@ -124,7 +124,7 @@ export async function syncGroupPersonal(
     if (!member || member.status !== "active" || !link.groupEntryId) continue;
     const entry = entries.find((e) => e.id === link.groupEntryId);
     const basis = entry ? memberShareBasis(rules, entries, entry.id, member.id) : null;
-    const action = syncLinkedCopy(link, txn, entry, basis);
+    const action = syncLinkedCopy(link, txn, entry, basis, group.name);
     if (action.type === "delete") {
       await tx.delete(transactions).where(eq(transactions.id, txn.id));
       await tx.insert(groupPersonalNotices).values({

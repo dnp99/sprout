@@ -119,12 +119,19 @@ describe("memberShareBasis", () => {
 describe("personalCopyDraft", () => {
   it("stores a negative share on the group date at UTC noon", () => {
     const basis = memberShareBasis(rules, [expense], "costco", "taylor")!;
-    expect(personalCopyDraft(expense, basis)).toEqual({
+    expect(personalCopyDraft(expense, basis, "Maple House")).toEqual({
       merchant: "Costco",
       amountCents: -4000,
       occurredAt: new Date("2026-12-01T12:00:00.000Z"),
     });
   });
+});
+
+it("falls back to the group name when the record has no description", () => {
+  const basis = memberShareBasis(rules, [expense], "costco", "taylor")!;
+  expect(personalCopyDraft({ ...expense, merchant: "  " }, basis, "Maple House").merchant).toBe(
+    "Maple House",
+  );
 });
 
 describe("resolvePersonalCategory", () => {
@@ -148,23 +155,23 @@ describe("resolvePersonalCategory", () => {
 
 describe("syncLinkedCopy", () => {
   const basis = memberShareBasis(rules, [expense], "costco", "taylor")!;
-  const copy = personalCopyDraft(expense, basis);
+  const copy = personalCopyDraft(expense, basis, "Maple House");
   const link = { detachedAt: null, shareBasis: basis };
 
   it("skips unchanged, detached and unlinked copies", () => {
-    expect(syncLinkedCopy(link, copy, expense, basis)).toEqual({ type: "skip" });
+    expect(syncLinkedCopy(link, copy, expense, basis, "Maple House")).toEqual({ type: "skip" });
     const edited = { ...expense, amountCents: -20000 };
     const next = memberShareBasis(rules, [edited], "costco", "taylor");
-    expect(syncLinkedCopy({ ...link, detachedAt: new Date() }, copy, edited, next).type).toBe(
-      "skip",
-    );
-    expect(syncLinkedCopy(link, copy, undefined, null).type).toBe("skip");
+    expect(
+      syncLinkedCopy({ ...link, detachedAt: new Date() }, copy, edited, next, "Maple House").type,
+    ).toBe("skip");
+    expect(syncLinkedCopy(link, copy, undefined, null, "Maple House").type).toBe("skip");
   });
 
   it("updates amount, date and merchant from the group record", () => {
     const edited = { ...expense, amountCents: -20000, merchant: "Costco Wholesale" };
     const next = memberShareBasis(rules, [edited], "costco", "taylor");
-    const action = syncLinkedCopy(link, copy, edited, next);
+    const action = syncLinkedCopy(link, copy, edited, next, "Maple House");
     expect(action).toMatchObject({
       type: "update",
       values: { amountCents: -8000, merchant: "Costco Wholesale" },
@@ -172,8 +179,10 @@ describe("syncLinkedCopy", () => {
   });
 
   it("deletes on void and keeps the last amount when rules are invalid", () => {
-    expect(syncLinkedCopy(link, copy, { ...expense, voidedAt: "x" }, null).type).toBe("delete");
-    expect(syncLinkedCopy(link, copy, expense, null).type).toBe("skip");
+    expect(
+      syncLinkedCopy(link, copy, { ...expense, voidedAt: "x" }, null, "Maple House").type,
+    ).toBe("delete");
+    expect(syncLinkedCopy(link, copy, expense, null, "Maple House").type).toBe("skip");
   });
 });
 

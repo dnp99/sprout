@@ -106,7 +106,7 @@ export function GroupPersonalSettings({
         </label>
       </fieldset>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <span className="min-w-0 flex-1 text-xs text-muted">
+        <span className="min-w-0 grow basis-60 text-xs text-muted">
           {t("linkedCount", { count: summary?.linkedCount ?? 0 })}
           {!!summary?.linkedCount && <> · {t("removeLinkedMessage")}</>}
         </span>

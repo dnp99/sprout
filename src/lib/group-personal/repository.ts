@@ -155,7 +155,7 @@ export async function resyncLinkedCopy(userId: string, transactionId: string) {
       throw new GroupError("The group record can't be shared right now. Try again later.", 409);
     await tx
       .update(transactions)
-      .set({ ...personalCopyDraft(entry, basis), updatedAt: new Date() })
+      .set({ ...personalCopyDraft(entry, basis, group.name), updatedAt: new Date() })
       .where(eq(transactions.id, transactionId));
     await tx
       .update(transactionGroupLinks)
