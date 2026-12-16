@@ -9,7 +9,7 @@ import {
 } from "./split";
 
 export type SplitBreakdown = { kind: "estimated" | "saved"; shares: GroupShare[] };
-type SplitRuleSnapshot = Pick<
+export type SplitRuleSnapshot = Pick<
   GroupSnapshot,
   "members" | "categories" | "splitDefaults" | "categorySplits" | "categorySplitRules"
 >;
@@ -30,12 +30,22 @@ export function estimateExpenseSplit(
   data: SplitRuleSnapshot,
   expense: Pick<GroupEntry, "kind" | "payerId" | "amountCents" | "categoryId">,
 ): SplitBreakdown | null {
-  const amount = Math.abs(expense.amountCents);
-  if (expense.kind !== "expense" || !expense.payerId || !Number.isSafeInteger(amount) || !amount)
-    return null;
+  if (expense.kind !== "expense" || !expense.payerId) return null;
+  const shares = ruleShares(data, expense.categoryId, expense.amountCents);
+  return shares ? { kind: "estimated", shares } : null;
+}
 
-  const weights = validCategoryWeights(data, expense.categoryId);
-  return weights ? { kind: "estimated", shares: allocate(amount, weights) } : null;
+/** Category-rule shares regardless of who paid. Shared-funds expenses create no
+ * debt, but each member's consumption share (plan 036) uses the same weights. */
+export function ruleShares(
+  data: SplitRuleSnapshot,
+  categoryId: string | null,
+  amountCents: number,
+): GroupShare[] | null {
+  const amount = Math.abs(amountCents);
+  if (!Number.isSafeInteger(amount) || !amount) return null;
+  const weights = validCategoryWeights(data, categoryId);
+  return weights ? allocate(amount, weights) : null;
 }
 
 /** Historical results must survive category rule changes and edits to the record. */

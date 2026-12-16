@@ -257,7 +257,12 @@ Sprout deals with money; correctness matters.
 Groups are separate household ledgers: `src/db/group-schema.ts` is re-exported
 by `schema.ts`; domain logic lives in `src/lib/groups/`, with a focused group
 slice in the existing Zustand store. Never copy group activity into personal
-transactions or cascade shared financial history from account deletion. Read
+transactions, with one exception: a member may add **their own share** of group
+expenses to **their own** Personal ledger, controlled by their own group
+settings. That personal row is private to them, linked to the group record, and
+never changes group data; group history is never read from, or deleted with,
+personal data (see [`docs/group-share-to-personal.md`](docs/group-share-to-personal.md)).
+Never cascade shared financial history from account deletion. Read
 [`docs/groups.md`](docs/groups.md) before changing group accounting or access.
 
 ## Database migrations (mandatory)

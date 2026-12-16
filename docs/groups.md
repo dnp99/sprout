@@ -63,7 +63,10 @@ the existing locale-aware parser. Only `formatMoney()` renders money.
   membership invalidates incompatible rules; recording/importing originals
   remains available, while Split requires valid rules for selected records.
 - Income creates no settlement obligation in v1. No shared income distribution,
-  linked bank funds, personal transaction linking, or currency conversion exists.
+  linked bank funds, or currency conversion exists.
+- The only personal link is a member's **own share** of group expenses, copied
+  into their own Personal ledger per their own Group Settings. It never changes
+  group data or accounting; see [group-share-to-personal.md](group-share-to-personal.md).
 
 ## Repayments and merchant refunds
 
