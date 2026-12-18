@@ -1810,7 +1810,7 @@
     "resync": "Re-sync",
     "resynced": "Re-synced with the group",
     "detachWarning": "Changing the amount or date stops this row following the group record.",
-    "noticeOthersAdded": "Your share of {merchant} from {group} was added to Personal. Change this in Group Settings.",
+    "noticeOthersAdded": "Your share of expenses others record in {group} is now added to Personal. Change this in Group Settings.",
     "noticeVoided": "Removed your share of {merchant} — the {group} record was voided.",
     "needsCategory": "{count, plural, one {# group share needs} other {# group shares need}} a category",
     "dismiss": "Dismiss",

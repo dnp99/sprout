@@ -1810,7 +1810,7 @@
     "resync": "重新同步",
     "resynced": "已與群組重新同步",
     "detachWarning": "變更金額或日期後，此紀錄將不再跟隨群組紀錄。",
-    "noticeOthersAdded": "你在 {group} 中 {merchant} 的份額已加入個人帳本。可在群組設定中變更。",
+    "noticeOthersAdded": "其他成員在 {group} 記錄的支出，你的份額現在會加入個人帳本。可在群組設定中變更。",
     "noticeVoided": "已移除你在 {merchant} 的份額 — {group} 的紀錄已作廢。",
     "needsCategory": "{count, plural, other {# 筆群組份額需要}}類別",
     "dismiss": "關閉",

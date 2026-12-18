@@ -1810,7 +1810,7 @@
     "resync": "Resynchroniser",
     "resynced": "Resynchronisée avec le groupe",
     "detachWarning": "Modifier le montant ou la date arrête le suivi de la transaction du groupe.",
-    "noticeOthersAdded": "Votre part de {merchant} ({group}) a été ajoutée à Personnel. Modifiez ce réglage dans les paramètres du groupe.",
+    "noticeOthersAdded": "Votre part des dépenses que d’autres inscrivent dans {group} est maintenant ajoutée à Personnel. Modifiez ce réglage dans les paramètres du groupe.",
     "noticeVoided": "Votre part de {merchant} a été retirée — la transaction de {group} a été annulée.",
     "needsCategory": "{count, plural, one {# part de groupe a besoin} other {# parts de groupe ont besoin}} d'une catégorie",
     "dismiss": "Fermer",

@@ -99,6 +99,13 @@ Another member's edit can change my copy; that's intended.
   refund share, a detach warning, and Re-sync for detached copies. Personal
   Overview/Transactions show one-time notices (`group_personal_notices`) and a
   reminder when shares landed in Uncategorized (`GroupShareNotices`).
+  - The "added from others" notice is sent once per member and group, so it
+    names the group rather than the first record: later shares are never
+    mentioned, and the record's name can change after the notice is stored.
+    The "voided" notice keeps the record's name (falling back to the group's).
+  - The Uncategorized reminder is a button: with one share it opens that row's
+    editor (phone screen or desktop modal); with several it applies the
+    existing Uncategorized filter on Transactions.
 
 ## API
 

@@ -9,11 +9,22 @@ import { useStore } from "@/state/store";
 
 /** Plan 036 notices in Personal: one-time messages about group shares (added
  * from someone else's record, removed because the group record was voided) and
- * a reminder when auto-added shares landed in Uncategorized. */
-export function GroupShareNotices({ className = "" }: { className?: string }) {
+ * a reminder when auto-added shares landed in Uncategorized. The reminder is
+ * actionable: one share opens its editor, several apply the uncategorized
+ * filter (the same one Overview's review link uses). */
+export function GroupShareNotices({
+  className = "",
+  mobile = false,
+}: {
+  className?: string;
+  mobile?: boolean;
+}) {
   const t = useTranslations("groupPersonal");
+  const o = useTranslations("overview");
   const transactions = useStore((s) => s.transactions);
   const userId = useStore((s) => s.user.id);
+  const set = useStore((s) => s.set);
+  const openTransaction = useStore((s) => s.openTransaction);
   const [notices, setNotices] = useState<GroupPersonalNotice[]>([]);
 
   useEffect(() => {
@@ -27,7 +38,20 @@ export function GroupShareNotices({ className = "" }: { className?: string }) {
     };
   }, [userId]);
 
-  const uncategorized = transactions.filter((t) => t.groupLink && !t.categoryId).length;
+  const needing = transactions.filter((t) => t.groupLink && !t.categoryId);
+  const uncategorized = needing.length;
+  const review = () => {
+    if (uncategorized === 1) {
+      if (mobile) openTransaction(needing[0].id);
+      else set({ webEditTxnId: needing[0].id });
+      return;
+    }
+    set(
+      mobile
+        ? { txnQuickType: "uncategorized", txnCategory: "all" }
+        : { webView: "transactions", webTxnType: "all", txnQuickType: "uncategorized" },
+    );
+  };
   const dismiss = (id: string) => {
     setNotices((all) => all.filter((n) => n.id !== id));
     // Seen state is best-effort; a failed write only means it shows once more.
@@ -44,10 +68,11 @@ export function GroupShareNotices({ className = "" }: { className?: string }) {
         >
           <Info size={15} strokeWidth={2} aria-hidden className="mt-3 flex-none text-primary" />
           <span className="min-w-0 flex-1 py-2.5">
-            {t(n.kind === "voided" ? "noticeVoided" : "noticeOthersAdded", {
-              merchant: n.merchant,
-              group: n.groupName,
-            })}
+            {/* "Others added" is shown once per group, so it names the group
+                rather than the first record (whose name can change later). */}
+            {n.kind === "voided"
+              ? t("noticeVoided", { merchant: n.merchant || n.groupName, group: n.groupName })
+              : t("noticeOthersAdded", { group: n.groupName })}
           </span>
           <button
             type="button"
@@ -60,13 +85,17 @@ export function GroupShareNotices({ className = "" }: { className?: string }) {
         </p>
       ))}
       {uncategorized > 0 && (
-        <p
-          role="status"
-          className="flex min-h-11 items-center gap-2 rounded-[14px] border border-primary bg-primary-soft px-3 text-sm text-ink"
+        <button
+          type="button"
+          onClick={review}
+          className="flex min-h-11 w-full items-center gap-2 rounded-[14px] border border-primary bg-primary-soft px-3 text-left text-sm text-ink hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Info size={15} strokeWidth={2} aria-hidden className="flex-none text-primary" />
-          {t("needsCategory", { count: uncategorized })}
-        </p>
+          <span className="min-w-0 flex-1 py-2">
+            {t("needsCategory", { count: uncategorized })} ·{" "}
+            <span className="font-semibold text-primary">{o("review")}</span>
+          </span>
+        </button>
       )}
     </div>
   );
