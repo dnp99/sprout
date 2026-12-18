@@ -355,7 +355,11 @@
 
 :root[data-visual-theme] .everyday-calendar .calendar-day { border-radius: 16px; }
 
-/* Vibrant's dark desktop rail uses its existing high-contrast ink. */
-:root[data-visual-theme="vibrant"] .choice-item[data-layout="rail"][data-active="true"] {
+/* Vibrant's dark desktop rail uses its existing high-contrast ink. Scoped to
+   the navigation rail: Settings section menus reuse rail-layout items on the
+   light content surface, where the rail's light ink would be unreadable. */
+:root[data-visual-theme="vibrant"]
+  :is(.bg-sidebar, .group-sidebar)
+  .choice-item[data-layout="rail"][data-active="true"] {
   --choice-ink: var(--rail-ink);
 }
