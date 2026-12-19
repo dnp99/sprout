@@ -6,8 +6,8 @@ Current behavior: [`docs/pwa.md`](../../docs/pwa.md).
 
 Not part of this plan's completion: physical-device checks, listed in
 [mobile PWA experience](../../docs/mobile-pwa-experience.md), and the offline
-workstream below, which belongs to the direction in
-[plan 023](../023-together-fusion.md). The sections below are the plan as reviewed
+workstream below, which is not planned: its parent direction,
+[plan 023](023-together-fusion.md), was discarded on 2026-12-19. The sections below are the plan as reviewed
 on 2026-10-29, so "remaining" there describes that date.
 
 **Created:** 2026-07-22 · **Reviewed:** 2026-10-29.
@@ -31,7 +31,7 @@ cookie; an installed browser context may still require login.
 
 The current implementation pass finishes the **online-first** PWA behavior.
 Offline financial access is a separate capability: the approved direction in
-[023](../023-together-fusion.md) includes it, but no offline store or synchronization
+[023](023-together-fusion.md) includes it, but no offline store or synchronization
 exists today. The offline workstream below preserves that direction without
 mistaking installation for offline support.
 

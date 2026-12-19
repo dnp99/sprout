@@ -29,9 +29,6 @@ lives in [`../docs/`](../docs/) instead.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out and account deletion shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
-- [`023-together-fusion.md`](023-together-fusion.md) — direction document, not a
-  build plan. Parts of its list shipped through later plans; others, such as
-  offline use, have not. Check `docs/` before relying on it.
 
 ## Completed
 
@@ -77,6 +74,9 @@ Finished plans live in [`completed/`](completed/):
 - [`024-themed-menus-and-everyday-calendar.md`](completed/024-themed-menus-and-everyday-calendar.md)
   — themed selectors and the everyday calendar. Standing doc:
   [`../docs/menus-and-calendar.md`](../docs/menus-and-calendar.md).
+- [`023-together-fusion.md`](completed/023-together-fusion.md) — **discarded**
+  2026-12-19. Parts shipped through later plans; the rest, including offline use,
+  is not planned.
 - [`022-groups.md`](completed/022-groups.md) — separate household ledgers with
   budgets, invitations, splits and repayments. Standing doc:
   [`../docs/groups.md`](../docs/groups.md).
@@ -99,8 +99,7 @@ Finished plans live in [`completed/`](completed/):
   — merchant categorization rules, advanced filters and saved views. Completed
   2026-08-14.
 - [`016-installable-online-first-pwa.md`](completed/016-installable-online-first-pwa.md)
-  — installable online-only app for both ledgers. Its offline section is input for
-  plan 023. Standing doc: [`../docs/pwa.md`](../docs/pwa.md).
+  — installable online-only app for both ledgers. Standing doc: [`../docs/pwa.md`](../docs/pwa.md).
 - [`013-internationalization.md`](completed/013-internationalization.md) — locale
   system (next-intl, English + fr-CA beta): cookie-preference language setting,
   route-group split, locale-aware money/date formatting + parser, message

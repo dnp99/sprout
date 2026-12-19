@@ -1,5 +1,10 @@
 # Together / Sprout fusion
 
+**Status:** Discarded 2026-12-19. Parts shipped through later plans and are
+described in `docs/`; everything else listed here, including offline use, is no
+longer planned. Kept for history only: "remaining" and "required" below are not
+commitments, and new work in these areas needs its own plan.
+
 User-approved direction, discussed 2026-10-26–27. This is planned behavior, not
 a claim that all capabilities already exist. Keep existing data and UI style;
 Detailed budget enhancements remain deferred; local UI fusion began on 2026-10-27. Do not deploy/push.
@@ -128,16 +133,16 @@ slightly darker, softly tinted cards to reduce the near-white glare.
 
 ## PWA planning reconciliation — 2026-10-29
 
-[Plan 016](completed/016-installable-online-first-pwa.md) now audits the implemented
+[Plan 016](016-installable-online-first-pwa.md) now audits the implemented
 installation foundation against both ledgers and the latest category, explicit
 split/review, edited-highlight, navigation and shared Goals/Recurring changes.
 Its online-first phase does not implement the offline queue described above.
 The offline direction remains planned, with storage isolation, receipt/retry,
 conflict, category remapping and unsent-work recovery contracts before rollout.
 Do not describe installation or the in-memory group retry map as offline support.
-Current financial behavior is documented in [Split & Settle](../docs/split-and-settle.md),
-[category management](../docs/category-management.md) and
-[shared ledger features](../docs/shared-ledger-features.md); earlier pending
+Current financial behavior is documented in [Split & Settle](../../docs/split-and-settle.md),
+[category management](../../docs/category-management.md) and
+[shared ledger features](../../docs/shared-ledger-features.md); earlier pending
 bullets in this direction document are not a substitute for that current-state
 baseline. In particular, ordinary add/edit/discard confirmations have been
 removed; the three-day edit highlight is optional, and split review is separate.

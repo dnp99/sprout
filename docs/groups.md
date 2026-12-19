@@ -217,7 +217,7 @@ longer expose participant allocation amounts. Settlement details remain in the
 settlements surface. Editing keeps the original author and records before/after
 audit detail without requiring a correction reason. Voiding permissions are
 unchanged. Split persistence is now separate from original entry writes; see
-[Split & Settle](split-and-settle.md). Remaining fusion work is tracked in plans/023-together-fusion.md.
+[Split & Settle](split-and-settle.md).
 
 Group write origin checks use the request Host authority and URL protocol, so
 Next.js internal localhost normalization does not reject browser requests to
