@@ -1,5 +1,7 @@
 # Import review stepper + editable rows
 
+**Status:** Slices 1–5 shipped (2026-12-11). Slice 6, the group Review step, is not built.
+
 Scope: the CSV import flow on desktop (`src/components/web/views/Import.tsx`) and
 mobile (`src/components/mobile/screens/Import.tsx`), the shared hook
 (`src/components/shared/useImport.ts`), the import library (`src/lib/import/`),

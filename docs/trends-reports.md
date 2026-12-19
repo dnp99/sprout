@@ -61,7 +61,7 @@ renders — pure, colocated tests in `reports.test.ts`. Internal moves
 Trends has two modes, chosen by a `Cash flow` ⇄ `Spending` toggle at the top of
 the view (`trendView` in the store, default **`cashflow`**). "Spending" is the
 period-aggregate report above; "Cash flow" is the income-vs-expenses view from
-plan [012](../plans/012-cash-flow-redesign.md).
+plan [012](../plans/completed/012-cash-flow-redesign.md).
 
 Unlike the spending report, cash flow uses a **fixed trailing-6-month window**
 (ending at the latest month with data) and does **not** share the period control.

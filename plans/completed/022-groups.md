@@ -1,7 +1,7 @@
 # 022 — Groups: shared budgets, expenses, and repayments
 
 **Status:** Done locally — implementation, generated migrations, and verification complete.
-Standing documentation: [`docs/groups.md`](../docs/groups.md).
+Standing documentation: [`docs/groups.md`](../../docs/groups.md).
 **Created:** 2026-10-25
 
 ## Outcome and confirmed decisions
@@ -409,5 +409,5 @@ The implementation uses the following defaults from this plan:
 ### Follow-up: group import/export
 
 The initial CSV/receipt deferral is superseded by the implementation documented
-in [group-import-export.md](../docs/group-import-export.md). It reuses the personal
+in [group-import-export.md](../../docs/group-import-export.md). It reuses the personal
 workspace with group-only persistence, selected payer and saved split snapshots.

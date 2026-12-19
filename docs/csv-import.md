@@ -49,7 +49,7 @@ future re-import.
 
 Design intent and history:
 [`../plans/completed/002-csv-import-pipeline.md`](../plans/completed/002-csv-import-pipeline.md)
-and [`../plans/014-import-presets-acquisition-wedge.md`](../plans/014-import-presets-acquisition-wedge.md).
+and [`../plans/014-import-presets-acquisition-wedge.md`](../plans/completed/014-import-presets-acquisition-wedge.md).
 Schema: [`er-diagram.md`](er-diagram.md).
 
 ## Pipeline

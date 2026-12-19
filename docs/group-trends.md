@@ -135,7 +135,7 @@ The private dataset behind the brief's amounts was unavailable.
 | Source and scope | `src/lib/groups/trend-source.ts`, `src/lib/groups/report-presentation.ts`, `src/lib/overview-insights.ts` (additive cutoff metadata only) |
 | Styling and translations | `src/app/group-trends.css`, `src/app/root-document.tsx`, all four `src/messages/*.json` catalogs |
 | Regression coverage | Colocated `trend-source`, `GroupReports`, `GroupDetailedSpendingInsights`, `ReportCharts`, `ReportPeriodControl` and `AccountHeader` tests |
-| Documentation | This document, `docs/design-system.md`, `plans/033-group-trends-redesign.md` |
+| Documentation | This document, `docs/design-system.md`, `plans/completed/033-group-trends-redesign.md` |
 
 
 ## Focused UX polish

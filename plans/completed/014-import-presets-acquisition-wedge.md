@@ -46,11 +46,11 @@ Plan 002 built a good source-agnostic pipeline, but the remaining work is not
 just three mappings and a landing section. The current implementation has
 correctness and integration gaps that must be addressed first:
 
-1. [`read-csv.ts`](../src/lib/import/read-csv.ts) only reads comma-delimited
+1. [`read-csv.ts`](../../src/lib/import/read-csv.ts) only reads comma-delimited
    files. YNAB may export CSV or TSV depending on locale.
-2. [`amount.ts`](../src/lib/import/amount.ts) assumes a period decimal separator;
+2. [`amount.ts`](../../src/lib/import/amount.ts) assumes a period decimal separator;
    a decimal comma can silently change the value.
-3. [`date.ts`](../src/lib/import/date.ts) defaults ambiguous slash dates to
+3. [`date.ts`](../../src/lib/import/date.ts) defaults ambiguous slash dates to
    month-first unless a mapping provides a format.
 4. Preset handling is duplicated and Monarch-only in the shared hook, API, CLI,
    and both import views. Adding files under `presets/` alone would not expose a
@@ -90,11 +90,11 @@ These decisions resolve the open questions in the original draft.
   detection, amounts, dates, and transfer handling cannot depend on AI.
 - **Pipeline compatibility:** the preflight/registry refactor must preserve
   plan 008's import-time channel-capture reconciliation
-  ([`reconcile.ts`](../src/lib/import/reconcile.ts)) and the partial
+  ([`reconcile.ts`](../../src/lib/import/reconcile.ts)) and the partial
   `external_id` dedupe index. Reconciliation and dedupe run *after* preflight
   and *before* persist; restructuring the pipeline must not drop either. The
   `source`, `source_category`, `source_account`, and `external_id` columns
-  already exist ([`schema.ts`](../src/db/schema.ts)), so preserving raw source
+  already exist ([`schema.ts`](../../src/db/schema.ts)), so preserving raw source
   values needs no migration.
 
 ## Supported-format contract
@@ -161,8 +161,8 @@ interface ImportPreflight {
 ### 2. Exhaustive amount semantics
 
 Add Mint's positive-magnitude plus transaction-type representation to
-[`types.ts`](../src/lib/import/types.ts) and implement it in
-[`apply-mapping.ts`](../src/lib/import/apply-mapping.ts), where amount modes are
+[`types.ts`](../../src/lib/import/types.ts) and implement it in
+[`apply-mapping.ts`](../../src/lib/import/apply-mapping.ts), where amount modes are
 currently resolved:
 
 ```ts
@@ -187,7 +187,7 @@ type AmountMapping =
 
 ### 3. Typed, server-authoritative preset registry
 
-Create [`src/lib/import/presets/index.ts`](../src/lib/import/presets/) as the one
+Create [`src/lib/import/presets/index.ts`](../../src/lib/import/presets/) as the one
 source of truth:
 
 ```ts
@@ -226,14 +226,14 @@ interface ImportPreset {
 
 Replace every hardcoded preset branch:
 
-- [`src/components/shared/useImport.ts`](../src/components/shared/useImport.ts)
-- [`src/app/api/import/route.ts`](../src/app/api/import/route.ts)
-- [`src/db/import.ts`](../src/db/import.ts)
-- [`src/components/web/views/Import.tsx`](../src/components/web/views/Import.tsx)
-- [`src/components/mobile/screens/Import.tsx`](../src/components/mobile/screens/Import.tsx)
+- [`src/components/shared/useImport.ts`](../../src/components/shared/useImport.ts)
+- [`src/app/api/import/route.ts`](../../src/app/api/import/route.ts)
+- [`src/db/import.ts`](../../src/db/import.ts)
+- [`src/components/web/views/Import.tsx`](../../src/components/web/views/Import.tsx)
+- [`src/components/mobile/screens/Import.tsx`](../../src/components/mobile/screens/Import.tsx)
 - importer + validation copy: **add keys to the existing
-  [`src/messages/en-CA.json`](../src/messages/en-CA.json) and
-  [`src/messages/fr-CA.json`](../src/messages/fr-CA.json) catalogs** (post-013;
+  [`src/messages/en-CA.json`](../../src/messages/en-CA.json) and
+  [`src/messages/fr-CA.json`](../../src/messages/fr-CA.json) catalogs** (post-013;
   there is no root `messages/` and no `en.json`). The catalog-drift CI check
   (`scripts/check-i18n-catalogs.mjs`) must stay green.
 
@@ -282,7 +282,7 @@ Implement and release each source separately.
 1. Add sanitized/synthetic source fixtures and an expected-results manifest.
 2. Record supported headers, delimiter, date, decimal, amount, and semantic rows.
 3. Resolve source-specific transfer/split/opening-balance behavior, and record
-   for each source whether it reuses the existing [`classify()`](../src/lib/import/classify.ts)
+   for each source whether it reuses the existing [`classify()`](../../src/lib/import/classify.ts)
    path or needs a `transformRow`/classifier. This semantic layer — not the
    column mapping — is the main implementation risk (YNAB splits, Goodbudget
    envelope transfers), so decide it before writing the preset.
@@ -335,7 +335,7 @@ paths and unknown-type failures are covered.
 3. Add privacy-safe events for file selected, source detected, preflight failed,
    import started, import completed, and source-specific completion. Never log
    filenames, merchants, amounts, row contents, or CSV data.
-4. Update [`docs/csv-import.md`](../docs/csv-import.md) with the supported-format
+4. Update [`docs/csv-import.md`](../../docs/csv-import.md) with the supported-format
    matrix, registry, validation behavior, CLI values, and limitations.
 
 ### Slice 7 — acquisition experiment
@@ -442,7 +442,7 @@ docs/csv-import.md
 
 No schema migration is expected. If implementation reveals a need to change
 `external_id` inputs or persist import diagnostics, stop and write a separate
-migration design before editing [`src/db/schema.ts`](../src/db/schema.ts).
+migration design before editing [`src/db/schema.ts`](../../src/db/schema.ts).
 
 ## External format references
 

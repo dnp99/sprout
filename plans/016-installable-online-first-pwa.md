@@ -8,6 +8,9 @@ for early events, concurrent one-use prompts, pending installation, failure
 recovery, stale choices, cleanup, secure contexts and standalone changes.
 UI and native-device verification remain open.
 
+This plan also carries the physical installed-device checks left open by the
+completed [plan 031](completed/031-mobile-pwa-polish.md).
+
 This review covers `develop` at `36d9844` plus the current local category,
 confirmation, navigation, Goals and Recurring changes and the local PWA
 implementation. Local source is not proof of deployed behavior or native-device

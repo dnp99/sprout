@@ -189,7 +189,7 @@ isolated component fixtures, not signed-in backend or physical-device tests.
 
 ### Independent-column refinement
 
-The approved [layout plan](../plans/overview-independent-columns.md) replaces the
+The approved [layout plan](../plans/completed/overview-independent-columns.md) replaces the
 row-aligned Calendar/Recent and Budget/Frequent grids. `OverviewCardLayout` is
 shared by both adapters, with an optional `CalendarCardLayout` callback passed
 through their calendar wrappers. Other calendar consumers retain their existing

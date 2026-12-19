@@ -10,7 +10,7 @@ Replace the landing footer's dead-end `#` links with real, readable legal pages
 ## Goal
 
 Today the landing footer in
-[`src/components/landing/Landing.tsx`](../src/components/landing/Landing.tsx)
+[`src/components/landing/Landing.tsx`](../../src/components/landing/Landing.tsx)
 shows four legal/trust links:
 
 - Privacy Policy
@@ -19,7 +19,7 @@ shows four legal/trust links:
 - Your data
 
 All four currently point to `#`, and there are no dedicated routes under
-[`src/app`](../src/app/). That creates three immediate product problems:
+[`src/app`](../../src/app/). That creates three immediate product problems:
 
 - the footer promises substance but delivers nothing
 - trust-critical topics are present in name only
@@ -105,7 +105,7 @@ controls unless they are verified.
 
 ### Marketing footer
 
-[`Landing.tsx`](../src/components/landing/Landing.tsx) currently defines:
+[`Landing.tsx`](../../src/components/landing/Landing.tsx) currently defines:
 
 ```ts
 { label: "Privacy Policy", href: "#" }
@@ -119,7 +119,7 @@ nothing.
 
 ### Existing routes
 
-There are no legal content routes today under [`src/app`](../src/app/). The app
+There are no legal content routes today under [`src/app`](../../src/app/). The app
 has product pages like `/`, `/import`, `/settings`, etc., but nothing for footer
 trust pages.
 
@@ -156,7 +156,7 @@ Create a shared component for the reading layout, for example under
 - contact block
 
 Keep it token-based and consistent with
-[`docs/design-system.md`](../docs/design-system.md):
+[`docs/design-system.md`](../../docs/design-system.md):
 
 - `bg-bg`, `text-ink`, `text-muted`
 - light hairline separators via `border-edge`
@@ -180,7 +180,7 @@ That keeps content centralized and easy to revise.
 ### Footer wiring
 
 Update the footer link config in
-[`src/components/landing/Landing.tsx`](../src/components/landing/Landing.tsx)
+[`src/components/landing/Landing.tsx`](../../src/components/landing/Landing.tsx)
 to point to the real routes.
 
 The footer should open these in the same tab. No external-link treatment.
@@ -289,7 +289,7 @@ Likely touched:
 - `src/components/landing/Landing.tsx`
 - `src/app/globals.css` only if a missing typography utility or content rhythm
   token is truly needed
-- [`plans/README.md`](README.md)
+- [`plans/README.md`](../README.md)
 
 ## Sequencing
 
