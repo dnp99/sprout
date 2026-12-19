@@ -87,9 +87,10 @@ revision checks; an installed context may ask the user to sign in.
 
 Offline use is not planned; the direction that included it
 ([plan 023](../plans/completed/023-together-fusion.md)) was discarded. If it is
-ever revived, it needs a new plan covering explicit identity isolation, freshness, conflict resolution, idempotent retry, unsent-work recovery
-and storage-upgrade contracts. Do not treat installed
-mode or an online resume refresh as offline support.
+ever revived, it needs a new plan covering explicit identity isolation,
+freshness, conflict resolution, idempotent retry, unsent-work recovery and
+storage-upgrade contracts. Do not treat installed mode or an online resume
+refresh as offline support.
 
 The [PWA plan](../plans/completed/016-installable-online-first-pwa.md) is complete.
 Its offline section lists the contracts to settle before any offline work.
