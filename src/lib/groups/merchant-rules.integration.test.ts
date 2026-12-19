@@ -120,7 +120,8 @@ describe.skipIf(!url)("shared group categorization rules and permissions", () =>
       categoryId: f.category,
     });
     let data = await snapshot(f.b, f.g);
-    const target = data.categories.find((c) => c.id !== f.category)!.id;
+    // A parent cannot merge into its own child, so pick another top-level category.
+    const target = data.categories.find((c) => c.id !== f.category && !c.parentId)!.id;
     await mutate(f.b, f.g, {
       type: "categoryTree",
       expectedRevision: data.group.revision,

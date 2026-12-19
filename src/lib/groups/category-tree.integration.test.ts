@@ -57,12 +57,12 @@ describe.skipIf(!url)("group category trees in isolated PostgreSQL", () => {
     const f = await fixture(),
       initial = await f.snapshot(),
       food = initial.categories.find((c) => c.name === "Groceries")!,
-      dining = initial.categories.find((c) => c.name === "Dining out")!;
+      dining = initial.categories.find((c) => c.name === "Dining")!;
     await importGroup(
       f.a,
       f.g,
       await reviewedImport(f.a, f.g, {
-        csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Market,-100,Bank,Expense,Groceries\n2026-10-02,Cafe,-50,Bank,Expense,Dining out",
+        csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Market,-100,Bank,Expense,Groceries\n2026-10-02,Cafe,-50,Bank,Expense,Dining",
         preset: "sprout",
         payerId: initial.group.memberId,
         settlement: true,
@@ -93,7 +93,7 @@ describe.skipIf(!url)("group category trees in isolated PostgreSQL", () => {
     await f.save(moved);
     expect((await f.snapshot()).categories.find((c) => c.id === food.id)?.parentId).toBe(dining.id);
     const csv = await exportGroup(f.a, f.g, { format: "transactions" });
-    expect(csv).toContain("Dining out / Groceries");
+    expect(csv).toContain("Dining / Groceries");
     const afterMove = await f.snapshot();
     let draft = moveGroupCategory(categoryTreeDraft(afterMove.categories), food.id, null);
     const fresh = randomUUID();
@@ -146,20 +146,24 @@ describe.skipIf(!url)("group category trees in isolated PostgreSQL", () => {
       before = await f.snapshot(),
       foreign = (await other.snapshot()).categories[0].id;
     const draft = categoryTreeDraft(before.categories);
+    // Childless top-level categories, so each rejection has only one possible cause.
+    const [first, second] = draft.nodes.filter(
+      (n) => !n.parentId && !draft.nodes.some((child) => child.parentId === n.id),
+    );
     await f.save(draft, undefined, f.b);
     await expect(
       f.save({
         ...draft,
-        nodes: draft.nodes.map((n, i) => (i === 0 ? { ...n, parentId: foreign } : n)),
+        nodes: draft.nodes.map((n) => (n.id === first.id ? { ...n, parentId: foreign } : n)),
       }),
-    ).rejects.toThrow();
-    await expect(f.save({ ...draft, nodes: draft.nodes.slice(1) })).rejects.toThrow();
-    await f.save(moveGroupCategory(draft, draft.nodes[0].id, draft.nodes[1].id));
+    ).rejects.toThrow("choose a top-level parent");
+    await expect(
+      f.save({ ...draft, nodes: draft.nodes.filter((n) => n.id !== first.id) }),
+    ).rejects.toThrow("Keep or explicitly merge");
+    await f.save(moveGroupCategory(draft, first.id, second.id));
     await expect(f.save(draft, before.group.revision)).rejects.toMatchObject({ status: 409 });
     const after = await f.snapshot();
     expect(after.categories).toHaveLength(before.categories.length);
-    expect(after.categories.find((c) => c.id === draft.nodes[0].id)?.parentId).toBe(
-      draft.nodes[1].id,
-    );
+    expect(after.categories.find((c) => c.id === first.id)?.parentId).toBe(second.id);
   });
 });
