@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, Wallet } from "lucide-react";
+import { PersonalShareMark } from "./PersonalShareMark";
 import { Popover } from "@/components/ui/Popover";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/overlays";
@@ -121,20 +122,16 @@ export function GroupTransactionRow({
       disabled={disabled}
     />
   );
+  // Plan 036: only the viewer's own links reach their snapshot.
+  const linked = !!data.personal?.linkedEntryIds.includes(entry.id);
   const merchant = (
     <span className="block min-w-0">
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate font-semibold">{name}</span>
-        {/* Plan 036: only the viewer's own links reach their snapshot. */}
-        {data.personal?.linkedEntryIds.includes(entry.id) && (
-          <span
-            role="img"
-            aria-label={personalText("inPersonal")}
-            title={personalText("inPersonal")}
-            className="shrink-0 text-primary"
-          >
-            <Wallet size={13} strokeWidth={2} aria-hidden />
-          </span>
+        {/* While selecting, a tap anywhere on the row must still select it. */}
+        {!desktop && linked && !selecting && <PersonalShareMark inRow />}
+        {!desktop && linked && selecting && (
+          <Wallet size={13} strokeWidth={2} aria-hidden className="shrink-0 text-primary" />
         )}
         {desktop && <SplitBadge entry={entry} />}
         {desktop && recentlyEdited && (
@@ -159,17 +156,21 @@ export function GroupTransactionRow({
           onChange={onToggle}
           label={t("bulkSelectRecord", { name })}
         />
-        <button
-          type="button"
-          className="flex min-h-14 min-w-0 items-center gap-2 text-left"
-          onClick={onOpen}
-          aria-label={`${t("recordDetails")}: ${name}`}
-        >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-track text-[11px] font-semibold">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-          {merchant}
-        </button>
+        {/* The whole cell opens the record: the inner button's click (mouse or
+            keyboard) bubbles here, while the wallet icon stops its own. */}
+        <div className="flex min-h-14 min-w-0 cursor-pointer items-center gap-2" onClick={onOpen}>
+          <button
+            type="button"
+            className="flex min-h-14 min-w-0 items-center gap-2 text-left"
+            aria-label={`${t("recordDetails")}: ${name}`}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-track text-[11px] font-semibold">
+              {name.slice(0, 1).toUpperCase()}
+            </span>
+            {merchant}
+          </button>
+          {linked && <PersonalShareMark />}
+        </div>
         <span className="flex min-w-0 items-center gap-2" title={categoryName}>
           <EntitySymbol emoji={icon} color={category?.color} size={16} />
           <span className="truncate">{categoryName}</span>
@@ -179,7 +180,7 @@ export function GroupTransactionRow({
         </span>
         <div className="desktop-transaction-date min-w-0 overflow-hidden text-muted">
           <span className="block truncate">
-            {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00`)}
+            {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00Z`)}
           </span>
           <RecordedTime value={entry.createdAt} />
         </div>
@@ -222,6 +223,7 @@ export function GroupTransactionRow({
         disabled={selecting && (disabled || selectionDisabled)}
         onClick={selecting ? onToggle : onOpen}
         aria-label={selecting ? t("bulkSelectRecord", { name }) : `${t("recordDetails")}: ${name}`}
+        aria-description={linked ? personalText("inPersonal") : undefined}
       >
         <span className="transaction-row-icon shrink-0">
           <EntitySymbol emoji={icon} color={category?.color} size={20} />
@@ -364,7 +366,7 @@ export function GroupTransactionDetail({
           {fmt.money(entry.amountCents, { signed: true })}
         </p>
         <p>
-          {t(entry.kind)} · {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00`)}
+          {t(entry.kind)} · {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00Z`)}
         </p>
         <p>
           {entry.kind === "income"

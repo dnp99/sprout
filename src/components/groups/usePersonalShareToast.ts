@@ -17,6 +17,17 @@ export function usePersonalShareToast(refreshGroup: () => Promise<void>) {
   const refresh = useStore((s) => s.refresh);
   const deleteTransaction = useStore((s) => s.deleteTransaction);
   const categories = useStore((s) => s.categories);
+  const undo = async (id: string) => {
+    try {
+      await deleteTransaction(id);
+    } catch {
+      showToast(t("toastUndoFailed"), "error");
+      return;
+    }
+    showToast(t("toastRemoved"));
+    // The copy is already gone; a failed refresh only leaves a stale wallet icon.
+    await refreshGroup().catch(() => undefined);
+  };
   return (result: PersonalShareResult) => {
     // The personal ledger changed underneath the group view; reload it quietly.
     void refresh();
@@ -34,11 +45,7 @@ export function usePersonalShareToast(refreshGroup: () => Promise<void>) {
             view,
             {
               label: t("undo"),
-              onClick: () =>
-                void deleteTransaction(id)
-                  .then(() => refreshGroup())
-                  .then(() => showToast(t("toastRemoved")))
-                  .catch(() => undefined),
+              onClick: () => void undo(id),
             },
           ]
         : view,
