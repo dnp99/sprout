@@ -10,7 +10,7 @@ its author or split shares. Category names retain their full hierarchy.
 
 `buildTrendsReport` includes the complete selected month or multi-month window,
 including future-dated entries already recorded. `buildOverviewInsights` uses
-same-progress comparisons: the live month stops at today (UTC); an older month
+same-progress comparisons: the live month stops at today (the device's local day); an older month
 uses its final day. Explicit day selection supplies an exact cutoff. Its payer,
 category and comparison-preset filters are independent of the summary.
 Both engines net signed refunds and skip income/excluded records for spending.

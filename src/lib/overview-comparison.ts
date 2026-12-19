@@ -1,3 +1,4 @@
+import { ledgerNow } from "./calendar";
 import { formatMoney } from "./format";
 import { buildMoneyAxis, type MoneyAxisTick } from "./chart-axis";
 import { monthKeyOf, shiftMonthKey, spendChangePercent } from "./trends";
@@ -294,7 +295,7 @@ function yearComparison(transactions: Transaction[], now: Date): OverviewSpendin
 export function buildOverviewSpendingComparison(
   transactions: Transaction[],
   preset: OverviewComparisonPreset,
-  now = new Date(),
+  now = ledgerNow(),
 ): OverviewSpendingComparison {
   if (preset === "month-vs-last-month") return monthComparison(transactions, now, "last-month");
   if (preset === "month-vs-average-month") return monthComparison(transactions, now, "average");

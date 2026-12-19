@@ -1,3 +1,4 @@
+import { ledgerNow } from "@/lib/calendar";
 import { ALL_CATEGORIES, type OverviewInsights } from "@/lib/overview-insights";
 import { buildMoneyAxis } from "@/lib/chart-axis";
 import type { OverviewSpendingComparison } from "@/lib/overview-comparison";
@@ -9,7 +10,7 @@ import type { Transaction } from "@/lib/types";
 export function futureReportPoints(
   transactions: Transaction[],
   pointKeys: string[],
-  now = new Date(),
+  now = ledgerNow(),
 ) {
   const today = now.toISOString().slice(0, 10);
   const daily = pointKeys[0]?.length === 10;

@@ -1,5 +1,6 @@
 "use client";
 
+import { ledgerNow } from "@/lib/calendar";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { RecurringSchedule } from "@/lib/bills";
@@ -61,7 +62,7 @@ export function useRelativeDueLabel(monthKey: string): (dueDateKey: string) => s
         month: "short",
         day: "numeric",
       });
-    const now = new Date();
+    const now = ledgerNow();
     const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const distance = Math.round((Date.UTC(y, m - 1, d) - today) / DAY_MS);
     if (distance === 0) return t("today");

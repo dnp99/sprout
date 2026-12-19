@@ -1,4 +1,5 @@
 "use client";
+import { ledgerNow } from "@/lib/calendar";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -35,7 +36,7 @@ export function SpendingPreview({
       month,
       "month-vs-last-month",
       undefined,
-      new Date(),
+      ledgerNow(),
       { throughDate },
     );
   }, [transactions, categories, month]);

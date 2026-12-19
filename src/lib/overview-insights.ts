@@ -1,3 +1,4 @@
+import { ledgerNow } from "./calendar";
 import {
   buildOverviewSpendingComparison,
   type OverviewComparisonPreset,
@@ -19,7 +20,7 @@ export function buildOverviewInsights(
   month: string,
   preset: OverviewComparisonPreset,
   selectedCategory = ALL_CATEGORIES,
-  now = new Date(),
+  now = ledgerNow(),
   options: {
     dimension?: SpendingDimension;
     payer?: string;

@@ -1,3 +1,4 @@
+import { ledgerNow } from "./calendar";
 import { DEFAULT_LOCALE, type AppLocale } from "./locale";
 import { expenseContributionCents } from "./transactions/reimbursement";
 import { buildMoneyAxis, type MoneyAxisTick } from "./chart-axis";
@@ -254,7 +255,7 @@ export function buildTrendsReport(
   period: TrendPeriod,
   anchorKey = latestMonthKey(transactions),
   locale: AppLocale = DEFAULT_LOCALE,
-  now = new Date(),
+  now = ledgerNow(),
 ): TrendsReport {
   const keys = periodMonthKeys(period, anchorKey);
   const keySet = new Set(keys);

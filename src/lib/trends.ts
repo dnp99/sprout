@@ -1,4 +1,4 @@
-import { localCalendarDate, shiftCalendarDate } from "./calendar";
+import { ledgerNow, localCalendarDate, shiftCalendarDate } from "./calendar";
 import { formatMoney } from "./format";
 import { expenseContributionCents, isReimbursement } from "./transactions/reimbursement";
 import type { TopMover, Transaction, TrendPoint } from "./types";
@@ -39,7 +39,7 @@ function counts(t: Transaction): boolean {
  *  with zeros for months that have no activity. */
 export function monthlyTrend(
   transactions: Transaction[],
-  now = new Date(),
+  now = ledgerNow(),
   months = 6,
 ): MonthSpend[] {
   const buckets: MonthSpend[] = [];
@@ -106,13 +106,13 @@ export function latestMonthKey(transactions: Transaction[]): string {
     const k = monthKey(new Date(t.occurredAt));
     if (k > max) max = k;
   }
-  return max || monthKey(new Date());
+  return max || currentMonthKey();
 }
 
 /** Today's month key ("YYYY-MM") — the latest month the UI lets you view (no
  *  navigating into future months). */
 export function currentMonthKey(): string {
-  return monthKey(new Date());
+  return monthKey(ledgerNow());
 }
 
 /** Step a month key by `delta` months (handles year rollover). */
@@ -291,7 +291,7 @@ export interface SpendingTrend {
  *  that. Pure — `now` is injectable for tests. */
 export function buildSpendingTrend(
   months: MonthSpend[],
-  { budgetCents = 0, now = new Date() }: { budgetCents?: number; now?: Date } = {},
+  { budgetCents = 0, now = ledgerNow() }: { budgetCents?: number; now?: Date } = {},
 ): SpendingTrend {
   const current = months[months.length - 1];
   const previous = months.length > 1 ? months[months.length - 2] : undefined;

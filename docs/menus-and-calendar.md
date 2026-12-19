@@ -98,6 +98,12 @@ Calendar arithmetic uses date-only UTC-noon keys and UTC date labels, matching
 ledger reporting buckets rather than shifting imported midnight dates locally.
 The highlighted current day uses the device's local calendar date, and so do
 the Add dialogs' default date and Today/Yesterday shortcuts (`localCalendarDate`).
+Reports read UTC date fields to match stored records, so their "now" is
+`ledgerNow()` (the local day at UTC noon), never a raw `new Date()`; otherwise
+months roll over early on evenings west of UTC. The server cannot know the local
+day, so the client sends it as `/api/summary?today=YYYY-MM-DD`; `summaryNow`
+ignores values more than a day from the server's date.
+
 Never derive "today" from `occurredAtInputValue(new Date())`: that reads the UTC
 day, which in Toronto rolls over to tomorrow after 7 pm EST and once mis-dated
 evening entries. `occurredAtInputValue` is only for displaying stored instants. English and
