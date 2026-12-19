@@ -235,7 +235,7 @@ export function formatWeekday(
   return date.toLocaleDateString(locale, { weekday: width });
 }
 
-/** "Today" | "Yesterday" | "Jun 12" relative to `now`. The two relative words
+/** "Today" | "Yesterday" | "Jun 12" relative to `now`; future days get their date. The two relative words
  *  arrive pre-translated (they're catalog strings; this helper stays pure).
  *  The transaction keeps its stored UTC calendar day, but "today" is the
  *  device's: the UTC day rolls over during evenings west of UTC, which labelled
@@ -248,7 +248,7 @@ export function relativeShortDate(
 ): string {
   const day = date.toISOString().slice(0, 10);
   const today = localCalendarDate(now);
-  if (day >= today) return words.today;
+  if (day === today) return words.today;
   if (day === shiftCalendarDate(today, -1)) return words.yesterday;
   return formatShortDate(date, locale);
 }

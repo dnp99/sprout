@@ -146,6 +146,11 @@ describe("relativeShortDate", () => {
     expect(label("America/Toronto", "2027-01-01", midnight)).toBe("Today");
   });
 
+  it("gives future days their date instead of Today", () => {
+    expect(label("America/Toronto", "2026-12-25", "2026-12-16T15:20:00Z")).toBe("Dec 25");
+    expect(label("America/Toronto", "2026-12-17", "2026-12-16T15:20:00Z")).toBe("Dec 17");
+  });
+
   it("uses the local day east of UTC", () => {
     // 8 am on Dec 16 in Auckland is still Dec 15 in UTC.
     const morning = "2026-12-15T19:00:00Z";

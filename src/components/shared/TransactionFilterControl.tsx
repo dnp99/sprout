@@ -52,7 +52,7 @@ export function TransactionFilterControl({
       date: t(applied.from && applied.from === applied.to ? "colDate" : "dateRange"),
       formatDate: (value) =>
         validSearchDate(value)
-          ? formatShortDateYear(new Date(`${value}T12:00:00`), fmt.locale)
+          ? formatShortDateYear(new Date(`${value}T12:00:00Z`), fmt.locale)
           : value,
       allDates: g("allDates"),
       sort: t("sortLabel"),

@@ -116,7 +116,7 @@ export function GroupImport({
       }
       exportSource={{
         transactions: (data.reportEntries ?? []).map((entry) => ({
-          occurredAt: `${entry.occurredOn}T12:00:00`,
+          occurredAt: `${entry.occurredOn}T12:00:00Z`,
         })),
         endpoint: `/api/groups/${data.group.id}/export?format=transactions`,
         filename: "sprout-group-transactions",
