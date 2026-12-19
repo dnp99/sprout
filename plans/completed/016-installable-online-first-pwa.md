@@ -1,15 +1,21 @@
 # 016 — Installable PWA: current baseline and next work
 
-**Status:** Online-first implementation in progress; native release verification remains open.
+**Status:** Done. The installable online-first app shipped, along with the sign-in
+install offer, push notifications and mobile app-shell polish that followed.
+Current behavior: [`docs/pwa.md`](../../docs/pwa.md).
+
+Not part of this plan's completion: physical-device checks, listed in
+[mobile PWA experience](../../docs/mobile-pwa-experience.md), and the offline
+workstream below, which belongs to the direction in
+[plan 023](../023-together-fusion.md). The sections below are the plan as reviewed
+on 2026-10-29, so "remaining" there describes that date.
+
 **Created:** 2026-07-22 · **Reviewed:** 2026-10-29.
 
 **2026-11-02 progress:** Added five passing controller lifecycle regression tests
 for early events, concurrent one-use prompts, pending installation, failure
 recovery, stale choices, cleanup, secure contexts and standalone changes.
 UI and native-device verification remain open.
-
-This plan also carries the physical installed-device checks left open by the
-completed [plan 031](completed/031-mobile-pwa-polish.md).
 
 This review covers `develop` at `36d9844` plus the current local category,
 confirmation, navigation, Goals and Recurring changes and the local PWA
@@ -25,7 +31,7 @@ cookie; an installed browser context may still require login.
 
 The current implementation pass finishes the **online-first** PWA behavior.
 Offline financial access is a separate capability: the approved direction in
-[023](023-together-fusion.md) includes it, but no offline store or synchronization
+[023](../023-together-fusion.md) includes it, but no offline store or synchronization
 exists today. The offline workstream below preserves that direction without
 mistaking installation for offline support.
 

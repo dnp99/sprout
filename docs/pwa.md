@@ -91,8 +91,10 @@ isolation, freshness, conflict resolution, idempotent retry, unsent-work recover
 and storage-upgrade contracts before it is implemented. Do not treat installed
 mode or an online resume refresh as offline support.
 
-The remaining implementation and native release checks are tracked in the
-[PWA plan](../plans/016-installable-online-first-pwa.md).
+The [PWA plan](../plans/completed/016-installable-online-first-pwa.md) is complete.
+Its offline section lists the contracts to settle before any offline work.
+Physical-device checks are listed in
+[mobile PWA experience](mobile-pwa-experience.md).
 
 ## Post-sign-in install offer
 

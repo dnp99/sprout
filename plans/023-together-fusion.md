@@ -128,7 +128,7 @@ slightly darker, softly tinted cards to reduce the near-white glare.
 
 ## PWA planning reconciliation — 2026-10-29
 
-[Plan 016](016-installable-online-first-pwa.md) now audits the implemented
+[Plan 016](completed/016-installable-online-first-pwa.md) now audits the implemented
 installation foundation against both ledgers and the latest category, explicit
 split/review, edited-highlight, navigation and shared Goals/Recurring changes.
 Its online-first phase does not implement the offline queue described above.

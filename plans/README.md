@@ -29,9 +29,6 @@ lives in [`../docs/`](../docs/) instead.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out and account deletion shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
-- [`016-installable-online-first-pwa.md`](016-installable-online-first-pwa.md)
-  — online-only install support in progress. **Remaining:** install UI and
-  checks on real devices, including those left open by plan 031.
 - [`023-together-fusion.md`](023-together-fusion.md) — direction document, not a
   build plan. Parts of its list shipped through later plans; others, such as
   offline use, have not. Check `docs/` before relying on it.
@@ -59,8 +56,7 @@ Finished plans live in [`completed/`](completed/):
   — Split & settle workspace: balance-first settlement, member shares on record
   rows, repayment flows. Standing doc: [`../docs/split-and-settle.md`](../docs/split-and-settle.md).
 - [`031-mobile-pwa-polish.md`](completed/031-mobile-pwa-polish.md) — bounded mobile
-  scrolling, history-aware Back and keyboard geometry. Its physical-device
-  checks are tracked with plan 016. Standing doc:
+  scrolling, history-aware Back and keyboard geometry. Standing doc:
   [`../docs/mobile-pwa-experience.md`](../docs/mobile-pwa-experience.md).
 - [`030-mobile-transaction-sheet.md`](completed/030-mobile-transaction-sheet.md)
   — full-viewport mobile entry with header Save and compact native inputs.
@@ -102,6 +98,9 @@ Finished plans live in [`completed/`](completed/):
 - [`017-categorization-rules-and-saved-views.md`](completed/017-categorization-rules-and-saved-views.md)
   — merchant categorization rules, advanced filters and saved views. Completed
   2026-08-14.
+- [`016-installable-online-first-pwa.md`](completed/016-installable-online-first-pwa.md)
+  — installable online-only app for both ledgers. Its offline section is input for
+  plan 023. Standing doc: [`../docs/pwa.md`](../docs/pwa.md).
 - [`013-internationalization.md`](completed/013-internationalization.md) — locale
   system (next-intl, English + fr-CA beta): cookie-preference language setting,
   route-group split, locale-aware money/date formatting + parser, message
