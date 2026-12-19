@@ -24,8 +24,6 @@ lives in [`../docs/`](../docs/) instead.
 - [`034-import-review-stepper.md`](034-import-review-stepper.md) — Slices 1–5
   shipped for Personal. **Remaining:** Slice 6, the editable Review step for
   group imports.
-- [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
-  — built. **Remaining:** the phone-size, light-mode and Group checks.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out and account deletion shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
@@ -41,6 +39,9 @@ Finished plans live in [`completed/`](completed/):
 - [`transactions-category-rail.md`](completed/transactions-category-rail.md) —
   shared category filter rail and mobile sheet. Standing doc:
   [`../docs/transactions-category-rail.md`](../docs/transactions-category-rail.md).
+- [`037-align-personal-transaction-modal.md`](completed/037-align-personal-transaction-modal.md)
+  — one transaction modal for Personal and Group, Add and Edit. Standing doc:
+  [`../docs/shared-transaction-entry.md`](../docs/shared-transaction-entry.md).
 - [`036-group-share-to-personal.md`](completed/036-group-share-to-personal.md)
   — shipped: a member's own share of group expenses lands in their Personal
   ledger per their Group Settings. See `docs/group-share-to-personal.md`.

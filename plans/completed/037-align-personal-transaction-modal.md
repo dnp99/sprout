@@ -1,6 +1,10 @@
 # 037 — Align the Personal transaction modal with Group
 
-**Status:** Slices 1–3 built (2026-12-15); phone/size matrix, light mode and Group checks still open. See `docs/shared-transaction-entry.md`.
+**Status:** Completed 2026-12-19. Save, field order, chips and More details were
+checked for Personal and Group, Add and Edit, at 1280×800, 1440×900, 375×812 and
+390×844 in light and dark (Vibrant appearance, desktop browser emulation; not on a
+physical phone). Standing doc:
+[`docs/shared-transaction-entry.md`](../../docs/shared-transaction-entry.md).
 
 ## Problem
 
