@@ -30,6 +30,8 @@ export interface ImportReviewPanelProps {
   onRemove: (clientId: string) => void;
   aiStatus: "idle" | "loading" | "ready" | "error";
   variant: "table" | "cards";
+  /** False where income has no category (groups); see CategoryCell. */
+  categorizeIncome?: boolean;
   locale: AppLocale;
   money: (cents: number) => string;
 }
@@ -112,7 +114,16 @@ function categoryEmoji(row: ReviewRow, categories: TransactionCategoryOption[]) 
 }
 
 /** Desktop: one Transactions-style row (56px, hairline divider, hover tint). */
-function TableRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
+function TableRow({
+  row,
+  number,
+  categories,
+  categorizeIncome,
+  onEdit,
+  onRemove,
+  locale,
+  money,
+}: RowProps) {
   return (
     <div
       className={`${REVIEW_GRID} group min-h-14 border-t border-edge px-3 transition hover:bg-track`}
@@ -129,7 +140,12 @@ function TableRow({ row, number, categories, onEdit, onRemove, locale, money }: 
         </span>
       </div>
       <div className="min-w-0 pr-2">
-        <CategoryCell row={row} categories={categories} onEdit={onEdit} />
+        <CategoryCell
+          row={row}
+          categories={categories}
+          categorizeIncome={categorizeIncome}
+          onEdit={onEdit}
+        />
       </div>
       <div className="min-w-0 pr-2">
         <DateCell row={row} onEdit={onEdit} locale={locale} />
@@ -146,7 +162,16 @@ function TableRow({ row, number, categories, onEdit, onRemove, locale, money }: 
  *  "Category · Date" line, amount, then remove where Transactions has its ⋯
  *  menu. Built from the same record-row classes, so every palette (cozy pills,
  *  connected hairline lists) styles both lists alike. */
-function CardRow({ row, number, categories, onEdit, onRemove, locale, money }: RowProps) {
+function CardRow({
+  row,
+  number,
+  categories,
+  categorizeIncome,
+  onEdit,
+  onRemove,
+  locale,
+  money,
+}: RowProps) {
   return (
     <article className="record-row cozy-transaction-row flex items-center gap-3 rounded-pill bg-card px-[15px] py-1.5">
       <RowNumber number={number} className="-mr-1 w-5 flex-none" />
@@ -161,7 +186,13 @@ function CardRow({ row, number, categories, onEdit, onRemove, locale, money }: R
         <div className="flex min-w-0 items-center gap-1 text-meta text-muted">
           {/* The category keeps its width; the line truncates after it. */}
           <span className="flex min-w-0 shrink-[0.2] items-center">
-            <CategoryCell row={row} categories={categories} onEdit={onEdit} inline />
+            <CategoryCell
+              row={row}
+              categories={categories}
+              categorizeIncome={categorizeIncome}
+              onEdit={onEdit}
+              inline
+            />
           </span>
           <span aria-hidden="true">·</span>
           <DateCell row={row} onEdit={onEdit} locale={locale} inline />

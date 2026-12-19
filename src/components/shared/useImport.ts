@@ -18,12 +18,14 @@ import {
   groupImportPreflight,
   MAX_GROUP_IMPORT_BYTES,
   MAX_GROUP_IMPORT_ROWS,
+  reviewRowsToGroupImport,
 } from "@/lib/groups/import-preview";
 import { reviewRowsToEdited, useImportReview } from "./useImportReview";
+import type { TransactionCategoryOption } from "./TransactionEntryForm";
 import { useStore } from "@/state/store";
 
-/** The stepper's four phases (plan 034). Upload → map columns → review & edit →
- *  result. Group import stays on the single-shot flow until it reaches parity. */
+/** The stepper's four phases (plan 034), shared by Personal and group imports:
+ *  upload → map columns → review & edit → result. */
 export type ImportStep = "upload" | "mapping" | "review" | "result";
 
 /** A chosen import source: a registry preset id, or the manual column mapper. */
@@ -69,8 +71,11 @@ export const PRESET_PICKER: readonly Preset[] = [...PRESET_OPTIONS.map((o) => o.
  *  Wraps the pure import lib (parse → detect → map → preflight → preview) and the
  *  POST /api/import call, then refreshes the store on success. */
 export interface ImportTarget {
+  /** Final import; the dry run is the same path plus `/preview`. */
   endpoint: string;
   categoryNames: string[];
+  /** The destination's own categories, offered in the Review step. */
+  categories?: TransactionCategoryOption[];
   extraBody: Record<string, unknown>;
   onSuccess: () => Promise<void>;
   onConflict?: () => Promise<void>;
@@ -109,7 +114,7 @@ export function useImport(target?: ImportTarget) {
   const [aiCategorize, setAiCategorize] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Stepper position (personal flow). Group import ignores this.
+  // Stepper position.
   const [step, setStep] = useState<ImportStep>("upload");
   const review = useImportReview();
 
@@ -205,8 +210,7 @@ export function useImport(target?: ImportTarget) {
   /** Total meaningful data rows (excluding header and blank spreadsheet padding). */
   const rowCount = useMemo(() => (csvText ? readCsv(csvText).length : 0), [csvText]);
 
-  /** The source body shared by the dry-run preview and the group one-shot import:
-   *  a custom mapping (which already carries flipSigns) or a preset id (presets
+  /** What the dry-run preview receives: a custom mapping (which already carries flipSigns) or a preset id (presets
    *  re-resolve server-side, so flipSigns rides alongside). */
   const sourceBody = useMemo<Record<string, unknown> | null>(() => {
     if (!mapping) return null;
@@ -215,32 +219,35 @@ export function useImport(target?: ImportTarget) {
       : { csv: csvText, preset, aiCategorize, ...(flipSigns ? { flipSigns: true } : {}) };
   }, [preset, mapping, csvText, aiCategorize, flipSigns]);
 
-  /** Advance to the Review step by fetching the dry-run preview (personal only).
-   *  Nothing is written; the returned rows become editable review rows. */
+  /** Advance to the Review step by fetching the dry-run preview. Nothing is
+   *  written; the returned rows become editable review rows. */
   async function goToReview(): Promise<boolean> {
-    if (!sourceBody || busy || groupImport) return false;
+    if (!sourceBody || busy || target?.disabled) return false;
     setBusy(true);
     setError("");
     try {
-      const ok = await review.loadReview(sourceBody);
-      if (ok && active.current) setStep("review");
-      return ok;
+      const failure = await review.loadReview(
+        `${target?.endpoint ?? "/api/import"}/preview`,
+        // A group preview needs the payer: it decides which rows already exist.
+        { ...sourceBody, ...target?.extraBody },
+      );
+      if (!active.current) return false;
+      if (failure) setError(failure);
+      else setStep("review");
+      return !failure;
     } finally {
       if (active.current) setBusy(false);
     }
   }
 
   async function doImport(): Promise<boolean> {
-    if (busy || target?.disabled) return false;
-    // Group import keeps the single-shot CSV contract until it reaches parity.
-    if (groupImport) return doGroupImport();
-    return doPersonalImport();
+    if (busy || target?.disabled || review.reviewRows.length === 0) return false;
+    return groupImport ? doGroupImport() : doPersonalImport();
   }
 
   /** Persist the reviewed, edited rows (personal flow) — the server validates
    *  and upserts them; the CSV never leaves the client at this point. */
   async function doPersonalImport(): Promise<boolean> {
-    if (review.reviewRows.length === 0) return false;
     setBusy(true);
     setError("");
     try {
@@ -264,14 +271,18 @@ export function useImport(target?: ImportTarget) {
     }
   }
 
-  /** Group one-shot import: post the CSV + mapping to the group endpoint, with a
-   *  stable mutationId so a retry is idempotent against a revision conflict. */
+  /** Post the reviewed rows to the group, with a mutationId that stays the same
+   *  until something changes, so retrying after a lost response cannot import
+   *  twice. A revision conflict refreshes the group and keeps the reviewed rows. */
   async function doGroupImport(): Promise<boolean> {
-    if (!mapping || !sourceBody) return false;
     setBusy(true);
     setError("");
     try {
-      const payload = { ...sourceBody, ...target?.extraBody };
+      const payload = {
+        rows: reviewRowsToGroupImport(review.reviewRows),
+        skipped: review.skippedRows,
+        ...target?.extraBody,
+      };
       const signature = JSON.stringify(payload);
       if (!pending.current || pending.current.signature !== signature)
         pending.current = { signature, key: crypto.randomUUID() };
@@ -288,6 +299,7 @@ export function useImport(target?: ImportTarget) {
       pending.current = null;
       if (!active.current) return false;
       setResult(body as ImportSummary);
+      setStep("result");
       await target?.onSuccess();
       return true;
     } catch (e) {
@@ -337,7 +349,7 @@ export function useImport(target?: ImportTarget) {
     onFile,
     doImport,
     reset,
-    // Stepper + review (plan 034). Personal flow.
+    // Stepper + review (plan 034).
     step,
     setStep,
     goToReview,
@@ -345,7 +357,6 @@ export function useImport(target?: ImportTarget) {
     setReviewRow: review.setReviewRow,
     removeReviewRow: review.removeReviewRow,
     aiStatus: review.aiStatus,
-    reviewError: review.reviewError,
   };
 }
 

@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { getDb, closeDb } from "@/db";
 import { users, groupMembers, groupEntries, groups, transactions } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup } from "./repository";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { reviewedImport } from "./import-test-support";
 import { bulkGroup } from "./bulk";
 import { parseGroupBulk } from "./bulk-validation";
 import { parseOperation } from "./validation";
@@ -42,7 +43,7 @@ describe.skipIf(!url)("group bulk actions in isolated PostgreSQL", () => {
     await importGroup(
       a.id,
       source,
-      parseGroupImport({
+      await reviewedImport(a.id, source, {
         csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Market,-100,Bank,Expense,Groceries\n2026-10-02,Salary,200,Bank,Income,",
         preset: "sprout",
         payerId: initial.group.memberId,

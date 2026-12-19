@@ -11,7 +11,9 @@ import { buttonClass } from "./ui";
 /** Reuse the personal review workspace with an explicit group-only destination.
  * The selected payer applies to this file; author remains the signed-in member.
  * The group settings sit in one compact strip above the upload card (destination,
- * payer, and an ⓘ toggle for the import rules) so the page matches Personal. */
+ * payer, and an ⓘ toggle for the import rules) so the page matches Personal. The
+ * payer locks once rows are in Review: it decides which rows already exist, so
+ * changing it means going back and reviewing again. */
 export function GroupImport({
   data,
   refresh,
@@ -26,10 +28,11 @@ export function GroupImport({
   const t = useTranslations("groups");
   const [payer, setPayer] = useState(data.group.memberId);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const categoryNames = useMemo(
-    () => [...categoryIdsByLabel(data.categories.filter((c) => !c.archived)).keys()],
+  const categories = useMemo(
+    () => data.categories.filter((category) => !category.archived),
     [data.categories],
   );
+  const categoryNames = useMemo(() => [...categoryIdsByLabel(categories).keys()], [categories]);
   const disabled = Boolean(data.group.archivedAt);
   const payerName =
     payer === "shared" ? t("sharedFunds") : (data.members.find((m) => m.id === payer)?.name ?? "");
@@ -45,6 +48,7 @@ export function GroupImport({
         aiDescription: t("groupImportAi"),
         endpoint: `/api/groups/${data.group.id}/import`,
         categoryNames,
+        categories,
         disabled,
         extraBody: {
           payerId: payer === "shared" ? null : payer,
@@ -57,7 +61,7 @@ export function GroupImport({
       onBusyChange={onBusyChange}
       onViewTransactions={onViewTransactions}
       confirmation={detail}
-      controls={
+      controls={(reviewing) => (
         <div className="mt-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[14px] border border-edge bg-card px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-muted">
@@ -74,7 +78,7 @@ export function GroupImport({
               <Select
                 value={payer}
                 className="min-h-9 min-w-0 rounded-[10px] border border-edge bg-card px-2.5 text-[13px] font-semibold text-ink focus:border-primary focus:outline-none"
-                disabled={disabled}
+                disabled={disabled || reviewing}
                 onChange={(event) => setPayer(event.target.value)}
               >
                 {data.members
@@ -113,7 +117,7 @@ export function GroupImport({
             </p>
           )}
         </div>
-      }
+      )}
       exportSource={{
         transactions: (data.reportEntries ?? []).map((entry) => ({
           occurredAt: `${entry.occurredOn}T12:00:00Z`,

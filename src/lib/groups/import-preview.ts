@@ -1,7 +1,7 @@
 import { applyMapping } from "@/lib/import/apply-mapping";
 import { classify } from "@/lib/import/classify";
 import { preflight } from "@/lib/import/preflight";
-import type { ImportMapping } from "@/lib/import/types";
+import type { ImportMapping, ReviewRow } from "@/lib/import/types";
 import { MAX_CENTS } from "./validation";
 
 export const MAX_GROUP_IMPORT_BYTES = 8_000_000;
@@ -53,3 +53,19 @@ export const groupImportPreflight: typeof preflight = (
     invalidRows: errors.slice(0, 25),
   };
 };
+
+/** Project reviewed rows into what `POST /api/groups/[id]/import` validates.
+ *  `sourceId` keeps the file's original identity, so a row corrected in Review
+ *  is still recognized when an overlapping statement is imported later. */
+export function reviewRowsToGroupImport(rows: readonly ReviewRow[]) {
+  return rows.map((row) => ({
+    sourceId: row.clientId,
+    kind: row.kind,
+    merchant: row.merchant,
+    amountCents: row.amountCents,
+    occurredAt: row.occurredAt,
+    note: row.note,
+    categoryId: row.kind === "income" ? null : row.suggestedCategoryId,
+    aiSuggested: row.categorySource === "ai",
+  }));
+}

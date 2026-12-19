@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { getDb, closeDb } from "@/db";
 import { users, groupMembers } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup } from "./repository";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { reviewedImport } from "./import-test-support";
 import { parseOperation } from "./validation";
 import {
   categoryTreeDraft,
@@ -60,7 +61,7 @@ describe.skipIf(!url)("group category trees in isolated PostgreSQL", () => {
     await importGroup(
       f.a,
       f.g,
-      parseGroupImport({
+      await reviewedImport(f.a, f.g, {
         csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Market,-100,Bank,Expense,Groceries\n2026-10-02,Cafe,-50,Bank,Expense,Dining out",
         preset: "sprout",
         payerId: initial.group.memberId,

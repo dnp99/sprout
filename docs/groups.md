@@ -155,14 +155,15 @@ and transfer ownership without exposing an ownerless active group.
 Domain modules under `src/lib/groups/` handle validation, accounting, membership,
 ledger operations, DTOs, exports and request boundaries. Routes are thin:
 
-| Endpoint                                    | Behavior                                                 |
-| ------------------------------------------- | -------------------------------------------------------- |
-| `GET /api/groups`                           | Current user's active memberships                        |
-| `POST /api/groups`                          | Create, invitation preview, or join                      |
-| `GET /api/groups/[id]?month=YYYY-MM&page=0` | Authorized group snapshot                                |
-| `POST /api/groups/[id]`                     | Validated operation + mutation ID + group revision       |
-| `POST /api/groups/[id]/import`              | Atomic group CSV import with selected payer and revision |
-| `GET /api/groups/[id]/export`               | Authorized CSV of entries, saved shares and repayments   |
+| Endpoint                                    | Behavior                                                |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `GET /api/groups`                           | Current user's active memberships                       |
+| `POST /api/groups`                          | Create, invitation preview, or join                     |
+| `GET /api/groups/[id]?month=YYYY-MM&page=0` | Authorized group snapshot                               |
+| `POST /api/groups/[id]`                     | Validated operation + mutation ID + group revision      |
+| `POST /api/groups/[id]/import/preview`      | Dry-run group CSV import for the Review step; no writes |
+| `POST /api/groups/[id]/import`              | Atomic save of reviewed rows with payer and revision    |
+| `GET /api/groups/[id]/export`               | Authorized CSV of entries, saved shares and repayments  |
 
 Every group read/write checks current session and active membership. All foreign
 categories, members and entries are resolved within that group. Writes check
@@ -279,9 +280,8 @@ strip ([`GroupImport`](../src/components/groups/GroupImport.tsx)) holds the
 destination ("Importing into {group}"), the whole-file payer picker, and an ⓘ
 "How group import works" toggle that opens the rules (limits, skipped row types,
 personal finances unchanged). Archive and split-default warnings show as alerts
-under it. The stepper has three steps, Upload · Map · Done
-(`GROUP_IMPORT_STEPS`), because groups skip Review. The header has no month
-picker, and Done uses the shared `ImportComplete`.
+under it. The stepper has the same four steps as Personal, Upload · Map ·
+Review · Done. The header has no month picker, and Done uses the shared `ImportComplete`.
 
 ## Category split defaults
 
@@ -408,7 +408,6 @@ record versions, then writes categories, audit events, split review markers and
 an idempotency receipt atomically. Existing saved debt and repayments remain
 unchanged until an explicit split. Financial amounts never enter the AI request.
 
-
 ### Shared merchant categorization rules
 
 Group Settings → Categorization rules is available to every active member on
@@ -456,7 +455,6 @@ New manual group records now require amount and category through the same
 
 Group entry now uses the [shared transaction dialog and numbered keypad](shared-transaction-entry.md)
 with Personal; payer/refund/split behavior remains in the Group adapter.
-
 
 ## Split & settle return navigation
 

@@ -10,7 +10,8 @@ import { mutateGroup } from "./repository";
 import { parseOperation, type GroupOperation } from "./validation";
 import { bulkGroup } from "./bulk";
 import { parseGroupBulk } from "./bulk-validation";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { reviewedImport } from "./import-test-support";
 vi.mock("@/lib/import/ai-categorize", () => ({
   categorizeMerchants: vi.fn(async () => new Map()),
 }));
@@ -93,7 +94,7 @@ describe.skipIf(!url)("shared group categorization rules and permissions", () =>
     await importGroup(
       f.b,
       f.g,
-      parseGroupImport({
+      await reviewedImport(f.b, f.g, {
         csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Maple Market,-10,Bank,Expense,",
         preset: "sprout",
         payerId: f.bm,

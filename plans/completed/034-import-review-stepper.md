@@ -1,6 +1,8 @@
 # Import review stepper + editable rows
 
-**Status:** Slices 1–5 shipped (2026-12-11). Slice 6, the group Review step, is not built.
+**Status:** Completed 2026-12-19. Standing docs:
+[`docs/csv-import.md`](../../docs/csv-import.md) and
+[`docs/group-import-export.md`](../../docs/group-import-export.md).
 
 Scope: the CSV import flow on desktop (`src/components/web/views/Import.tsx`) and
 mobile (`src/components/mobile/screens/Import.tsx`), the shared hook
@@ -51,7 +53,7 @@ wrapper around that contract change.
    `externalId` from final values → reconcile → persist → save merchant rules).
    Add `POST /api/import/preview` returning review rows
    (`clientId, merchant, amountCents, occurredAt, kind, excludeFromBudget,
-   sourceCategory, suggestedCategoryId, categorySource, duplicate/reconciles`),
+sourceCategory, suggestedCategoryId, categorySource, duplicate/reconciles`),
    running auto-AI on still-uncategorized merchants, cached per mapping signature.
    Tests for derive/persist, `externalId` recompute, and AI caching.
 
@@ -82,8 +84,10 @@ wrapper around that contract change.
    desktop review table and stepper render correctly in French (localized headers,
    `−64,20 $` money format, AI badges) and across light/dark via theme tokens.
 
-6. **Group import parity.** Mirror the preview + resolved-row import and the
-   stepper for `/api/groups/[id]/import`.
+6. **Group import parity.** ✅ **Done.** Mirror the preview + resolved-row import
+   and the stepper for `/api/groups/[id]/import`. One deliberate difference from
+   Personal: a row keeps its original file identity through Review, so edited rows
+   are still recognized when an overlapping statement is imported later.
 
 Each slice is committed on `develop` after its checks (`npm run lint`,
 `npm run test`, `npm run build`). No remote push is part of this task. Upcoming

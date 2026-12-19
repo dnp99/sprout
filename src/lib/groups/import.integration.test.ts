@@ -2,9 +2,18 @@ import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb, closeDb } from "@/db";
-import { users, groupMembers, groupEntries, transactions, groups } from "@/db/schema";
+import {
+  users,
+  groupCategories,
+  groupMembers,
+  groupEntries,
+  transactions,
+  groups,
+} from "@/db/schema";
 import { createGroup, getGroup, mutateGroup } from "./repository";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { parseGroupImportPreview, previewGroupImport } from "./import-review";
+import { reviewedImport } from "./import-test-support";
 import { exportGroup } from "./export";
 import { parseOperation } from "./validation";
 import { updateUser } from "@/lib/user/repository";
@@ -44,7 +53,7 @@ describe.skipIf(!url)("group imports in isolated PostgreSQL", () => {
     f: Awaited<ReturnType<typeof fixture>>,
     extra: Record<string, unknown> = {},
   ) {
-    return parseGroupImport({
+    return reviewedImport(f.a, f.g, {
       csv,
       preset: "sprout",
       payerId: f.payer,
@@ -113,20 +122,100 @@ describe.skipIf(!url)("group imports in isolated PostgreSQL", () => {
   it("rejects foreign payers, removed access, stale saves, and archived writes", async () => {
     const f = await fixture(),
       foreign = await fixture();
+    await expect(input(f, { payerId: foreign.payer })).rejects.toThrow("current group payer");
     await expect(
-      importGroup(f.a, f.g, await input(f, { payerId: foreign.payer })),
-    ).rejects.toThrow();
+      importGroup(f.a, f.g, { ...(await input(f)), payer: foreign.payer }),
+    ).rejects.toThrow("current group payer");
     await expect(importGroup(foreign.a, f.g, await input(f))).rejects.toThrow();
     const stale = await input(f);
     await importGroup(f.a, f.g, await input(f));
+    const beforeRemoval = await input(f);
     await expect(importGroup(f.a, f.g, stale)).rejects.toMatchObject({ status: 409 });
     await getDb()
       .update(groupMembers)
       .set({ status: "removed" })
       .where(eq(groupMembers.id, f.payer));
-    await expect(importGroup(f.b, f.g, await input(f))).rejects.toThrow();
+    await expect(importGroup(f.b, f.g, beforeRemoval)).rejects.toThrow();
+    await expect(importGroup(f.a, f.g, beforeRemoval)).rejects.toThrow("current group payer");
+    const beforeArchive = await input(f, { payerId: null, settlement: false });
     await getDb().update(groups).set({ archivedAt: new Date() }).where(eq(groups.id, f.g));
-    await expect(importGroup(f.a, f.g, await input(f))).rejects.toMatchObject({ status: 409 });
+    await expect(importGroup(f.a, f.g, beforeArchive)).rejects.toMatchObject({ status: 409 });
+    await expect(input(f, { payerId: null })).rejects.toMatchObject({ status: 409 });
+  });
+  it("previews without writing and flags rows already imported for that payer", async () => {
+    const f = await fixture();
+    const preview = async (payerId: string | null = f.payer, userId = f.a) =>
+      previewGroupImport(
+        userId,
+        f.g,
+        parseGroupImportPreview({ csv, preset: "sprout", payerId, aiCategorize: false }),
+      );
+    const first = await preview();
+    expect(first).toMatchObject({ skipped: 3, aiCategorized: 0 });
+    expect(first.rows.map((r) => [r.merchant, r.categorySource, r.duplicate])).toEqual([
+      ["Market", "explicit", false],
+      ["Salary", null, false],
+    ]);
+    const before = await getGroup(f.a, f.g, "2026-10");
+    expect(before.totalEntries).toBe(0);
+    await importGroup(f.a, f.g, await input(f));
+    expect((await preview()).rows.every((r) => r.duplicate)).toBe(true);
+    expect((await preview(null)).rows.some((r) => r.duplicate)).toBe(false);
+    // Access is rechecked on every preview, even when the result is cached.
+    await getDb()
+      .update(groupMembers)
+      .set({ status: "removed" })
+      .where(eq(groupMembers.userId, f.b));
+    await expect(preview(null, f.b)).rejects.toThrow();
+  });
+  it("saves reviewed edits, still recognizes the row later, and rejects other categories", async () => {
+    const f = await fixture();
+    const request = await input(f);
+    const [dining] = await getDb()
+      .insert(groupCategories)
+      .values({ groupId: f.g, name: "Maple dining", emoji: "🍁", color: "#b45309" })
+      .returning();
+    const edited = {
+      ...request,
+      rows: request.rows
+        .filter((row) => row.kind === "expense")
+        .map((row) => ({
+          ...row,
+          merchant: "Maple Market",
+          amountCents: -4500,
+          occurredOn: "2026-10-05",
+          categoryId: dining.id,
+          aiSuggested: true,
+        })),
+    };
+    const foreign = await fixture();
+    const [other] = await getDb()
+      .select({ id: groupCategories.id })
+      .from(groupCategories)
+      .where(eq(groupCategories.groupId, foreign.g));
+    await expect(
+      importGroup(f.a, f.g, {
+        ...edited,
+        rows: edited.rows.map((row) => ({ ...row, categoryId: other.id })),
+      }),
+    ).rejects.toThrow("Row 1: Choose an active group category.");
+    expect(await importGroup(f.a, f.g, edited)).toMatchObject({
+      imported: 1,
+      aiCategorized: 1,
+      uncategorized: 0,
+    });
+    const [entry] = (await getGroup(f.a, f.g, "2026-10")).entries;
+    expect(entry).toMatchObject({
+      merchant: "Maple Market",
+      amountCents: -4500,
+      occurredOn: "2026-10-05",
+      categoryId: dining.id,
+    });
+    // The same statement again: the corrected row is recognized, the removed one is new.
+    expect(await importGroup(f.a, f.g, await input(f))).toMatchObject({
+      imported: 1,
+      reconciled: 1,
+    });
   });
   it("serializes competing imports and exports only the authorized group's records", async () => {
     const f = await fixture(),

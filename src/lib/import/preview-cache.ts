@@ -29,6 +29,8 @@ export function previewSignature(input: {
   mapping: ImportMapping;
   categoryMap: Record<string, SproutCategoryKey>;
   aiCategorize: boolean;
+  /** Destination beyond the user's own ledger (group, revision and payer). */
+  scope?: string;
 }): string {
   const payload = JSON.stringify({
     u: input.userId,
@@ -36,6 +38,7 @@ export function previewSignature(input: {
     m: input.mapping,
     k: input.categoryMap,
     ai: input.aiCategorize,
+    s: input.scope,
   });
   return createHash("sha256").update(payload).digest("hex");
 }

@@ -1,36 +1,19 @@
-import { categoryIdsByLabel } from "@/lib/categories/labels";
-import { readGroupRules } from "./merchant-rules";
-import { normalizeMerchant } from "@/lib/import/normalize";
-import { groupCategoryLabel } from "./category-tree";
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groups, groupMembers, groupCategories, groupEntries, groupMutations } from "@/db/schema";
-import { buildImportRows } from "@/lib/import/pipeline";
-import { readCsv } from "@/lib/import/read-csv";
-import { resolveImportSource } from "@/lib/import/request";
-import {
-  normalizeCategoryLabel,
-  resolveCategoryKey,
-  resolveUserCategoryId,
-  resolvePresetCategoryId,
-} from "@/lib/import/category-map";
-import { categorizeMerchants } from "@/lib/import/ai-categorize";
 import type { ImportSummary } from "@/lib/import/types";
-import {
-  groupImportRowError,
-  MAX_GROUP_IMPORT_BYTES,
-  MAX_GROUP_IMPORT_ROWS,
-} from "./import-preview";
-export { MAX_GROUP_IMPORT_BYTES, MAX_GROUP_IMPORT_ROWS } from "./import-preview";
+import { MAX_GROUP_IMPORT_ROWS } from "./import-preview";
 import { groupContext, activity, type GroupTx } from "./context";
 import { syncGroupPersonal } from "@/lib/group-personal/sync";
-import { GroupError, object, id } from "./validation";
+import { GroupError, cents, date, id, object, text } from "./validation";
 
 /** Stable UUIDs deduplicate overlapping statements within a group and payer.
  * Re-imports preserve edits/voids; another member importing the same payer's
  * statement cannot duplicate its entries. Source account and occurrence are
- * included by the shared pipeline's externalId. No schema change is required. */
+ * included by the shared pipeline's externalId, which Review carries unchanged
+ * so correcting a merchant or date there still matches the same statement row
+ * next time. No schema change is required. */
 export function groupImportId(groupId: string, payer: string | null, externalId: string) {
   const hash = createHash("sha256")
     .update(JSON.stringify(["group-import", groupId, payer, externalId]))
@@ -38,38 +21,62 @@ export function groupImportId(groupId: string, payer: string | null, externalId:
   return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
 }
 
+/** One reviewed row. It has been edited on the client, so nothing is trusted. */
+function parseRow(value: unknown) {
+  const row = object(value);
+  if (typeof row.sourceId !== "string" || !/^[0-9a-f]{32}$/.test(row.sourceId))
+    throw new GroupError("Reload and review this file again.");
+  if (row.kind !== "expense" && row.kind !== "income")
+    throw new GroupError("Only expenses and income can be imported.");
+  const magnitude = cents(Math.abs(Number(row.amountCents)));
+  const amountCents = row.kind === "expense" ? -magnitude : magnitude;
+  if (row.amountCents !== amountCents)
+    throw new GroupError("The amount does not match the transaction type.");
+  const categoryId = row.categoryId == null ? null : id(row.categoryId);
+  if (categoryId && row.kind === "income")
+    throw new GroupError("Income cannot have an expense category.");
+  return {
+    sourceId: row.sourceId,
+    kind: row.kind,
+    amountCents,
+    merchant: text(row.merchant),
+    occurredOn: date(row.occurredAt),
+    note: row.note == null ? "" : text(row.note, 500, false),
+    categoryId,
+    aiSuggested: row.aiSuggested === true && categoryId !== null,
+  };
+}
+
+/** The final import takes the rows the member reviewed, never the CSV. */
 export function parseGroupImport(value: unknown) {
   const body = object(value);
-  if (
-    typeof body.csv !== "string" ||
-    !body.csv.trim() ||
-    Buffer.byteLength(body.csv, "utf8") > MAX_GROUP_IMPORT_BYTES
-  )
-    throw new GroupError("Choose a CSV up to 8 MB.");
+  if (!Array.isArray(body.rows) || !body.rows.length)
+    throw new GroupError("Review the rows before importing.");
+  if (body.rows.length > MAX_GROUP_IMPORT_ROWS)
+    throw new GroupError("Import at most 5,000 rows per file.");
   if (!Number.isSafeInteger(body.revision) || Number(body.revision) < 0)
     throw new GroupError("Reload this group.");
-  if (typeof body.settlement !== "boolean" || typeof body.aiCategorize !== "boolean")
-    throw new GroupError("Check import options.");
-  let source;
-  try {
-    source = resolveImportSource({ csv: body.csv, preset: body.preset, mapping: body.mapping });
-  } catch (error) {
-    throw new GroupError(error instanceof Error ? error.message : "Invalid mapping.");
-  }
-  const records = readCsv(body.csv);
-  if (records.length > MAX_GROUP_IMPORT_ROWS)
-    throw new GroupError("Import at most 5,000 rows per file.");
-  const valid = records.filter((row) => !groupImportRowError(row, source.mapping));
-  if (!valid.length) throw new GroupError("No supported valid rows to import.");
+  if (typeof body.settlement !== "boolean") throw new GroupError("Check import options.");
+  const rows = body.rows.map((row, index) => {
+    try {
+      return parseRow(row);
+    } catch (error) {
+      throw new GroupError(
+        `Row ${index + 1}: ${error instanceof Error ? error.message : "Invalid row."}`,
+      );
+    }
+  });
+  if (new Set(rows.map((row) => row.sourceId)).size !== rows.length)
+    throw new GroupError("Reload and review this file again.");
+  // Only reported back in the summary; the file itself stays on the client.
+  const skipped = Number.isSafeInteger(body.skipped) ? Number(body.skipped) : 0;
   return {
-    ...source,
-    rows: buildImportRows(valid, source.mapping),
-    skipped: records.length - valid.length,
+    rows,
+    skipped: Math.min(Math.max(skipped, 0), MAX_GROUP_IMPORT_ROWS),
     key: id(body.mutationId),
     revision: Number(body.revision),
     payer: body.payerId === null ? null : id(body.payerId),
     settlement: body.settlement,
-    aiCategorize: body.aiCategorize,
     digest: createHash("sha256").update(JSON.stringify(body)).digest("hex"),
   };
 }
@@ -90,92 +97,48 @@ async function receipt(tx: GroupTx, groupId: string, actorId: string, input: Inp
   return row?.result as ImportSummary | undefined;
 }
 
-/** Prepare only from authorized group categories. AI runs outside the write
- * lock; revision/membership/archive and payer are checked again before commit. */
+/** Null is Shared funds; anyone else must still be an active member. */
+export async function requireImportPayer(tx: GroupTx, groupId: string, payerId: string | null) {
+  if (!payerId) return;
+  const [payer] = await tx
+    .select({ id: groupMembers.id })
+    .from(groupMembers)
+    .where(
+      and(
+        eq(groupMembers.groupId, groupId),
+        eq(groupMembers.id, payerId),
+        eq(groupMembers.status, "active"),
+      ),
+    );
+  if (!payer) throw new GroupError("Choose a current group payer.");
+}
+
+/** Save reviewed rows atomically. Categories and AI were settled in the preview,
+ * so everything here runs under the write lock: retry receipt, archive/revision,
+ * payer and category ownership, entries, personal shares, activity. */
 export async function importGroup(
   userId: string,
   groupId: string,
   input: Input,
 ): Promise<ImportSummary> {
-  const initial = await getDb().transaction(async (tx) => {
-    const { group, actor } = await groupContext(tx, userId, groupId);
-    const previous = await receipt(tx, groupId, actor.id, input);
-    if (previous) return { previous, categories: [], rules: [] };
-    if (group.archivedAt) throw new GroupError("This group is archived and read-only.", 409);
-    if (group.revision !== input.revision)
-      throw new GroupError("Someone changed this group. Reload and review before importing.", 409);
-    if (input.payer) {
-      const [payer] = await tx
-        .select({ id: groupMembers.id })
-        .from(groupMembers)
-        .where(
-          and(
-            eq(groupMembers.groupId, groupId),
-            eq(groupMembers.id, input.payer),
-            eq(groupMembers.status, "active"),
-          ),
-        );
-      if (!payer) throw new GroupError("Choose a current group payer.");
-    }
-    return {
-      previous: undefined,
-      rules: await readGroupRules(tx, groupId),
-      categories: await tx
-        .select()
-        .from(groupCategories)
-        .where(and(eq(groupCategories.groupId, groupId), eq(groupCategories.archived, false))),
-    };
-  });
-  if (initial.previous) return initial.previous;
-  const byName = categoryIdsByLabel(initial.categories);
-  const rules = new Map(initial.rules.map((r) => [r.pattern, r.categoryId]));
-  const resolved = input.rows.map((row) => {
-    if (row.kind === "income") return { row, categoryId: null };
-    const explicit = resolveUserCategoryId(row.sourceCategory, byName);
-    const key = resolveCategoryKey(row.sourceCategory, input.categoryMap);
-    return {
-      row,
-      categoryId:
-        explicit ??
-        (key ? resolvePresetCategoryId(key, byName) : null) ??
-        (row.amountCents < 0 && !row.excludeFromBudget
-          ? (rules.get(normalizeMerchant(row.merchant)) ?? null)
-          : null),
-    };
-  });
-  const ai = input.aiCategorize
-    ? await categorizeMerchants(
-        [
-          ...new Set(
-            resolved
-              .filter((r) => r.row.kind === "expense" && !r.categoryId)
-              .map((r) => r.row.merchant),
-          ),
-        ],
-        initial.categories.map((c) => groupCategoryLabel(initial.categories, c.id)),
-      )
-    : new Map<string, string>();
-  let aiCategorized = 0;
-  for (const r of resolved)
-    if (r.row.kind === "expense" && !r.categoryId) {
-      r.categoryId = byName.get(normalizeCategoryLabel(ai.get(r.row.merchant) ?? "")) ?? null;
-      if (r.categoryId) aiCategorized++;
-    }
   return getDb().transaction(async (tx) => {
     const { group, actor } = await groupContext(tx, userId, groupId, true);
     const previous = await receipt(tx, groupId, actor.id, input);
     if (previous) return previous;
-    if (group.archivedAt || group.revision !== input.revision)
-      throw new GroupError(
-        "This group changed or was archived. Reload and review before importing.",
-        409,
-      );
-    const members = await tx
-      .select()
-      .from(groupMembers)
-      .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.status, "active")));
-    if (input.payer && !members.some((m) => m.id === input.payer))
-      throw new GroupError("Choose a current group payer.");
+    if (group.archivedAt) throw new GroupError("This group is archived and read-only.", 409);
+    if (group.revision !== input.revision)
+      throw new GroupError("Someone changed this group. Review the rows, then import again.", 409);
+    await requireImportPayer(tx, groupId, input.payer);
+    const active = new Set(
+      (
+        await tx
+          .select({ id: groupCategories.id })
+          .from(groupCategories)
+          .where(and(eq(groupCategories.groupId, groupId), eq(groupCategories.archived, false)))
+      ).map((category) => category.id),
+    );
+    const unknown = input.rows.findIndex((row) => row.categoryId && !active.has(row.categoryId));
+    if (unknown >= 0) throw new GroupError(`Row ${unknown + 1}: Choose an active group category.`);
     const existing = new Set(
       (
         await tx
@@ -184,24 +147,23 @@ export async function importGroup(
           .where(eq(groupEntries.groupId, groupId))
       ).map((r) => r.id),
     );
-    const values = resolved
-      .filter(({ row }) => !existing.has(groupImportId(groupId, input.payer, row.externalId)))
-      .map(({ row, categoryId }) => {
-        return {
-          id: groupImportId(groupId, input.payer, row.externalId),
-          groupId,
-          authorId: actor.id,
-          payerId: input.payer,
-          categoryId,
-          kind: row.kind,
-          amountCents: row.amountCents,
-          merchant: row.merchant,
-          note: row.note ?? "",
-          occurredOn: row.occurredAt,
-          settlement: row.kind === "expense" && input.payer !== null,
-          splitMethod: "equal",
-        };
-      });
+    const fresh = input.rows
+      .map((row) => ({ ...row, entryId: groupImportId(groupId, input.payer, row.sourceId) }))
+      .filter((row) => !existing.has(row.entryId));
+    const values = fresh.map((row) => ({
+      id: row.entryId,
+      groupId,
+      authorId: actor.id,
+      payerId: input.payer,
+      categoryId: row.categoryId,
+      kind: row.kind,
+      amountCents: row.amountCents,
+      merchant: row.merchant,
+      note: row.note,
+      occurredOn: row.occurredOn,
+      settlement: row.kind === "expense" && input.payer !== null,
+      splitMethod: "equal",
+    }));
     for (let offset = 0; offset < values.length; offset += 250) {
       const chunk = values.slice(offset, offset + 250);
       await tx.insert(groupEntries).values(chunk);
@@ -211,9 +173,9 @@ export async function importGroup(
       imported: values.length,
       excluded: input.skipped,
       uncategorized: values.filter((r) => r.kind === "expense" && !r.categoryId).length,
-      reconciled: resolved.length - values.length,
+      reconciled: input.rows.length - values.length,
       accounts: 0,
-      aiCategorized,
+      aiCategorized: fresh.filter((row) => row.aiSuggested).length,
     };
     await activity(tx, groupId, actor.id, "imported", groupId, {
       ...summary,

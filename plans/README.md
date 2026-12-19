@@ -21,9 +21,6 @@ lives in [`../docs/`](../docs/) instead.
 - [`035-custom-transaction-split.md`](035-custom-transaction-split.md) — **not
   built.** Approved scope: a one-off split (percent, amount or shares) on a
   single group expense, overriding its category rule.
-- [`034-import-review-stepper.md`](034-import-review-stepper.md) — Slices 1–5
-  shipped for Personal. **Remaining:** Slice 6, the editable Review step for
-  group imports.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out and account deletion shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
@@ -42,6 +39,10 @@ Finished plans live in [`completed/`](completed/):
 - [`037-align-personal-transaction-modal.md`](completed/037-align-personal-transaction-modal.md)
   — one transaction modal for Personal and Group, Add and Edit. Standing doc:
   [`../docs/shared-transaction-entry.md`](../docs/shared-transaction-entry.md).
+- [`034-import-review-stepper.md`](completed/034-import-review-stepper.md) — the
+  four-step import with an editable Review step, for Personal and groups. Standing
+  docs: [`../docs/csv-import.md`](../docs/csv-import.md),
+  [`../docs/group-import-export.md`](../docs/group-import-export.md).
 - [`036-group-share-to-personal.md`](completed/036-group-share-to-personal.md)
   — shipped: a member's own share of group expenses lands in their Personal
   ledger per their Group Settings. See `docs/group-share-to-personal.md`.
