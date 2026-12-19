@@ -1,10 +1,14 @@
 const FIELD = "__sproutMobileLayers";
 const handled = new WeakSet<Event>();
+/** Events the layer stack has already settled, so asking early is idempotent. */
+const settled = new WeakSet<Event>();
 type Layer = { id: string; url: string; close: () => void; closing: boolean; popped: boolean };
 
 /** Same-document layers use history only for UI state, never financial drafts.
- * Capture runs before route synchronization so Back dismisses the top layer
- * without resetting the underlying Personal screen. Next's history state survives. */
+ * Back dismisses the top layer without resetting the underlying Personal screen.
+ * Route synchronization asks through `isMobileLayerBack`, which settles the event
+ * first: Chrome fires window listeners in registration order even with `capture`,
+ * and the controller registers later. Next's history state survives. */
 export function createMobileHistory(win: Window) {
   const layers: Layer[] = [];
   let sequence = 0;
@@ -13,7 +17,9 @@ export function createMobileHistory(win: Window) {
     return Array.isArray(value) ? (value as string[]) : [];
   };
   const url = () => win.location.pathname + win.location.search + win.location.hash;
-  const pop = (event: PopStateEvent) => {
+  const pop = (event: Event) => {
+    if (settled.has(event)) return;
+    settled.add(event);
     const remaining = ids();
     const removed = layers.filter((layer) => !remaining.includes(layer.id));
     if (!removed.length) return;
@@ -90,6 +96,7 @@ export function createMobileHistory(win: Window) {
         "",
       );
     },
+    settle: pop,
     dispose() {
       win.removeEventListener("popstate", pop, true);
     },
@@ -103,6 +110,7 @@ export function openMobileHistoryLayer(close: () => void) {
 }
 /** Route synchronization must leave the background alone on a handled layer Back. */
 export function isMobileLayerBack(event: Event) {
+  controller?.settle(event);
   return handled.has(event);
 }
 

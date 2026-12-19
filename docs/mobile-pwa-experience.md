@@ -69,6 +69,12 @@ navigation abandons transient metadata before pushing a path. History contains
 only opaque IDs, never form values or financial drafts. Forward does not replay
 a dismissed draft.
 
+Route synchronization must ignore a Back that only closed a layer. It asks
+`isMobileLayerBack(event)`, which settles the layer stack before answering:
+Chrome calls `window` listeners in registration order even with `capture`, so the
+layer listener cannot be assumed to run first. Without this, closing one dialog
+and quickly opening another closed the second one on a slow phone.
+
 Mobile Settings sections push hash destinations. Both the visible Back control
 and system Back return to the index; visited panels remain mounted to retain
 drafts. Desktop keeps replace-state section selection and its existing rail.
