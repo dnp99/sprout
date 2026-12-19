@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { localCalendarDate } from "@/lib/calendar";
 
 /** Haiku fallback for the NL capture parser (plan 008). The deterministic regex
  *  in `parse.ts` handles common multilingual amounts, but some dictations spell numbers as
@@ -16,9 +17,11 @@ export interface AiCapture {
   occurredAt?: string;
 }
 
-export async function aiParseCapture(text: string, now = new Date()): Promise<AiCapture | null> {
+export async function aiParseCapture(
+  text: string,
+  today = localCalendarDate(),
+): Promise<AiCapture | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
-  const today = isoDate(now);
 
   const schema = {
     type: "object",
@@ -75,10 +78,4 @@ export async function aiParseCapture(text: string, now = new Date()): Promise<Ai
     console.error("AI capture parse failed (keeping regex result):", error);
     return null;
   }
-}
-
-function isoDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")}`;
 }

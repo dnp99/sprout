@@ -1,5 +1,6 @@
 import { and, eq, gt, ne, count } from "drizzle-orm";
 import { getDb } from "@/db";
+import { DEFAULT_TIME_ZONE } from "@/lib/calendar";
 import {
   notificationPreferences as prefs,
   pushSubscriptions as subscriptions,
@@ -30,7 +31,7 @@ export async function settings(userId: string, sessionId: string): Promise<Notif
     publicKey: pushConfig()?.publicKey ?? null,
     groupActivity: p?.groupActivity ?? false,
     weeklyReminder: p?.weeklyReminder ?? false,
-    timeZone: p?.timeZone ?? "America/Toronto",
+    timeZone: p?.timeZone ?? DEFAULT_TIME_ZONE,
     subscribed: !!s,
   };
 }

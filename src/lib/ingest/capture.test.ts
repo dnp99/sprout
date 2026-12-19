@@ -5,7 +5,7 @@ import { resolveCapture } from "./capture";
 vi.mock("./ai-parse", () => ({ aiParseCapture: vi.fn() }));
 const mockAi = vi.mocked(aiParseCapture);
 
-const NOW = new Date(2026, 6, 9);
+const NOW = "2026-07-09";
 
 describe("resolveCapture", () => {
   beforeEach(() => vi.clearAllMocks());

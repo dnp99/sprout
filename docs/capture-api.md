@@ -60,6 +60,22 @@ curl -X POST https://<host>/api/ingest/text \
 # → 201 { "transaction": { merchant:"Coffee", amountCents:-450, categoryName:"Dining out", … }, "confidence":0.9 }
 ```
 
+## Which day a capture lands on
+
+Siri and WhatsApp send no device clock, and the server runs in UTC, where a
+Toronto evening is already tomorrow. [`captureToday`](../src/lib/ingest/today.ts)
+therefore works out the sender's calendar day from the time zone saved in
+`notification_preferences` (default `America/Toronto` when none is saved).
+
+- "today" and "yesterday" (in every supported language, and in the AI fallback)
+  are resolved against that day.
+- A capture with no date is saved on that day, not at the current UTC instant.
+- Date-only values are stored at UTC noon, like manual entries.
+
+The saved zone is written when the user turns on notifications, so someone
+outside the default zone who never has will still be dated in Toronto time.
+Rows captured before this rule keep the day they were saved with.
+
 ## Auth
 
 Cookie sessions can't be held by a Shortcut or Twilio, so machines authenticate

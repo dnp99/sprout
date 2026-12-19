@@ -1,7 +1,10 @@
+import { ledgerDay } from "@/lib/calendar";
 import { classify } from "@/lib/import/classify";
 import { createTransaction, findTransactionByExternalId } from "@/lib/transactions/repository";
 import type { Transaction } from "@/lib/types";
+import { normalizeOccurredAtInput } from "@/lib/transactions/occurredAt";
 import { resolveMerchantCategory } from "./resolve";
+import { captureToday } from "./today";
 
 /** One capture, ready to write. The **sign of `amountCents`** carries income-vs-
  *  expense; `classify` (below) is the single source of truth for kind/exclude. */
@@ -40,12 +43,18 @@ export async function ingestTransaction(userId: string, input: IngestInput): Pro
     categoryId = await resolveMerchantCategory(userId, input.merchant);
   }
 
+  // Undated captures belong to the sender's day, not the server's UTC day. Days
+  // are stored at UTC noon like every other date-only entry.
+  const occurredAt =
+    (input.occurredAt && normalizeOccurredAtInput(input.occurredAt)) ||
+    ledgerDay(await captureToday(userId)).toISOString();
+
   return createTransaction(userId, {
     merchant: input.merchant,
     amountCents: input.amountCents,
     categoryId,
     note: input.note ?? null,
-    occurredAt: input.occurredAt,
+    occurredAt,
     kind,
     excludeFromBudget,
     externalId: input.externalId ?? null,
