@@ -38,8 +38,8 @@ Both are optional `TransactionEntryFields` props (`frequentCategories`,
 unchanged. Chips keep a 44px touch target per the design system even though the
 board drew them smaller.
 
-The date field gains **Today / Yesterday** shortcuts (same UTC calendar day as the
-default value). They render only when there is no `dateCompanion`: Personal fills
+The date field gains **Today / Yesterday** shortcuts (the device's local calendar
+day, like the default value). They render only when there is no `dateCompanion`: Personal fills
 the date row with them, while Group uses that slot for the "Paid by" selector, so
 the two never compete.
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   formatMoney,
   formatMonthYear,
@@ -6,6 +6,7 @@ import {
   formatShortDateYear,
   formatWeekday,
   parseMoneyInput,
+  relativeShortDate,
   spentPercent,
 } from "./format";
 
@@ -114,5 +115,41 @@ describe("compact calendar money", () => {
     expect(plain(formatMoney(138392, { compact: true, locale: "fr-CA" }))).toMatch(/1,4.*k.*\$/);
     for (const locale of ["zh-Hans", "zh-Hant"] as const)
       expect(formatMoney(6542, { compact: true, locale })).toContain("65.42");
+  });
+});
+
+describe("relativeShortDate", () => {
+  const originalTz = process.env.TZ;
+  afterEach(() => {
+    if (originalTz === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTz;
+  });
+  const words = { today: "Today", yesterday: "Yesterday" };
+  /** Label for a date-only record (stored at UTC noon) seen at `now` in `tz`. */
+  const label = (tz: string, day: string, now: string) => {
+    process.env.TZ = tz;
+    return relativeShortDate(new Date(`${day}T12:00:00Z`), words, "en-CA", new Date(now));
+  };
+
+  it("keeps today's entries on Today through a Toronto evening", () => {
+    // 11:50 pm on Dec 15 in Toronto is already Dec 16 in UTC.
+    const evening = "2026-12-16T04:50:00Z";
+    expect(label("America/Toronto", "2026-12-15", evening)).toBe("Today");
+    expect(label("America/Toronto", "2026-12-14", evening)).toBe("Yesterday");
+    expect(label("America/Toronto", "2026-12-13", evening)).toBe("Dec 13");
+  });
+
+  it("rolls over at local midnight, including across a year", () => {
+    const midnight = "2027-01-01T05:00:00Z";
+    expect(label("America/Toronto", "2026-12-31", "2027-01-01T04:59:00Z")).toBe("Today");
+    expect(label("America/Toronto", "2026-12-31", midnight)).toBe("Yesterday");
+    expect(label("America/Toronto", "2027-01-01", midnight)).toBe("Today");
+  });
+
+  it("uses the local day east of UTC", () => {
+    // 8 am on Dec 16 in Auckland is still Dec 15 in UTC.
+    const morning = "2026-12-15T19:00:00Z";
+    expect(label("Pacific/Auckland", "2026-12-16", morning)).toBe("Today");
+    expect(label("Pacific/Auckland", "2026-12-15", morning)).toBe("Yesterday");
   });
 });

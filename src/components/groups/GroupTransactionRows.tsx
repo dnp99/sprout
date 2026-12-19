@@ -230,7 +230,7 @@ export function GroupTransactionRow({
           {merchant}
           <RecordSummary
             category={category?.name ?? categoryName}
-            date={fmt.txnDate(`${entry.occurredOn}T12:00:00`)}
+            date={fmt.txnDate(`${entry.occurredOn}T12:00:00Z`)}
             highlightDate
           />
           <span className="flex min-w-0 items-center gap-1.5 text-meta text-muted">
