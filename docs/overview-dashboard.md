@@ -1,63 +1,56 @@
 # Overview dashboard
 
-Personal and Group Overview use `OverviewDashboard` with full-width financial
-metrics above independent card stacks. Wide layouts place Calendar first in the
-left column. Both ledgers then follow it with Frequent spots, then Budget
-(`frequentSpotsFirst`), surfacing spending habits above the budget card. Recent
-transactions and the spending preview sit on the right. Narrow layouts begin with
-Calendar and Recent transactions, keep that order for Frequent spots and Budget,
-and end with the spending preview and contextual actions. The DOM follows the
-same order for keyboard navigation.
+Personal and Group Overview use `OverviewDashboard`. The budget card comes first on
+every screen. Below it, wide layouts place Calendar then Frequent spots in the
+left column, with Recent transactions and the spending preview on the right.
+Narrow layouts run Calendar, Recent transactions, Frequent spots, spending
+preview and contextual actions. The DOM follows the same order for keyboard
+navigation.
 
-**Phones lead with the money left.** Below 1024px, when the ledger has a budget,
-`leadBudget` renders the Budget card directly under the period line, above the
-metrics, and drops it from its later slot, so exactly one copy is mounted. The
-card is titled by what its figure means ("Yours to spend" / "Shared budget
-remaining") and the amount is larger than the totals below it. Personal uses a
-compact pencil for Edit budget and omits the separate days-left line when the
-daily allowance already names the days. Without a budget the card is only a setup
-prompt, so it stays in its usual later position. Desktop is unaffected.
+## Budget card
 
-The top metrics support two presentations via `metricsVariant`, and the two
-ledgers diverge here because a household has member-specific figures a solo budget
-does not.
+`BudgetOverview` is shared by both ledgers: **Spent** and **Budget** on the left,
+and a ring (`BudgetRing`) on the right that fills as the budget is spent and
+names what's **left**. Budget and spending lead because many people never record
+income.
 
-**Personal** uses the two-card hero row (`"hero"`): **Spending** and **Income**,
-each with a month-over-month delta chip and a supporting line — net cash flow
-under Spending, savings rate under Income. The delta tone is set by the adapter,
-not the sign (falling spend and rising income are both "good"/green; the other
-direction stays muted), and a null prior month shows "No comparison yet". The hero
-building blocks (`useHeroDelta`, `NetCashFlowSub`, `SavingsRateSub`) live in
-`HeroMetricParts.tsx`. Deltas and the savings rate come from `overviewHeroMetrics`
-(`src/lib/overview-hero-metrics.ts`), which takes the ledger's authorized month
-totals (spending/income/net) and totals the previous month from its transactions
-for the deltas. Savings rate is hidden when there is no income to divide by. This
-removed the former fourth Personal KPI ("Yours to spend"), which duplicated the
-Budget overview card's value.
+- Over budget, the ring is full and red and shows how much is **over**. Its
+  figure is whole dollars rounded against the reader, so it never promises more
+  than is left.
+- Tapping the ring opens `BudgetBreakdown`: budget − spent = left to the cent,
+  then the change from last month. With income recorded it adds income − spent
+  and the savings rate. The dialog is portaled so the phone's bottom bar and add
+  button stay behind it, and carries the ledger context for theming.
+- Income appears on the card only when the month has some, as one line.
+- Without a budget there is no ring: the card shows what was spent and a button
+  to set a budget.
+- The card's own width (a container query), not the viewport, decides whether
+  Spent and Budget sit side by side.
 
-**Group** uses the four-card `"grid"` variant (two columns on phones, four on
-desktop): **Household spending**, **Income**, **Your share this month**, and
-**You paid**. The last two are the signed-in member's own figures. _Your share_ is
+**Personal guidance** (`budgetGuidance`, `src/lib/budget-guidance.ts`) adds a
+daily amount, or the amount until a paycheck due within five days. A pace
+warning names only the expected overshoot, and waits until a week has passed
+because early rent makes a straight-line projection absurd. It deliberately
+never shows a projected month total: next to the money left, people read it as a
+second "left" figure. Other months show no guidance.
+
+**Group** adds two cards for the signed-in member below the budget: **Your share
+this month** and **You paid**. _Your share_ is
 their split-adjusted cost: `memberMonthlyShareCents` (`split-breakdown.ts`) sums
 each expense's share for `group.memberId` over `reportEntries`, using the saved
-split where a record is settled and otherwise the inherited rule-based estimate —
+split where a record is settled and otherwise the inherited rule-based estimate,
 so a 50%-split $200 expense counts as $100 even before a formal settle, and
 refunds net it back down. _You paid_ is what they actually fronted as payer,
 `summary.youPaidCents` from `monthlySummary` (full expense amount on records they
 paid, less refunds routed back to them). Both read from the authorized snapshot
 with no new request. In a single-member group the share equals what they paid.
+They are named after the member (`groups.memberShare` / `groups.memberPaid`),
+falling back to the generic labels when the name is unavailable.
 
-The two member cards are **named after the signed-in member** — "{name}'s share
-this month" and "{name} paid" (`groups.memberShare` / `groups.memberPaid`), with
-the name resolved from `data.members` by `group.memberId`; they fall back to the
-generic "Your share"/"You paid" labels when the name is unavailable.
+Last month's comparison and the savings rate come from `overviewHeroMetrics`
+(`src/lib/overview-hero-metrics.ts`): the ledger's authorized totals for this
+month, and its transactions only for the previous month.
 
-Every metric card (both ledgers) carries an optional decorative `icon`
-(`DashboardMetric.icon`) rendered beside the label by the shared `MetricHeader`:
-stroked `lucide-react` glyphs (size 16, `strokeWidth={2}`, muted `text-subtle`,
-`aria-hidden`) — Wallet (spending), TrendingUp (income), PieChart (your share),
-HandCoins (you paid). They are purely decorative, so the label still carries the
-card's accessible name.
 Cards have natural heights and share semantic surfaces, spacing and typography.
 The existing sidebar, bottom tabs, account settings and entry composers remain.
 Mobile Overview uses the title/badge/avatar header, replacing the earlier Home
@@ -76,16 +69,13 @@ budget history is not stored, so other months explicitly identify current budget
 settings and suppress live allowance, days-left and payday guidance. Choosing a month
 does not clear explicit Transactions date filters or write independent Trends periods.
 
-The current-month adapter reuses
-`buildBudgetHero` for available spending, over-budget state, days left, allowance,
-pace coaching and payday information. It never substitutes a cash balance for
-safe-to-spend. Personal's zero budget retains its existing unconfigured meaning.
+Personal's zero budget retains its existing unconfigured meaning.
 `GroupOverview` consumes only its authorized `GroupSnapshot`: selected-month
 spending/income, their existing net definition, and saved pool minus spending.
 Group `budget.exists` distinguishes an unconfigured budget from a configured zero.
 Group budgets never use Personal daily-allowance or safe-to-spend rules.
 
-The snapshot heading labels each adapter's period. Personal's header, calendar,
+The budget card names the period. Personal's header, calendar,
 summary and spending preview stay synchronized. Its API budget summary remains
 current-month; browsing other months derives scoped totals locally. Group calendar
 navigation changes the Group month through the existing loader. Loading uses
@@ -147,11 +137,10 @@ state. The preview explicitly explains that Trends owns its reporting period.
 
 ## Responsive presentation and verification
 
-Personal's hero metrics use one column on phones and two from 640px. Group's
-`"grid"` KPI row uses two columns on phones and four on desktop.
+Group's member cards always share one row.
 `OverviewCardLayout` observes available content width (including sidebar and
 mobile max-width constraints). At 856px or more it renders two flex stacks with
-16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Budget, Frequent
+16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Frequent
 spots) is wider than the right (Recent, Spending preview) because it carries the
 seven-column calendar — while still giving the calendar at least 420px. Below that width it
 renders one stack in the actual mobile reading order. Exactly one copy of every
@@ -163,7 +152,7 @@ three categories fit side-by-side; narrower cards use readable stacked rows. Mon
 radius and color tokens preserve Cozy/Elegant/Vibrant identities in both modes.
 Bottom clearance derives from the floating record action's measured height on
 phones and reserves desktop clearance, so final actions can scroll above it.
-Progress transitions respect reduced motion; all action targets remain 44px.
+Ring transitions respect reduced motion; all action targets remain 44px.
 
 Regression tests cover ledger isolation/group changes, missing budgets, period
 ownership, full-month/refund preview totals, bounded category lists, independent

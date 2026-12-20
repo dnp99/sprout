@@ -1,11 +1,12 @@
 "use client";
 import { useMemo } from "react";
-import { Wallet, TrendingUp, PieChart, HandCoins } from "lucide-react";
+import { PieChart, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { topRecurringMerchants } from "@/lib/trends";
+import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
@@ -41,7 +42,6 @@ export function GroupOverview({
     g = useTranslations("groups"),
     fmt = useFormatters();
   const phone = !useDesktop();
-  const leadBudget = phone && data.budget.exists;
   const source = useMemo(
     () =>
       groupTrendSource(data, { sharedFunds: g("sharedFunds"), uncategorized: g("uncategorized") }),
@@ -51,7 +51,17 @@ export function GroupOverview({
     () => topRecurringMerchants(source.transactions, 3),
     [source.transactions],
   );
-  const remaining = data.budget.poolCents - data.summary.spendingCents;
+  const { spendingCents, incomeCents } = data.summary;
+  // The snapshot owns this month's totals; history is used only for last month's.
+  const totals = useMemo(
+    () =>
+      overviewHeroMetrics(
+        { spendingCents, incomeCents, netCents: incomeCents - spendingCents },
+        source.transactions,
+        month,
+      ),
+    [spendingCents, incomeCents, source.transactions, month],
+  );
   // Effective share of the signed-in member: saved splits where settled, otherwise
   // the rule-based estimate (e.g. a 50% category split halves what they paid).
   const yourShareCents = useMemo(
@@ -64,22 +74,8 @@ export function GroupOverview({
   const memberName = data.members.find((member) => member.id === data.group.memberId)?.name;
   return (
     <OverviewDashboard
-      period={fmt.monthKey(month)}
-      frequentSpotsFirst
-      leadBudget={leadBudget}
       loading={loading}
       metrics={[
-        {
-          label: g("householdSpending"),
-          cents: data.summary.spendingCents,
-          icon: <Wallet size={16} strokeWidth={2} />,
-        },
-        {
-          label: g("income"),
-          cents: data.summary.incomeCents,
-          tone: "positive",
-          icon: <TrendingUp size={16} strokeWidth={2} />,
-        },
         // The viewer's split-adjusted cost and what they actually fronted. Both are
         // computed server-side for the signed-in member (see monthlySummary).
         {
@@ -110,12 +106,13 @@ export function GroupOverview({
       budget={
         <BudgetOverview
           title={t("sharedBudget")}
-          label={leadBudget ? t("sharedRemaining") : g("remaining")}
-          lead={leadBudget}
-          value={fmt.money(remaining)}
-          spent={data.summary.spendingCents}
+          period={fmt.monthKey(month)}
+          spent={spendingCents}
           budget={data.budget.poolCents}
+          income={incomeCents}
           configured={data.budget.exists}
+          spendingDeltaPct={source.loading ? null : totals.spendingDeltaPct}
+          savingsRatePct={totals.savingsRatePct}
           loading={loading}
           action={
             <button type="button" onClick={onBudget} disabled={busy} className="dashboard-link">
