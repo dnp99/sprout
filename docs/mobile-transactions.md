@@ -37,6 +37,10 @@ including each light/dark variant. No accounting, API or permission rules change
 - `ScrollRecordAction` clears measured bottom navigation, visual-viewport keyboard
   offsets and the Group pager. Page-end clearance reserves room for records and
   menus beneath the floating action. Existing keyboard hiding remains in place.
+  The button also hides while scrolling down and returns on the way up.
+- Until Personal rows first arrive (`transactionsLoading`), the list shows
+  placeholder rows and withholds totals, the count and "No matching transactions",
+  none of which are true yet. A later refresh keeps the rows already on screen.
 - Shared mobile tabs retain all five destinations and labels. The active icon
   has a compact primary highlight instead of filling the complete label tile.
   Other mobile pages inherit this navigation treatment; desktop navigation does not.
