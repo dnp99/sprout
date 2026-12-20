@@ -69,7 +69,9 @@ highlights win over stripes. Desktop transaction windows use absolute row parity
 so virtualization cannot flip the alternating backgrounds while scrolling; their
 48px row height is shared by the spacer and rendered rows.
 
-Home and Transactions use `ScrollRecordAction`: a centered, wider Add record
+Desktop Home now uses a header Add transaction button; see
+[account and ledger navigation](account-and-ledger-navigation.md). Historically,
+Home and Transactions used `ScrollRecordAction`: a centered, wider Add record
 button initially, replaced by a bottom-right calendar-styled action after its
 anchor leaves the viewport. Desktop's independently scrolling Transactions rows
 also trigger this state. Returning to the top restores the wide action. Mobile

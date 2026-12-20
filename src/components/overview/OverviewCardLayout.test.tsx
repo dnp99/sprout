@@ -121,11 +121,11 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
   expect(columns).toHaveLength(2);
   expect([...columns[0].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "calendar",
+    "insights",
     "merchants",
   ]);
   expect([...columns[1].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "recent",
-    "insights",
   ]);
   expect(slots()).toHaveLength(4);
   expect(host.querySelector(".dashboard-metrics")?.nextElementSibling).toBe(
@@ -146,22 +146,24 @@ it("preserves calendar mode, selected day and agenda scope across composition ch
   act(() =>
     host.querySelector<HTMLButtonElement>('.calendar-day[aria-label*="November 11"]')!.click(),
   );
-  expect(host.querySelector(".dashboard-recent h3")?.textContent).toContain("Nov 11");
+  // Choosing a day renames the list; its rows then need no day headings.
+  expect(host.querySelector(".dashboard-recent h2")?.textContent).toContain("Nov 11");
+  expect(host.querySelector(".dashboard-recent h3")).toBeNull();
   resize(600);
   expect(host.querySelector('button[aria-pressed="true"]')?.textContent).toBe("month");
   expect(
     host.querySelector('.calendar-day[aria-pressed="true"] .calendar-day-number')?.textContent,
   ).toBe("11");
-  expect(host.querySelectorAll(".dashboard-recent .record-row")).toHaveLength(1);
+  expect(host.querySelectorAll(".dashboard-recent .dashboard-day-row")).toHaveLength(1);
   click("recentTransactions");
   resize(1200);
-  expect(host.querySelectorAll(".dashboard-recent .record-row")).toHaveLength(3);
+  expect(host.querySelectorAll(".dashboard-recent .dashboard-day-row")).toHaveLength(3);
   expect(
     host.querySelector('.calendar-day[aria-pressed="true"] .calendar-day-number')?.textContent,
   ).toBe("11");
   click("Budget action");
   click("Explore Trends");
-  click("viewAll");
+  click("viewAllShort");
   expect(budget).toHaveBeenCalledOnce();
   expect(explore).toHaveBeenCalledOnce();
   expect(viewAll).toHaveBeenCalledOnce();

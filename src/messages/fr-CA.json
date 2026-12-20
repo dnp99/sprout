@@ -160,7 +160,10 @@
     "itemBudget": "Définissez votre budget mensuel",
     "itemTxn": "Ajoutez votre première transaction",
     "itemRecurring": "Configurez vos factures ou revenus récurrents",
-    "itemGoal": "Choisissez un objectif d'épargne"
+    "itemGoal": "Choisissez un objectif d'épargne",
+    "progress": "{done} étapes sur {total} terminées.",
+    "next": "Ensuite : {task}",
+    "showAll": "Tout afficher"
   },
   "discovery": {
     "captureTitleWeb": "Notez vos dépenses à la voix ou par texto",
@@ -1500,7 +1503,8 @@
     "memberShare": "Part de {name} ce mois-ci",
     "memberPaid": "{name} a payé",
     "groupImportInto": "Importation dans <b>{name}</b>",
-    "groupImportRules": "Fonctionnement"
+    "groupImportRules": "Fonctionnement",
+    "paidByName": "Payé par {name}"
   },
   "everydayCalendar": {
     "previousMonth": "Mois précédent",
@@ -1524,7 +1528,9 @@
     "daily": "Dépenses du jour {spending} · Revenus {income}",
     "empty": "Aucune opération pour ce jour ou cette période.",
     "loading": "Chargement des opérations…",
-    "viewAll": "Voir toutes les opérations"
+    "viewAll": "Voir toutes les opérations",
+    "thisWeek": "Cette semaine",
+    "viewAllShort": "Tout voir"
   },
   "calculator": {
     "title": "Calculatrice",
@@ -1673,7 +1679,11 @@
     "incomeLess": "Revenus {income} · {amount} de moins que les dépenses",
     "incomeMinusSpent": "Revenus − dépenses",
     "spendingComparison": "Dépenses {change} % par rapport au mois précédent",
-    "sharedBudget": "Budget partagé"
+    "sharedBudget": "Budget partagé",
+    "whereItWent": "Où va l’argent",
+    "seeTrends": "Voir les tendances",
+    "spentByDay": "{amount} dépensés au {date}.",
+    "yourShare": "Votre part"
   },
   "datePicker": {
     "placeholder": "Choisir une date",

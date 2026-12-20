@@ -160,7 +160,10 @@
     "itemBudget": "Set your monthly budget",
     "itemTxn": "Add your first transaction",
     "itemRecurring": "Set up recurring bills or income",
-    "itemGoal": "Pick a savings goal"
+    "itemGoal": "Pick a savings goal",
+    "progress": "{done} of {total} set up.",
+    "next": "Next: {task}",
+    "showAll": "Show all"
   },
   "discovery": {
     "captureTitleWeb": "Log expenses by voice or text",
@@ -1500,7 +1503,8 @@
     "memberShare": "{name}'s share this month",
     "memberPaid": "{name} paid",
     "groupImportInto": "Importing into <b>{name}</b>",
-    "groupImportRules": "How group import works"
+    "groupImportRules": "How group import works",
+    "paidByName": "Paid by {name}"
   },
   "everydayCalendar": {
     "previousMonth": "Previous month",
@@ -1524,7 +1528,9 @@
     "daily": "Daily spending {spending} · Income {income}",
     "empty": "No records for this day or period.",
     "loading": "Loading records…",
-    "viewAll": "View all transactions"
+    "viewAll": "View all transactions",
+    "thisWeek": "This week",
+    "viewAllShort": "View all"
   },
   "calculator": {
     "title": "Calculator",
@@ -1673,7 +1679,11 @@
     "incomeLess": "Income {income} · {amount} less than spending",
     "incomeMinusSpent": "Income − spent",
     "spendingComparison": "Spending {change}% vs previous month",
-    "sharedBudget": "Shared budget"
+    "sharedBudget": "Shared budget",
+    "whereItWent": "Where it went",
+    "seeTrends": "See trends",
+    "spentByDay": "{amount} spent by {date}.",
+    "yourShare": "Your share"
   },
   "datePicker": {
     "placeholder": "Choose a date",

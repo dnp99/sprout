@@ -160,7 +160,10 @@
     "itemBudget": "设置每月预算",
     "itemTxn": "添加第一笔交易",
     "itemRecurring": "设置定期账单或收入",
-    "itemGoal": "选择储蓄目标"
+    "itemGoal": "选择储蓄目标",
+    "progress": "已完成 {done}/{total} 项设置。",
+    "next": "下一步：{task}",
+    "showAll": "显示全部"
   },
   "discovery": {
     "captureTitleWeb": "用语音或文字记录支出",
@@ -1500,7 +1503,8 @@
     "memberShare": "{name} 本月的分摊额",
     "memberPaid": "{name} 已支付",
     "groupImportInto": "导入到 <b>{name}</b>",
-    "groupImportRules": "群组导入说明"
+    "groupImportRules": "群组导入说明",
+    "paidByName": "{name}付款"
   },
   "everydayCalendar": {
     "previousMonth": "上个月",
@@ -1524,7 +1528,9 @@
     "daily": "当日支出 {spending} · 收入 {income}",
     "empty": "当天或此期间暂无记录。",
     "loading": "正在加载记录…",
-    "viewAll": "查看全部交易"
+    "viewAll": "查看全部交易",
+    "thisWeek": "本周",
+    "viewAllShort": "查看全部"
   },
   "calculator": {
     "title": "计算器",
@@ -1673,7 +1679,11 @@
     "incomeLess": "收入 {income} · 比支出少 {amount}",
     "incomeMinusSpent": "收入 − 支出",
     "spendingComparison": "支出较上月 {change}%",
-    "sharedBudget": "共享预算"
+    "sharedBudget": "共享预算",
+    "whereItWent": "钱花在哪里",
+    "seeTrends": "查看趋势",
+    "spentByDay": "截至{date}已支出 {amount}。",
+    "yourShare": "你的分摊额"
   },
   "datePicker": {
     "placeholder": "选择日期",

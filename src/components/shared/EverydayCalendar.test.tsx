@@ -157,7 +157,7 @@ it("renders independent dashboard cards, caps recent rows, and keeps View all av
         month={today.slice(0, 7)}
         onMonthChange={vi.fn()}
         onViewAll={viewAll}
-        records={Array.from({ length: 7 }, (_, i) => ({
+        records={Array.from({ length: 10 }, (_, i) => ({
           id: String(i),
           date: today,
           name: `Market ${i}`,
@@ -173,7 +173,10 @@ it("renders independent dashboard cards, caps recent rows, and keeps View all av
   );
   const cards = container.querySelectorAll(".dashboard-calendar-grid > .dashboard-card");
   expect(cards).toHaveLength(2);
-  expect(cards[1].querySelectorAll(".record-row")).toHaveLength(5);
+  expect(cards[1].querySelectorAll(".dashboard-day-row")).toHaveLength(8);
+  // The day is a heading, once, instead of a date on every row.
+  expect([...cards[1].querySelectorAll("h3")].map((day) => day.textContent)).toEqual(["today"]);
+  expect(cards[0].querySelector("h2")?.textContent).toContain("thisWeek");
   expect(cards[1].textContent).toContain("Paid by Alex");
   expect(cards[1].querySelector("[style*=min-height]")).toBeNull();
   const selected = container.querySelector<HTMLButtonElement>(
@@ -181,7 +184,7 @@ it("renders independent dashboard cards, caps recent rows, and keeps View all av
   )!;
   act(() => selected.click());
   const footer = [...container.querySelectorAll("button")].find(
-    (b) => b.textContent === "viewAll",
+    (b) => b.textContent === "viewAllShort",
   )!;
   expect(footer.disabled).toBe(false);
   act(() => footer.click());

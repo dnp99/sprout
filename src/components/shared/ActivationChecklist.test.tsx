@@ -43,4 +43,12 @@ describe("activation panel visibility", () => {
       renderToStaticMarkup(<ActivationChecklist items={[...items, { ...learning, done: true }]} />),
     ).toBe("");
   });
+  it("starts as one line naming the next step on desktop Home", () => {
+    const html = renderToStaticMarkup(
+      <ActivationChecklist items={items.map((item) => ({ ...item, done: false }))} compact />,
+    );
+    expect(html).toContain("progress");
+    expect(html).toContain("showAll");
+    expect(html).not.toContain("getStarted");
+  });
 });

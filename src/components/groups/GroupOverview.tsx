@@ -11,6 +11,7 @@ import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
 import { BudgetOverview } from "@/components/overview/BudgetOverview";
+import { BudgetSpendingChart } from "@/components/overview/BudgetSpendingChart";
 import { FrequentSpots } from "@/components/overview/FrequentSpots";
 import { SpendingPreview } from "@/components/overview/SpendingPreview";
 import { GroupCalendar } from "./GroupCalendar";
@@ -27,6 +28,7 @@ export function GroupOverview({
   onViewAll,
   onExplore,
   onBudget,
+  onSettle,
 }: {
   data: GroupSnapshot;
   month: string;
@@ -37,6 +39,7 @@ export function GroupOverview({
   onViewAll: () => void;
   onExplore: () => void;
   onBudget: () => void;
+  onSettle: () => void;
 }) {
   const t = useTranslations("dashboard"),
     g = useTranslations("groups"),
@@ -75,20 +78,24 @@ export function GroupOverview({
   return (
     <OverviewDashboard
       loading={loading}
-      metrics={[
-        // The viewer's split-adjusted cost and what they actually fronted. Both are
-        // computed server-side for the signed-in member (see monthlySummary).
-        {
-          label: memberName ? g("memberShare", { name: memberName }) : g("yourShare"),
-          cents: yourShareCents,
-          icon: <PieChart size={16} strokeWidth={2} />,
-        },
-        {
-          label: memberName ? g("memberPaid", { name: memberName }) : g("youPaid"),
-          cents: data.summary.youPaidCents,
-          icon: <HandCoins size={16} strokeWidth={2} />,
-        },
-      ]}
+      metrics={
+        phone
+          ? [
+              // The viewer's split-adjusted cost and what they actually fronted. Both are
+              // computed server-side for the signed-in member (see monthlySummary).
+              {
+                label: memberName ? g("memberShare", { name: memberName }) : g("yourShare"),
+                cents: yourShareCents,
+                icon: <PieChart size={16} strokeWidth={2} />,
+              },
+              {
+                label: memberName ? g("memberPaid", { name: memberName }) : g("youPaid"),
+                cents: data.summary.youPaidCents,
+                icon: <HandCoins size={16} strokeWidth={2} />,
+              },
+            ]
+          : undefined
+      }
       calendar={(renderCards) => (
         <GroupCalendar
           renderCards={renderCards}
@@ -106,7 +113,7 @@ export function GroupOverview({
       budget={
         <BudgetOverview
           title={t("sharedBudget")}
-          period={fmt.monthKey(month)}
+          period={phone ? fmt.monthKey(month) : undefined}
           spent={spendingCents}
           budget={data.budget.poolCents}
           income={incomeCents}
@@ -114,8 +121,48 @@ export function GroupOverview({
           spendingDeltaPct={source.loading ? null : totals.spendingDeltaPct}
           savingsRatePct={totals.savingsRatePct}
           loading={loading}
+          chart={
+            phone || source.loading ? undefined : (
+              <BudgetSpendingChart
+                records={source.transactions}
+                month={month}
+                budget={data.budget.exists ? data.budget.poolCents : null}
+              />
+            )
+          }
+          footer={
+            phone ? undefined : (
+              // This month only. The all-time balance stays in Split & settle, so
+              // the difference between these two is never shown as money owed.
+              <div className="budget-member">
+                <dl>
+                  <div>
+                    <dt className="text-label text-muted">{t("yourShare")}</dt>
+                    <dd>{fmt.money(yourShareCents)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-label text-muted">{g("youPaid")}</dt>
+                    <dd>{fmt.money(data.summary.youPaidCents)}</dd>
+                  </div>
+                </dl>
+                <button
+                  type="button"
+                  onClick={onSettle}
+                  disabled={busy}
+                  className="dashboard-text-link"
+                >
+                  {g("settlements")}
+                </button>
+              </div>
+            )
+          }
           action={
-            <button type="button" onClick={onBudget} disabled={busy} className="dashboard-link">
+            <button
+              type="button"
+              onClick={onBudget}
+              disabled={busy}
+              className={phone ? "dashboard-link" : "dashboard-text-link"}
+            >
               {t("viewBudget")}
             </button>
           }
@@ -131,17 +178,20 @@ export function GroupOverview({
           month={month}
           loading={loading || source.loading}
           onExplore={onExplore}
+          phone={phone}
         />
       }
       actions={
-        <>
-          <button type="button" onClick={onViewAll} className="dashboard-link">
-            {t("viewTransactions")}
-          </button>
-          <button type="button" onClick={onBudget} className="dashboard-link">
-            {t("viewBudget")}
-          </button>
-        </>
+        phone && (
+          <>
+            <button type="button" onClick={onViewAll} className="dashboard-link">
+              {t("viewTransactions")}
+            </button>
+            <button type="button" onClick={onBudget} className="dashboard-link">
+              {t("viewBudget")}
+            </button>
+          </>
+        )
       }
     />
   );

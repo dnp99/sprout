@@ -1,17 +1,46 @@
 # Overview dashboard
 
 Personal and Group Overview use `OverviewDashboard`. The budget card comes first on
-every screen. Below it, wide layouts place Calendar then Frequent spots in the
-left column, with Recent transactions and the spending preview on the right.
+every screen. Below it, wide layouts place Calendar, **Where it went** and Frequent
+spots in the left column, with Recent transactions on the right.
 Narrow layouts run Calendar, Recent transactions, Frequent spots, spending
 preview and contextual actions. The DOM follows the same order for keyboard
 navigation.
 
+## Desktop Home
+
+From 1024px both ledgers use one denser composition. Phones keep their own cards,
+so every desktop difference hangs on the `phone`/`mobile` prop:
+
+- **Budget card:** `BudgetSpendingChart` fills the space between the figures and
+  the ring with the month's running spending total against the budget. The header
+  already names the month, so the card does not repeat it.
+- **Group figures:** Your share, You paid and a **Split & settle** link share one
+  line under the shared budget, replacing the two member cards. Both amounts are
+  for the month; the all-time balance stays in Split & settle, so their difference
+  is never presented as money owed. **View budget** appears once.
+- **Calendar:** the title is the period and its total ("This week $230"). Week
+  arrows stay beside the days; the page header steps the month.
+- **Where it went:** the top four categories with share and amount on one line.
+- **Recent transactions:** `RecentRecordsCard`, up to eight records grouped under
+  day headings ("Yesterday", "Friday, Dec 18"). Group rows say who paid. Choosing a
+  calendar day narrows the list to it, with a way back.
+- **Setup:** the checklist is one line naming the next step until it is opened
+  (`ActivationChecklist`'s `compact`). Personal only.
+- **Add transaction** is a labelled button in the page header, as on desktop
+  Transactions, so nothing floats over amounts.
+
+`spendingLine` (`src/lib/spending-line.ts`) adds up each day with the same rules as
+`monthTotals`: income and excluded rows are skipped and refunds reduce spending. The
+line stops at today, or at the last record when one is dated later, so it always
+ends on the Spent figure. It draws no pace line and no projection. Pointing at the
+chart reads out a day; Trends has the full, keyboard-operable chart.
+
 ## Budget card
 
 `BudgetOverview` is shared by both ledgers: **Spent** and **Budget** on the left,
-and a ring (`BudgetRing`) on the right that fills as the budget is spent and
-names what's **left**. Budget and spending lead because many people never record
+and a ring (`BudgetRing`) on the right that starts full, empties as the budget is
+spent and names what's **left**, so the arc always matches its figure. Budget and spending lead because many people never record
 income.
 
 - Over budget, the ring is full and red and shows how much is **over**. Its
@@ -31,7 +60,8 @@ income.
 suggest a daily amount, warn about pace, or count down to payday: the owner found
 those unhelpful, so do not add them back, including in new layouts.
 
-**Group** adds two cards for the signed-in member below the budget: **Your share
+**Group** adds two figures for the signed-in member, as cards below the budget on
+phones and inside it on desktop: **Your share
 this month** and **You paid**. _Your share_ is
 their split-adjusted cost: `memberMonthlyShareCents` (`split-breakdown.ts`) sums
 each expense's share for `group.memberId` over `reportEntries`, using the saved
@@ -41,7 +71,7 @@ refunds net it back down. _You paid_ is what they actually fronted as payer,
 `summary.youPaidCents` from `monthlySummary` (full expense amount on records they
 paid, less refunds routed back to them). Both read from the authorized snapshot
 with no new request. In a single-member group the share equals what they paid.
-They are named after the member (`groups.memberShare` / `groups.memberPaid`),
+On phones they are named after the member (`groups.memberShare` / `groups.memberPaid`),
 falling back to the generic labels when the name is unavailable.
 
 Last month's comparison and the savings rate come from `overviewHeroMetrics`
@@ -71,7 +101,7 @@ Personal's zero budget retains its existing unconfigured meaning.
 spending/income, their existing net definition, and saved pool minus spending.
 Group `budget.exists` distinguishes an unconfigured budget from a configured zero.
 
-The budget card names the period. Personal's header, calendar,
+On phones the budget card names the period. Personal's header, calendar,
 summary and spending preview stay synchronized. Its API budget summary remains
 current-month; browsing other months derives scoped totals locally. Group calendar
 navigation changes the Group month through the existing loader. Loading uses
@@ -82,7 +112,9 @@ new requests, financial definitions, migrations, or combined ledger stores.
 Frequent spots reuses `topRecurringMerchants` with three rows. Its rolling
 30-day window includes today and the preceding 29 ledger dates, independently of
 the Overview month. Old data cannot anchor the window backwards, and future-dated
-records are excluded. `groupTrendSource` supplies the complete non-voided
+records are excluded. A place appears after three visits. Names that differ only in
+case or spaces ("Farmboy", "Farm boy") count as one place, shown under the latest
+spelling; stored names are unchanged. `groupTrendSource` supplies the complete non-voided
 Group history; missing complete history shows loading, never a paginated total.
 
 `SpendingPreview` reuses `buildOverviewInsights` and its refund/comparison engine
@@ -107,8 +139,8 @@ other calendar consumers retain their existing presentation.
 
 Recent mode lists records up to the end of the visible week/month (not only
 those inside it), so a quiet start of the week still shows the month's latest. Picking a day selects
-the daily list. Dashboard lists show at most five recent rows, with the full
-record count still visible. Group rows include the actual payer label. Names and
+the daily list. Phones show at most five recent rows with the full record count;
+desktop shows eight. Group rows include the actual payer label. Names and
 metadata truncate; signed amounts wrap safely and positive cash uses semantic
 green. The View all action stays available in either scope. Personal's action
 clears unrelated advanced filters and supplies explicit inclusive month bounds
@@ -136,8 +168,8 @@ state. The preview explicitly explains that Trends owns its reporting period.
 Group's member cards always share one row.
 `OverviewCardLayout` observes available content width (including sidebar and
 mobile max-width constraints). At 856px or more it renders two flex stacks with
-16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Frequent
-spots) is wider than the right (Recent, Spending preview) because it carries the
+16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Where it went,
+Frequent spots) is wider than the right (Recent) because it carries the
 seven-column calendar — while still giving the calendar at least 420px. Below that width it
 renders one stack in the actual mobile reading order. Exactly one copy of every
 card is mounted; no CSS-only reading-order changes or duplicate interactive
@@ -209,3 +241,9 @@ assistive-technology checks were not performed.
 
 The shared [calendar spending presentation](calendar-spending.md) improves daily
 amount visibility without changing calendar totals or the independent card stacks.
+
+### Desktop redesign (December 2026)
+
+Checked in a local browser with seed data: Personal and Group at 1440px, Personal at
+1024px and 1180px (French), Group in all three appearances, and both ledgers at
+375px. Not checked: a Group with a budget set, Safari and physical devices.

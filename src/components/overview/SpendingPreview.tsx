@@ -9,6 +9,9 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { DashboardCard } from "./DashboardCard";
 
+/** Desktop has room for more than the phone's three. */
+const DESKTOP_ROWS = 4;
+
 /** Same comparison/refund engine as detailed analysis. The explicit month-end
  * cutoff matches Overview's full-month totals, including future-dated records. */
 export function SpendingPreview({
@@ -17,12 +20,14 @@ export function SpendingPreview({
   month,
   loading,
   onExplore,
+  phone = false,
 }: {
   transactions: SpendingRecord[];
   categories: Category[];
   month: string;
   loading: boolean;
   onExplore: () => void;
+  phone?: boolean;
 }) {
   const t = useTranslations("dashboard"),
     o = useTranslations("overview"),
@@ -40,6 +45,43 @@ export function SpendingPreview({
       { throughDate },
     );
   }, [transactions, categories, month]);
+  if (!phone)
+    return (
+      <DashboardCard
+        title={t("whereItWent")}
+        action={
+          <button type="button" onClick={onExplore} className="dashboard-text-link">
+            {t("seeTrends")}
+          </button>
+        }
+      >
+        {loading ? (
+          <SkeletonRows rows={4} />
+        ) : !model.slices.length ? (
+          <p className="text-body text-muted">{t("noSpending")}</p>
+        ) : (
+          <ul className="grid gap-3">
+            {model.slices.slice(0, DESKTOP_ROWS).map((row) => (
+              <li key={row.id} className="min-w-0">
+                <div className="mb-1.5 flex items-baseline justify-between gap-3 text-body">
+                  <span className="min-w-0 truncate font-medium">
+                    {row.name ?? o("categoryUncategorized")}
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    <span className="mr-2 text-meta text-muted">{Math.round(row.percent)}%</span>
+                    <span className="font-semibold">{fmt.money(row.currentCents)}</span>
+                  </span>
+                </div>
+                <ProgressBar percent={row.percent} color="var(--primary-outline)" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {!loading && model.rows.some((row) => row.currentCents < 0) && (
+          <p className="mt-3 text-meta text-muted">{t("creditsHint")}</p>
+        )}
+      </DashboardCard>
+    );
   const delta = model.comparison.deltaPct;
   return (
     <DashboardCard

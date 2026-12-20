@@ -128,7 +128,8 @@ const group = (id: string, spending: number, exists = true) =>
 it("keeps Group summary and widgets tied to the supplied group, including missing budgets", () => {
   const viewAll = vi.fn(),
     explore = vi.fn(),
-    budget = vi.fn();
+    budget = vi.fn(),
+    settle = vi.fn();
   const render = (data: GroupSnapshot) =>
     act(() =>
       root.render(
@@ -142,6 +143,7 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
           onViewAll={viewAll}
           onExplore={explore}
           onBudget={budget}
+          onSettle={settle}
         />,
       ),
     );
@@ -177,7 +179,9 @@ it.each([false, true])(
     act(() => root.render(<PersonalOverview mobile={mobile} />));
     expect(budgetCard().textContent).toContain("$100");
     act(() =>
-      [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
+      [...host.querySelectorAll("button")]
+        .find((b) => b.textContent === (mobile ? "exploreTrends" : "seeTrends"))!
+        .click(),
     );
     if (mobile) expect(capture.goMobile).toHaveBeenCalledWith("trends");
     else expect(capture.set).toHaveBeenCalledWith({ webView: "trends" });
@@ -221,6 +225,7 @@ it("uses the established signed comparison engine for a full month, with only th
         ]}
         loading={false}
         onExplore={vi.fn()}
+        phone
       />,
     ),
   );
@@ -297,4 +302,61 @@ it("offers setup instead of an empty ring without a Personal budget", () => {
       .click(),
   );
   expect(capture.goMobile).toHaveBeenCalledWith("budget");
+});
+
+/** Share of the ring that is filled, from the arc's dash length. */
+const arcShare = () => {
+  const arc = ring()!.querySelector(".budget-ring-arc");
+  return arc ? Number(arc.getAttribute("stroke-dasharray")!.split(" ")[0]) / (2 * Math.PI * 46) : 0;
+};
+it("fills the ring with what is left, matching the figure inside it", () => {
+  act(() => root.render(<PersonalOverview mobile />));
+  expect(arcShare()).toBeCloseTo(0.9);
+  capture.summary = { spentCents: 100000, safeToSpendCents: 0 };
+  act(() => root.render(<PersonalOverview mobile key="spent" />));
+  expect(arcShare()).toBe(0);
+});
+
+it("adds the spending chart and month-free title on desktop only", () => {
+  act(() => root.render(<PersonalOverview />));
+  expect(budgetCard().querySelector("[data-budget-chart]")).not.toBeNull();
+  expect(budgetCard().textContent).not.toContain("2026-");
+  act(() => root.render(<PersonalOverview mobile key="phone" />));
+  expect(budgetCard().querySelector("[data-budget-chart]")).toBeNull();
+});
+
+it("keeps the member's own figures and Split & settle inside Group's desktop budget card", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const settle = vi.fn();
+  act(() =>
+    root.render(
+      <GroupOverview
+        data={group("maple", 12000)}
+        month="2026-11"
+        onMonthChange={vi.fn()}
+        loading={false}
+        busy={false}
+        onEdit={vi.fn()}
+        onViewAll={vi.fn()}
+        onExplore={vi.fn()}
+        onBudget={vi.fn()}
+        onSettle={settle}
+      />,
+    ),
+  );
+  const card = host.querySelector('[aria-label="sharedBudget"]')!;
+  expect(host.querySelector(".dashboard-metric")).toBeNull();
+  expect(card.querySelector(".budget-member dl")?.textContent).toBe("yourShare$60youPaid$120");
+  act(() =>
+    [...card.querySelectorAll("button")].find((b) => b.textContent === "settlements")!.click(),
+  );
+  expect(settle).toHaveBeenCalledOnce();
+  // One way to the budget, not two.
+  expect(
+    [...host.querySelectorAll("button")].filter((b) => b.textContent === "viewBudget"),
+  ).toHaveLength(1);
 });

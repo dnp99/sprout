@@ -4,6 +4,7 @@ import { useMeasuredContentFloor } from "@/hooks/useMeasuredContentFloor";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
 import { compareRecordOrder } from "@/lib/record-order";
+import { RecentRecordsCard } from "./RecentRecordsCard";
 import { RecordSummary } from "./RecordSummary";
 import { ReportDateControl } from "./ReportDateControl";
 import { RecordedTime } from "./RecordedTime";
@@ -48,10 +49,12 @@ export function EverydayCalendar({
   loading?: boolean;
   disabled?: boolean;
   dashboard?: boolean;
-  /** Phone Home: one set of arrows, and shorter record rows. */
+  /** Phone Home: one set of arrows, and shorter record rows. Desktop Home names the
+   * period in its title instead; the page header steps the month. */
   phone?: boolean;
   renderCards?: CalendarCardLayout;
 }) {
+  const desktopHome = dashboard && !phone;
   const t = useTranslations("everydayCalendar");
   const fmt = useFormatters();
   const today = localCalendarDate();
@@ -121,7 +124,24 @@ export function EverydayCalendar({
   );
   const modeControl = (
     <div className="calendar-view-control mb-5 flex flex-wrap items-center justify-between gap-3">
-      {dashboard && <h2 className="text-body font-semibold">{t("title")}</h2>}
+      {dashboard && (
+        <h2 className="text-body font-semibold">
+          {desktopHome ? (
+            <>
+              {mode === "month"
+                ? fmt.monthKey(month)
+                : days.includes(today)
+                  ? t("thisWeek")
+                  : weekLabel}{" "}
+              <span className="ml-1 font-medium tabular-nums text-muted">
+                {fmt.money(calendarTotals(inPeriod).spendingCents)}
+              </span>
+            </>
+          ) : (
+            t("title")
+          )}
+        </h2>
+      )}
       <SegmentedControl
         className="calendar-segments"
         appearance="calendar"
@@ -140,51 +160,53 @@ export function EverydayCalendar({
   const datesCard = (
     <div className={dashboard ? "dashboard-card dashboard-dates" : "min-w-0"}>
       {dashboard && modeControl}
-      <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
-        <div className="lg:hidden">
-          <ReportDateControl
-            month={month}
-            yearly={false}
-            directMonthPick
-            disabled={disabled || loading}
-            onMonthChange={(value) => {
-              select(`${value}-01`);
-            }}
-            onSelect={(value, date) => {
-              select(date ?? `${value}-01`);
-            }}
-            weekStep={
-              phone && mode === "week"
-                ? {
-                    label: weekLabel,
-                    previousLabel: t("previousWeek"),
-                    nextLabel: t("nextWeek"),
-                    onStep: moveWeek,
-                  }
-                : undefined
-            }
-          />
+      {!desktopHome && (
+        <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
+          <div className="lg:hidden">
+            <ReportDateControl
+              month={month}
+              yearly={false}
+              directMonthPick
+              disabled={disabled || loading}
+              onMonthChange={(value) => {
+                select(`${value}-01`);
+              }}
+              onSelect={(value, date) => {
+                select(date ?? `${value}-01`);
+              }}
+              weekStep={
+                phone && mode === "week"
+                  ? {
+                      label: weekLabel,
+                      previousLabel: t("previousWeek"),
+                      nextLabel: t("nextWeek"),
+                      onStep: moveWeek,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          <div className="hidden items-center gap-1 lg:flex">
+            <CalendarArrow
+              direction="previous"
+              label={t("previousMonth")}
+              disabled={disabled || loading}
+              onClick={() => moveMonth(-1)}
+            />
+            <span className="min-w-[100px] text-center">{fmt.monthKey(month)}</span>
+            <CalendarArrow
+              direction="next"
+              label={t("nextMonth")}
+              disabled={disabled || loading}
+              onClick={() => moveMonth(1)}
+            />
+          </div>
+          <strong className="tabular-nums text-ink">
+            {fmt.money(calendarTotals(inPeriod).spendingCents)}
+          </strong>
         </div>
-        <div className="hidden items-center gap-1 lg:flex">
-          <CalendarArrow
-            direction="previous"
-            label={t("previousMonth")}
-            disabled={disabled || loading}
-            onClick={() => moveMonth(-1)}
-          />
-          <span className="min-w-[100px] text-center">{fmt.monthKey(month)}</span>
-          <CalendarArrow
-            direction="next"
-            label={t("nextMonth")}
-            disabled={disabled || loading}
-            onClick={() => moveMonth(1)}
-          />
-        </div>
-        <strong className="tabular-nums text-ink">
-          {fmt.money(calendarTotals(inPeriod).spendingCents)}
-        </strong>
-      </div>
-      {mode === "week" && !phone && (
+      )}
+      {mode === "week" && !dashboard && (
         <div className="mb-2 flex items-center justify-between lg:hidden">
           <CalendarArrow
             week
@@ -289,7 +311,18 @@ export function EverydayCalendar({
       </div>
     </div>
   );
-  const recentCard = (
+  const recentCard = desktopHome ? (
+    <RecentRecordsCard
+      records={agenda}
+      day={history ? null : selected}
+      today={today}
+      loading={loading}
+      disabled={disabled}
+      onEdit={onEdit}
+      onViewAll={onViewAll}
+      onShowRecent={() => setHistory(true)}
+    />
+  ) : (
     <div
       aria-busy={loading}
       className={`calendar-agenda min-w-0 ${dashboard ? "dashboard-card dashboard-recent" : ""}`}

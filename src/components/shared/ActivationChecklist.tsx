@@ -27,12 +27,15 @@ export function ActivationChecklist({
   subtitle,
   hideWhenComplete = true,
   initiallyExpanded = false,
+  compact = false,
 }: {
   items: ActivationItem[];
   className?: string;
   subtitle?: string;
   hideWhenComplete?: boolean;
   initiallyExpanded?: boolean;
+  /** Desktop Home: one line naming the next step, until the list is opened. */
+  compact?: boolean;
 }) {
   const t = useTranslations("checklist");
   const activationDone = items.filter((i) => i.required).every((i) => i.done);
@@ -41,9 +44,43 @@ export function ActivationChecklist({
   const circumference = 2 * Math.PI * 18;
   const offset = circumference * (1 - progress);
   const [collapsed, setCollapsed] = useState(!initiallyExpanded && activationDone);
+  const [line, setLine] = useState(compact);
+  const next = items.find((i) => !i.done);
   const resolvedSubtitle = activationDone ? t("essentialsDone") : subtitle;
 
   if (hideWhenComplete && activationDone) return null;
+
+  if (line && next)
+    return (
+      <div
+        className={`flex flex-wrap items-center justify-between gap-x-4 rounded-[14px] border border-edge bg-card px-4 py-1 text-body ${className ?? ""}`}
+      >
+        <p className="text-muted">
+          <span className="font-semibold text-ink">
+            {t("progress", { done: doneCount, total: items.length })}
+          </span>{" "}
+          <button
+            type="button"
+            onClick={() => {
+              trackEvent("activation_item_clicked", { item: next.key });
+              next.onClick();
+            }}
+            className="min-h-11 rounded-[8px] text-left font-medium hover:text-ink hover:underline"
+          >
+            {t("next", { task: next.label })}
+          </button>
+        </p>
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setLine(false)}
+          className="inline-flex min-h-11 items-center gap-1 rounded-[8px] font-medium text-primary"
+        >
+          {t("showAll")}
+          <ChevronDown size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+    );
 
   return (
     <div

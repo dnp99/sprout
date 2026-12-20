@@ -15,6 +15,7 @@ import { useActivationItems } from "@/components/shared/useActivationItems";
 import { IconAction } from "@/components/ui/IconAction";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { BudgetOverview } from "./BudgetOverview";
+import { BudgetSpendingChart } from "./BudgetSpendingChart";
 import { FrequentSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
 
@@ -77,7 +78,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       budget={
         <BudgetOverview
           title={t("budget")}
-          period={fmt.monthKey(month)}
+          period={mobile ? fmt.monthKey(month) : undefined}
           spent={summary.spentCents}
           budget={summary.budgetCents}
           income={summary.incomeCents}
@@ -86,6 +87,15 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           savingsRatePct={heroMetrics.savingsRatePct}
           note={live ? undefined : t("currentBudgetScope")}
           loading={s.loading}
+          chart={
+            mobile ? undefined : (
+              <BudgetSpendingChart
+                records={s.transactions}
+                month={month}
+                budget={hasBudget ? summary.budgetCents : null}
+              />
+            )
+          }
           action={
             hasBudget ? (
               <IconAction
@@ -114,6 +124,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           month={month}
           loading={s.loading}
           onExplore={explore}
+          phone={mobile}
         />
       }
       actions={
@@ -134,10 +145,14 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               {o("needCategory", { count: uncategorized })} · {o("review")}
             </button>
           )}
-          <button type="button" onClick={transactions} className="dashboard-link">
-            {t("viewTransactions")}
-          </button>
-          {!s.loading && <ActivationChecklist items={activation} subtitle={t("setupHint")} />}
+          {mobile && (
+            <button type="button" onClick={transactions} className="dashboard-link">
+              {t("viewTransactions")}
+            </button>
+          )}
+          {!s.loading && (
+            <ActivationChecklist items={activation} subtitle={t("setupHint")} compact={!mobile} />
+          )}
         </>
       }
     />
