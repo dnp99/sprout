@@ -44,13 +44,13 @@ Key rules enforced every session:
    `theme`; `setThemePref` persists the choice to `localStorage` (`sprout-theme`;
    "system" removes the key). **System is the default and follows the device's
    `prefers-color-scheme` live** until the user overrides it. A no-FOUC script in
-   [`layout.tsx`](src/app/layout.tsx) applies the `.dark` class before hydration.
+   [`root-document.tsx`](src/app/root-document.tsx) applies the `.dark` class before hydration.
    The System/Light/Dark toggle lives in Settings → Appearance.
 3. **Money is always integer cents** end-to-end (DB, state, API). Only
    `formatMoney()` in [`src/lib/format.ts`](src/lib/format.ts) converts cents to
    display strings. Never do `amount / 100` math in a component.
 4. **Font:** Geist everywhere (`font-display` and `font-sans` both resolve to
-   Geist), wired via `next/font` in `layout.tsx` as `--font-geist`. Weights are
+   Geist), wired via `next/font` in `root-document.tsx` as `--font-geist`. Weights are
    restrained: titles `font-bold`, labels `font-semibold` / `font-medium` — avoid
    `font-extrabold`.
 5. **Surfaces:** cards are `rounded-[14px] border border-edge` (delineated by
