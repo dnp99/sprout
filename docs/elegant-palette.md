@@ -47,10 +47,11 @@ remain visible and hover uses a quieter mixture of ochre and card.
 
 ## Mobile navigation selection
 
-The active bottom tab uses the desktop rail's forest/gold pair in both modes.
-Both Personal and Groups share this treatment; inactive tabs remain muted on
-the card/canvas. The icon and label inherit gold rail-accent ink. Geometry is
-unchanged, and content action colors remain independent.
+The active bottom tab is a soft `--primary-soft` capsule with `--primary-ink`
+icon and label, the shared treatment in every palette (see
+[mobile navigation](mobile-bottom-navigation.md)): sage-ivory with forest ink in
+light mode, `#303b33` with pale sage ink in dark mode. This replaces the former
+forest capsule with gold rail-accent ink. The desktop rail keeps forest and gold.
 
 ## Charts and trends
 
@@ -66,13 +67,6 @@ Payer series use theme slots independently of category order. Existing trend bar
 comparison lines and cash-flow income/expense semantics retain theme tokens.
 All mappings apply to both ledgers and responsive shells, with no migration.
 Spending-insight report month controls share the calendar's subtle ochre treatment.
-
-## Mobile navigation accent
-
-The selected bottom tab uses the same forest background and gold rail-accent
-ink as desktop Elegant navigation. Icons and labels inherit the gold in both
-light and dark mode; it does not borrow content actions' ivory/sage colors.
-Personal and Group share this pair. Other themes and tab geometry are unchanged.
 
 ### Desktop Transactions surfaces
 
@@ -94,7 +88,9 @@ Overview, Budget & Goals, Trends, Settings and other desktop workspaces use
 neutral card surfaces instead of assigning different large fills to each panel.
 Unselected record rows use neutral surfaces with subtle dividers and a soft
 hover. Selection, financial status, charts, forest navigation and gold accents
-retain their semantic colors. These rules apply to both ledgers and use the same
+retain their semantic colors. Row hover uses the shared
+`var(--row-hover, var(--muted-bg))` and selection `var(--selection-fill, var(--primary-soft))`,
+the same tokens as every other palette. These rules apply to both ledgers and use the same
 light/dark theme tokens; Transactions keeps its separate gold totals footer.
 
 ### Desktop ledger switcher
@@ -124,7 +120,8 @@ muted inactive labels and gold (`#D8B875`) selected navigation details and focus
 indicators. Primary actions use pale sage (`#B8CBA9`) with dark ink (`#1C2921`);
 hover/pressed fills are `#CAD8BE` / `#A6BB94`. Existing disabled opacity and
 interaction guards remain in place. Essential form boundaries use a stronger
-neutral `#87988A` edge, while decorative card borders remain subtle. Secondary actions use quiet card/forest
+neutral `#87988A` edge (`--control-border`, which also outlines empty checkboxes),
+while decorative card borders remain subtle. Secondary actions use quiet card/forest
 surfaces instead of gold.
 
 Calendar ochre remains in dark mode across both viewport sizes: selected tiles

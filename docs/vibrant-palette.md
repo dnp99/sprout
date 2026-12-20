@@ -29,6 +29,12 @@ contrasting theme outline. No gradients or decorative shadows are added.
 
 ## Surfaces and states
 
+All seven context panels (`--panel-sage` … `--panel-rose`, including sky,
+lemon and rose) resolve to `var(--card)` in both modes, so shared components
+can use them without a theme check. The desktop rail reads
+`var(--rail-accent, var(--rail-ink))`; Vibrant defines no rail accent, so it
+shows rail ink as before.
+
 Large dashboard and budget surfaces resolve to neutral cards. The calendar
 panel and ordinary dates stay neutral; selected dates retain a soft fill and
 an ink/steel boundary. Supporting control tracks and table header/totals use
@@ -39,7 +45,10 @@ including virtualized desktop tables and Overview previews. Explicit scoped
 row rules take precedence over legacy zebra selectors. Tables and connected
 lists retain their existing borders; other lists use inset separators without
 changing row dimensions. Hover uses the quieter
-row-hover token. Selected records use selection fill plus an ink leading edge;
+row-hover token. The resting, hover and selected fills come from the shared
+row rules in `controls.css` (see
+[state and context tokens](design-system.md#state-and-context-tokens)); Vibrant
+supplies the token values plus its separators and selected leading edge. Selected records use selection fill plus an ink leading edge;
 recently edited records use a 16% CTA/card mix and CTA leading edge. Hover
 never overrides either state. Checkboxes, financial status tags, income/expense
 colours and user-defined category accents retain their original semantics.

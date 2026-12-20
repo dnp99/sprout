@@ -5,7 +5,10 @@ aligns with the header and page body at the shared 16px inset and floats over
 scrolling content on a solid card surface (no backdrop blur). The active tab is a
 **soft tinted pill** (`--primary-soft`) with the glyph and label in accent ink
 (`--primary-ink`) — the same treatment as the desktop sidebar rail, so the two
-surfaces read as one navigation system. Inactive items sit on the card surface
+surfaces read as one navigation system. This holds in every palette and mode:
+Vibrant, Cozy and Elegant no longer override the active fill or ink, so the
+capsule always comes from the palette's own `--primary-soft` / `--primary-ink`
+(Group's in a Group ledger). Inactive items sit on the card surface
 with muted ink. Buttons retain at least a 44px touch target and an inset
 keyboard focus ring. Group uses a softened version of the theme's accent
 outline around the full pill as a persistent ledger cue.

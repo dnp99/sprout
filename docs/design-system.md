@@ -127,13 +127,77 @@ in Vibrant and provide darker contrast for Cozy's light sage fill. Entity symbol
 use a shared presentation component, retaining emoji data while rendering Lucide
 icons in Cozy. See [appearance.md](appearance.md) for persistence and fallbacks.
 
+### State and context tokens
+
+Some roles exist only in the palettes that need a distinct value. Components
+read them with a fallback **where they are used**, so any component can use
+them without checking the theme:
+
+| Token | Defined by | Consume as |
+| --- | --- | --- |
+| `--focus-ring` | none yet | `var(--focus-ring, var(--primary-outline))` for every focus outline, focus box-shadow and Tailwind `outline-primary` / `ring-primary` |
+| `--control-border` | Elegant Dark `#87988a` | `var(--control-border, var(--muted))`: empty checkbox and input edges (`border-control`) |
+| `--secondary-muted` | Vibrant `#596476` / `#b6c3d1` | `var(--secondary-muted, var(--muted))`: muted text on selected rows |
+| `--selection-fill` | Vibrant `#dfe6ef` / `#35455b` | `var(--selection-fill, var(--primary-soft))`: selected record rows |
+| `--row-hover` | Vibrant `#f3f5f8` / `#242f3e`; Cozy light Group (see below) | `var(--row-hover, var(--muted-bg))`: hovered record rows |
+| `--rail-accent` | Cozy, Elegant | Vibrant reads `var(--rail-accent, var(--rail-ink))` for rail selection |
+| `--calendar-accent` / `--calendar-accent-ink` | Elegant | `var(--calendar-accent, var(--primary))` / `var(--calendar-accent-ink, var(--add-fg))` |
+
+Record-row hover and selection live once in `controls.css`, keyed on
+`[data-ledger-context] .record-list > .record-row`, with no palette-specific
+selectors. Vibrant keeps only its separators and selected leading edge. The
+selected-row muted ink is set on `.text-muted` itself, not by remapping
+`--muted`: `--muted: var(--secondary-muted, var(--muted))` refers to itself and
+would make the colour invalid.
+
+**Never alias at plain `:root`.** `--x: var(--y)` declared at `:root` resolves
+once there, so the scoped overrides inside `.bg-sidebar`, `.group-sidebar` and
+`[data-ledger-context]` never reach it. Use a fallback where the token is
+consumed, or set the token in the theme selector that defines its base (as the
+`--panel-*: var(--card)` aliases in `vibrant-theme.css` do).
+
+The context panels `--panel-sage`, `--panel-mint`, `--panel-peach`,
+`--panel-butter`, `--panel-sky`, `--panel-lemon` and `--panel-rose` exist in
+every palette. Vibrant sets all seven to `var(--card)` in both modes, so any
+component can use them without checking the theme.
+
+### Group ledger tokens
+
+Cozy is the only palette with separate Group colours. They live as `--group-*`
+literals in `cozy-palette.css`, and the `[data-ledger-context="group"]` rules map
+the shared roles from them instead of repeating hex values:
+
+| Token | Cozy light | Cozy dark | Maps to |
+| --- | --- | --- | --- |
+| `--group-sidebar` | `#e8b48c` | `#474640` | `--sidebar` |
+| `--group-card` | (Personal card) | `#474640` | `--card` (dark only); panel mixes |
+| `--group-fg` | `#704315` | `#f3ecde` | `--fg`; light `--sidebar-muted`, `--primary-dark` |
+| `--group-muted` | `#91633e` | `#d0cbbf` | `--muted`, `--subtle`, `--panel-muted`; dark `--sidebar-muted` |
+| `--group-primary` | `#e8b48c` | `#efcc97` | `--primary`; dark `--primary-dark`, panel mixes |
+| `--group-primary-ink` | `#925721` | `#efcc97` | `--primary-ink`, `--primary-outline`, `--rail-accent` |
+| `--group-primary-soft` | `#f3dac7` | `#70634c` | `--primary-soft` |
+| `--group-add-fg` | `#704315` | `#33312d` | `--add-fg` |
+| `--group-muted-bg` | `#f5dfbd` | `#57564f` | `--muted-bg`, `--rail-hover` |
+| `--group-rail-ink` | `#704315` | `#f3ecde` | `--rail-ink` |
+| `--group-rail-soft` | `#f3dac7` | `#70634c` | `--rail-soft` |
+
+These replace the former `--sidebar-group` and `--rail-group-*` variables and
+render exactly as the old literals did. Vibrant and Elegant define no Group
+tokens, so they have no mapping and Group uses the Personal values. The mapping
+stays inside Cozy selectors: a generic `--fg: var(--group-fg, var(--fg))` would
+refer to itself and be invalid. Cozy light Group also sets `--row-hover` to 40%
+`--group-muted-bg` on the card, because the full butter fill leaves muted row
+text at 3.99:1.
+
 ## 3) Typography
 
 - **One typeface: Geist**, wired via `next/font` in `root-document.tsx` as
   `--font-geist`. Both `font-display` and `font-sans` resolve to it.
 - Weights are **restrained** (the biggest shift from the old playful look):
   titles `font-bold` (700), labels `font-semibold` (600) / `font-medium` (500).
-  **Avoid `font-extrabold`.**
+  **Avoid `font-extrabold`.** `StatCard`, `RecurringRow`, `EmptyState` and
+  `GoalCard` follow this: names and titles are bold or semibold, amounts bold,
+  secondary lines semibold.
 - Rough scale: page title (desktop) `text-[26px]`, mobile screen title
   `text-[20px]`, stat value `text-[26px]`, card title `text-[13.5px]`–`14px`,
   body `text-[13px]`, meta `text-[11px]`, uppercase labels `text-[10.5px]`.
@@ -371,8 +435,10 @@ these are Sprout adaptations because the inspected Together reference is light.
 Vibrant keeps its neutral panels, hairline borders and terracotta actions while
 using restrained ledger colors: Personal has a eucalyptus rail (`#e8efeb`),
 Group a warm orange rail (`#f2e6dc`). Dark companions are `#19241f` and `#30231c`.
-Both visual themes define `--sidebar` (Personal) and `--sidebar-group` (Group);
-the group shell overrides only `--sidebar` using the shared context selector.
+Every palette defines `--sidebar` for Personal. Cozy also defines
+`--group-sidebar`, and its Group shell maps `--sidebar` from it (see
+[Group ledger tokens](#group-ledger-tokens)); other palettes keep
+one rail colour for both ledgers.
 Switching contexts never changes the saved visual theme. Header and canvas
 remain neutral in Vibrant. Cozy retains the brighter Together palette.
 
