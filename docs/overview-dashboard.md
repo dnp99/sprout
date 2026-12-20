@@ -139,11 +139,8 @@ Today/Recent tab is kept for screen readers only.
 
 ## Detailed analysis and navigation
 
-Overview no longer mounts the full `OverviewSpendingInsights` report. Personal's
-former filters, distribution, category/payer lists and cumulative comparisons
-remain available through `DetailedSpendingAnalysis` in desktop/mobile Trends.
-This native disclosure mounts the existing report on demand. Group retains its
-existing detailed Trends workspace. No analytical engine was removed.
+Overview shows a short spending preview; the full comparison, filters and
+category/payer lists live on the [Trends page](trends-reports.md).
 Explore Trends changes only the active page/route and preserves the selected
 group. It does not synchronize or overwrite independent Trends period/filter
 state. The preview explicitly explains that Trends owns its reporting period.

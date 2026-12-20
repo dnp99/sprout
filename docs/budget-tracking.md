@@ -34,7 +34,7 @@ Budget rows are grouped into:
 - `Flexible`
 
 Each category can explicitly be set to `Fixed` or `Flexible` in the category
-editor. That choice is stored and drives both Budget and Cash Flow groupings.
+editor. That choice is stored and drives both the Budget and Trends (fixed or flexible) groupings.
 
 Existing categories retain the previous inference until edited: `Fixed` comes
 from active recurring expense coverage (for example rent or another recurring

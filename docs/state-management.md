@@ -20,8 +20,8 @@ for both the mobile and web surfaces. It's organized under
 
 - **`AppState`** — the data: server payloads (`user`, `categories`,
   `transactions`, `summary`, `goals`, `recurring`), navigation (`mobileScreen`,
-  `webView`, …), the add flow, filters, report selections (including the
-  focused Cash Flow month), app-level modal flags (including direct desktop
+  `webView`, …), the add flow, filters, report selections (the
+  Trends period, month and spending/income side), app-level modal flags (including direct desktop
   category creation), and the auth/onboarding `flowStep`.
 - **`AppActions`** — synchronous setters and async thunks (`login`, `saveGoal`,
   `setTransactionCategory`, `refresh`, …). Thunks read the live snapshot with

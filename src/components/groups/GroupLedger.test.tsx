@@ -31,7 +31,7 @@ vi.mock("@/i18n/useFormatters", () => ({
   }),
 }));
 vi.mock("./GroupCategorizeButton", () => ({ GroupCategorizeButton: () => null }));
-vi.mock("./GroupSpendingInsights", () => ({ GroupSpendingInsights: () => null }));
+vi.mock("./GroupTrends", () => ({ GroupTrends: () => null }));
 vi.mock("./GroupBulkActions", () => ({
   GroupBulkActions: ({
     selection,

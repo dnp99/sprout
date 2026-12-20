@@ -12,10 +12,9 @@ Overview's [calendar spending labels](calendar-spending.md) use 14px dates,
 12px semibold amounts, exact-first responsive currency labels and restrained
 period-relative intensity. Selected/focus states retain their semantic priority.
 
-Group Trends follows the [responsive Group report hierarchy](group-trends.md):
-four desktop/two-column mobile KPIs, readable primary plots, supporting insights
-and progressively disclosed comparison analysis. Semantic chart roles and
-opt-in mobile picker sheets preserve Personal's existing report presentation.
+Trends is [one shared page](trends-reports.md) in both ledgers: a total with its
+comparison, one chart, three supporting figures and one breakdown list. Optional
+choices live behind Filters rather than in a second report.
 
 Mobile bottom tabs below 1024px use the [floating navigation pill](mobile-bottom-navigation.md).
 The active capsule encloses both the icon and label. Its measured height
@@ -240,7 +239,7 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   the tab layout itself.
 - **Month controls:** every header month context renders through the shared
   [`MonthSelector`](../src/components/shared/MonthSelector.tsx) shell. The
-  global `MonthStepper`, Cash flow's window-bound stepper, and read-only month
+  global `MonthStepper`, Trends' period stepper, and read-only month
   context may own different behavior, but must not fork the visual treatment.
   The month selector uses one rounded card, a quiet border, a bold centered
   label, and muted arrows with 44px hit targets. A fixed label slot keeps the
@@ -317,7 +316,7 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   `ExportHighlights` strip. Keep every claim true to the code and phrased as
   what Sprout does — never as claims about named competitors.
 - **Import/Export toggle and source switch:** use the same segments as the
-  Trends Cash flow/Spending toggle (`shape="rounded" size="compact"`, standard
+  Trends Spending/Income toggle (`shape="rounded" size="compact"`, standard
   appearance) — page toggles stay consistent everywhere. On desktop the toggle it is portaled into the page
   header via [`HeaderActions`](../src/components/shared/HeaderActions.tsx) (the
   shell renders `HeaderActionsSlot` in place of the month selector); on mobile it

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTrendsReport, monthlySpendForKeys, periodMonthKeys } from "./reports";
+import { monthlySpendForKeys, periodMonthKeys, rangeLabel } from "./reports";
 import type { Transaction } from "./types";
 
 // Midday so local<->ISO round-trips stay in the intended month regardless of tz.
@@ -93,69 +93,10 @@ describe("monthlySpendForKeys", () => {
   });
 });
 
-describe("buildTrendsReport — 6 months", () => {
-  const r = buildTrendsReport(DATA, "6m");
-
-  it("aggregates income/spending/net/txnCount over the window", () => {
-    expect(r.spendingCents).toBe(18000); // 100 + 50 + 30
-    expect(r.incomeCents).toBe(50000);
-    expect(r.netCents).toBe(32000);
-    expect(r.txnCount).toBe(4); // excluded transfer not counted
-    expect(r.rangeLabel).toBe("Feb–Jul 2026");
-    expect(r.previousRangeLabel).toBe("Aug 2025 – Jan 2026");
-    expect(r.monthsInWindow).toBe(6);
-  });
-
-  it("ranks categories with correct shares", () => {
-    expect(r.byCategory[0]).toMatchObject({ name: "Groceries", cents: 13000 });
-    expect(Math.round(r.byCategory[0].pct)).toBe(72);
-    expect(r.byCategory[1]).toMatchObject({ name: "Dining out", cents: 5000 });
-  });
-
-  it("ranks frequent spots by visit count", () => {
-    expect(r.frequentSpots[0]).toMatchObject({ name: "Farm Boy", count: 2, cents: 13000 });
-  });
-
-  it("shows movers vs the empty previous window as increases", () => {
-    expect(r.topMovers[0]).toMatchObject({ name: "Groceries", deltaCents: 13000 });
-  });
-});
-
-describe("buildTrendsReport — month vs ytd", () => {
-  it("scopes month stats and renders a daily chart with an explicit baseline", () => {
-    const r = buildTrendsReport(DATA, "month");
-    expect(r.spendingCents).toBe(10000); // just July
-    expect(r.incomeCents).toBe(50000);
-    expect(r.txnCount).toBe(2);
-    expect(r.rangeLabel).toBe("Jul 2026");
-    expect(r.chart.granularity).toBe("day");
-    expect(r.chart.points).toHaveLength(31);
-    expect(r.chart.points[9]).toMatchObject({ key: "2026-07-10", spentCents: 10000, label: "" });
-    expect(r.chart.points[30]).toMatchObject({ key: "2026-07-31", label: "31" });
-    expect(r.chart.currentKey).toBe("2026-07-10");
-    expect(r.chart.comparisonLabel).toBe("Jun 2026");
-    expect(r.chart.yTicks[0]).toEqual({ value: 0, label: "$0" });
-    expect(r.chart.axisMaxCents).toBeGreaterThanOrEqual(10000);
-  });
-
-  it("compares a live month with the previous month through the same day", () => {
-    const rows = [
-      txn({ amountCents: -5000, occurredAt: iso(2026, 6, 5) }),
-      txn({ amountCents: -10000, occurredAt: iso(2026, 5, 5) }),
-      txn({ amountCents: -90000, occurredAt: iso(2026, 5, 20) }),
-    ];
-    const r = buildTrendsReport(rows, "month", "2026-07", "en-CA", new Date(Date.UTC(2026, 6, 10)));
-
-    expect(r.chart.changePct).toBe(-50);
-    expect(r.chart.comparisonLabel).toBe("Jun 2026");
-    expect(r.chart.comparisonThroughDay).toBe(10);
-  });
-
-  it("ytd spans January through the anchor month", () => {
-    const r = buildTrendsReport(DATA, "ytd");
-    expect(r.monthsInWindow).toBe(7);
-    expect(r.rangeLabel).toBe("Jan–Jul 2026");
-    expect(r.chart.granularity).toBe("month");
-    expect(r.chart.points).toHaveLength(7);
+describe("rangeLabel", () => {
+  it("names one month, one year or a span across years", () => {
+    expect(rangeLabel(["2026-07"], "en-CA")).toBe("Jul 2026");
+    expect(rangeLabel(["2026-02", "2026-07"], "en-CA")).toBe("Feb–Jul 2026");
+    expect(rangeLabel(["2025-08", "2026-01"], "en-CA")).toBe("Aug 2025 – Jan 2026");
   });
 });

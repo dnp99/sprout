@@ -172,11 +172,8 @@ Desktop page headings prepend an 18px muted UserRound (Personal) or Users
 uses semantic muted ink, and is hidden on mobile, where greeting identity stays
 explicit. Section titles and header height are unchanged.
 
-Group desktop Trends places its reporting-period date picker in the main page
-header. Spending insights portals its existing stateful control into that slot,
-so yearly comparison presets and exact-day cutoffs remain tied to the report
-without a duplicate picker inside the card. Mobile retains its header period
-control. Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
+Trends keeps its date control in its own toolbar, in both ledgers.
+Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
 
 ## Production phone browsing refinement
 

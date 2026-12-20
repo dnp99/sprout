@@ -254,8 +254,8 @@ editing and prefills new entry dates; archived groups remain read-only. See
 
 Snapshots include authorized non-voided reportEntries independently of paginated
 ledger entries and calendarEntries. Overview/Trends adapt actual payer IDs and
-signed amounts into the shared linked insights card, with category and payer
-filters that intersect. Shared funds is a distinct payer bucket. See
+signed amounts. [Trends](trends-reports.md) offers category and payer filters
+that intersect. Shared funds is a distinct payer bucket. See
 [overview-insights.md](overview-insights.md). This changes reporting payloads,
 not ledger accounting, balances, membership permissions or schema.
 

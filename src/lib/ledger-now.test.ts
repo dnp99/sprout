@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ledgerNow } from "./calendar";
 import { projectMonthPace } from "./cash-flow";
-import { futureReportPoints } from "./groups/report-presentation";
 import { currentMonthKey, monthlyTrend } from "./trends";
+import { buildTrendsPage } from "./trends-page";
 import type { Transaction } from "./types";
 
 const originalTz = process.env.TZ;
@@ -30,6 +30,16 @@ it("keeps reports in the local month on its last evening", () => {
 });
 
 it("still counts tomorrow's records as future", () => {
-  const row = { occurredAt: "2027-01-01T12:00:00Z", excludeFromBudget: false } as Transaction;
-  expect(futureReportPoints([row], ["2027-01-01"]).count).toBe(1);
+  const row = {
+    occurredAt: "2027-01-01T12:00:00Z",
+    amountCents: -500,
+    isIncome: false,
+  } as Transaction;
+  const page = buildTrendsPage({
+    transactions: [row],
+    period: "month",
+    month: "2027-01",
+    side: "spending",
+  });
+  expect(page.future.count).toBe(1);
 });
