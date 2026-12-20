@@ -20,6 +20,9 @@ export function MonthSelector({
   nextDisabled = false,
   previousTitle,
   nextTitle,
+  previousLabel = "Previous month",
+  nextLabel = "Next month",
+  fitLabel = false,
   compact = false,
   icon = onPrevious || onNext || compact ? "none" : "calendar",
   muted = false,
@@ -41,6 +44,11 @@ export function MonthSelector({
   nextDisabled?: boolean;
   previousTitle?: string;
   nextTitle?: string;
+  /** Accessible arrow names, for steppers that move by something else. */
+  previousLabel?: string;
+  nextLabel?: string;
+  /** Size to the label: a week range is longer than the fixed month width. */
+  fitLabel?: boolean;
   compact?: boolean;
   icon?: MonthSelectorIcon;
   /** Muted surface communicates an intentionally disabled/all-dates scope. */
@@ -62,6 +70,7 @@ export function MonthSelector({
       aria-label={ariaLabel}
       data-stepper={interactive}
       data-muted={muted}
+      data-fit-label={fitLabel || undefined}
       data-fullwidth={fullWidth || undefined}
       className={`month-selector items-center ${fullWidth ? "" : "inline-flex"} ${className}`}
     >
@@ -71,6 +80,7 @@ export function MonthSelector({
           onClick={onPrevious}
           disabled={previousDisabled}
           title={previousTitle}
+          label={previousLabel}
         />
       )}
       <Center
@@ -98,7 +108,13 @@ export function MonthSelector({
         )}
       </Center>
       {interactive && (
-        <MonthArrow direction="next" onClick={onNext} disabled={nextDisabled} title={nextTitle} />
+        <MonthArrow
+          direction="next"
+          onClick={onNext}
+          disabled={nextDisabled}
+          title={nextTitle}
+          label={nextLabel}
+        />
       )}
       {trailing}
     </div>
@@ -110,11 +126,13 @@ function MonthArrow({
   onClick,
   disabled,
   title,
+  label,
 }: {
   direction: "previous" | "next";
   onClick?: () => void;
   disabled: boolean;
   title?: string;
+  label: string;
 }) {
   const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
   return (
@@ -122,7 +140,7 @@ function MonthArrow({
       type="button"
       onClick={onClick}
       disabled={disabled || !onClick}
-      aria-label={direction === "previous" ? "Previous month" : "Next month"}
+      aria-label={label}
       title={disabled ? undefined : title}
       className="month-selector-arrow flex h-11 w-11 flex-none items-center justify-center disabled:pointer-events-none disabled:opacity-30"
     >

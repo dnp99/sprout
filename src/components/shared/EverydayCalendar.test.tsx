@@ -10,6 +10,7 @@ vi.mock("@/i18n/useFormatters", () => ({
     locale: "en-CA",
     monthKey: (v: string) => v,
     money: (v: number) => String(v),
+    txnDate: (v: string) => `short:${v.slice(0, 10)}`,
   }),
 }));
 vi.mock("./RecordedTime", () => ({ RecordedTime: () => null }));
@@ -224,4 +225,56 @@ it("lists earlier records in Recent when the visible week has none", () => {
   const recent = container.querySelectorAll(".dashboard-calendar-grid > .dashboard-card")[1];
   expect(recent.textContent).toContain("Market past");
   expect(recent.textContent).not.toContain("Market future");
+});
+
+it("gives the phone Home one set of arrows and two-line recent records", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  function PhoneCalendar() {
+    const [month, setMonth] = useState("2026-10");
+    return (
+      <EverydayCalendar
+        dashboard
+        phone
+        month={month}
+        onMonthChange={setMonth}
+        onViewAll={() => {}}
+        onEdit={() => {}}
+        records={[
+          {
+            id: "one",
+            date: "2026-10-01",
+            name: "Maple Market",
+            category: "Food",
+            emoji: "",
+            amountCents: -1200,
+            spendingCents: 1200,
+            incomeCents: 0,
+          },
+        ]}
+      />
+    );
+  }
+  act(() => root.render(<PhoneCalendar />));
+  const phoneArrows = (name: string) =>
+    [...container.querySelectorAll(`.lg\\:hidden [aria-label="${name}"]`)] as HTMLElement[];
+  const firstDay = () => container.querySelector(".calendar-day")!.getAttribute("aria-label");
+  expect(phoneArrows("nextWeek")).toHaveLength(1);
+  expect(phoneArrows("Next month")).toHaveLength(0);
+  const before = firstDay();
+  act(() => phoneArrows("nextWeek")[0].click());
+  expect(firstDay()).not.toBe(before);
+  act(() => phoneArrows("previousWeek")[0].click());
+  expect(firstDay()).toBe(before);
+  const month = [...container.querySelectorAll("button")].find((b) => b.textContent === "month")!;
+  act(() => month.click());
+  expect(phoneArrows("Next month")).toHaveLength(1);
+  expect(phoneArrows("nextWeek")).toHaveLength(0);
+  const recent = [...container.querySelectorAll("button")].find(
+    (b) => b.textContent === "recentTransactions",
+  )!;
+  act(() => recent.click());
+  expect(container.querySelector('[title="Food · short:2026-10-01"]')).not.toBeNull();
 });

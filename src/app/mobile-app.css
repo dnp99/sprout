@@ -74,6 +74,16 @@
   .mobile-app-frame .record-action-dock {
     bottom: calc(var(--mobile-nav-height, 80px) + 12px + var(--app-viewport-bottom, 0px));
   }
+  .record-action-dock .record-floating-action {
+    transition:
+      transform 180ms ease-out,
+      opacity 180ms ease-out;
+  }
+  .record-action-dock[data-scroll-hidden="true"] .record-floating-action {
+    transform: translateY(16px);
+    opacity: 0;
+    pointer-events: none;
+  }
   .mobile-app-frame .mobile-transaction-pagination {
     bottom: calc(var(--mobile-nav-height, 80px) + var(--app-viewport-bottom, 0px));
   }
@@ -96,6 +106,12 @@
        size here: 100lvh overflowed the screen on iOS (nav cut off), and pinning
        top/bottom edges made taps intermittently unresponsive. */
     --app-viewport-bottom: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-action-dock .record-floating-action {
+    transition: none;
   }
 }
 

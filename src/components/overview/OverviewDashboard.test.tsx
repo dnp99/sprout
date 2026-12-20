@@ -150,7 +150,15 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
     "maple",
   );
   expect(host.querySelector("[data-personal-calendar]")).toBeNull();
+  // Phones lead with the money left, and don't repeat the card lower down.
+  const shared = () => [...host.querySelectorAll('[aria-label="sharedRemaining"]')];
+  expect(shared()).toHaveLength(1);
+  expect(shared()[0].nextElementSibling?.className).toContain("dashboard-metrics");
+  expect(shared()[0].textContent).toContain("$880");
+  expect(host.querySelector('[data-dashboard-slot="budget"]')).toBeNull();
   render(group("cedar", 25000, false));
+  expect(shared()).toHaveLength(0);
+  expect(host.querySelector('[data-dashboard-slot="budget"]')).not.toBeNull();
   expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$250");
   expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$500");
   // No shared budget → the Budget overview card (not a top metric) shows "notSet".
@@ -245,3 +253,14 @@ it("Personal Overview uses the chosen month, without live coaching on historical
   expect(host.textContent).toContain("currentBudgetScope");
   expect(host.textContent).not.toContain("daysLeft");
 });
+
+it.each([true, false])(
+  "Personal leads with the money left only on phones (mobile=%s)",
+  (mobile) => {
+    act(() => root.render(<PersonalOverview mobile={mobile} />));
+    const text = host.textContent!;
+    expect(text.indexOf("$900") < text.indexOf("$100")).toBe(mobile);
+    expect(!!host.querySelector('[data-dashboard-slot="budget"]')).toBe(!mobile);
+    expect(host.textContent!.split("$900").length).toBe(2);
+  },
+);

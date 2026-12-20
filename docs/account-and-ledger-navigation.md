@@ -99,6 +99,12 @@ Recent transactions, avoiding another duplicate in that card. Floating controls
 retain palette-specific color/shape and stay above mobile bottom navigation and
 safe areas. They use the existing active-ledger composer and disabled rules.
 
+On phones the button fades out while the page scrolls down, so it doesn't cover
+amounts and row menus. Scrolling up, reaching the top or the end of the page, or
+moving keyboard focus to it brings it back (`useHiddenOnScroll` in
+`ScrollRecordAction.tsx`). It stays in the tab order, and reduced-motion settings
+remove the fade. Desktop's button never hides.
+
 This supersedes the earlier scroll-triggered floating-action behavior and the
 older Settings → Appearance navigation described in earlier design notes.
 
@@ -116,7 +122,7 @@ next to the Week/Month control; neither heading nor hint is visually rendered.
 Its background/ink use the same primary-soft/primary-ink tokens as the selected
 agenda date segment, preserving the current palette's light orange or companion
 context tint. It opens the existing composer for the selected calendar date.
-The always-visible floating action remains on Home and Transactions; the former
+The floating action remains on Home and Transactions; the former
 wide shell-level action is removed. The calendar agenda still has no extra plus.
 
 Group Home displays its actual group name in a bold, tinted title box instead of

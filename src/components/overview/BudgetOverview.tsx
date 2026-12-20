@@ -14,6 +14,7 @@ export function BudgetOverview({
   budget,
   configured,
   loading = false,
+  lead = false,
   action,
   children,
 }: {
@@ -24,6 +25,8 @@ export function BudgetOverview({
   budget: number;
   configured: boolean;
   loading?: boolean;
+  /** First card on phones: the figure's own name replaces the section title. */
+  lead?: boolean;
   action: ReactNode;
   children?: ReactNode;
 }) {
@@ -31,10 +34,10 @@ export function BudgetOverview({
     fmt = useFormatters();
   const percent = budget > 0 ? (spent / budget) * 100 : 0;
   return (
-    <DashboardCard title={title} action={action}>
-      <p className="text-label text-muted">{label}</p>
+    <DashboardCard title={lead ? label : title} action={action}>
+      {!lead && <p className="text-label text-muted">{label}</p>}
       <p
-        className={`dashboard-budget-value ${configured && spent > budget ? "text-danger" : "text-ink"}`}
+        className={`dashboard-budget-value ${lead ? "dashboard-budget-lead" : ""} ${configured && spent > budget ? "text-danger" : "text-ink"}`}
       >
         {loading ? "—" : configured ? value : t("notSet")}
       </p>

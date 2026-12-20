@@ -567,8 +567,8 @@ The mobile ledger switcher sits beside page identity. The avatar opens
 global Account settings (profile, security, appearance and language); ledger
 Settings remains a separate navigation destination, at the far right on phones.
 Budget and Goals share one navigation slot with independent inner pages. Home
-and Transactions keep their floating record button visible at every scroll
-position, while the calendar agenda has no extra add button. See
+and Transactions keep their floating record button; on phones it hides only while
+scrolling down. The calendar agenda has no extra add button. See
 [account and ledger navigation](account-and-ledger-navigation.md), which supersedes
 the earlier scroll-dependent entry behavior and appearance navigation notes.
 

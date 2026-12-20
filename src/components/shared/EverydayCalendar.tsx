@@ -37,6 +37,7 @@ export function EverydayCalendar({
   loading = false,
   disabled = false,
   dashboard = false,
+  phone = false,
   renderCards,
 }: {
   month: string;
@@ -47,6 +48,8 @@ export function EverydayCalendar({
   loading?: boolean;
   disabled?: boolean;
   dashboard?: boolean;
+  /** Phone Home: one set of arrows, and shorter record rows. */
+  phone?: boolean;
   renderCards?: CalendarCardLayout;
 }) {
   const t = useTranslations("everydayCalendar");
@@ -88,6 +91,7 @@ export function EverydayCalendar({
     new Intl.DateTimeFormat(fmt.locale, { ...options, timeZone: "UTC" }).format(
       new Date(`${date}T12:00:00Z`),
     );
+  const weekLabel = `${label(days[0], { month: "short", day: "numeric" })} – ${label(days[6], { month: "short", day: "numeric" })}`;
   function select(date: string) {
     setPickedDay(true);
     setSelection({ month: date.slice(0, 7), date });
@@ -149,6 +153,16 @@ export function EverydayCalendar({
             onSelect={(value, date) => {
               select(date ?? `${value}-01`);
             }}
+            weekStep={
+              phone && mode === "week"
+                ? {
+                    label: weekLabel,
+                    previousLabel: t("previousWeek"),
+                    nextLabel: t("nextWeek"),
+                    onStep: moveWeek,
+                  }
+                : undefined
+            }
           />
         </div>
         <div className="hidden items-center gap-1 lg:flex">
@@ -170,7 +184,7 @@ export function EverydayCalendar({
           {fmt.money(calendarTotals(inPeriod).spendingCents)}
         </strong>
       </div>
-      {mode === "week" && (
+      {mode === "week" && !phone && (
         <div className="mb-2 flex items-center justify-between lg:hidden">
           <CalendarArrow
             week
@@ -179,10 +193,7 @@ export function EverydayCalendar({
             disabled={disabled || loading}
             onClick={() => moveWeek(-1)}
           />
-          <span className="text-xs text-muted">
-            {label(days[0], { month: "short", day: "numeric" })} –{" "}
-            {label(days[6], { month: "short", day: "numeric" })}
-          </span>
+          <span className="text-xs text-muted">{weekLabel}</span>
           <CalendarArrow
             week
             direction="next"
@@ -197,7 +208,7 @@ export function EverydayCalendar({
       >
         {mode === "week" && <span className="hidden lg:block" aria-hidden="true" />}
         {grid.slice(0, 7).map((date) => (
-          <div key={date} className="pb-2 text-[10px] text-muted">
+          <div key={date} className="pb-2 text-[10px] text-muted max-lg:text-[12px]">
             {label(date, { weekday: "short" })}
           </div>
         ))}
@@ -307,12 +318,13 @@ export function EverydayCalendar({
           }}
         />
       </div>
-      <h3 className="mt-4 text-sm font-semibold text-ink">
+      {/* On phones the tab above already shows this name. */}
+      <h3 className={phone ? "sr-only" : "mt-4 text-sm font-semibold text-ink"}>
         {history
           ? t("recentTransactions")
           : label(selected, { weekday: "short", month: "short", day: "numeric" })}
       </h3>
-      <p className="mt-2 min-h-8 text-[11px] text-muted">
+      <p className={`mt-2 min-h-8 text-muted ${phone ? "text-meta" : "text-[11px]"}`}>
         {history
           ? t("recordCount", { count: agenda.length })
           : t("daily", {
@@ -352,12 +364,18 @@ export function EverydayCalendar({
                     <RecordSummary
                       category={row.category}
                       note={row.note}
-                      date={history ? row.date : undefined}
+                      date={
+                        !history
+                          ? undefined
+                          : phone
+                            ? fmt.txnDate(`${row.date}T12:00:00Z`)
+                            : row.date
+                      }
                     />
                     {row.payerLabel && (
                       <span className="block truncate text-meta text-muted">{row.payerLabel}</span>
                     )}
-                    <RecordedTime value={row.createdAt} />
+                    {!phone && <RecordedTime value={row.createdAt} />}
                   </span>
                   <span
                     className={`dashboard-record-amount whitespace-nowrap text-xs font-semibold tabular-nums ${row.amountCents > 0 ? "text-green" : "text-ink"}`}
