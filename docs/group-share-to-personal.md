@@ -68,16 +68,16 @@ Nothing is back-filled for records saved before the feature shipped.
 
 ## Keeping copies in sync
 
-| Group change                              | Linked Personal row                                      |
-| ----------------------------------------- | -------------------------------------------------------- |
-| Amount, split rules, Split & settle apply | Amount → new share                                       |
-| Refund added / edited / voided            | Amount → share − refund share                            |
-| Date, merchant                            | Updated                                                  |
-| Category                                  | Unchanged (the Personal category is the member's choice) |
-| Record voided                             | Row deleted; one-time "removed — voided" notice          |
-| Member leaves the group                   | Link kept; no further updates                            |
-| Group deleted                             | Row kept; link's group/entry set to null                 |
-| Member edits the copy's amount or date    | `detached_at` set; sync stops; **Re-sync** relinks       |
+| Group change                                            | Linked Personal row                                      |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| Amount, custom split, split rules, Split & settle apply | Amount → new share                                       |
+| Refund added / edited / voided                          | Amount → share − refund share                            |
+| Date, merchant                                          | Updated                                                  |
+| Category                                                | Unchanged (the Personal category is the member's choice) |
+| Record voided                                           | Row deleted; one-time "removed — voided" notice          |
+| Member leaves the group                                 | Link kept; no further updates                            |
+| Group deleted                                           | Row kept; link's group/entry set to null                 |
+| Member edits the copy's amount or date                  | `detached_at` set; sync stops; **Re-sync** relinks       |
 
 Another member's edit can change my copy; that's intended.
 

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { useFormatters } from "@/i18n/useFormatters";
+import { CustomSplitTag } from "./CustomSplitTag";
 import type { GroupMember } from "@/lib/groups/dto";
 import type { SplitBreakdown } from "@/lib/groups/split-breakdown";
 
@@ -33,6 +34,9 @@ export function GroupSplitBreakdown({
     maximumFractionDigits: 2,
   });
 
+  // Custom splits weigh by cents or parts, so percentages are relative to the total.
+  const totalWeight = shares.reduce((sum, share) => sum + share.weight, 0);
+
   return (
     <div
       className={compactFor ? "split-share-compact" : undefined}
@@ -47,6 +51,12 @@ export function GroupSplitBreakdown({
             {t(estimated ? "splitEstimatedShort" : "splitSavedShort")}
           </span>
         )}
+        {breakdown.custom && (
+          <>
+            {" "}
+            <CustomSplitTag />
+          </>
+        )}
       </p>
       {!shares.length && <p className="mt-1 text-meta text-muted">{t("splitNoMemberShares")}</p>}
       <ul id={id} className={`mt-2 text-body ${compactFor ? "split-share-grid" : "space-y-1.5"}`}>
@@ -55,7 +65,10 @@ export function GroupSplitBreakdown({
             <span className="min-w-0 break-words text-ink">
               {members.find((member) => member.id === share.memberId)?.name ?? t("member")}
               {estimated && (
-                <span className="text-muted"> · {percent.format(share.weight / 10000)}</span>
+                <span className="text-muted">
+                  {" "}
+                  · {percent.format(totalWeight ? share.weight / totalWeight : 0)}
+                </span>
               )}
             </span>
             <span className="shrink-0 whitespace-nowrap font-medium tabular-nums text-ink">

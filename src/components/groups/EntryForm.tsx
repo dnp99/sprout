@@ -10,12 +10,14 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
-import { estimateExpenseSplit } from "@/lib/groups/split-breakdown";
+import { estimateExpenseSplit, transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
+import { sameCustomSplit } from "@/lib/groups/custom-split";
 import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { buttonClass } from "./ui";
-import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { EntrySplitSection } from "./EntrySplitSection";
+import { useCustomSplit } from "./useCustomSplit";
 import { PersonalShareOption } from "./PersonalShareOption";
 import { usePersonalShare } from "./usePersonalShare";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -96,26 +98,40 @@ export function EntryForm({
       m.id === existing?.payerId ||
       existing?.shares.some((s) => s.memberId === m.id),
   );
-  const splitPreview =
-    !existing && !income && category
-      ? estimateExpenseSplit(data, {
-          kind,
-          payerId: payer,
-          amountCents: cents,
-          categoryId: category,
-        })
-      : null;
+  const custom = useCustomSplit(data, existing, { kind, payerId: payer, cents });
   const splitChanged =
     existing &&
     savedSplit(existing) &&
     (cents !== Math.abs(existing.amountCents) ||
       category !== (existing.categoryId ?? "") ||
       payer !== (existing.payerId ?? "") ||
+      !sameCustomSplit(existing.customSplit, custom.value) ||
       date !== existing.occurredOn ||
       settlement !== existing.settlement);
+  // An untouched calculated record shows what was applied, not today's rule.
+  const splitPreview =
+    existing && savedSplit(existing) && !splitChanged
+      ? transactionSplitBreakdown(data, existing)
+      : kind === "expense" && category
+        ? estimateExpenseSplit(data, {
+            kind,
+            payerId: payer,
+            amountCents: cents,
+            categoryId: category,
+            customSplit: custom.value,
+          })
+        : null;
   const share = usePersonalShare(
     data,
-    { kind, cents, categoryId, payerId: payer || null, occurredOn: date, merchant },
+    {
+      kind,
+      cents,
+      categoryId,
+      payerId: payer || null,
+      occurredOn: date,
+      merchant,
+      customSplit: custom.value,
+    },
     existing,
     refund,
   );
@@ -129,6 +145,7 @@ export function EntryForm({
     setError("");
     // Shared fields render required errors beside their controls.
     if (!existing && newEntryIssues.length) return;
+    if (custom.blocked) return;
     if (!cents || cents < 0) {
       setError(t("validAmount"));
       return;
@@ -152,6 +169,7 @@ export function EntryForm({
           splitMethod: (existing?.splitMethod ?? "equal") as "equal" | "percentage",
           participants: [],
           includeNextSplit,
+          ...(custom.payload !== undefined && { customSplit: custom.payload }),
           reason,
         },
         ...(share.payload && { personalShare: share.payload }),
@@ -189,7 +207,11 @@ export function EntryForm({
         void save();
       }}
       disabled={
-        busy || !cents || (!existing && newEntryIssues.length > 0) || !!data.group.archivedAt
+        busy ||
+        !cents ||
+        custom.blocked ||
+        (!existing && newEntryIssues.length > 0) ||
+        !!data.group.archivedAt
       }
       busy={busy}
       editing={!!existing}
@@ -342,11 +364,14 @@ export function EntryForm({
           </>
         }
       >
-        {splitPreview && (
-          <section className="rounded-[14px] border border-edge bg-card p-3">
-            <GroupSplitBreakdown breakdown={splitPreview} members={data.members} preview />
-          </section>
-        )}
+        <EntrySplitSection
+          data={data}
+          custom={custom}
+          preview={splitPreview}
+          amountCents={cents}
+          ready={cents > 0 && !!category}
+          disabled={busy || !!data.group.archivedAt}
+        />
         {share.visible && (
           <PersonalShareOption
             basis={share.basis}
@@ -357,6 +382,7 @@ export function EntryForm({
             categories={share.showCategory ? share.personalCategories : []}
             disabled={busy || !!data.group.archivedAt}
             incomplete={cents <= 0}
+            splitIssue={!!custom.issue}
           />
         )}
         {share.refundEffect !== null && share.refundEffect > 0 && (

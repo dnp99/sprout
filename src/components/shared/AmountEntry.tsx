@@ -13,7 +13,14 @@ export function AmountEntry({
   describedBy,
   onNext,
   compact = false,
+  autoFocus = true,
+  onFocus,
+  disabled,
 }: {
+  /** Off for secondary amounts, which must not take the form's opening focus. */
+  autoFocus?: boolean;
+  onFocus?: () => void;
+  disabled?: boolean;
   compact?: boolean;
   required?: boolean;
   invalid?: boolean;
@@ -27,11 +34,15 @@ export function AmountEntry({
   const [focused, setFocused] = useState(false);
   const input = (
     <input
-      autoFocus
-      data-initial-focus
+      autoFocus={autoFocus}
+      data-initial-focus={autoFocus || undefined}
+      disabled={disabled}
       value={display}
       onChange={() => {}}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true);
+        onFocus?.();
+      }}
       onBlur={() => setFocused(false)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && onNext) {

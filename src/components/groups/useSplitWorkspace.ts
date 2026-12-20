@@ -9,6 +9,7 @@ import {
   savedSplit,
   snapshotSplitRules,
 } from "@/lib/groups/split";
+import { customSplitIssue, familyCustomSplit } from "@/lib/groups/custom-split";
 import { inSplitRanges, type SplitRange } from "@/lib/groups/split-range";
 import {
   canIncludeSplitEntry,
@@ -67,7 +68,8 @@ export function useSplitWorkspace(
   const kept = rows.filter((e) => decision(e) === "exclude" && savedSplit(e));
   const skipped = rows.filter((e) => decision(e) === "exclude" && !savedSplit(e));
   const preview: ReturnType<typeof calculateSplit> = new Map();
-  const blockers: { entry: GroupEntry; message: string }[] = [];
+  const blockers: { entry: GroupEntry; message: string; formerMember?: boolean }[] = [];
+  const activeIds = data.members.filter((m) => m.status === "active").map((m) => m.id);
   const baseline =
     data.splitDefaults.method === "equal"
       ? equalWeights(data.members)
@@ -76,6 +78,12 @@ export function useSplitWorkspace(
   // preserves the same cents while identifying exactly which family needs repair.
   for (const id of new Set(included.map(familyId))) {
     const record = included.find((e) => familyId(e) === id)!;
+    const expense = entries.find((e) => e.id === id);
+    const custom = expense?.payerId ? familyCustomSplit(expense, entries) : null;
+    if (custom && expense && customSplitIssue(custom, expense.amountCents, activeIds)) {
+      blockers.push({ entry: expense, message: "", formerMember: true });
+      continue;
+    }
     try {
       const result = calculateSplit(
         entries,
@@ -105,7 +113,8 @@ export function useSplitWorkspace(
   const nextBalance = balances(calculatedEntries(projected), data.repayments);
   const validRanges =
     attention || (ranges.length > 0 && ranges.every((r) => r.from && r.to && r.from <= r.to));
-  const needsRules = included.length > 0 && !data.splitDefaults.valid;
+  const needsRules =
+    !data.splitDefaults.valid && included.some((e) => !familyCustomSplit(e, entries));
   const eligible =
     validRanges &&
     rows.length > 0 &&

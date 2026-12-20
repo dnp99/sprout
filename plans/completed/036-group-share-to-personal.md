@@ -92,7 +92,7 @@ personal budget.
 Share source, in order:
 
 1. The record's saved split result (after Split & settle applied it).
-2. Otherwise the estimate: custom split ([plan 035](../035-custom-transaction-split.md))
+2. Otherwise the estimate: custom split ([plan 035](035-custom-transaction-split.md))
    or the category rule — the same `estimateExpenseSplit()` /
    `transactionSplitBreakdown()` used for the modal preview.
 

@@ -18,9 +18,6 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
-- [`035-custom-transaction-split.md`](035-custom-transaction-split.md) — **not
-  built.** Approved scope: a one-off split (percent, amount or shares) on a
-  single group expense, overriding its category rule.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out and account deletion shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
@@ -29,6 +26,9 @@ lives in [`../docs/`](../docs/) instead.
 
 Finished plans live in [`completed/`](completed/):
 
+- [`035-custom-transaction-split.md`](completed/035-custom-transaction-split.md)
+  — a one-off split (percent, amount or shares) on a single group expense.
+  Standing doc: [`../docs/split-and-settle.md`](../docs/split-and-settle.md).
 - [`overview-independent-columns.md`](completed/overview-independent-columns.md),
   following [`overview-dashboard-redesign.md`](completed/overview-dashboard-redesign.md)
   — shared Overview cards with independently stacked columns. Standing doc:

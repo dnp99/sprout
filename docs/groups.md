@@ -49,7 +49,9 @@ the existing locale-aware parser. Only `formatMoney()` renders money.
   Each YYYY-MM plan is independent. Copy previous month fills a draft; Save
   persists it. Income is reported separately and does not increase the pool.
 - Expenses count in full toward household spending. Payer and author are
-  different identities; a member may record an expense another member paid.
+  different identities; any active member may record an expense and
+  choose any active member in **Paid by**, which starts as the signed-in member.
+  People appear there once they have joined the group.
 - Equal allocation uses equal integer weights, with deterministic largest-
   remainder allocation. Custom percentages use basis points totaling 10,000.
   Allocated cents and weights are stored, so defaults and membership changes
@@ -435,7 +437,7 @@ the existing authenticated group endpoint, group revision lock, idempotency
 receipts and before/after audit events. Archived groups remain read-only.
 
 Permission and rule integration checks run in an isolated database with
-`node scripts/test-groups-db.mjs rules core bulk splits split-workspace category-tree features`.
+`node scripts/test-groups-db.mjs rules core bulk splits split-workspace custom-split category-tree features`.
 
 ### Editable record fields
 

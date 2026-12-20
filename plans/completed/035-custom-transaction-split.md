@@ -1,11 +1,16 @@
 # 035 — Custom split on a single group transaction
 
-**Status:** Approved scope (open questions answered 2026-12-12). Not built yet.
+**Status:** Built 2026-12-19. Standing doc:
+[`docs/split-and-settle.md`](../../docs/split-and-settle.md#custom-split-on-one-record).
+
+> **Changed while building:** the editor is collapsed by default, also when
+> editing. Snapshots store an optional `customMethod` instead of `source` +
+> `method`. Moving an expense to shared funds clears its custom split.
 
 ## Problem
 
 In a group, every member-paid expense is split by its **category rule** (child
-rule → parent rule → group baseline; see [Split & Settle](../docs/split-and-settle.md)).
+rule → parent rule → group baseline; see [Split & Settle](../../docs/split-and-settle.md)).
 There is no way to say "this one dinner is 30% / 70%" without changing the
 whole category's rule, which would also change every future estimate for that
 category. Members need a one-off override on a single record that leaves the

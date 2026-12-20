@@ -2,10 +2,20 @@
 import { CircleCheck, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { GroupEntry } from "@/lib/groups/dto";
+import { entryCustomSplit } from "@/lib/groups/custom-split";
 import { savedSplit } from "@/lib/groups/split";
+import { CustomSplitTag } from "./CustomSplitTag";
 
 /** Excluded edits keep their saved calculation without a recurring warning. */
 export function SplitBadge({ entry }: { entry: GroupEntry }) {
+  return (
+    <>
+      <SplitStatusIcon entry={entry} />
+      {entryCustomSplit(entry) && <CustomSplitTag />}
+    </>
+  );
+}
+function SplitStatusIcon({ entry }: { entry: GroupEntry }) {
   const t = useTranslations("groups");
   const result = savedSplit(entry);
   if (!result) return null;
