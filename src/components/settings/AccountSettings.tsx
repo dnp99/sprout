@@ -26,7 +26,7 @@ export function AccountSettings({ section = "profile" }: { section?: AccountSect
   const [active, setActive] = useState<AccountSection>(section);
   const [expanded, setExpanded] = useState<AccountSection | null>(section);
   return (
-    <div className="pt-2 lg:grid lg:min-h-[360px] lg:grid-cols-[160px_minmax(0,1fr)] lg:gap-5">
+    <div className="flex flex-1 flex-col pt-2 lg:grid lg:min-h-[360px] lg:grid-cols-[160px_minmax(0,1fr)] lg:gap-5">
       <nav
         aria-label={t("account")}
         className="hidden space-y-1 border-r border-edge pr-4 lg:block"
@@ -48,7 +48,7 @@ export function AccountSettings({ section = "profile" }: { section?: AccountSect
           <LogoutAction />
         </div>
       </nav>
-      <div className="min-w-0 space-y-3 lg:space-y-0">
+      <div className="min-w-0 space-y-3 pb-4 lg:space-y-0 lg:pb-0">
         {accountSections.map(({ id: key, label, icon: Icon }) => (
           <section
             key={key}
@@ -82,9 +82,9 @@ export function AccountSettings({ section = "profile" }: { section?: AccountSect
             </div>
           </section>
         ))}
-        <div className="pt-2 lg:hidden">
-          <LogoutAction />
-        </div>
+      </div>
+      <div className="account-logout-bar lg:hidden">
+        <LogoutAction />
       </div>
     </div>
   );

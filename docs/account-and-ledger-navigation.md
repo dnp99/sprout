@@ -81,7 +81,9 @@ different people:
    plus a **Members & invitations** shortcut. These go to the ledger's Settings
    page. The group directory has no open space, so it omits this part.
 2. **Your account**: Profile, Security, Appearance and Notifications, each
-   opening the account dialog at that section, then Sign out.
+   opening the account dialog at that section, then Sign out. Sign out stays
+   pinned to the bottom edge of both the menu and the phone account dialog, so
+   long sections never push it out of view.
 
 Group entries use the same leave guard as the tabs and are disabled while a group
 change is saving. `showSettingsSection` moves a Settings page that is already
