@@ -58,7 +58,7 @@ export function ReceiptScanAction({
       />
       <label
         htmlFor={inputId}
-        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-primary/60 ${iconOnly ? entryIconClass : ""}`}
+        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${iconOnly ? entryIconClass : ""}`}
       >
         <ScanLine size={iconOnly ? 20 : 17} strokeWidth={2} aria-hidden="true" />
         <span className={iconOnly ? "sr-only" : undefined}>{t("scanButton")}</span>

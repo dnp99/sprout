@@ -170,7 +170,7 @@ export function EditTransactionForm({
     >
       <span
         className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border-2 ${
-          applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-muted bg-card"
+          applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-control bg-card"
         }`}
       >
         {applyToMerchant ? "✓" : ""}

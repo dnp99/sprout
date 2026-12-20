@@ -39,7 +39,7 @@ export function GoalCard({
           <EntitySymbol emoji={goal.emoji} />
         </span>
         <div className="flex-1">
-          <div className="text-[15px] font-extrabold text-ink">{goal.name}</div>
+          <div className="text-[15px] font-semibold text-ink">{goal.name}</div>
           <div className="text-[11.5px] font-bold text-muted">{label}</div>
         </div>
         <span className="text-xs font-bold text-muted">{percent}%</span>
@@ -51,7 +51,7 @@ export function GoalCard({
         />
       </div>
       <div className="mt-2.5 flex justify-between text-[12.5px] font-semibold text-muted">
-        <span className="font-extrabold tabular-nums text-ink">{fmt.money(goal.savedCents)}</span>
+        <span className="font-bold tabular-nums text-ink">{fmt.money(goal.savedCents)}</span>
         <span>{t("of", { amount: fmt.money(goal.targetCents) })}</span>
       </div>
     </>

@@ -130,7 +130,7 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
       >
         <span
           className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border-2 ${
-            isRoundupTarget ? "border-primary bg-primary text-onprimary" : "border-muted bg-card"
+            isRoundupTarget ? "border-primary bg-primary text-onprimary" : "border-control bg-card"
           }`}
         >
           {isRoundupTarget ? "✓" : ""}

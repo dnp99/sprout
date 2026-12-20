@@ -105,7 +105,7 @@ export function TransactionCard({
       onClick={selectable ? onToggle : onClick}
       aria-pressed={selectable ? selected : undefined}
       title={onClick && !selectable ? t("clickToEdit") : undefined}
-      className={`record-row cozy-transaction-row flex items-center gap-3 rounded-pill px-[15px] py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/60 ${
+      className={`record-row cozy-transaction-row flex items-center gap-3 rounded-pill px-[15px] py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${
         selected ? "bg-primary-soft" : "bg-card"
       }`}
     >
