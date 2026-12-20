@@ -6,12 +6,14 @@ import {
   groupMembers,
   groupEntries,
   groupEntryShares,
+  groupEntrySplits,
+  groupEntrySplitValues,
   groupSplitResults,
   groupRepayments,
   groupActivity,
   users,
 } from "@/db/schema";
-import type { GroupEntry, GroupRepayment } from "./dto";
+import type { CustomSplit, CustomSplitMethod, GroupEntry, GroupRepayment } from "./dto";
 import { GroupError } from "./validation";
 
 export type GroupTx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -84,8 +86,30 @@ export async function ledger(tx: GroupTx, groupId: string) {
     .select()
     .from(groupSplitResults)
     .where(eq(groupSplitResults.groupId, groupId));
+  const customRows = await tx
+    .select({
+      entryId: groupEntrySplits.entryId,
+      method: groupEntrySplits.method,
+      memberId: groupEntrySplitValues.memberId,
+      value: groupEntrySplitValues.value,
+    })
+    .from(groupEntrySplits)
+    .innerJoin(groupEntrySplitValues, eq(groupEntrySplitValues.entryId, groupEntrySplits.entryId))
+    .where(eq(groupEntrySplits.groupId, groupId))
+    // A stable order keeps receipts, audit history and rendered rows comparable.
+    .orderBy(groupEntrySplitValues.memberId);
+  const customSplits = new Map<string, CustomSplit>();
+  for (const { entryId, method, memberId, value } of customRows) {
+    const split = customSplits.get(entryId) ?? {
+      method: method as CustomSplitMethod,
+      values: [],
+    };
+    split.values.push({ memberId, value });
+    customSplits.set(entryId, split);
+  }
   const entries: GroupEntry[] = rows.map((e) => ({
     ...e,
+    customSplit: customSplits.get(e.id) ?? null,
     splitResult: (() => {
       const result = results.find((r) => r.entryId === e.id);
       return result

@@ -22,7 +22,16 @@ export interface GroupShare {
   amountCents: number;
   weight: number;
 }
+export type CustomSplitMethod = "percentage" | "amount" | "shares";
+/** A one-off split on a single expense. Values are basis points, cents or
+ * whole-number parts by method; a zero states that a member owes nothing. */
+export interface CustomSplit {
+  method: CustomSplitMethod;
+  values: { memberId: string; value: number }[];
+}
 export interface SplitSnapshot {
+  /** Set when the record's own split was applied; absent means category rule. */
+  customMethod?: CustomSplitMethod;
   amountCents: number;
   categoryId: string | null;
   payerId: string | null;
@@ -38,6 +47,8 @@ export interface GroupSplitResult {
   calculatedAt: string;
 }
 export interface GroupEntry {
+  /** Overrides the category rule for this record only. */
+  customSplit?: CustomSplit | null;
   incomeSourceId?: string | null;
   recurringItemId?: string | null;
   roundupSweptAt?: string | null;

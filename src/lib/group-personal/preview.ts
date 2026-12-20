@@ -1,4 +1,4 @@
-import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
+import type { CustomSplit, GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { memberShareBasis, type ShareBasis } from "./share";
 
 export type ShareDraft = {
@@ -9,6 +9,7 @@ export type ShareDraft = {
   payerId: string | null;
   occurredOn: string;
   merchant: string;
+  customSplit?: CustomSplit | null;
 };
 
 const DRAFT_ID = "__draft__";
@@ -46,6 +47,7 @@ export function previewExpenseShare(
     payerId: draft.payerId,
     occurredOn: draft.occurredOn,
     merchant: draft.merchant,
+    ...(draft.customSplit !== undefined && { customSplit: draft.customSplit }),
   };
   const others = ledgerOf(data).filter((e) => e.id !== entry.id);
   return memberShareBasis(data, [...others, entry], entry.id, data.group.memberId);

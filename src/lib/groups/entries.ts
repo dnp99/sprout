@@ -7,6 +7,8 @@ import { normalizeMerchant } from "@/lib/import/normalize";
 import { and, eq } from "drizzle-orm";
 import { groupMembers, groupCategories, groupEntries } from "@/db/schema";
 import { activity, ledger, type GroupTx, type MemberRow } from "./context";
+import { resolveCustomSplit, saveCustomSplit } from "./custom-split-repository";
+import { sameCustomSplit } from "./custom-split";
 import { reviewSplitEdit } from "./split-edits";
 import type { GroupShare } from "./dto";
 import { GroupError, type EntryInput } from "./validation";
@@ -88,6 +90,11 @@ export async function saveEntry(
     )
       throw new GroupError("Expense must cover its linked refunds and cannot follow them.");
   }
+  const customSplit = resolveCustomSplit(
+    input,
+    old,
+    members.filter((m) => m.status === "active").map((m) => m.id),
+  );
   // Recurring/import flows retain their review policy. Manual creation validates
   // the resolved category, including a refund's inherited original category.
   if (!old && requireCategory) {
@@ -120,16 +127,18 @@ export async function saveEntry(
       tx,
       groupId,
       old,
-      { ...values, shares },
+      { ...values, shares, customSplit },
       input.includeNextSplit !== false,
     );
   const [saved] = old
     ? await tx.update(groupEntries).set(values).where(eq(groupEntries.id, old.id)).returning()
     : await tx.insert(groupEntries).values(values).returning();
+  if (!sameCustomSplit(old?.customSplit, customSplit))
+    await saveCustomSplit(tx, groupId, saved.id, customSplit);
 
   await activity(tx, groupId, actor.id, old ? "entryEdited" : "entryAdded", saved.id, {
     before: old ?? null,
-    after: { ...values, shares },
+    after: { ...values, shares, customSplit },
     reason: input.reason,
   });
   return { id: saved.id };

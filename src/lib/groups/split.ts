@@ -1,4 +1,5 @@
 import type {
+  CustomSplit,
   GroupSnapshot,
   GroupCategory,
   GroupEntry,
@@ -7,6 +8,7 @@ import type {
   SplitSnapshot,
 } from "./dto";
 import { allocate, refundShares } from "./accounting";
+import { customWeights, entryCustomSplit, sameCustomSplit } from "./custom-split";
 import { GroupError } from "./validation";
 
 export type SplitWeights = { memberId: string; weight: number }[];
@@ -70,6 +72,19 @@ export function resolveWeights(
     baseline
   );
 }
+/** A record's own split wins over every category rule; nothing else resolves it,
+ * so previews, rows and the calculator can't disagree. */
+export function entryWeights(
+  entry: Pick<GroupEntry, "kind" | "categoryId" | "customSplit">,
+  categories: GroupCategory[],
+  rules: CategorySplitRule[],
+  baseline: SplitWeights,
+): SplitWeights {
+  const custom = entryCustomSplit(entry);
+  return custom
+    ? customWeights(custom)
+    : resolveWeights(entry.categoryId, categories, rules, baseline);
+}
 /** Compress only against the immediate parent; a child matching the baseline may
  * still be an exception when its parent differs from that baseline. */
 export function visibleRules(
@@ -112,8 +127,11 @@ export function savedSplit(entry: GroupEntry): GroupSplitResult | null {
       : null)
   );
 }
-export function financialEdit(before: GroupEntry, after: SplitSnapshot): boolean {
+/** Omitting `customSplit` means the edit leaves the record's own split alone. */
+export type SplitEdit = SplitSnapshot & { customSplit?: CustomSplit | null };
+export function financialEdit(before: GroupEntry, after: SplitEdit): boolean {
   return (
+    (after.customSplit !== undefined && !sameCustomSplit(before.customSplit, after.customSplit)) ||
     before.amountCents !== after.amountCents ||
     before.categoryId !== after.categoryId ||
     before.payerId !== after.payerId ||
@@ -153,12 +171,15 @@ export function calculateSplit(
   for (const original of expenses) {
     if (!splitEligible(original) && !savedSplit(original))
       throw new GroupError("Choose eligible member-paid expenses.");
-    const weights = resolveWeights(original.categoryId, categories, rules, baseline);
+    const weights = entryWeights(original, categories, rules, baseline);
+    const custom = original.payerId ? entryCustomSplit(original) : null;
+    const origin = custom ? { customMethod: custom.method } : {};
     // Explicitly recalculating a former member-paid expense now assigned to
     // shared funds removes its obligation without rewriting the original.
     const shares = original.payerId ? allocate(Math.abs(original.amountCents), weights) : [];
     results.set(original.id, {
       ...splitSnapshot(original, shares),
+      ...origin,
       settlement: !!original.payerId,
     });
     const refunds = entries
@@ -170,6 +191,7 @@ export function calculateSplit(
       prior.push(...allocated);
       results.set(refund.id, {
         ...splitSnapshot(refund, allocated),
+        ...origin,
         settlement: !!original.payerId,
       });
     }
