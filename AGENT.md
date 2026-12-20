@@ -184,10 +184,10 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   parts separate. The mobile tabs are Home, Transactions, Trends, Budget;
   Settings is not a tab there, and stays in the desktop rail.
   Budget and Goals share a navigation slot but retain separate pages and data.
-  Home keeps a persistent floating record action; on phones it may step aside
-  only while scrolling down. Desktop Transactions uses a
-  toolbar Add transaction action so its totals remain unobstructed; mobile
-  Transactions retains its floating action. Do not restore an extra add button
+  Phone Home keeps a persistent floating record action, which may step aside
+  only while scrolling down. Desktop Home (page header) and desktop Transactions
+  (toolbar) use a labelled Add transaction action so amounts remain
+  unobstructed; mobile Transactions retains its floating action. Do not restore an extra add button
   inside the calendar agenda.
 - Mobile dark mode must match the corresponding desktop appearance and ledger
   palette. Reuse the same dark tokens, surfaces, text contrast and highlights;

@@ -151,36 +151,35 @@ export interface MerchantSpend {
   cents: number;
   /** Number of visits (transactions) within the window. */
   count: number;
-  /** Days between the first and last visit in the window. */
-  spanDays: number;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Rolling window we look back over for a spending habit. */
 const HABIT_WINDOW_DAYS = 30;
-/** A merchant is a "habit" only once you've been this many times… */
+/** A merchant is a "habit" only once you've been this many times. */
 const HABIT_MIN_VISITS = 3;
-/** …and those visits stretch across at least this many days (the user's
- *  "at least 2 weeks" rule) — so a single weekend cluster doesn't count. */
-const HABIT_MIN_SPAN_DAYS = 14;
+
+/** People type the same place differently ("Farmboy", "Farm boy"), so visits are
+ * matched without case or spaces. Stored names never change. */
+function merchantKey(name: string): string {
+  return name.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+}
 
 interface MerchantAccum {
   name: string;
   emoji: string;
   cents: number;
   count: number;
-  firstMs: number;
   lastMs: number;
 }
 
-/** Merchants you've visited *frequently and repeatedly* in the last
- *  {@link HABIT_WINDOW_DAYS} days — the "you go to X a lot" nudge. Ranked by
- *  visit count (not spend), and a merchant only qualifies once it clears
- *  {@link HABIT_MIN_VISITS} visits spanning {@link HABIT_MIN_SPAN_DAYS}+ days,
- *  so an occasional splurge is filtered out but a daily-coffee / weekly-takeout
- *  habit surfaces. Today and the preceding 29 ledger dates make up the
- *  window; stale and future-dated activity must not appear as recent habits.
- *  Pass `now` explicitly for deterministic tests. Internal moves + income excluded. */
+/** Merchants you've visited *repeatedly* in the last {@link HABIT_WINDOW_DAYS}
+ *  days — the "you go to X a lot" nudge. Ranked by visit count (not spend), and
+ *  a merchant only qualifies at {@link HABIT_MIN_VISITS} visits, so an occasional
+ *  splurge is filtered out. Spellings that differ only in case or spaces count as
+ *  one place, shown under its latest spelling. Today and the preceding 29 ledger
+ *  dates make up the window; stale and future-dated activity must not appear as
+ *  recent habits. Pass `now` explicitly for deterministic tests. Internal moves +
+ *  income excluded. */
 export function topRecurringMerchants(
   transactions: Transaction[],
   limit = 5,
@@ -201,19 +200,22 @@ export function topRecurringMerchants(
     const ms = new Date(t.occurredAt).getTime();
     const date = t.occurredAt.slice(0, 10);
     if (!isFinite(ms) || date < windowStart || date > today) continue;
-    const existing = byName.get(t.merchant);
+    const key = merchantKey(t.merchant);
+    const existing = byName.get(key);
     if (existing) {
       existing.cents += expenseContributionCents(t);
       existing.count += 1;
-      existing.firstMs = Math.min(existing.firstMs, ms);
-      existing.lastMs = Math.max(existing.lastMs, ms);
+      if (ms >= existing.lastMs) {
+        existing.lastMs = ms;
+        existing.name = t.merchant;
+        existing.emoji = t.emoji;
+      }
     } else {
-      byName.set(t.merchant, {
+      byName.set(key, {
         name: t.merchant,
         emoji: t.emoji,
         cents: expenseContributionCents(t),
         count: 1,
-        firstMs: ms,
         lastMs: ms,
       });
     }
@@ -221,14 +223,8 @@ export function topRecurringMerchants(
 
   return (
     [...byName.values()]
-      .map((m) => ({
-        name: m.name,
-        emoji: m.emoji,
-        cents: m.cents,
-        count: m.count,
-        spanDays: Math.round((m.lastMs - m.firstMs) / DAY_MS),
-      }))
-      .filter((m) => m.count >= HABIT_MIN_VISITS && m.spanDays >= HABIT_MIN_SPAN_DAYS)
+      .map(({ name, emoji, cents, count }) => ({ name, emoji, cents, count }))
+      .filter((m) => m.count >= HABIT_MIN_VISITS)
       // Most-frequent first; ties broken by higher spend.
       .sort((a, b) => b.count - a.count || b.cents - a.cents)
       .slice(0, limit)

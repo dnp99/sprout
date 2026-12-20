@@ -22,10 +22,12 @@ export function BudgetOverview({
   note,
   loading = false,
   action,
-  children,
+  chart,
+  footer,
 }: {
   title: string;
-  period: string;
+  /** Omitted on desktop, where the page header already names the month. */
+  period?: string;
   spent: number;
   budget: number;
   income: number;
@@ -37,7 +39,10 @@ export function BudgetOverview({
   note?: string;
   loading?: boolean;
   action: ReactNode;
-  children?: ReactNode;
+  /** The month's spending line: beside the figures, or below them when narrow. */
+  chart?: ReactNode;
+  /** Group: the signed-in member's own figures. */
+  footer?: ReactNode;
 }) {
   const t = useTranslations("dashboard"),
     fmt = useFormatters();
@@ -55,7 +60,7 @@ export function BudgetOverview({
         <SkeletonRows rows={3} />
       ) : (
         <div className="budget-summary-container">
-          <div className="budget-summary">
+          <div className="budget-summary" data-has-chart={chart ? true : undefined}>
             <div className="budget-summary-figures">
               <dl className="budget-figures">
                 <div>
@@ -70,9 +75,10 @@ export function BudgetOverview({
                 )}
               </dl>
             </div>
+            {chart}
             {configured && (
               <BudgetRing
-                percent={budget > 0 ? (spent / budget) * 100 : spent > 0 ? 100 : 0}
+                percent={budget > 0 ? (left / budget) * 100 : 0}
                 over={over}
                 value={ringValue}
                 caption={t(over ? "over" : "left")}
@@ -91,7 +97,6 @@ export function BudgetOverview({
             )}
             <div className="budget-summary-notes space-y-1 text-body text-muted empty:hidden">
               {!configured && <p>{t("budgetNotSet")}</p>}
-              {children}
               {income > 0 && (
                 <p>
                   {t(net < 0 ? "incomeLess" : "incomeMore", {
@@ -102,6 +107,7 @@ export function BudgetOverview({
               )}
             </div>
           </div>
+          {footer}
         </div>
       )}
       {open && !loading && (

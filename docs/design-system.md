@@ -1,11 +1,11 @@
 # Sprout — Design System
 
-Overview follows the [shared snapshot dashboard](overview-dashboard.md): metrics
-first, independent calendar/recent cards, compact budgets and merchants, and a
-three-category preview linking to Trends. This supersedes earlier calendar-first
+Overview follows the [shared snapshot dashboard](overview-dashboard.md): the budget
+first, independent calendar/recent cards, frequent merchants, and a short category
+preview linking to Trends. This supersedes earlier calendar-first
 ordering and large ring/full-analysis Overview compositions across both ledgers.
-Its independent desktop columns stack Calendar/Budget/Frequent spots on the left
-and Recent/Spending preview on the right, preserving the single-column mobile
+Its independent desktop columns stack Calendar/Where it went/Frequent spots on the
+left and Recent transactions on the right, preserving the single-column mobile
 DOM order and one shared calendar controller.
 
 Overview's [calendar spending labels](calendar-spending.md) use 14px dates,
@@ -565,8 +565,8 @@ The mobile ledger switcher sits beside page identity. The avatar opens
 global Account settings (profile, security, appearance and language); ledger
 Settings remains a separate navigation destination, at the far right on phones.
 Budget and Goals share one navigation slot with independent inner pages. Home
-and Transactions keep their floating record button; on phones it hides only while
-scrolling down. The calendar agenda has no extra add button. See
+and Transactions keep their floating record button on phones, where it hides only
+while scrolling down; desktop uses a labelled Add transaction button. The calendar agenda has no extra add button. See
 [account and ledger navigation](account-and-ledger-navigation.md), which supersedes
 the earlier scroll-dependent entry behavior and appearance navigation notes.
 

@@ -142,13 +142,6 @@
     "yesterday": "昨天",
     "recordedAt": "記錄於 {time}"
   },
-  "hero": {
-    "daysLeft": "{days, plural, =0 {本月最後一天。} other {本月還剩 # 天。}}",
-    "daily": "每天約可花 <b>{daily}</b>。",
-    "dailyUntilPayday": "發薪日前，每天約可花 <b>{daily}</b>。",
-    "paceOver": "按目前速度，將超支約 <b>{over}</b>。",
-    "payday": "{days, plural, =0 {今天發薪} other {還有 # 天發薪}} · {amount}"
-  },
   "checklist": {
     "captureTools": "記帳工具",
     "voiceText": "語音與文字",
@@ -167,7 +160,10 @@
     "itemBudget": "設定每月預算",
     "itemTxn": "新增第一筆交易",
     "itemRecurring": "設定定期帳單或收入",
-    "itemGoal": "選擇儲蓄目標"
+    "itemGoal": "選擇儲蓄目標",
+    "progress": "已完成 {done}/{total} 項設定。",
+    "next": "下一步：{task}",
+    "showAll": "顯示全部"
   },
   "discovery": {
     "captureTitleWeb": "用語音或文字記錄支出",
@@ -1147,7 +1143,6 @@
     "addRefund": "記錄商戶退款",
     "youPaid": "你支付的",
     "remaining": "預算餘額",
-    "yourShare": "本月你的分攤額",
     "yourBalance": "你的餘額 · 全部時間",
     "income": "收入",
     "categorySpending": "分類支出",
@@ -1504,10 +1499,9 @@
     "splitPaymentRecorded": "已記錄",
     "splitShowMore": "顯示更多",
     "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。",
-    "memberShare": "{name} 本月的分攤額",
-    "memberPaid": "{name} 已支付",
     "groupImportInto": "匯入到 <b>{name}</b>",
-    "groupImportRules": "群組匯入說明"
+    "groupImportRules": "群組匯入說明",
+    "paidByName": "{name}付款"
   },
   "everydayCalendar": {
     "previousMonth": "上個月",
@@ -1531,7 +1525,10 @@
     "daily": "當日支出 {spending} · 收入 {income}",
     "empty": "當天或此期間暫無記錄。",
     "loading": "正在載入記錄…",
-    "viewAll": "查看全部交易"
+    "viewAll": "查看全部交易",
+    "thisWeek": "本週",
+    "viewAllShort": "查看全部",
+    "spent": "已支出"
   },
   "calculator": {
     "title": "計算器",
@@ -1656,15 +1653,9 @@
     "editBudget": "編輯預算",
     "setBudget": "設定預算",
     "viewBudget": "查看預算",
-    "fullMonth": "整月 · {period}",
-    "exploreTrends": "查看趨勢",
-    "noComparison": "暫無比較資料",
-    "comparison": "較上月 {change}%",
     "savingsRate": "儲蓄率 {pct}%",
     "noSpending": "本月暫無支出紀錄。",
     "creditsHint": "類別佔比按正支出計算。退款仍計入總額。",
-    "trendsScope": "趨勢保留其獨立的報告期間。",
-    "viewTransactions": "查看所有交易",
     "setupHint": "完成工作區設定。",
     "currentBudgetScope": "使用目前預算設定；不儲存歷史預算快照。",
     "spent": "已花費",
@@ -1680,7 +1671,11 @@
     "incomeLess": "收入 {income} · 比支出少 {amount}",
     "incomeMinusSpent": "收入 − 支出",
     "spendingComparison": "支出較上月 {change}%",
-    "sharedBudget": "共享預算"
+    "sharedBudget": "共享預算",
+    "whereItWent": "錢花在哪裡",
+    "seeTrends": "查看趨勢",
+    "spentByDay": "截至{date}已支出 {amount}。",
+    "yourShare": "你的分攤額"
   },
   "datePicker": {
     "placeholder": "選擇日期",

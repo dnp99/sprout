@@ -15,20 +15,6 @@
   background: var(--card);
   color: var(--fg);
 }
-.dashboard-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-}
-.dashboard-metric-value {
-  margin-top: 8px;
-  font-size: clamp(16px, 2.2vw, 24px);
-  font-weight: 700;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
 .dashboard-budget-value {
   margin-block: 6px 12px;
   font-size: clamp(20px, 2.5vw, 28px);
@@ -66,7 +52,28 @@
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+.budget-chart-plot {
+  position: relative;
+  height: 72px;
+  border-bottom: 1px solid var(--border);
+  /* Sideways drags read the chart; vertical ones still scroll the page. */
+  touch-action: pan-y;
+}
+/* Narrow cards put the spending line under the figures and ring. */
+.budget-chart {
+  grid-column: 1 / -1;
+}
+.budget-summary[data-has-chart] > .budget-ring {
+  grid-column: 2;
+  grid-row: 1;
+}
 @container budget-card (min-width: 560px) {
+  .budget-chart {
+    grid-column: auto;
+  }
+  .budget-chart-plot {
+    height: 112px;
+  }
   .budget-figures {
     flex-direction: row;
     gap: 48px;
@@ -79,6 +86,111 @@
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+  /* Wide cards have room for it between the figures and the ring. */
+  .budget-summary[data-has-chart] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 32px;
+  }
+  .budget-summary[data-has-chart]:not(:has(> .budget-ring)) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .budget-summary[data-has-chart] .budget-figures {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .budget-summary[data-has-chart] > .budget-ring {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .budget-summary[data-has-chart] > .budget-summary-notes {
+    grid-column: 1 / -1;
+  }
+  /* Without a sentence below, the figures centre against the ring. */
+  .budget-summary:has(> .budget-summary-notes:empty) > .budget-ring {
+    grid-row: 1;
+  }
+}
+.budget-chart-plot > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.budget-chart-limit {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--muted);
+  pointer-events: none;
+}
+.budget-chart-limit > span {
+  position: absolute;
+  top: 2px;
+  left: 0;
+}
+.budget-chart-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.budget-chart-readout {
+  position: absolute;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(10px, -50%);
+}
+.budget-chart-readout[data-side="left"] {
+  transform: translate(calc(-100% - 10px), -50%);
+}
+.budget-chart-days {
+  position: relative;
+  height: 18px;
+  margin-top: 4px;
+}
+.budget-chart-days > span {
+  position: absolute;
+  white-space: nowrap;
+}
+/* Group: the member's own month, under the shared budget. */
+.budget-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.budget-member > dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-block: 8px;
+}
+@container budget-card (min-width: 560px) {
+  .budget-member > dl {
+    column-gap: 32px;
+    padding-block: 0;
+  }
+  .budget-member > dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+.budget-member dd {
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .budget-ring {
   position: relative;
@@ -159,13 +271,54 @@
 .dashboard-layout [data-dashboard-slot] {
   min-width: 0;
 }
-.dashboard-insights-slot {
-  container-type: inline-size;
-  container-name: dashboard-insights;
+.dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.dashboard-category-preview {
-  display: grid;
-  gap: 16px;
+/* A quiet link with a full-size target; the negative margin keeps the target
+   from adding height to the card heading beside it. */
+.dashboard-text-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-block: -12px;
+  border-radius: 8px;
+  color: var(--primary-ink);
+  font-size: var(--font-size-label, 12px);
+  font-weight: 600;
+}
+.dashboard-text-link:disabled {
+  opacity: 0.5;
+}
+.dashboard-text-link:focus-visible,
+.dashboard-day-row:focus-visible {
+  outline: 2px solid var(--primary-outline);
+  outline-offset: -2px;
+}
+.budget-member > .dashboard-text-link {
+  margin-block: 0;
+}
+.dashboard-day {
+  margin-top: 12px;
+}
+.dashboard-day > h3 {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.dashboard-day-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  min-height: 48px;
+  margin-inline: -8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-align: left;
 }
 .dashboard-actions {
   display: flex;
@@ -201,8 +354,12 @@
   outline-offset: -2px;
 }
 @media (hover: hover) {
+  .dashboard-text-link:not(:disabled):hover {
+    text-decoration: underline;
+  }
   .dashboard-link:not(:disabled):hover,
-  .dashboard-merchant-row:not(:disabled):hover {
+  .dashboard-merchant-row:not(:disabled):hover,
+  .dashboard-day-row:not(:disabled):hover {
     background: var(--primary-soft);
   }
 }
@@ -244,13 +401,6 @@
 }
 .overview-dashboard .calendar-agenda > p {
   min-height: 0;
-}
-/* A half-width card must not inherit a three-column layout merely because
-   the browser is wide. Category labels expand only with their own card. */
-@container dashboard-insights (min-width: 560px) {
-  .dashboard-category-preview {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 @media (min-width: 1280px) {
   .overview-dashboard {

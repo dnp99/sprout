@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
-import { budgetGuidance } from "@/lib/budget-guidance";
 import { topRecurringMerchants } from "@/lib/trends";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { personalOverviewSummary } from "@/lib/personal-overview";
@@ -16,11 +15,12 @@ import { useActivationItems } from "@/components/shared/useActivationItems";
 import { IconAction } from "@/components/ui/IconAction";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { BudgetOverview } from "./BudgetOverview";
+import { BudgetSpendingChart } from "./BudgetSpendingChart";
 import { FrequentSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
 
-/** Responsive shells share Overview period ownership. Current-month guidance
- * stays live; other months use existing totals without forward-looking coaching. */
+/** Responsive shells share Overview period ownership. It reports what
+ * happened and never forecasts or suggests a daily amount. */
 export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const s = useStore(
     useShallow((s) => ({
@@ -29,13 +29,11 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       transactions: s.transactions,
       loading: s.transactionsLoading,
       categories: s.categories,
-      recurring: s.recurring,
       set: s.set,
       goMobile: s.goMobile,
     })),
   );
   const t = useTranslations("dashboard"),
-    h = useTranslations("hero"),
     o = useTranslations("overview"),
     fmt = useFormatters();
   const activation = useActivationItems(mobile);
@@ -44,10 +42,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const { summary, live } = useMemo(
     () => personalOverviewSummary(s.summary, s.transactions, month),
     [s.summary, s.transactions, month],
-  );
-  const guidance = useMemo(
-    () => (live ? budgetGuidance(summary, s.recurring, new Date(), fmt.locale) : []),
-    [live, summary, s.recurring, fmt.locale],
   );
   const heroMetrics = useMemo(
     () =>
@@ -70,7 +64,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const explore = () => (mobile ? s.goMobile("trends") : s.set({ webView: "trends" }));
   return (
     <OverviewDashboard
-      loading={s.loading}
       calendar={(renderCards) => (
         <PersonalCalendar
           renderCards={renderCards}
@@ -84,7 +77,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       budget={
         <BudgetOverview
           title={t("budget")}
-          period={fmt.monthKey(month)}
+          period={mobile ? fmt.monthKey(month) : undefined}
           spent={summary.spentCents}
           budget={summary.budgetCents}
           income={summary.incomeCents}
@@ -93,6 +86,13 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           savingsRatePct={heroMetrics.savingsRatePct}
           note={live ? undefined : t("currentBudgetScope")}
           loading={s.loading}
+          chart={
+            <BudgetSpendingChart
+              records={s.transactions}
+              month={month}
+              budget={hasBudget ? summary.budgetCents : null}
+            />
+          }
           action={
             hasBudget ? (
               <IconAction
@@ -111,16 +111,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               </button>
             )
           }
-        >
-          {guidance.map(({ key, params }) => (
-            <p key={key}>
-              {h.rich(key as Parameters<typeof h.rich>[0], {
-                ...params,
-                b: (chunks) => <span className="font-semibold text-ink">{chunks}</span>,
-              })}
-            </p>
-          ))}
-        </BudgetOverview>
+        />
       }
       merchants={<FrequentSpots rows={merchants} loading={s.loading} onOpen={transactions} />}
       insights={
@@ -150,10 +141,9 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               {o("needCategory", { count: uncategorized })} · {o("review")}
             </button>
           )}
-          <button type="button" onClick={transactions} className="dashboard-link">
-            {t("viewTransactions")}
-          </button>
-          {!s.loading && <ActivationChecklist items={activation} subtitle={t("setupHint")} />}
+          {!s.loading && (
+            <ActivationChecklist items={activation} subtitle={t("setupHint")} compact />
+          )}
         </>
       }
     />

@@ -5,6 +5,7 @@ import { usePageScrollReset } from "@/hooks/usePageScrollReset";
 import { MobileTransactionControls } from "@/components/shared/MobileTransactionControls";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { GroupMobileNavigation } from "./GroupMobileNavigation";
+import { QuickAddButton } from "@/components/shared/QuickAddButton";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import { GroupAccountHeader } from "./GroupAccountHeader";
@@ -200,6 +201,7 @@ export function GroupApp() {
     }
     setPage(0);
   };
+  const addDisabled = !snapshot || busy || loading || !!snapshot.group.archivedAt;
   const mobileTransactions = tab === "transactions" && !desktop;
   const headerReportControls = (
     <GroupHeaderReportControls
@@ -303,15 +305,14 @@ export function GroupApp() {
                 </div>
               </div>
               {headerReportControls}
+              {desktop && tab === "overview" && (
+                <QuickAddButton disabled={addDisabled} onClick={openAdd} />
+              )}
               {tab === "import" && <HeaderActionsSlot />}
             </header>
           )}
-          {id && (tab === "overview" || (!desktop && tab === "transactions")) && (
-            <ScrollRecordAction
-              key={`${id}:${tab}`}
-              disabled={!snapshot || busy || loading || !!snapshot.group.archivedAt}
-              onClick={openAdd}
-            />
+          {id && !desktop && (tab === "overview" || tab === "transactions") && (
+            <ScrollRecordAction key={`${id}:${tab}`} disabled={addDisabled} onClick={openAdd} />
           )}
           <main
             key={tab}
@@ -364,6 +365,7 @@ export function GroupApp() {
                     onViewAll={() => navigate(`/groups/${id}/transactions`)}
                     onExplore={() => navigate(`/groups/${id}/trends`)}
                     onBudget={() => navigate(`/groups/${id}/budget`)}
+                    onSettle={() => navigate(`/groups/${id}/settlements`)}
                   />
                 )}
                 {tab === "transactions" && (

@@ -4,6 +4,7 @@ import { useMeasuredContentFloor } from "@/hooks/useMeasuredContentFloor";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
 import { compareRecordOrder } from "@/lib/record-order";
+import { RecentRecordsCard } from "./RecentRecordsCard";
 import { RecordSummary } from "./RecordSummary";
 import { ReportDateControl } from "./ReportDateControl";
 import { RecordedTime } from "./RecordedTime";
@@ -48,10 +49,12 @@ export function EverydayCalendar({
   loading?: boolean;
   disabled?: boolean;
   dashboard?: boolean;
-  /** Phone Home: one set of arrows, and shorter record rows. */
+  /** Phone Home steps the period inside this card. Desktop Home names it in the
+   * title instead; the page header steps the month. */
   phone?: boolean;
   renderCards?: CalendarCardLayout;
 }) {
+  const desktopHome = dashboard && !phone;
   const t = useTranslations("everydayCalendar");
   const fmt = useFormatters();
   const today = localCalendarDate();
@@ -121,7 +124,21 @@ export function EverydayCalendar({
   );
   const modeControl = (
     <div className="calendar-view-control mb-5 flex flex-wrap items-center justify-between gap-3">
-      {dashboard && <h2 className="text-body font-semibold">{t("title")}</h2>}
+      {dashboard && (
+        <h2 className="text-body font-semibold">
+          {/* Phones step by week or month just below, so that label owns the period. */}
+          {phone
+            ? t("spent")
+            : mode === "month"
+              ? fmt.monthKey(month)
+              : days.includes(today)
+                ? t("thisWeek")
+                : weekLabel}{" "}
+          <span className="ml-1 font-medium tabular-nums text-muted">
+            {fmt.money(calendarTotals(inPeriod).spendingCents)}
+          </span>
+        </h2>
+      )}
       <SegmentedControl
         className="calendar-segments"
         appearance="calendar"
@@ -140,51 +157,55 @@ export function EverydayCalendar({
   const datesCard = (
     <div className={dashboard ? "dashboard-card dashboard-dates" : "min-w-0"}>
       {dashboard && modeControl}
-      <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
-        <div className="lg:hidden">
-          <ReportDateControl
-            month={month}
-            yearly={false}
-            directMonthPick
-            disabled={disabled || loading}
-            onMonthChange={(value) => {
-              select(`${value}-01`);
-            }}
-            onSelect={(value, date) => {
-              select(date ?? `${value}-01`);
-            }}
-            weekStep={
-              phone && mode === "week"
-                ? {
-                    label: weekLabel,
-                    previousLabel: t("previousWeek"),
-                    nextLabel: t("nextWeek"),
-                    onStep: moveWeek,
-                  }
-                : undefined
-            }
-          />
+      {!desktopHome && (
+        <div className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
+          <div className="lg:hidden">
+            <ReportDateControl
+              month={month}
+              yearly={false}
+              directMonthPick
+              disabled={disabled || loading}
+              onMonthChange={(value) => {
+                select(`${value}-01`);
+              }}
+              onSelect={(value, date) => {
+                select(date ?? `${value}-01`);
+              }}
+              weekStep={
+                phone && mode === "week"
+                  ? {
+                      label: weekLabel,
+                      previousLabel: t("previousWeek"),
+                      nextLabel: t("nextWeek"),
+                      onStep: moveWeek,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          <div className="hidden items-center gap-1 lg:flex">
+            <CalendarArrow
+              direction="previous"
+              label={t("previousMonth")}
+              disabled={disabled || loading}
+              onClick={() => moveMonth(-1)}
+            />
+            <span className="min-w-[100px] text-center">{fmt.monthKey(month)}</span>
+            <CalendarArrow
+              direction="next"
+              label={t("nextMonth")}
+              disabled={disabled || loading}
+              onClick={() => moveMonth(1)}
+            />
+          </div>
+          {!dashboard && (
+            <strong className="tabular-nums text-ink">
+              {fmt.money(calendarTotals(inPeriod).spendingCents)}
+            </strong>
+          )}
         </div>
-        <div className="hidden items-center gap-1 lg:flex">
-          <CalendarArrow
-            direction="previous"
-            label={t("previousMonth")}
-            disabled={disabled || loading}
-            onClick={() => moveMonth(-1)}
-          />
-          <span className="min-w-[100px] text-center">{fmt.monthKey(month)}</span>
-          <CalendarArrow
-            direction="next"
-            label={t("nextMonth")}
-            disabled={disabled || loading}
-            onClick={() => moveMonth(1)}
-          />
-        </div>
-        <strong className="tabular-nums text-ink">
-          {fmt.money(calendarTotals(inPeriod).spendingCents)}
-        </strong>
-      </div>
-      {mode === "week" && !phone && (
+      )}
+      {mode === "week" && !dashboard && (
         <div className="mb-2 flex items-center justify-between lg:hidden">
           <CalendarArrow
             week
@@ -289,11 +310,20 @@ export function EverydayCalendar({
       </div>
     </div>
   );
-  const recentCard = (
-    <div
-      aria-busy={loading}
-      className={`calendar-agenda min-w-0 ${dashboard ? "dashboard-card dashboard-recent" : ""}`}
-    >
+  const recentCard = dashboard ? (
+    <RecentRecordsCard
+      records={agenda}
+      limit={phone ? 5 : 8}
+      day={history ? null : selected}
+      today={today}
+      loading={loading}
+      disabled={disabled}
+      onEdit={onEdit}
+      onViewAll={onViewAll}
+      onShowRecent={() => setHistory(true)}
+    />
+  ) : (
+    <div aria-busy={loading} className="calendar-agenda min-w-0">
       <div className="flex items-center justify-between gap-3">
         <SegmentedControl
           className="calendar-segments"
@@ -318,13 +348,12 @@ export function EverydayCalendar({
           }}
         />
       </div>
-      {/* On phones the tab above already shows this name. */}
-      <h3 className={phone ? "sr-only" : "mt-4 text-sm font-semibold text-ink"}>
+      <h3 className="mt-4 text-sm font-semibold text-ink">
         {history
           ? t("recentTransactions")
           : label(selected, { weekday: "short", month: "short", day: "numeric" })}
       </h3>
-      <p className={`mt-2 min-h-8 text-muted ${phone ? "text-meta" : "text-[11px]"}`}>
+      <p className="mt-2 min-h-8 text-[11px] text-muted">
         {history
           ? t("recordCount", { count: agenda.length })
           : t("daily", {
@@ -334,10 +363,7 @@ export function EverydayCalendar({
       </p>
       {/* Share only the space actually used by these records, not an
       empty fixed-height viewport. The inner wrapper measures content. */}
-      <div
-        className={dashboard ? "mt-3" : "mt-3 max-h-[280px] overflow-y-auto"}
-        style={dashboard ? undefined : { minHeight }}
-      >
+      <div className="mt-3 max-h-[280px] overflow-y-auto" style={{ minHeight }}>
         <div ref={contentRef} className="record-list space-y-1">
           {!loading && !agenda.length && <p className="py-3 text-xs text-muted">{t("empty")}</p>}
           {loading && (
@@ -347,54 +373,44 @@ export function EverydayCalendar({
             </p>
           )}
           {!loading &&
-            [...agenda]
-              .sort(compareRecordOrder)
-              .slice(0, dashboard ? 5 : agenda.length)
-              .map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  disabled={disabled || loading || !onEdit}
-                  onClick={() => onEdit?.(row.id)}
-                  className="record-row flex min-h-11 w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left hover:bg-primary-soft"
+            [...agenda].sort(compareRecordOrder).map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                disabled={disabled || loading || !onEdit}
+                onClick={() => onEdit?.(row.id)}
+                className="record-row flex min-h-11 w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-left hover:bg-primary-soft"
+              >
+                <EntitySymbol emoji={row.emoji} size={16} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-medium text-ink">{row.name}</span>
+                  <RecordSummary
+                    category={row.category}
+                    note={row.note}
+                    date={history ? row.date : undefined}
+                  />
+                  {row.payerLabel && (
+                    <span className="block truncate text-meta text-muted">{row.payerLabel}</span>
+                  )}
+                  <RecordedTime value={row.createdAt} />
+                </span>
+                <span
+                  className={`dashboard-record-amount whitespace-nowrap text-xs font-semibold tabular-nums ${row.amountCents > 0 ? "text-green" : "text-ink"}`}
                 >
-                  <EntitySymbol emoji={row.emoji} size={16} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-medium text-ink">{row.name}</span>
-                    <RecordSummary
-                      category={row.category}
-                      note={row.note}
-                      date={
-                        !history
-                          ? undefined
-                          : phone
-                            ? fmt.txnDate(`${row.date}T12:00:00Z`)
-                            : row.date
-                      }
-                    />
-                    {row.payerLabel && (
-                      <span className="block truncate text-meta text-muted">{row.payerLabel}</span>
-                    )}
-                    {!phone && <RecordedTime value={row.createdAt} />}
-                  </span>
-                  <span
-                    className={`dashboard-record-amount whitespace-nowrap text-xs font-semibold tabular-nums ${row.amountCents > 0 ? "text-green" : "text-ink"}`}
-                  >
-                    {fmt.money(row.amountCents, { signed: true })}
-                  </span>
-                </button>
-              ))}
+                  {fmt.money(row.amountCents, { signed: true })}
+                </span>
+              </button>
+            ))}
         </div>
       </div>
-      {/* Dashboard keeps navigation available in either scope; legacy users
-      retain the stable hidden footer slot in daily mode. */}
+      {/* Daily mode keeps the hidden footer slot, so the card does not jump. */}
       <button
         type="button"
         onClick={onViewAll}
-        disabled={(!dashboard && !history) || loading}
-        aria-hidden={!dashboard && !history}
-        tabIndex={dashboard || history ? undefined : -1}
-        className={`mt-4 min-h-11 text-xs font-semibold text-primary ${dashboard || history ? "" : "invisible"}`}
+        disabled={!history || loading}
+        aria-hidden={!history}
+        tabIndex={history ? undefined : -1}
+        className={`mt-4 min-h-11 text-xs font-semibold text-primary ${history ? "" : "invisible"}`}
       >
         {t("viewAll")}
       </button>

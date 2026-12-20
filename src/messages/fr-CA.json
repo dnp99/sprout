@@ -142,13 +142,6 @@
     "yesterday": "Hier",
     "recordedAt": "Saisi le {time}"
   },
-  "hero": {
-    "daysLeft": "{days, plural, =0 {Dernier jour du mois.} one {# jour restant ce mois-ci.} other {# jours restants ce mois-ci.}}",
-    "daily": "Vous pouvez dépenser environ <b>{daily}</b> par jour.",
-    "dailyUntilPayday": "Vous pouvez dépenser environ <b>{daily}</b> par jour jusqu'à la paie.",
-    "paceOver": "À ce rythme, vous dépasserez d'environ <b>{over}</b>.",
-    "payday": "{days, plural, =0 {Paie aujourd'hui} one {Paie dans # jour} other {Paie dans # jours}} · {amount}"
-  },
   "checklist": {
     "captureTools": "Outils de saisie",
     "voiceText": "Voix et texte",
@@ -167,7 +160,10 @@
     "itemBudget": "Définissez votre budget mensuel",
     "itemTxn": "Ajoutez votre première transaction",
     "itemRecurring": "Configurez vos factures ou revenus récurrents",
-    "itemGoal": "Choisissez un objectif d'épargne"
+    "itemGoal": "Choisissez un objectif d'épargne",
+    "progress": "{done} étapes sur {total} terminées.",
+    "next": "Ensuite : {task}",
+    "showAll": "Tout afficher"
   },
   "discovery": {
     "captureTitleWeb": "Notez vos dépenses à la voix ou par texto",
@@ -1147,7 +1143,6 @@
     "addRefund": "Enregistrer un remboursement du commerçant",
     "youPaid": "Vous avez payé",
     "remaining": "Budget restant",
-    "yourShare": "Votre part ce mois-ci",
     "yourBalance": "Votre solde · tout l’historique",
     "income": "Revenu",
     "categorySpending": "Dépenses par catégorie",
@@ -1504,10 +1499,9 @@
     "splitPaymentRecorded": "Enregistré",
     "splitShowMore": "Afficher plus",
     "splitReversalHint": "L’annulation retire l’effet de ce paiement sur les soldes. Le paiement original reste dans l’historique.",
-    "memberShare": "Part de {name} ce mois-ci",
-    "memberPaid": "{name} a payé",
     "groupImportInto": "Importation dans <b>{name}</b>",
-    "groupImportRules": "Fonctionnement"
+    "groupImportRules": "Fonctionnement",
+    "paidByName": "Payé par {name}"
   },
   "everydayCalendar": {
     "previousMonth": "Mois précédent",
@@ -1531,7 +1525,10 @@
     "daily": "Dépenses du jour {spending} · Revenus {income}",
     "empty": "Aucune opération pour ce jour ou cette période.",
     "loading": "Chargement des opérations…",
-    "viewAll": "Voir toutes les opérations"
+    "viewAll": "Voir toutes les opérations",
+    "thisWeek": "Cette semaine",
+    "viewAllShort": "Tout voir",
+    "spent": "Dépensé"
   },
   "calculator": {
     "title": "Calculatrice",
@@ -1656,15 +1653,9 @@
     "editBudget": "Modifier le budget",
     "setBudget": "Définir le budget",
     "viewBudget": "Voir le budget",
-    "fullMonth": "Mois complet · {period}",
-    "exploreTrends": "Explorer les tendances",
-    "noComparison": "Aucune comparaison disponible",
-    "comparison": "{change} % par rapport au mois précédent",
     "savingsRate": "Taux d'épargne {pct} %",
     "noSpending": "Aucune dépense enregistrée pour ce mois.",
     "creditsHint": "Les parts montrent les dépenses positives. Les crédits restent inclus dans le total.",
-    "trendsScope": "Les tendances conservent leur propre période.",
-    "viewTransactions": "Voir toutes les transactions",
     "setupHint": "Terminez la configuration de votre espace de travail.",
     "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés.",
     "spent": "Dépensé",
@@ -1680,7 +1671,11 @@
     "incomeLess": "Revenus {income} · {amount} de moins que les dépenses",
     "incomeMinusSpent": "Revenus − dépenses",
     "spendingComparison": "Dépenses {change} % par rapport au mois précédent",
-    "sharedBudget": "Budget partagé"
+    "sharedBudget": "Budget partagé",
+    "whereItWent": "Où va l’argent",
+    "seeTrends": "Voir les tendances",
+    "spentByDay": "{amount} dépensés au {date}.",
+    "yourShare": "Votre part"
   },
   "datePicker": {
     "placeholder": "Choisir une date",

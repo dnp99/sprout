@@ -11,7 +11,7 @@ import type { WebView } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { MonthStepper } from "@/components/shared/MonthStepper";
-import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
+import { QuickAddButton } from "@/components/shared/QuickAddButton";
 import { MonthSelector } from "@/components/shared/MonthSelector";
 import { HeaderActionsSlot } from "@/components/shared/HeaderActions";
 import { AddModal } from "./AddModal";
@@ -113,7 +113,16 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
           </div>
           <div className="flex items-center gap-2.5">
             {webView === "overview" ? (
-              <PersonalOverviewPeriod disabled={loading} />
+              <>
+                <PersonalOverviewPeriod disabled={loading} />
+                <QuickAddButton
+                  disabled={loading}
+                  onClick={() => {
+                    resetAdd();
+                    set({ webAddOpen: true });
+                  }}
+                />
+              </>
             ) : monthScoped ? (
               <MonthStepper
                 showToday={webView === "bills"}
@@ -140,18 +149,8 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
             scrollRowsWithinView ? "overflow-clip" : "overflow-y-auto"
           }`}
         >
-          {webView === "overview" && (
-            <ScrollRecordAction
-              key={webView}
-              disabled={loading}
-              onClick={() => {
-                resetAdd();
-                set({ webAddOpen: true });
-              }}
-            />
-          )}
           {!loading && (webView === "overview" || webView === "transactions") && (
-            <GroupShareNotices className="mb-3" />
+            <GroupShareNotices className="my-3" />
           )}
           {loading ? <LoadingRegion /> : <View />}
         </main>

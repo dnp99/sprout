@@ -4,7 +4,8 @@ import { Info } from "lucide-react";
 const RADIUS = 46;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** Fills as the budget is spent and names what's left in the middle. Tapping it
+/** Starts full and empties as the budget is spent, so the arc always matches the
+ * "left" figure in the middle; over budget it is full and red. Tapping it
  * shows the sum behind that figure. */
 export function BudgetRing({
   percent,
@@ -14,6 +15,7 @@ export function BudgetRing({
   label,
   onClick,
 }: {
+  /** Share of the budget still left, 0-100. */
   percent: number;
   over: boolean;
   value: string;
@@ -21,7 +23,7 @@ export function BudgetRing({
   label: string;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
-  const filled = Math.min(100, Math.max(0, percent)) / 100;
+  const filled = over ? 1 : Math.min(100, Math.max(0, percent)) / 100;
   return (
     <button
       type="button"

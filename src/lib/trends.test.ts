@@ -237,7 +237,7 @@ describe("categoryBreakdown", () => {
 });
 
 describe("topRecurringMerchants — rolling habit detection", () => {
-  it("surfaces frequently-visited merchants by visit count, filtering one-offs and clusters", () => {
+  it("surfaces frequently-visited merchants by visit count, filtering one-offs", () => {
     const rows = [
       // Uber Eats — 4 visits spanning ~24 days → strongest habit.
       txn({ merchant: "Uber Eats", emoji: "🍔", amountCents: -2000, occurredAt: iso(2026, 5, 5) }),
@@ -263,10 +263,9 @@ describe("topRecurringMerchants — rolling habit detection", () => {
         amountCents: -600,
         occurredAt: iso(2026, 5, 28),
       }),
-      // Weekend bar — 3 visits but only 2 days apart → not a habit (span < 14).
+      // Two visits → not a habit (visits < 3).
       txn({ merchant: "Late Bar", amountCents: -4000, occurredAt: iso(2026, 5, 12) }),
       txn({ merchant: "Late Bar", amountCents: -4000, occurredAt: iso(2026, 5, 13) }),
-      txn({ merchant: "Late Bar", amountCents: -4000, occurredAt: iso(2026, 5, 14) }),
       // One-off splurge → not a habit (visits < 3).
       txn({ merchant: "Best Buy", amountCents: -80000, occurredAt: iso(2026, 5, 18) }),
       // Old habit entirely before the 30-day window → excluded.
@@ -289,16 +288,17 @@ describe("topRecurringMerchants — rolling habit detection", () => {
     ]);
   });
 
-  it("requires the visits to span at least two weeks", () => {
-    const near = ["1", "8", "14"].map((d) =>
-      txn({ merchant: "Cafe", amountCents: -500, occurredAt: iso(2026, 5, Number(d)) }),
-    ); // Jun 1 → Jun 14 = 13 days
-    expect(topRecurringMerchants(near, 5, NOW)).toHaveLength(0);
-
-    const spanned = ["1", "8", "15"].map((d) =>
-      txn({ merchant: "Cafe", amountCents: -500, occurredAt: iso(2026, 5, Number(d)) }),
-    ); // Jun 1 → Jun 15 = 14 days
-    expect(topRecurringMerchants(spanned, 5, NOW)).toHaveLength(1);
+  it("counts spellings that differ only in case or spaces as one place", () => {
+    const rows = [
+      txn({ merchant: "Maple Market", amountCents: -500, occurredAt: iso(2026, 5, 10) }),
+      txn({ merchant: "maplemarket", amountCents: -700, occurredAt: iso(2026, 5, 12) }),
+      txn({ merchant: "Maple market", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
+      txn({ merchant: "Maple Cafe", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
+    ];
+    // Shown under the latest spelling; three close visits are enough.
+    expect(topRecurringMerchants(rows, 5, NOW)).toEqual([
+      { name: "Maple market", emoji: "🧾", cents: 1500, count: 3 },
+    ]);
   });
 
   it("respects the limit", () => {
