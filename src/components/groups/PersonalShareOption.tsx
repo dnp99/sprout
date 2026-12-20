@@ -20,6 +20,7 @@ export function PersonalShareOption({
   categories,
   disabled,
   incomplete = false,
+  splitIssue = false,
 }: {
   basis: ShareBasis | null;
   enabled: boolean;
@@ -30,6 +31,8 @@ export function PersonalShareOption({
   disabled?: boolean;
   /** No amount yet: prompt for one instead of blaming the split rules. */
   incomplete?: boolean;
+  /** This record's own split needs fixing, not the group's rules. */
+  splitIssue?: boolean;
 }) {
   const t = useTranslations("groupPersonal");
   const fmt = useFormatters();
@@ -67,7 +70,7 @@ export function PersonalShareOption({
             {incomplete
               ? t("enterAmount")
               : unavailable
-                ? t("unavailable")
+                ? t(splitIssue ? "fixCustomSplit" : "unavailable")
                 : t("optionDetail", {
                     amount: fmt.money(personalAmountCents(basis)),
                     percent: percent(basis.weight),

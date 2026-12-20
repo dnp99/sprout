@@ -43,7 +43,7 @@ Personal desktop row menus use equally sized, labelled Edit, Exclude and Delete 
 
 ## Split breakdown
 
-The Group Add transaction form shows a read-only Split preview below the Date and Paid by row once a member-paid expense has a valid amount and category. The preview updates as the amount, category or payer changes. Effective percentages come from the selected category, its parent or the group default. The same integer-cent allocator powers Split & settle, so the displayed shares add up to the entered amount. Invalid membership rules suppress the estimate until repaired.
+The Group Add and Edit transaction forms show a Split preview below the Date and Paid by row once a member-paid expense has a valid amount and category. The preview updates as the amount, category or payer changes. **Customize** gives this record [its own split](split-and-settle.md#custom-split-on-one-record). An unchanged calculated record shows its saved shares instead. Without a custom split, effective percentages come from the selected category, its parent or the group default. The same integer-cent allocator powers Split & settle, so the displayed shares add up to the entered amount. Invalid membership rules suppress the estimate until repaired.
 
 The icon to the right of the amount opens the member breakdown on desktop and mobile. Desktop reserves that space across all records so amounts stay aligned. Hover or keyboard focus previews the breakdown on desktop and clicking keeps it open. On mobile, tapping the 44px icon opens it independently of the row. The popover opens below the icon when space permits and dismisses with Escape, an outside tap or ledger scrolling. Full transaction details show the same shares.
 

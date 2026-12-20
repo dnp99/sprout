@@ -12,6 +12,7 @@ import { activity, ledger, type GroupTx, type MemberRow } from "./context";
 import { readSplitDefaults } from "./split-repository";
 import { GroupError, type GroupOperation } from "./validation";
 import { canIncludeSplitEntry } from "./split-workspace";
+import { customSplitIssue, entryCustomSplit, familyCustomSplit } from "./custom-split";
 import { calculateSplit, equalWeights, savedSplit, validWeights } from "./split";
 
 /** Called inside the existing group revision lock/idempotency transaction. */
@@ -77,9 +78,18 @@ export async function applySplitOperation(
     (e) => !e.voidedAt && (familyIds.has(e.id) || (!!e.refundOf && familyIds.has(e.refundOf))),
   );
   if (
-    included.length &&
+    affected.some((e) => {
+      const custom = entryCustomSplit(e);
+      return custom && e.payerId && customSplitIssue(custom, e.amountCents, activeIds);
+    })
+  )
+    throw new GroupError("A custom split includes a former member. Edit that record first.");
+  // Records with their own split don't depend on any category rule.
+  const ruled = affected.filter((e) => !familyCustomSplit(e, entries));
+  if (
+    ruled.length &&
     (!validWeights(baseline, activeIds) ||
-      affected.some((e) => {
+      ruled.some((e) => {
         const rule =
           rules.find((r) => r.categoryId === e.categoryId) ??
           rules.find(

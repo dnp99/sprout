@@ -2,6 +2,8 @@ import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/categories/validation";
 import { parseFeatureOperation, type FeatureOperation } from "./feature-validation";
 import { parseCategoryTree } from "./category-tree-validation";
 import type { CategoryTreeDraft } from "./category-tree";
+import type { CustomSplit } from "./dto";
+import { parseCustomSplit } from "./custom-split-validation";
 /** Domain errors carry safe public messages and HTTP status without leaking SQL. */
 export class GroupError extends Error {
   constructor(
@@ -71,6 +73,8 @@ export interface EntryInput {
   participants: { memberId: string; weight: number }[];
   reason: string;
   includeNextSplit?: boolean;
+  /** null clears the record's own split; omitted leaves it unchanged. */
+  customSplit?: CustomSplit | null;
 }
 export type GroupOperation =
   | FeatureOperation
@@ -289,6 +293,9 @@ export function parseOperation(value: unknown): {
           participants,
           reason: text(e.reason ?? "", 300, false),
           includeNextSplit: e.includeNextSplit === undefined ? true : bool(e.includeNextSplit),
+          ...(e.customSplit !== undefined && {
+            customSplit: e.customSplit === null ? null : parseCustomSplit(e.customSplit),
+          }),
         },
         ...(o.personalShare !== undefined && { personalShare: personalShare(o.personalShare) }),
       };

@@ -50,6 +50,7 @@ export async function exportGroup(
         "Original expense / Reason",
         "Split snapshot",
         "Split review",
+        "Custom split",
       ],
     ];
     for (const e of entries.filter((e) => e.occurredOn >= startDate))
@@ -74,6 +75,7 @@ export async function exportGroup(
         e.refundOf ?? "",
         savedSplit(e) ? JSON.stringify(savedSplit(e)!.snapshot) : "",
         savedSplit(e)?.review ?? "uncalculated",
+        e.customSplit ? JSON.stringify(e.customSplit) : "",
       ]);
     for (const r of repayments.filter((r) => r.occurredOn >= startDate))
       rows.push([
@@ -89,6 +91,7 @@ export async function exportGroup(
         "",
         r.reversedAt ? "reversed" : "posted",
         r.reversalReason ?? "",
+        "",
         "",
         "",
       ]);

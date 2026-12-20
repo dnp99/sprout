@@ -1,4 +1,5 @@
 import { allocate } from "./accounting";
+import { customSplitIssue, customWeights, entryCustomSplit } from "./custom-split";
 import type { GroupEntry, GroupShare, GroupSnapshot, SplitSnapshot } from "./dto";
 import {
   equalWeights,
@@ -8,14 +9,22 @@ import {
   validWeights,
 } from "./split";
 
-export type SplitBreakdown = { kind: "estimated" | "saved"; shares: GroupShare[] };
+export type SplitBreakdown = {
+  kind: "estimated" | "saved";
+  shares: GroupShare[];
+  /** The record has its own split instead of following its category rule. */
+  custom?: boolean;
+};
 export type SplitRuleSnapshot = Pick<
   GroupSnapshot,
   "members" | "categories" | "splitDefaults" | "categorySplits" | "categorySplitRules"
 >;
 
+function activeMemberIds(data: SplitRuleSnapshot) {
+  return data.members.filter((member) => member.status === "active").map(({ id }) => id);
+}
 function validCategoryWeights(data: SplitRuleSnapshot, categoryId: string | null) {
-  const active = data.members.filter((member) => member.status === "active").map(({ id }) => id);
+  const active = activeMemberIds(data);
   const baseline =
     data.splitDefaults.method === "equal"
       ? equalWeights(data.members)
@@ -24,27 +33,38 @@ function validCategoryWeights(data: SplitRuleSnapshot, categoryId: string | null
   return validWeights(baseline, active) && validWeights(weights, active) ? weights : null;
 }
 
+type SplitSource = Pick<GroupEntry, "kind" | "amountCents" | "categoryId" | "customSplit">;
+/** Null when neither the record's own split nor its rule can be applied today. */
+function validEntryWeights(data: SplitRuleSnapshot, entry: SplitSource) {
+  const custom = entryCustomSplit(entry);
+  if (!custom) return validCategoryWeights(data, entry.categoryId);
+  return customSplitIssue(custom, entry.amountCents, activeMemberIds(data))
+    ? null
+    : customWeights(custom);
+}
+
 /** Drafts use the same inherited weights and cent allocation as Split & settle.
  * Invalid membership rules cannot produce an estimate that looks actionable. */
 export function estimateExpenseSplit(
   data: SplitRuleSnapshot,
-  expense: Pick<GroupEntry, "kind" | "payerId" | "amountCents" | "categoryId">,
+  expense: SplitSource & Pick<GroupEntry, "payerId">,
 ): SplitBreakdown | null {
   if (expense.kind !== "expense" || !expense.payerId) return null;
-  const shares = ruleShares(data, expense.categoryId, expense.amountCents);
-  return shares ? { kind: "estimated", shares } : null;
+  const shares = expenseRuleShares(data, expense);
+  return shares
+    ? { kind: "estimated", shares, ...(entryCustomSplit(expense) && { custom: true }) }
+    : null;
 }
 
-/** Category-rule shares regardless of who paid. Shared-funds expenses create no
+/** Current shares (own split, else category rule) regardless of who paid. Shared-funds expenses create no
  * debt, but each member's consumption share (plan 036) uses the same weights. */
-export function ruleShares(
+export function expenseRuleShares(
   data: SplitRuleSnapshot,
-  categoryId: string | null,
-  amountCents: number,
+  expense: SplitSource,
 ): GroupShare[] | null {
-  const amount = Math.abs(amountCents);
+  const amount = Math.abs(expense.amountCents);
   if (!Number.isSafeInteger(amount) || !amount) return null;
-  const weights = validCategoryWeights(data, categoryId);
+  const weights = validEntryWeights(data, expense);
   return weights ? allocate(amount, weights) : null;
 }
 
@@ -56,8 +76,8 @@ export function transactionSplitBreakdown(
   if (entry.voidedAt) return null;
   const saved = savedSplit(entry);
   if (saved) {
-    const { shares } = saved.snapshot;
-    return shares.length ? { kind: "saved", shares } : null;
+    const { shares, customMethod } = saved.snapshot;
+    return shares.length ? { kind: "saved", shares, ...(customMethod && { custom: true }) } : null;
   }
   return estimateExpenseSplit(data, entry);
 }
@@ -106,7 +126,10 @@ export function settlementRowBreakdown(
 ): SplitBreakdown | null {
   const saved = savedSplit(entry);
   const previous = saved?.snapshot.shares;
-  if (projected && family.every(({ categoryId }) => validCategoryWeights(data, categoryId))) {
+  // Refunds reuse their expense's shares, so the expense alone decides validity.
+  const expenses = family.filter((e) => e.kind === "expense");
+  const sources = expenses.length ? expenses : family;
+  if (projected && sources.every((e) => validEntryWeights(data, e))) {
     const unchanged =
       saved?.review === "current" &&
       previous?.length === projected.shares.length &&
@@ -118,8 +141,17 @@ export function settlementRowBreakdown(
             old.weight === share.weight,
         ),
       );
-    return { kind: unchanged ? "saved" : "estimated", shares: projected.shares };
+    return {
+      kind: unchanged ? "saved" : "estimated",
+      shares: projected.shares,
+      ...(projected.customMethod && { custom: true }),
+    };
   }
-  if (previous) return { kind: "saved", shares: previous };
+  if (previous)
+    return {
+      kind: "saved",
+      shares: previous,
+      ...(saved?.snapshot.customMethod && { custom: true }),
+    };
   return projected ? null : estimateExpenseSplit(data, entry);
 }

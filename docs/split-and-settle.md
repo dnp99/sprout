@@ -27,6 +27,47 @@ references must be to an active top-level category in the same group; cycles,
 self-reference and a third level are rejected. Category display names include
 the parent where needed. Existing categories remain top-level.
 
+## Custom split on one record
+
+Any active member can give a single member-paid expense its own split from the
+Add or Edit transaction form, without changing the category rule. It wins over
+every rule for that record only: in the form preview, record rows, Personal
+shares and the calculator. `entryWeights()` in `src/lib/groups/split.ts` is the
+only place that decides between the two.
+
+| Method  | Stored value         | Must add up to     |
+| ------- | -------------------- | ------------------ |
+| Percent | basis points         | 10000              |
+| Amount  | integer cents        | the expense amount |
+| Shares  | whole parts (0–1000) | more than zero     |
+
+All three are ratios, so `allocate()` still hands out every cent. The rules live
+in `src/lib/groups/custom-split.ts` and are shared by the form, the server and
+Split & settle.
+
+- **The editor is collapsed by default.** The form shows a summary with
+  **Customize**; **Done** collapses it and **Reset** returns to the category rule.
+  It opens by itself only when the split needs fixing.
+- Switching method converts the current split. In a pair, percent and amount
+  fill in the other person. Quick picks read as signed-in member / other member.
+- Category, date and payer edits keep the split. A new total keeps percentages
+  and shares; dollar amounts must be rebalanced (**Scale to…** or **Switch to
+  percent**) before saving, and the server rejects a mismatch.
+- Adding, changing or clearing it on a calculated record is a financial edit, so
+  the old result stays until the edit is included in a split.
+- **Changing Paid by changes who is owed, not anyone's share.** Personal copies
+  record shares, so they don't move. Moving an expense to shared funds removes
+  its custom split.
+- Refunds follow their expense. Income and shared funds can't have one.
+- If a member with a share leaves, the record can't be calculated until its
+  split is set again; other edits still save. Members who join later owe nothing
+  on it.
+- Copying to another group drops it, because members differ. Voiding keeps it.
+- A **Custom** tag marks these records. Snapshots store `customMethod`, and the
+  audit CSV has a **Custom split** column.
+
+Not available in bulk edit, imports or directly on Split & settle rows.
+
 ## Periods and calculations
 
 Select one or more calendar months, Monday–Sunday weeks (showing exact dates),
@@ -51,7 +92,7 @@ and date-order validation.
 
 ## Edited calculated records
 
-Editing amount, category, payer, date or settlement eligibility offers **Include
+Editing amount, category, payer, date, custom split or settlement eligibility offers **Include
 this edit in the next split**, initially checked. Saving never changes the old
 calculation or real repayments. Checked edits have a non-blocking review icon;
 unchecked edits retain the result and are marked excluded without a reminder.
@@ -120,11 +161,10 @@ omit it rather than inventing a recorded time. Personal month headers also use
 the shared central calendar; exact-day transaction selection uses the existing
 date filters, while full-month selection and arrows clear them.
 
-The entry form shows a read-only [Split preview](group-transactions.md#split-breakdown)
-for new member-paid expenses. Saving the original record makes it a candidate
+The entry form shows a [Split preview](group-transactions.md#split-breakdown)
+for member-paid expenses, which [can be customized](#custom-split-on-one-record). Saving the original record makes it a candidate
 for calculation in the Split workspace. The edit-only next-split review option is
 shown only when a previously calculated financial record changes.
-
 
 Bulk category/date edits and confirmed category merges use the same snapshot
 review helper as the entry editor. Previous debt stays unchanged; these edits

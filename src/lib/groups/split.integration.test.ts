@@ -246,7 +246,8 @@ describe.skipIf(!url)("split workspace on isolated PostgreSQL", () => {
     });
     const before = await snapshot(f.a, f.g);
     expect(before.balances[f.am]).toBe(5000);
-    for (const row of before.entries) {
+    // The expense goes first: a refund's settlement follows its original.
+    for (const row of [...before.entries].sort((a) => (a.kind === "expense" ? -1 : 1))) {
       await entry(
         f,
         {

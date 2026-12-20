@@ -2,7 +2,7 @@ import type { ShareBasis } from "@/db/group-personal-schema";
 import { refundShares } from "@/lib/groups/accounting";
 import type { GroupEntry, GroupMember, GroupShare } from "@/lib/groups/dto";
 import { savedSplit } from "@/lib/groups/split";
-import { ruleShares, type SplitRuleSnapshot } from "@/lib/groups/split-breakdown";
+import { expenseRuleShares, type SplitRuleSnapshot } from "@/lib/groups/split-breakdown";
 import { normalizeOccurredAtInput } from "@/lib/transactions/occurredAt";
 import { DEFAULT_PERSONAL_PREFS, type PersonalPrefs } from "./dto";
 
@@ -18,7 +18,8 @@ const byDateThenId = (a: GroupEntry, b: GroupEntry) =>
   a.occurredOn.localeCompare(b.occurredOn) || a.id.localeCompare(b.id);
 
 /** The expense's per-member shares: the saved split result first (what Split &
- * settle actually applied), otherwise the category-rule estimate. The estimate
+ * settle actually applied), otherwise the estimate from the record's own split or
+ * its category rule. The estimate
  * ignores the payer so shared-funds expenses still reach each member. */
 function expenseShares(
   rules: SplitRuleSnapshot,
@@ -26,7 +27,7 @@ function expenseShares(
 ): { shares: GroupShare[]; source: ShareBasis["source"] } | null {
   const saved = savedSplit(entry)?.snapshot.shares;
   if (saved?.length) return { shares: saved, source: "saved" };
-  const estimate = ruleShares(rules, entry.categoryId, entry.amountCents);
+  const estimate = expenseRuleShares(rules, entry);
   return estimate ? { shares: estimate, source: "estimate" } : null;
 }
 
@@ -63,11 +64,13 @@ export function memberShareBasis(
     refundShareCents += allocated.find((s) => s.memberId === memberId)?.amountCents ?? 0;
   }
   const shareCents = mine?.amountCents ?? 0;
+  // Custom splits weigh by cents or parts; the stored basis is always basis points.
+  const totalWeight = resolved.shares.reduce((n, s) => n + s.weight, 0);
   return {
     totalCents: Math.abs(entry.amountCents),
     shareCents,
     refundShareCents: Math.min(refundShareCents, shareCents),
-    weight: mine?.weight ?? 0,
+    weight: totalWeight ? Math.round(((mine?.weight ?? 0) * 10000) / totalWeight) : 0,
     source: resolved.source,
   };
 }

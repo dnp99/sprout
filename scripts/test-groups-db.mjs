@@ -7,6 +7,7 @@ const suites = {
   notifications: "src/lib/notifications/notifications.integration.test.ts",
   features: "src/lib/groups/features.integration.test.ts",
   "split-workspace": "src/lib/groups/split.integration.test.ts",
+  "custom-split": "src/lib/groups/custom-split.integration.test.ts",
   core: "src/lib/groups/integration.test.ts",
   import: "src/lib/groups/import.integration.test.ts",
   splits: "src/lib/groups/splits.integration.test.ts",

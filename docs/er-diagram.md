@@ -254,6 +254,8 @@ leaves or is deleted. See [groups.md](groups.md).
 | `group_budget_allocations`     | UUID PK, budget FK (cascade), category FK, nonnegative cents; unique budget/category                                                                                                                                             |
 | `group_entries`                | UUID PK, group FK (cascade), author/payer member FKs, category FK, nullable income-source FK (set null), kind, signed amount, merchant/note, date, refund_of, settlement flag, split method, version, void timestamp, timestamps |
 | `group_entry_shares`           | UUID PK, entry FK (cascade), member FK, nonnegative amount cents/weight; unique entry/member                                                                                                                                     |
+| `group_entry_splits`           | Entry UUID PK/FK (cascade), group FK (cascade), percentage/amount/shares method; group index. No row means the category rule applies                                                                                             |
+| `group_entry_split_values`     | UUID PK, entry split FK (cascade), member FK, nonnegative value (basis points, cents or parts); unique entry/member                                                                                                              |
 | `group_repayments`             | UUID PK, group FK (cascade), sender/recipient/recorder/reverser member FKs, positive cents, date/note, reversal timestamp/reason, created timestamp                                                                              |
 | `group_activity`               | UUID PK, group FK (cascade), actor member FK, action/entity UUID, JSON detail, timestamp                                                                                                                                         |
 | `group_mutations`              | UUID PK, group/actor FKs, UUID key, payload hash, JSON receipt; unique group/actor/key                                                                                                                                           |
@@ -281,6 +283,7 @@ users ──< group_members >── groups ──< group_categories
 users ──< group_invite_attempts
 group_categories ──< group_categories (two levels, same-group parent validated)
 groups ──< group_income_sources ──< group_entries (income only)
+group_entries ── group_entry_splits ──< group_entry_split_values >── group_members
 group_categories ── group_category_splits ──< group_category_split_weights >── group_members
 ```
 
@@ -290,7 +293,8 @@ group_categories ── group_category_splits ──< group_category_split_weigh
 (cascade), JSON financial snapshot/member shares, review state, reviewed version
 and calculation timestamp. It is one-to-one with group_entries and many-to-one
 with groups. Snapshot JSON stores signed original cents, category, payer, date,
-kind, settlement eligibility and positive share cents. Review is current, pending
+kind, settlement eligibility, positive share cents and, for a one-off split,
+its `customMethod`. Review is current, pending
 or excluded. Existing normalized group_category_splits / weights provide the
 hierarchical rules; no duplicate category-rule storage is introduced.
 See [Split & Settle](split-and-settle.md).

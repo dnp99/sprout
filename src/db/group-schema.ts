@@ -193,6 +193,41 @@ export const groupEntryShares = pgTable(
     check("group_share_nonnegative", sql`${t.amountCents} >= 0 AND ${t.weight} >= 0`),
   ],
 );
+/** A one-off split that overrides the category rule for one expense. No row means
+ * the record follows its rule; saved calculations stay in group_split_results. */
+export const groupEntrySplits = pgTable(
+  "group_entry_splits",
+  {
+    entryId: uuid("entry_id")
+      .primaryKey()
+      .references(() => groupEntries.id, { onDelete: "cascade" }),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    method: text("method").notNull(),
+  },
+  (t) => [
+    index("group_entry_splits_group_idx").on(t.groupId),
+    check("group_entry_split_method", sql`${t.method} IN ('percentage', 'amount', 'shares')`),
+  ],
+);
+export const groupEntrySplitValues = pgTable(
+  "group_entry_split_values",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => groupEntrySplits.entryId, { onDelete: "cascade" }),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => groupMembers.id),
+    value: integer("value").notNull(),
+  },
+  (t) => [
+    uniqueIndex("group_entry_split_member_uq").on(t.entryId, t.memberId),
+    check("group_entry_split_value_nonnegative", sql`${t.value} >= 0`),
+  ],
+);
 export const groupRepayments = pgTable(
   "group_repayments",
   {
@@ -338,6 +373,7 @@ export const groupSplitResults = pgTable("group_split_results", {
       occurredOn: string;
       kind: string;
       settlement: boolean;
+      customMethod?: "percentage" | "amount" | "shares";
       shares: { memberId: string; amountCents: number; weight: number }[];
     }>()
     .notNull(),

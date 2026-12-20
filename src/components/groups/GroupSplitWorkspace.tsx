@@ -88,7 +88,9 @@ export function GroupSplitWorkspace({
         : model.blockers.length
           ? t("splitBlocked", {
               name: model.blockers[0].entry.merchant || t(model.blockers[0].entry.kind),
-              message: model.blockers[0].message,
+              message: model.blockers[0].formerMember
+                ? t("customSplitIssue_formerMember")
+                : model.blockers[0].message,
             })
           : "";
   return (
