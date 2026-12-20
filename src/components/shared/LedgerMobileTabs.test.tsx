@@ -10,7 +10,7 @@ afterEach(() => {
   container?.remove();
   vi.unstubAllGlobals();
 });
-it("keeps Goals inside the Budget slot and ledger Settings at the right edge", () => {
+it("orders the everyday pages, keeps Goals inside Budget, and leaves Settings out", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -18,14 +18,16 @@ it("keeps Goals inside the Budget slot and ledger Settings at the right edge", (
   const select = vi.fn();
   act(() => root.render(<LedgerMobileTabs active="goals" onSelect={select} />));
   const buttons = [...container.querySelectorAll("button")];
-  expect(buttons).toHaveLength(5);
-  expect(buttons[1].querySelector(".choice-label")?.textContent).toBe("budget");
-  expect(buttons[1].getAttribute("aria-label")).toBe("budgetGoals");
-  expect(buttons[1].getAttribute("aria-current")).toBe("page");
-  expect(buttons[2].textContent).toBe("home");
-  expect(buttons[4].textContent).toBe("settings");
-  act(() => buttons[4].click());
-  expect(select.mock.calls[0][0].id).toBe("settings");
-  act(() => buttons[1].click());
-  expect(select.mock.calls[1][0]).toMatchObject({ id: "budget", screen: "categories" });
+  expect(buttons.map((button) => button.textContent)).toEqual([
+    "home",
+    "transactions",
+    "trends",
+    "budget",
+  ]);
+  expect(buttons[3].getAttribute("aria-label")).toBe("budgetGoals");
+  expect(buttons[3].getAttribute("aria-current")).toBe("page");
+  act(() => buttons[3].click());
+  expect(select.mock.calls[0][0]).toMatchObject({ id: "budget", screen: "categories" });
+  act(() => root.render(<LedgerMobileTabs active="settings" onSelect={select} />));
+  expect(container.querySelector("[aria-current]")).toBeNull();
 });

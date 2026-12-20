@@ -47,7 +47,7 @@ including each light/dark variant. No accounting, API or permission rules change
 - Until Personal rows first arrive (`transactionsLoading`), the list shows
   placeholder rows and withholds totals, the count and "No matching transactions",
   none of which are true yet. A later refresh keeps the rows already on screen.
-- Shared mobile tabs retain all five destinations and labels. The active icon
+- Shared mobile tabs show four destinations with labels. The active icon
   has a compact primary highlight instead of filling the complete label tile.
   Other mobile pages inherit this navigation treatment; desktop navigation does not.
 

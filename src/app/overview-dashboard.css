@@ -21,40 +21,6 @@
   gap: 12px;
   align-items: stretch;
 }
-/* Personal's two-card hero row: Spending + Income, each with a delta chip and a
-   supporting line (net cash flow / savings rate). Stacks on narrow widths. */
-/* Spending and Income always sit side by side, phones included, so the first
-   screen shows both totals at a glance. Narrow cards tighten their padding and
-   let the comparison wrap under the value (see .dashboard-hero-headline). */
-.dashboard-hero-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-}
-.dashboard-hero-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
-}
-.dashboard-hero-headline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-.dashboard-hero-metric .dashboard-budget-value {
-  margin: 4px 0 0;
-}
-@media (max-width: 639px) {
-  .dashboard-hero-metrics {
-    gap: 10px;
-  }
-  .dashboard-hero-metric {
-    padding: 14px;
-  }
-}
 .dashboard-metric-value {
   margin-top: 8px;
   font-size: clamp(16px, 2.2vw, 24px);
@@ -71,10 +37,102 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-/* The phone Home's headline figure outranks the totals below it. */
-.dashboard-budget-value.dashboard-budget-lead {
-  margin-top: 0;
-  font-size: 30px;
+/* Figures left, ring right, sentences beneath both. Wide cards (desktop) put
+   Spent and Budget on one line; the card's own width decides, not the viewport.
+   The container wraps only the summary: it would trap the fixed dialog beside it. */
+.budget-summary-container {
+  container-type: inline-size;
+  container-name: budget-card;
+}
+.budget-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+}
+.budget-summary:not(:has(> .budget-ring)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.budget-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.budget-figures .dashboard-budget-value {
+  margin: 2px 0 0;
+}
+.budget-summary-notes {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+@container budget-card (min-width: 560px) {
+  .budget-figures {
+    flex-direction: row;
+    gap: 48px;
+  }
+  .budget-summary-notes {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .budget-ring {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.budget-ring {
+  position: relative;
+  flex: none;
+  width: 124px;
+  height: 124px;
+  border-radius: 9999px;
+}
+.budget-ring > svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.budget-ring > svg > circle {
+  fill: none;
+  stroke-width: 9;
+}
+.budget-ring-track {
+  stroke: var(--muted-bg);
+}
+.budget-ring-arc {
+  stroke: var(--pos);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s ease;
+}
+.budget-ring[data-over] .budget-ring-arc {
+  stroke: var(--danger);
+}
+.budget-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.budget-ring-value {
+  color: var(--fg);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.budget-ring[data-over] .budget-ring-value {
+  color: var(--danger);
+}
+.budget-ring:focus-visible {
+  outline: 2px solid var(--primary-outline);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .budget-ring:hover .budget-ring-track {
+    stroke: var(--primary-soft);
+  }
 }
 .dashboard-layout,
 .dashboard-calendar-grid {
@@ -195,15 +253,12 @@
   }
 }
 @media (min-width: 1280px) {
-  .dashboard-metrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .overview-dashboard {
     padding-bottom: 88px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .overview-dashboard .progress-fill {
+  .budget-ring-arc {
     transition: none;
   }
 }

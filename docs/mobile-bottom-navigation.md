@@ -10,13 +10,18 @@ with muted ink. Buttons retain at least a 44px touch target and an inset
 keyboard focus ring. Group uses a softened version of the theme's accent
 outline around the full pill as a persistent ledger cue.
 
+The four tabs, in order, are **Home, Transactions, Trends, Budget**. Home and
+Transactions are the everyday pair; Trends and Budget answer "how am I doing?".
+Settings is not a tab: it opens from the avatar, so no tab is highlighted on a
+settings page. See [the account menu](account-and-ledger-navigation.md#account-access).
+
 The glyphs are stroked **lucide** icons shared with the desktop sidebar through
 `src/components/shared/nav-icons.ts` (`NAV_ICON`), so the two bars never drift:
-transfer arrows (Transactions), grid (Budget), house (Home), trend line (Trends)
-and gear (Settings). The Budget tab uses the localized **Budget** label; its
+house (Home), transfer arrows (Transactions), trend line (Trends) and grid
+(Budget). The Budget tab uses the localized **Budget** label; its
 accessible name remains **Budget & goals**, and both pages highlight the same
-tab. Grid columns accommodate translated labels. Transactions and Budget reserve
-extra space so their labels clear the curved ends and keyboard focus ring.
+tab. Grid columns accommodate translated labels, and every tab keeps side
+padding so labels clear the curved ends and keyboard focus ring.
 
 The navigation measurement includes the gap below the pill and the safe-area
 inset. The page scroller reserves that height at its end so the final content
@@ -33,7 +38,7 @@ Keep the floating bar simple so the first tap always switches tabs:
   `overflow-x: auto`. Over the page scroller, iOS then routed the first tap to
   the scroller — stopping its momentum — instead of the tab, so tabs needed a
   second tap. The bar uses `overflow-x: clip`; the narrow-phone rules keep the
-  five tabs inside it.
+  four tabs inside it.
 - **No `backdrop-filter` on the pill.** The blur was barely visible at 94%
   opacity but had to be recomputed every frame content scrolled or faded in
   beneath it, which made tab switches (Home especially) feel slow on phones.
@@ -43,4 +48,4 @@ Keep the floating bar simple so the first tap always switches tabs:
 
 The header avatar uses primary fill and on-primary ink with a contrasting rim
 on mobile. This keeps the account button visible on both ledger headers,
-including the tinted Group header. Desktop uses the existing account menu.
+including the tinted Group header. Desktop uses its own account menu in the rail.

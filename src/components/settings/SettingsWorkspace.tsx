@@ -21,6 +21,18 @@ export function settingsSectionFromHash(hash: string, ids: readonly string[]) {
   return ids.includes(value) ? value : null;
 }
 
+/** Move an already mounted workspace to a section, or back to its index. Router
+ * links to the page you are on change no component, and Next's own hash updates
+ * fire no `hashchange`, so the workspace is told directly. */
+export function showSettingsSection(section: string | null) {
+  window.history.replaceState(
+    { ...window.history.state, __sproutSettingsPanel: false },
+    "",
+    `${window.location.pathname}${window.location.search}${section ? `#settings-${section}` : ""}`,
+  );
+  window.dispatchEvent(new Event("hashchange"));
+}
+
 /** Keep visited panels mounted to preserve drafts and one-time token displays.
  * Mobile shows an index; desktop selects the first section beside its rail. */
 export function SettingsWorkspace({

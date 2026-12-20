@@ -64,10 +64,10 @@ day, like the default value). They render only when there is no `dateCompanion`:
 the date row with them, while Group uses that slot for the "Paid by" selector, so
 the two never compete.
 
-On the **desktop footer only**, Save spells out the action and running total —
+Save spells out the action and running total —
 "Save expense · $42.50" — via the shell's optional `submitLabel` prop (built from
 the mode and amount with `saveExpenseAmount` / `saveIncomeAmount` /
-`saveReimbursementAmount`). The mobile header Save, and all busy/editing states,
+`saveReimbursementAmount`). All busy/editing states
 keep the plain label, and the label falls back to plain "Save" when the amount is
 zero.
 

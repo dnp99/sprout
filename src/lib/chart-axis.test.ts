@@ -16,4 +16,11 @@ describe("buildMoneyAxis", () => {
   it("uses compact labels for larger values", () => {
     expect(buildMoneyAxis(159553, 2).ticks.map((tick) => tick.label)).toEqual(["$0", "$1K", "$2K"]);
   });
+
+  it("labels a tick with its own value and the reader's money format", () => {
+    expect(buildMoneyAxis(1500, 2).ticks[1].label).toBe("$7.50");
+    expect(
+      buildMoneyAxis(159553, 2, "fr-CA").ticks.map((tick) => tick.label.replace(/\s/g, " ")),
+    ).toEqual(["0 $", "1 k $", "2 k $"]);
+  });
 });

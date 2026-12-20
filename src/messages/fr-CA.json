@@ -143,41 +143,11 @@
     "recordedAt": "Saisi le {time}"
   },
   "hero": {
-    "daysLeft": "{days} jours restants",
-    "yoursToSpend": "À dépenser",
-    "overBudgetTitle": "Budget dépassé ce mois-ci",
-    "subDefault": "Environ <b>{daily}</b> par jour pour les {days, plural, one {# jour restant} other {# jours restants}}.",
-    "subPayday": "Environ <b>{daily}</b> par jour jusqu'à la paie.",
-    "subOver": "<b>{spent}</b> dépensés sur votre enveloppe de {budget}.",
-    "used": "Utilisé",
-    "ringOfBudget": "du budget",
-    "ringOfAmount": "sur {budget}",
-    "pillPayday": "Presque — tenez bon",
-    "pillOver": "Un peu dépassé — ça arrive",
-    "pillNear": "Vous approchez de votre limite",
-    "pillAhead": "Un peu au-dessus du rythme",
-    "pillNoSpending": "Aucune dépense pour le moment",
-    "pillGreat": "Vous vous en sortez très bien",
-    "coachPayday": "Plus que {days, plural, one {# jour} other {# jours}} — environ <b>{daily}</b> par jour vous mène confortablement jusqu'à la paie.",
-    "coachOver": "Vous dépassez votre enveloppe de <b>{over}</b> — levez le pied sur les extras et ça reviendra.",
-    "coachNear": "Vous avez utilisé presque toute l'enveloppe — environ <b>{daily}</b> par jour vous garde à l'aise.",
-    "coachAhead": "À ce rythme, vous finirez autour de <b>{projected}</b>. Environ {daily}/jour vous garde dans le budget.",
-    "coachNoSpending": "Ajoutez ou importez des transactions pour commencer le suivi de ce mois-ci.",
-    "coachGreat": "Beau rythme — en voie de finir autour de <b>{projected}</b> ce mois-ci.",
-    "paydayTitle": "{days, plural, =0 {Paie aujourd'hui} one {Paie dans # jour} other {Paie dans # jours}}",
-    "paydaySubtitle": "{name} arrive {weekday}",
-    "incoming": "À venir",
-    "income": "Revenus",
-    "incomeSoFar": "Revenus à date",
-    "netThisMonth": "Net ce mois-ci",
-    "net": "Net",
-    "afterPayday": "Après la paie",
-    "spentSoFar": "Dépensé à date",
-    "edit": "Modifier ›",
-    "emptyLabel": "Définissez votre budget",
-    "emptyTitle": "Donnez un rôle à chaque dollar",
-    "emptyBody": "Définissez votre enveloppe mensuelle et Sprout vous montre ce qu'il vous reste, votre allocation quotidienne et votre rythme.",
-    "emptyCta": "Définir le budget mensuel ›"
+    "daysLeft": "{days, plural, =0 {Dernier jour du mois.} one {# jour restant ce mois-ci.} other {# jours restants ce mois-ci.}}",
+    "daily": "Vous pouvez dépenser environ <b>{daily}</b> par jour.",
+    "dailyUntilPayday": "Vous pouvez dépenser environ <b>{daily}</b> par jour jusqu'à la paie.",
+    "paceOver": "À ce rythme, vous dépasserez d'environ <b>{over}</b>.",
+    "payday": "{days, plural, =0 {Paie aujourd'hui} one {Paie dans # jour} other {Paie dans # jours}} · {amount}"
   },
   "checklist": {
     "captureTools": "Outils de saisie",
@@ -1175,7 +1145,6 @@
     "addEntry": "Ajouter une transaction",
     "editEntry": "Modifier la transaction",
     "addRefund": "Enregistrer un remboursement du commerçant",
-    "householdSpending": "Dépenses du foyer",
     "youPaid": "Vous avez payé",
     "remaining": "Budget restant",
     "yourShare": "Votre part ce mois-ci",
@@ -1608,20 +1577,20 @@
     "saveFailed": "Impossible d’enregistrer votre préférence. Réessayez.",
     "settingsDescription": "Découvrez les dernières améliorations quand vous le souhaitez.",
     "viewUpdates": "Voir les nouveautés",
-    "settlements": {
-      "title": "Des soldes de groupe plus clairs",
-      "body": "Voyez qui doit quoi, enregistrez un remboursement suggéré et vérifiez une répartition avant de l’appliquer.",
-      "action": "Explorer les groupes"
+    "navigation": {
+      "title": "Les réglages ont changé de place sur téléphone",
+      "body": "Touchez votre initiale en haut à droite pour les réglages, votre compte et les membres du groupe. La barre du bas affiche maintenant Accueil, Transactions, Tendances et Budget.",
+      "action": "Ouvrir les réglages"
     },
-    "entry": {
-      "title": "Une saisie familière pour les transactions de groupe",
-      "body": "Les transactions de groupe utilisent maintenant le grand montant, la calculatrice et le choix Dépense / Revenu du mode Personnel.",
-      "action": "Ouvrir les groupes"
+    "home": {
+      "title": "Votre budget en un coup d’œil",
+      "body": "L’accueil affiche d’abord vos dépenses et un anneau montrant ce qu’il reste. Sélectionnez l’anneau pour voir le calcul.",
+      "action": "Aller à l’accueil"
     },
-    "appearance": {
-      "title": "Votre style, partout",
-      "body": "Choisissez Vibrant ou Cozy et le mode clair, sombre ou système. Les vues personnelles et de groupe suivent vos préférences.",
-      "action": "Choisir votre apparence"
+    "trends": {
+      "title": "Toutes vos tendances au même endroit",
+      "body": "Les flux de trésorerie et les dépenses partagent maintenant une seule page Tendances, plus simple.",
+      "action": "Voir vos tendances"
     }
   },
   "mobileReports": {
@@ -1675,19 +1644,15 @@
     "searchCategories": "Rechercher des catégories",
     "noCategories": "Aucune catégorie correspondante.",
     "ruleHelp": "Fonctionnement des règles",
-    "subcategories": "Sous-catégories"
+    "subcategories": "Sous-catégories",
+    "accountMenu": "Compte et réglages",
+    "yourAccount": "Votre compte",
+    "personalSettings": "Réglages personnels",
+    "groupSettings": "Réglages du groupe"
   },
   "dashboard": {
-    "snapshot": "Aperçu financier · {period}",
-    "spending": "Dépenses",
     "income": "Revenus",
-    "net": "Flux net",
-    "notSet": "Non défini",
-    "budgetOverview": "Aperçu du budget",
-    "sharedBudget": "Budget partagé",
-    "sharedRemaining": "Budget partagé restant",
-    "budgetProgress": "{spent} dépensés sur {budget}",
-    "budgetNotSet": "Définissez un budget pour voir le solde restant et la progression.",
+    "budgetNotSet": "Définissez un budget pour voir ce qu'il reste à dépenser.",
     "editBudget": "Modifier le budget",
     "setBudget": "Définir le budget",
     "viewBudget": "Voir le budget",
@@ -1701,8 +1666,21 @@
     "trendsScope": "Les tendances conservent leur propre période.",
     "viewTransactions": "Voir toutes les transactions",
     "setupHint": "Terminez la configuration de votre espace de travail.",
-    "budgetRemaining": "Budget restant",
-    "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés."
+    "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés.",
+    "spent": "Dépensé",
+    "budget": "Budget",
+    "left": "restant",
+    "over": "en trop",
+    "leftToSpend": "Reste à dépenser",
+    "overBudget": "Au-dessus du budget",
+    "ringLeft": "Il reste {amount} sur {budget}. Voir le calcul",
+    "ringOver": "{amount} de plus que votre budget de {budget}. Voir le calcul",
+    "breakdownTitle": "Voir le calcul",
+    "incomeMore": "Revenus {income} · {amount} de plus que les dépenses",
+    "incomeLess": "Revenus {income} · {amount} de moins que les dépenses",
+    "incomeMinusSpent": "Revenus − dépenses",
+    "spendingComparison": "Dépenses {change} % par rapport au mois précédent",
+    "sharedBudget": "Budget partagé"
   },
   "datePicker": {
     "placeholder": "Choisir une date",

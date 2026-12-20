@@ -1,8 +1,9 @@
 # What’s new
 
-Desktop shows a curated release announcement after sign-in/onboarding, replacing
-the automatic Install Sprout offer. Phones keep their existing install offer;
-installation remains optional in Personal and Group Settings on every surface.
+Desktop and phones show a curated release announcement after sign-in/onboarding.
+On desktop it replaces the automatic Install Sprout offer. Phones keep that offer
+and show the announcement only once it is closed, since people on phones are often
+the ones whose controls moved. Installation remains optional in Personal and Group Settings on every surface.
 What’s new is also available from Settings on desktop and phones after dismissal.
 
 ## Release publishing
@@ -10,17 +11,15 @@ What’s new is also available from Settings on desktop and phones after dismiss
 `src/lib/whats-new.ts` holds the current release version, calendar publication
 date, highlight keys and internal destinations. Increment the integer version
 only for meaningful user-facing releases, not every deployment. Update highlight
-copy in all four `whatsNew` message catalogs. Links lead to implemented features;
-group highlights open the group directory so users can choose their own group.
-The initial release covers group split/repayment improvements, shared group
-transaction entry, and appearance preferences.
+copy in all four `whatsNew` message catalogs. Links lead to implemented features.
+Release 2 covers Settings moving to the phone avatar menu, the Home budget card,
+and the combined Trends page.
 
-The authenticated shell waits three seconds on desktop, deferring while another
-dialog is open or the document is hidden. It never opens before authentication
+The authenticated shell waits three seconds, deferring while another
+dialog, menu or the install offer is open or the document is hidden. It never opens before authentication
 or onboarding is complete. The shared modal consumes ledger context and semantic
 tokens for Vibrant/Cozy and light/dark, traps focus, restores focus on close, and
-keeps content scrollable on short screens. Resizing below the desktop breakpoint
-hides the automatic offer without acknowledging it.
+keeps content scrollable on short screens.
 
 ## Account acknowledgement
 

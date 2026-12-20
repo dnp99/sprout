@@ -20,12 +20,10 @@ const viewAll = vi.fn(),
   budget = vi.fn(),
   explore = vi.fn(),
   edit = vi.fn();
-function Harness({ frequentSpotsFirst = false }: { frequentSpotsFirst?: boolean }) {
+function Harness() {
   const [month, setMonth] = useState("2026-11");
   return (
     <OverviewDashboard
-      period={month}
-      frequentSpotsFirst={frequentSpotsFirst}
       loading={false}
       metrics={[{ label: "Spending", cents: 100 }]}
       calendar={(renderCards) => (
@@ -123,28 +121,25 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
   expect(columns).toHaveLength(2);
   expect([...columns[0].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "calendar",
-    "budget",
     "merchants",
   ]);
   expect([...columns[1].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "recent",
     "insights",
   ]);
-  expect(slots()).toHaveLength(5);
+  expect(slots()).toHaveLength(4);
   expect(host.querySelector(".dashboard-metrics")?.nextElementSibling).toBe(
     host.querySelector(".dashboard-layout"),
   );
+  // The budget leads the page, once, above the metrics.
+  expect(host.querySelector(".dashboard-metrics")?.previousElementSibling?.textContent).toBe(
+    "Budget action",
+  );
   resize(720);
-  expect(slots()).toEqual(["calendar", "recent", "budget", "merchants", "insights"]);
+  expect(slots()).toEqual(["calendar", "recent", "merchants", "insights"]);
   expect(host.querySelectorAll(".everyday-calendar")).toHaveLength(1);
   expect(host.querySelectorAll(".dashboard-recent")).toHaveLength(1);
   expect(host.querySelectorAll(".calendar-day")).toHaveLength(7);
-});
-it("places Frequent spots above Shared budget in both Group layouts", () => {
-  act(() => root.render(<Harness frequentSpotsFirst />));
-  expect(slots()).toEqual(["calendar", "merchants", "budget", "recent", "insights"]);
-  resize(720);
-  expect(slots()).toEqual(["calendar", "recent", "merchants", "budget", "insights"]);
 });
 it("preserves calendar mode, selected day and agenda scope across composition changes", () => {
   click("month");

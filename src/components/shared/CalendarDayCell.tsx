@@ -55,13 +55,19 @@ export function CalendarDayCell({
   );
 }
 
-/** Try exact text and currency-boundary stacks before compact text. Precision
+/** Try exact text, whole dollars, then currency-boundary stacks before compact text. Precision
  * is reduced only as a last resort, visibly marked when a rounded small amount
  * has no compact suffix. Hidden probes are non-interactive. */
 function CalendarAmount({ cents }: { cents: number }) {
   const { locale } = useFormatters();
   const candidates = useMemo(() => {
     const exact = formatMoneySegments(cents, { locale });
+    // Phones rarely fit cents on one line. Whole dollars read better there than a
+    // "$" stranded above "20.33"; under a dollar they would wrongly say zero.
+    const whole =
+      cents % 100 && Math.abs(cents) >= 100
+        ? [{ ...formatMoneySegments(Math.round(cents / 100) * 100, { locale }), stacked: false }]
+        : [];
     const compact = formatMoneySegments(cents, { locale, compact: true });
     const rounded = formatMoneySegments(cents, {
       locale,
@@ -96,6 +102,7 @@ function CalendarAmount({ cents }: { cents: number }) {
     const combinedUnit = { ...splitUnit, before: "", value: splitUnit.before + splitUnit.value };
     return [
       { ...exact, stacked: false },
+      ...whole,
       stacked(exact),
       { ...compact, stacked: false },
       stacked(compact),

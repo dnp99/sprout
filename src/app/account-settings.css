@@ -6,6 +6,25 @@
 .account-settings-dialog .modal-body {
   flex: 1;
 }
+/* Phones stack the sections, so Log out would move with whichever one is open.
+   Pin it to the dialog's bottom edge, over its padding, however short or long
+   the sections are. */
+@media (max-width: 1023px) {
+  .account-settings-dialog .modal-body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .account-logout-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: auto -24px 0;
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+}
 
 /* Grid tracks interpolate intrinsic content height without measuring forms or
    duplicating them. Hidden collapsed content cannot receive keyboard focus. */

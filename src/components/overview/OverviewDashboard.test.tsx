@@ -13,6 +13,7 @@ const capture = vi.hoisted(() => ({
   set: vi.fn(),
   goMobile: vi.fn(),
   month: "",
+  summary: {} as Record<string, number>,
   rows: [] as Transaction[],
 }));
 vi.mock("next-intl", () => ({
@@ -31,6 +32,7 @@ vi.mock("@/state/store", () => ({
         savedCents: 40000,
         safeToSpendCents: 90000,
         daysLeft: 10,
+        ...capture.summary,
       },
       viewMonthKey: capture.month,
       transactions: capture.rows,
@@ -55,6 +57,8 @@ vi.mock("@/components/groups/GroupCalendar", () => ({
     renderCards: CalendarCardLayout;
   }) => renderCards({ calendar: <div data-group-calendar={data.group.id} />, recent: <div /> }),
 }));
+const budgetCard = () => host.querySelector<HTMLElement>('section[aria-label="budget"]')!;
+const ring = () => host.querySelector<HTMLButtonElement>(".budget-ring");
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -62,6 +66,7 @@ beforeEach(() => {
   document.body.append(host);
   root = createRoot(host);
   capture.month = "";
+  capture.summary = {};
   capture.rows = [];
   capture.set.mockClear();
   capture.goMobile.mockClear();
@@ -141,7 +146,12 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
       ),
     );
   render(group("maple", 12000));
-  expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$120");
+  const shared = () => host.querySelector('[aria-label="sharedBudget"]')!;
+  expect(shared().textContent).toContain("$120");
+  expect(ring()?.textContent).toContain("$880");
+  expect(shared().nextElementSibling?.className).toContain("dashboard-metrics");
+  // The budget card covers spending and income, so only the member's cards remain.
+  expect(host.querySelectorAll(".dashboard-metric")).toHaveLength(2);
   // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid,
   // on cards named after the signed-in member.
   expect(host.querySelector('[aria-label="memberShare"]')?.textContent).toContain("$60");
@@ -150,19 +160,10 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
     "maple",
   );
   expect(host.querySelector("[data-personal-calendar]")).toBeNull();
-  // Phones lead with the money left, and don't repeat the card lower down.
-  const shared = () => [...host.querySelectorAll('[aria-label="sharedRemaining"]')];
-  expect(shared()).toHaveLength(1);
-  expect(shared()[0].nextElementSibling?.className).toContain("dashboard-metrics");
-  expect(shared()[0].textContent).toContain("$880");
-  expect(host.querySelector('[data-dashboard-slot="budget"]')).toBeNull();
   render(group("cedar", 25000, false));
-  expect(shared()).toHaveLength(0);
-  expect(host.querySelector('[data-dashboard-slot="budget"]')).not.toBeNull();
-  expect(host.querySelector('[aria-label="householdSpending"]')?.textContent).toContain("$250");
-  expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$500");
-  // No shared budget → the Budget overview card (not a top metric) shows "notSet".
-  expect(host.textContent).toContain("notSet");
+  expect(shared().textContent).toContain("$250");
+  expect(shared().textContent).toContain("budgetNotSet");
+  expect(ring()).toBeNull();
   expect(host.textContent).not.toContain("maple Market");
   act(() =>
     [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
@@ -174,8 +175,7 @@ it.each([false, true])(
   "Personal navigation preserves the independently-owned Trends period (mobile=%s)",
   (mobile) => {
     act(() => root.render(<PersonalOverview mobile={mobile} />));
-    expect(host.querySelector('[aria-label="spending"]')?.textContent).toContain("$100");
-    expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$500");
+    expect(budgetCard().textContent).toContain("$100");
     act(() =>
       [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
     );
@@ -243,24 +243,57 @@ it("Personal Overview uses the chosen month, without live coaching on historical
     },
   ] as Transaction[];
   act(() => root.render(<PersonalOverview />));
-  expect(host.querySelector('[aria-label="spending"]')?.textContent).toContain("$120");
-  expect(host.querySelector('[aria-label="income"]')?.textContent).toContain("$0");
-  // Budget remaining now lives in the Budget overview card, not a top metric.
-  expect(host.textContent).toContain("$880");
+  expect(budgetCard().textContent).toContain("$120");
+  expect(ring()?.textContent).toContain("$880");
   expect(
     host.querySelector("[data-personal-calendar]")?.getAttribute("data-personal-calendar"),
   ).toBe("2026-09");
-  expect(host.textContent).toContain("currentBudgetScope");
-  expect(host.textContent).not.toContain("daysLeft");
+  expect(budgetCard().textContent).not.toMatch(/daily|daysLeft/);
+  act(() => ring()!.click());
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain("currentBudgetScope");
 });
 
-it.each([true, false])(
-  "Personal leads with the money left only on phones (mobile=%s)",
-  (mobile) => {
-    act(() => root.render(<PersonalOverview mobile={mobile} />));
-    const text = host.textContent!;
-    expect(text.indexOf("$900") < text.indexOf("$100")).toBe(mobile);
-    expect(!!host.querySelector('[data-dashboard-slot="budget"]')).toBe(!mobile);
-    expect(host.textContent!.split("$900").length).toBe(2);
-  },
-);
+it.each([true, false])("Personal opens with the budget ring once (mobile=%s)", (mobile) => {
+  act(() => root.render(<PersonalOverview mobile={mobile} />));
+  expect(host.querySelector(".overview-dashboard")?.firstElementChild).toBe(budgetCard());
+  expect(host.querySelectorAll(".budget-ring")).toHaveLength(1);
+  expect(ring()!.textContent).toBe("$900left");
+  expect(budgetCard().textContent).toContain("incomeMore");
+});
+
+it("keeps income out of sight for people who don't record it", () => {
+  capture.summary = { incomeCents: 0 };
+  act(() => root.render(<PersonalOverview mobile />));
+  expect(budgetCard().textContent).not.toMatch(/income/i);
+  act(() => ring()!.click());
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.textContent).toMatch(/\$1,000.*100.*\$900/);
+  expect(dialog.textContent).not.toMatch(/income/i);
+});
+
+it("shows how far over budget, rounding against the reader", () => {
+  capture.summary = { spentCents: 100050, safeToSpendCents: 0, incomeCents: 0 };
+  act(() => root.render(<PersonalOverview mobile />));
+  expect(ring()!.textContent).toBe("$1over");
+  expect(ring()!.hasAttribute("data-over")).toBe(true);
+  expect(budgetCard().textContent).toContain("daysLeft");
+  act(() => ring()!.click());
+  const total = [...document.querySelectorAll('[role="dialog"] dd')].find(
+    (value) => value.textContent === "$0.50",
+  )!;
+  expect(total.className).toContain("text-danger");
+  expect(total.className).not.toContain("text-ink");
+});
+
+it("offers setup instead of an empty ring without a Personal budget", () => {
+  capture.summary = { budgetCents: 0, safeToSpendCents: 0 };
+  act(() => root.render(<PersonalOverview mobile />));
+  expect(ring()).toBeNull();
+  expect(budgetCard().textContent).toContain("$100");
+  act(() =>
+    [...budgetCard().querySelectorAll("button")]
+      .find((b) => b.textContent === "setBudget")!
+      .click(),
+  );
+  expect(capture.goMobile).toHaveBeenCalledWith("budget");
+});

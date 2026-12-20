@@ -70,7 +70,7 @@ it("distinguishes a no-record dash from real zero-net activity", () => {
   expect(host.querySelector(".calendar-money-label")?.textContent).toBe("$0");
   expect(host.querySelector("button")?.getAttribute("data-outside")).toBe("true");
 });
-it("prefers exact text or exact currency stacks before compacting and refits on resize", () => {
+it("prefers exact text, whole dollars, then exact stacks before compacting and refits on resize", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   let available = 110;
   const updates = new Set<() => void>();
@@ -98,7 +98,7 @@ it("prefers exact text or exact currency stacks before compacting and refits on 
         ? [...this.parentElement!.children].indexOf(this)
         : -1;
       return {
-        width: index < 0 ? 0 : [100, 80, 70, 60, 40, 30, 30][index],
+        width: index < 0 ? 0 : [100, 90, 80, 70, 60, 40, 30, 30][index],
         height: 0,
         x: 0,
         y: 0,
@@ -132,20 +132,26 @@ it("prefers exact text or exact currency stacks before compacting and refits on 
     host.querySelector(".calendar-money-label")?.getAttribute("data-calendar-format");
   expect(format()).toBe("0");
   act(() => {
-    available = 85;
+    available = 95;
     updates.forEach((update) => update());
   });
   expect(format()).toBe("1");
+  expect(host.querySelector(".calendar-money-label")?.textContent).toBe("$123");
   act(() => {
-    available = 75;
+    available = 85;
     updates.forEach((update) => update());
   });
   expect(format()).toBe("2");
   act(() => {
+    available = 75;
+    updates.forEach((update) => update());
+  });
+  expect(format()).toBe("3");
+  act(() => {
     available = 45;
     updates.forEach((update) => update());
   });
-  expect(format()).toBe("4");
+  expect(format()).toBe("5");
   expect(host.querySelector(".calendar-money-label")?.textContent).toContain("≈");
   expect(host.querySelector("button")?.getAttribute("aria-label")).toBe("Friday: $123.45");
   client.mockRestore();

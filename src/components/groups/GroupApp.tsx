@@ -237,9 +237,11 @@ export function GroupApp() {
           </Link>
           <div className="lg:hidden">
             <GroupAccountHeader
+              id={id}
               section={tab}
               name={groupName}
               disabled={busy}
+              onNavigate={(target) => void navigate(target)}
               beforeNavigate={prepareNavigation}
             />
           </div>

@@ -5,6 +5,7 @@ import { LogoutAction } from "./LogoutAction";
 import { ChevronUp, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Popover } from "@/components/ui/Popover";
+import { moveMenuFocus } from "@/lib/menu-focus";
 import { Modal } from "@/components/ui/overlays";
 import { AccountSettings } from "./AccountSettings";
 import { accountSections as sections, type AccountSection } from "./account-sections";
@@ -58,26 +59,7 @@ export function DesktopAccountMenu({ compact = false }: { compact?: boolean }) {
             role="menu"
             aria-label={t("account")}
             className="absolute bottom-full left-0 z-[60] mb-2 w-60 rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg"
-            onKeyDown={(event) => {
-              const items = [
-                ...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
-              ];
-              const index = items.indexOf(document.activeElement as HTMLElement);
-              const next =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? items.length - 1
-                    : event.key === "ArrowDown"
-                      ? (index + 1) % items.length
-                      : event.key === "ArrowUp"
-                        ? (index - 1 + items.length) % items.length
-                        : undefined;
-              if (next !== undefined) {
-                event.preventDefault();
-                items[next]?.focus();
-              }
-            }}
+            onKeyDown={(event) => moveMenuFocus(event, menu.current)}
           >
             {sections.map(({ id, label, icon: Icon }) => (
               <button

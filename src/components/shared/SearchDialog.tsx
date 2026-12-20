@@ -108,9 +108,10 @@ export function SearchDialog({
       data-desktop-toolbar={desktopToolbar ? "" : undefined}
     >
       <div className={`flex min-w-0 items-center gap-2 ${lead ? "flex-wrap" : ""}`}>
-        {lead ? (
-          <>
-            <div className="min-w-0 max-w-full flex-[1_0_auto]">{lead}</div>
+        {lead ? <div className="min-w-0 max-w-full flex-[1_0_auto]">{lead}</div> : field}
+        {/* One unit, so a narrow phone never strands a single icon on its own line. */}
+        <div className={lead ? "ms-auto flex shrink-0 items-center gap-2" : "contents"}>
+          {lead && (
             <button
               type="button"
               disabled={disabled}
@@ -122,45 +123,43 @@ export function SearchDialog({
                 if (query) onQueryChange("");
                 setSearching(!searchOpen);
               }}
-              className={`ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-edge ${searchOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-edge ${searchOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
             >
               <Search size={17} aria-hidden="true" />
             </button>
-          </>
-        ) : (
-          field
-        )}
-        {children && (
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label={
-              activeFilters.length
-                ? t("activeFilters", { count: activeFilters.length })
-                : t("filters")
-            }
-            aria-expanded={filtersOpen}
-            ref={trigger}
-            aria-haspopup="dialog"
-            onClick={() => {
-              trigger.current?.focus();
-              if (!filtersOpen) onOpenFilters?.();
-              setFiltersOpen(!filtersOpen);
-            }}
-            className={`relative flex h-11 shrink-0 ${desktopToolbar ? "gap-2 px-3 text-[12px] font-semibold" : "w-11"} items-center justify-center rounded-[10px] border border-edge ${filtersOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
-          >
-            <SlidersHorizontal size={17} aria-hidden="true" />
-            {desktopToolbar && t("filters")}
-            {activeFilters.length > 0 && (
-              <span
-                aria-hidden="true"
-                className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-onprimary ${desktopToolbar ? "" : "absolute -right-1 -top-1"}`}
-              >
-                {activeFilters.length}
-              </span>
-            )}
-          </button>
-        )}
+          )}
+          {children && (
+            <button
+              type="button"
+              disabled={disabled}
+              aria-label={
+                activeFilters.length
+                  ? t("activeFilters", { count: activeFilters.length })
+                  : t("filters")
+              }
+              aria-expanded={filtersOpen}
+              ref={trigger}
+              aria-haspopup="dialog"
+              onClick={() => {
+                trigger.current?.focus();
+                if (!filtersOpen) onOpenFilters?.();
+                setFiltersOpen(!filtersOpen);
+              }}
+              className={`relative flex h-11 shrink-0 ${desktopToolbar ? "gap-2 px-3 text-[12px] font-semibold" : "w-11"} items-center justify-center rounded-[10px] border border-edge ${filtersOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
+            >
+              <SlidersHorizontal size={17} aria-hidden="true" />
+              {desktopToolbar && t("filters")}
+              {activeFilters.length > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-onprimary ${desktopToolbar ? "" : "absolute -right-1 -top-1"}`}
+                >
+                  {activeFilters.length}
+                </span>
+              )}
+            </button>
+          )}
+        </div>
         {desktopToolbar?.primary}
       </div>
       {lead && searchOpen && <div className="mt-2 flex">{field}</div>}

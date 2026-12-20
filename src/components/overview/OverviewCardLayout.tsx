@@ -7,17 +7,13 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 export function OverviewCardLayout({
   calendar,
   recent,
-  budget,
   merchants,
   insights,
-  frequentSpotsFirst = false,
 }: {
   calendar: ReactNode;
   recent: ReactNode;
-  budget: ReactNode;
   merchants: ReactNode;
   insights: ReactNode;
-  frequentSpotsFirst?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(false);
@@ -43,12 +39,6 @@ export function OverviewCardLayout({
         {recent}
       </div>
     ),
-    // Null when the dashboard already leads with it; a wrapper would leave a gap.
-    budget: budget && (
-      <div key="budget" data-dashboard-slot="budget">
-        {budget}
-      </div>
-    ),
     merchants: (
       <div key="merchants" data-dashboard-slot="merchants">
         {merchants}
@@ -60,16 +50,13 @@ export function OverviewCardLayout({
       </div>
     ),
   };
-  const overviewCards = frequentSpotsFirst
-    ? [slots.merchants, slots.budget]
-    : [slots.budget, slots.merchants];
   return (
     <div ref={ref} className="dashboard-layout" data-dashboard-columns={columns ? 2 : 1}>
       {columns ? (
         <>
           <div className="dashboard-column">
             {slots.calendar}
-            {overviewCards}
+            {slots.merchants}
           </div>
           <div className="dashboard-column">
             {slots.recent}
@@ -80,7 +67,7 @@ export function OverviewCardLayout({
         <>
           {slots.calendar}
           {slots.recent}
-          {overviewCards}
+          {slots.merchants}
           {slots.insights}
         </>
       )}

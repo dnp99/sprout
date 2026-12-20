@@ -244,9 +244,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   The month selector uses one rounded card, a quiet border, a bold centered
   label, and muted arrows with 44px hit targets. A fixed label slot keeps the
   arrows from shifting across months. Narrow layouts abbreviate the label.
-- **Mobile (`<lg`):** a centered `max-w-app` column with a sticky bottom bar — a
-  full-width "Add transaction" button above a 5-icon lucide tab row (Home,
-  Transactions, Categories, Goals, Bills). Touch targets ≥ 44px. Rendered by
+- **Mobile (`<lg`):** a centered `max-w-app` column with a floating four-tab
+  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings and
+  the account. Touch targets ≥ 44px. Rendered by
   [`../src/components/mobile/MobileApp.tsx`](../src/components/mobile/MobileApp.tsx).
 - **Auth screens:** login/signup render as a centered rounded card with a clear
   title, short supporting copy, form fields using 16px mobile-safe input text,
@@ -547,9 +547,8 @@ action using the existing calendar-add color and shape. Mobile clears bottom
 tabs/safe areas; desktop also responds to independently scrolling transaction
 rows. See [ledger control parity](ledger-control-parity.md#week-first-records-and-scroll-aware-entry-action).
 
-Personal Overview's Spending and Income cards always share one row, phones
-included (`.dashboard-hero-metrics`); narrow cards tighten padding and wrap the
-comparison under the value. On the add-transaction form, the Frequent and Recent
+Both ledgers' Home opens with the budget card: Spent and Budget beside a ring of
+what's left (see [Overview dashboard](overview-dashboard.md#budget-card)). On the add-transaction form, the Frequent and Recent
 suggestion rows (`SuggestionChips`) show only the chips that fit on one line and
 never wrap; "See more" expands to all of them (`chipFitCount` in
 `src/lib/chip-fit.ts`).

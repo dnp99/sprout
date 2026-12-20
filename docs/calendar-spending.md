@@ -23,8 +23,8 @@ heights exceed 44px. Horizontal scrolling and overlapping targets are avoided.
 ## Display fitting and exact values
 
 `CalendarAmount` measures non-interactive hidden candidates against its available
-width. It prefers exact localized text, then exact text stacked only at currency
-boundaries. Compact notation is used only when exact labels cannot fit. Rare
+width. It prefers exact localized text, then whole dollars on one line (from $1
+up), then exact text stacked only at currency boundaries. Compact notation is used only when exact labels cannot fit. Rare
 narrow-cell fallbacks use opt-in significant-digit precision; rounded small
 amounts without a compact suffix show an approximation sign. Compact units can
 wrap at their own boundary rather than truncating digits or shrinking fonts.

@@ -22,7 +22,11 @@ export function TrendsMonthBars({
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
   const [hovered, setHovered] = useState<string | null>(null);
-  const axis = buildMoneyAxis(Math.max(MIN_AXIS_CENTS, ...points.map((point) => point.cents)), 2);
+  const axis = buildMoneyAxis(
+    Math.max(MIN_AXIS_CENTS, ...points.map((point) => point.cents)),
+    2,
+    fmt.locale,
+  );
   return (
     <ChartFrame
       ticks={axis.ticks}

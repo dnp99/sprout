@@ -2,7 +2,9 @@
 import { useTranslations } from "next-intl";
 import { AccountHeader } from "@/components/shared/AccountHeader";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
+import { showSettingsSection } from "@/components/settings/SettingsWorkspace";
 import type { MobileScreen } from "@/lib/types";
+import { useStore } from "@/state/store";
 
 const titles: Partial<Record<MobileScreen, string>> = {
   home: "overview",
@@ -19,6 +21,8 @@ const titles: Partial<Record<MobileScreen, string>> = {
  * Detail/editor screens keep their own existing back/title navigation. */
 export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const t = useTranslations("nav");
+  const groups = useTranslations("groups");
+  const goMobile = useStore((s) => s.goMobile);
   const title = titles[screen];
   const switcher = <ContextSwitch inlineHeader={Boolean(title)} />;
   return (
@@ -26,6 +30,11 @@ export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
       identityTitle={title ? t(title) : undefined}
       transactionContext={title ? switcher : undefined}
       ledgerContext={switcher}
+      space={{
+        kind: "personal",
+        name: groups("personal"),
+        onOpen: () => (screen === "settings" ? showSettingsSection(null) : goMobile("settings")),
+      }}
     />
   );
 }

@@ -1,11 +1,11 @@
 /** Increment only for a curated, user-facing release, never for every deployment. */
 export const CURRENT_RELEASE = {
-  version: 1,
-  publishedOn: "2026-11-01",
+  version: 2,
+  publishedOn: "2026-12-20",
   highlights: [
-    { key: "settlements", href: "/groups" },
-    { key: "entry", href: "/groups" },
-    { key: "appearance", href: "/settings" },
+    { key: "navigation", href: "/settings" },
+    { key: "home", href: "/home" },
+    { key: "trends", href: "/trends" },
   ],
 } as const;
 

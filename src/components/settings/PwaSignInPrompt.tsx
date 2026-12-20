@@ -35,7 +35,10 @@ export function PwaSignInPrompt() {
   )
     return null;
   return (
-    <div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-[70] mx-auto max-w-[400px] rounded-[14px] shadow-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0">
+    <div
+      data-install-offer
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-[70] mx-auto max-w-[400px] rounded-[14px] shadow-xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:mx-0"
+    >
       <PwaInstallCard onDismiss={() => setOpen(false)} />
     </div>
   );
