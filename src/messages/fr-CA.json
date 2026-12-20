@@ -1106,6 +1106,7 @@
     "back": "Retour"
   },
   "auth": {
+    "tooManyAttempts": "Trop de mots de passe incorrects. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
     "emailInvalid": "Entrez une adresse courriel valide.",
     "passwordsMismatch": "Les mots de passe ne correspondent pas.",
     "genericError": "Une erreur s'est produite.",

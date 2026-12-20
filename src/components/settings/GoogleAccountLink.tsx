@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from "react";
 import { CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { passwordRequestError, TooManyAttemptsError } from "@/lib/auth/passwordError";
 
 /** Linking requires a fresh password proof plus a verified Google round trip;
  * the existing session/account remains the destination throughout. */
@@ -62,6 +63,7 @@ export function GoogleAccountLink() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ password, returnPath: window.location.pathname }),
               });
+              if (response.status === 429) throw await passwordRequestError(response, "");
               const body = await response.json();
               if (!response.ok) {
                 const messages = {
@@ -77,8 +79,12 @@ export function GoogleAccountLink() {
               }
               if (typeof body.url !== "string") throw new Error();
               window.location.assign(body.url);
-            } catch {
-              setError(t("googleLinkVerifyFailed"));
+            } catch (e) {
+              setError(
+                e instanceof TooManyAttemptsError
+                  ? t("tooManyAttempts", { minutes: e.minutes })
+                  : t("googleLinkVerifyFailed"),
+              );
               setBusy(false);
             }
           }}

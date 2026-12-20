@@ -42,7 +42,7 @@ it("does not start linking without fresh password verification", async () => {
 });
 it("binds a successful proof to this session and internal return path", async () => {
   expect((await POST(post())).status).toBe(200);
-  expect(mock.verify).toHaveBeenCalledWith(userId, "example-password");
+  expect(mock.verify).toHaveBeenCalledWith(userId, "example-password", "unknown");
   expect(mock.begin).toHaveBeenCalledWith(
     expect.anything(),
     expect.objectContaining({
@@ -61,6 +61,13 @@ it.each([
   const response = await POST(post());
   expect(response.status).toBe(401);
   expect(await response.json()).toEqual({ code });
+  expect(mock.begin).not.toHaveBeenCalled();
+});
+it("stops checking passwords once there were too many wrong ones", async () => {
+  mock.verify.mockResolvedValue({ ok: false, reason: "too_many", retryAfterSeconds: 90 });
+  const response = await POST(post());
+  expect(response.status).toBe(429);
+  expect(response.headers.get("Retry-After")).toBe("90");
   expect(mock.begin).not.toHaveBeenCalled();
 });
 it("distinguishes expired sessions without attempting password verification", async () => {

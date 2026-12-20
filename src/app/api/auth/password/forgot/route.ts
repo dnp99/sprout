@@ -10,18 +10,11 @@ import {
   normalizeEmail,
   resetExpiry,
 } from "@/lib/auth/passwordReset";
+import { requestIp } from "@/lib/auth/requestIp";
 import { passwordResetUrl, sendPasswordResetEmail } from "@/lib/email/passwordReset";
 import { ok, serverError } from "@/lib/http";
 
 const GENERIC_RESPONSE = { ok: true };
-
-function requestIp(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
 
 /** Always returns the same body for known and unknown accounts to prevent enumeration. */
 export async function POST(request: Request) {

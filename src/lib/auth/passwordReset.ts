@@ -89,7 +89,7 @@ export async function invalidatePasswordResetToken(tokenHash: string): Promise<v
 export async function resetPasswordWithToken(
   tokenHash: string,
   passwordHash: string,
-): Promise<boolean> {
+): Promise<{ id: string; email: string } | null> {
   const db = getDb();
   return db.transaction(async (tx) => {
     const [token] = await tx
@@ -103,13 +103,14 @@ export async function resetPasswordWithToken(
         ),
       )
       .returning({ userId: passwordResetTokens.userId });
-    if (!token) return false;
+    if (!token) return null;
 
-    await tx
+    const [user] = await tx
       .update(users)
       .set({ passwordHash, updatedAt: new Date() })
-      .where(eq(users.id, token.userId));
+      .where(eq(users.id, token.userId))
+      .returning({ id: users.id, email: users.email });
     await tx.delete(sessions).where(eq(sessions.userId, token.userId));
-    return true;
+    return user ?? null;
   });
 }

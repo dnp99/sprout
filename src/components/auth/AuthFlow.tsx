@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { EMAIL_RE, MIN_PASSWORD } from "@/lib/auth/validation";
+import { passwordErrorText } from "@/lib/auth/passwordError";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
@@ -56,7 +57,9 @@ export function AuthFlow() {
     try {
       await action(email, password);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("genericError"));
+      setError(
+        passwordErrorText(e, (minutes) => t("tooManyAttempts", { minutes }), t("genericError")),
+      );
     } finally {
       setBusy(false);
     }

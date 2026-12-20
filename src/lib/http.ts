@@ -19,6 +19,14 @@ export function unauthorized(message = "Not signed in.") {
   return privateResponse({ error: message }, { status: 401 });
 }
 
+/** Too many wrong passwords. The body repeats the wait so the client can word it. */
+export function tooManyAttempts(retryAfterSeconds: number) {
+  return privateResponse(
+    { error: "Too many wrong passwords. Try again later.", retryAfterSeconds },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
+}
+
 export function notFound(message = "Not found.") {
   return privateResponse({ error: message }, { status: 404 });
 }

@@ -7,6 +7,7 @@ import { ChevronDown, KeyRound, LogOut, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Modal } from "@/components/ui/overlays";
+import { passwordErrorText, passwordRequestError } from "@/lib/auth/passwordError";
 import { MIN_PASSWORD } from "@/lib/auth/validation";
 
 /** Settings → Security (plan 015). Change password, sign out other devices, and
@@ -42,6 +43,7 @@ const inputClass =
 /** Change-password form: current, new, confirm — validated inline with the same
  *  MIN_PASSWORD the server enforces. */
 function ChangePassword() {
+  const auth = useTranslations("auth");
   const t = useTranslations("settingsPage.securityPanel");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -63,14 +65,15 @@ function ChangePassword() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? t("errGeneric"));
+      if (!res.ok) throw await passwordRequestError(res, t("errGeneric"));
       setCurrent("");
       setNext("");
       setConfirm("");
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errGeneric"));
+      setError(
+        passwordErrorText(e, (minutes) => auth("tooManyAttempts", { minutes }), t("errGeneric")),
+      );
     } finally {
       setBusy(false);
     }
@@ -162,6 +165,7 @@ function SignOutOthers() {
 
 /** Delete-account flow behind a re-auth + typed-confirmation modal. */
 function DeleteAccount() {
+  const auth = useTranslations("auth");
   const t = useTranslations("settingsPage.securityPanel");
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -181,13 +185,14 @@ function DeleteAccount() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ password, confirm }),
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? t("errGeneric"));
+      if (!res.ok) throw await passwordRequestError(res, t("errGeneric"));
       // Session is cleared server-side; hard-navigate to a public confirmation
       // for a clean slate (store, cookies, everything reset).
       window.location.href = "/account-deleted";
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errGeneric"));
+      setError(
+        passwordErrorText(e, (minutes) => auth("tooManyAttempts", { minutes }), t("errGeneric")),
+      );
       setBusy(false);
     }
   }

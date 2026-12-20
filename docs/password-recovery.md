@@ -14,6 +14,8 @@ email address has an account.
 - Requests are limited by hashed normalized email (3 per 15 minutes) and hashed
   client IP (8 per 15 minutes). The generic success response is retained even
   when a request is limited.
+- A completed reset also ends a block caused by too many wrong passwords; see
+  [`password-attempt-limits.md`](password-attempt-limits.md).
 - If email delivery fails, the newly-created token is invalidated and the server
   records an operational error without logging the token.
 
