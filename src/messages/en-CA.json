@@ -1143,7 +1143,6 @@
     "addRefund": "Record merchant refund",
     "youPaid": "You paid",
     "remaining": "Budget remaining",
-    "yourShare": "Your share this month",
     "yourBalance": "Your balance · all time",
     "income": "Income",
     "categorySpending": "Spending by category",
@@ -1500,8 +1499,6 @@
     "splitPaymentRecorded": "Recorded",
     "splitShowMore": "Show more",
     "splitReversalHint": "Reversing removes this payment’s effect on balances. The original payment remains in history.",
-    "memberShare": "{name}'s share this month",
-    "memberPaid": "{name} paid",
     "groupImportInto": "Importing into <b>{name}</b>",
     "groupImportRules": "How group import works",
     "paidByName": "Paid by {name}"
@@ -1530,7 +1527,8 @@
     "loading": "Loading records…",
     "viewAll": "View all transactions",
     "thisWeek": "This week",
-    "viewAllShort": "View all"
+    "viewAllShort": "View all",
+    "spent": "Spent"
   },
   "calculator": {
     "title": "Calculator",
@@ -1655,15 +1653,9 @@
     "editBudget": "Edit budget",
     "setBudget": "Set budget",
     "viewBudget": "View budget",
-    "fullMonth": "Full month · {period}",
-    "exploreTrends": "Explore Trends",
-    "noComparison": "No comparison yet",
-    "comparison": "{change}% vs previous month",
     "savingsRate": "Savings rate {pct}%",
     "noSpending": "No spending recorded for this month.",
     "creditsHint": "Category shares show positive spending. Credits remain included in the total.",
-    "trendsScope": "Trends keeps its own reporting period.",
-    "viewTransactions": "View all transactions",
     "setupHint": "Finish setting up your workspace.",
     "currentBudgetScope": "Uses your current budget settings; historical budget snapshots are not stored.",
     "spent": "Spent",

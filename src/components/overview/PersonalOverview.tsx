@@ -64,7 +64,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const explore = () => (mobile ? s.goMobile("trends") : s.set({ webView: "trends" }));
   return (
     <OverviewDashboard
-      loading={s.loading}
       calendar={(renderCards) => (
         <PersonalCalendar
           renderCards={renderCards}
@@ -88,13 +87,11 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           note={live ? undefined : t("currentBudgetScope")}
           loading={s.loading}
           chart={
-            mobile ? undefined : (
-              <BudgetSpendingChart
-                records={s.transactions}
-                month={month}
-                budget={hasBudget ? summary.budgetCents : null}
-              />
-            )
+            <BudgetSpendingChart
+              records={s.transactions}
+              month={month}
+              budget={hasBudget ? summary.budgetCents : null}
+            />
           }
           action={
             hasBudget ? (
@@ -124,7 +121,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           month={month}
           loading={s.loading}
           onExplore={explore}
-          phone={mobile}
         />
       }
       actions={
@@ -145,13 +141,8 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               {o("needCategory", { count: uncategorized })} · {o("review")}
             </button>
           )}
-          {mobile && (
-            <button type="button" onClick={transactions} className="dashboard-link">
-              {t("viewTransactions")}
-            </button>
-          )}
           {!s.loading && (
-            <ActivationChecklist items={activation} subtitle={t("setupHint")} compact={!mobile} />
+            <ActivationChecklist items={activation} subtitle={t("setupHint")} compact />
           )}
         </>
       }

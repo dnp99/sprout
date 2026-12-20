@@ -24,8 +24,6 @@ function Harness() {
   const [month, setMonth] = useState("2026-11");
   return (
     <OverviewDashboard
-      loading={false}
-      metrics={[{ label: "Spending", cents: 100 }]}
       calendar={(renderCards) => (
         <EverydayCalendar
           dashboard
@@ -128,15 +126,12 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
     "recent",
   ]);
   expect(slots()).toHaveLength(4);
-  expect(host.querySelector(".dashboard-metrics")?.nextElementSibling).toBe(
-    host.querySelector(".dashboard-layout"),
-  );
-  // The budget leads the page, once, above the metrics.
-  expect(host.querySelector(".dashboard-metrics")?.previousElementSibling?.textContent).toBe(
+  // The budget leads the page, once.
+  expect(host.querySelector(".dashboard-layout")?.previousElementSibling?.textContent).toBe(
     "Budget action",
   );
   resize(720);
-  expect(slots()).toEqual(["calendar", "recent", "merchants", "insights"]);
+  expect(slots()).toEqual(["calendar", "recent", "insights", "merchants"]);
   expect(host.querySelectorAll(".everyday-calendar")).toHaveLength(1);
   expect(host.querySelectorAll(".dashboard-recent")).toHaveLength(1);
   expect(host.querySelectorAll(".calendar-day")).toHaveLength(7);

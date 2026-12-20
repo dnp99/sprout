@@ -8,12 +8,11 @@ import { compareRecordOrder } from "@/lib/record-order";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 
-const MAX_ROWS = 8;
-
-/** Desktop Home's record list. Days are headings, so a row never repeats its
+/** Home's record list in both ledgers. Days are headings, so a row never repeats its
  * date. Choosing a day in the calendar narrows the list to it. */
 export function RecentRecordsCard({
   records,
+  limit,
   day,
   today,
   loading,
@@ -23,6 +22,7 @@ export function RecentRecordsCard({
   onShowRecent,
 }: {
   records: CalendarRecord[];
+  limit: number;
   /** The chosen calendar day, or null for the latest records. */
   day: string | null;
   today: string;
@@ -52,7 +52,7 @@ export function RecentRecordsCard({
       fmt.locale,
     );
   };
-  const rows = [...records].sort(compareRecordOrder).slice(0, MAX_ROWS);
+  const rows = [...records].sort(compareRecordOrder).slice(0, limit);
   const days = [...new Set(rows.map((row) => row.date))];
   const totals = calendarTotals(records);
   return (

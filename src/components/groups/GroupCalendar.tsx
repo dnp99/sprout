@@ -60,7 +60,7 @@ export function GroupCalendar({
           category: income
             ? (groupIncomeSourceName(data, row) ?? txns("unassignedIncome"))
             : (category?.name ?? t("uncategorized")),
-          payerLabel: phone ? `${t("paidBy")}: ${payer}` : t("paidByName", { name: payer }),
+          payerLabel: t("paidByName", { name: payer }),
           amountCents: row.amountCents,
           spendingCents: row.kind === "income" ? 0 : -row.amountCents,
           incomeCents: row.kind === "income" ? row.amountCents : 0,

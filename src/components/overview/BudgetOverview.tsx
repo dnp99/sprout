@@ -39,9 +39,9 @@ export function BudgetOverview({
   note?: string;
   loading?: boolean;
   action: ReactNode;
-  /** Desktop only: fills the space between the figures and the ring. */
+  /** The month's spending line: beside the figures, or below them when narrow. */
   chart?: ReactNode;
-  /** Desktop Group: the signed-in member's own figures. */
+  /** Group: the signed-in member's own figures. */
   footer?: ReactNode;
 }) {
   const t = useTranslations("dashboard"),

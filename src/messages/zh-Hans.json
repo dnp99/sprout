@@ -1143,7 +1143,6 @@
     "addRefund": "记录商户退款",
     "youPaid": "你支付的",
     "remaining": "预算余额",
-    "yourShare": "本月你的分摊额",
     "yourBalance": "你的余额 · 全部时间",
     "income": "收入",
     "categorySpending": "分类支出",
@@ -1500,8 +1499,6 @@
     "splitPaymentRecorded": "已记录",
     "splitShowMore": "显示更多",
     "splitReversalHint": "撤销会取消此还款对余额的影响，原记录仍保留在历史中。",
-    "memberShare": "{name} 本月的分摊额",
-    "memberPaid": "{name} 已支付",
     "groupImportInto": "导入到 <b>{name}</b>",
     "groupImportRules": "群组导入说明",
     "paidByName": "{name}付款"
@@ -1530,7 +1527,8 @@
     "loading": "正在加载记录…",
     "viewAll": "查看全部交易",
     "thisWeek": "本周",
-    "viewAllShort": "查看全部"
+    "viewAllShort": "查看全部",
+    "spent": "已支出"
   },
   "calculator": {
     "title": "计算器",
@@ -1655,15 +1653,9 @@
     "editBudget": "编辑预算",
     "setBudget": "设置预算",
     "viewBudget": "查看预算",
-    "fullMonth": "整月 · {period}",
-    "exploreTrends": "查看趋势",
-    "noComparison": "暂无比较数据",
-    "comparison": "较上月 {change}%",
     "savingsRate": "储蓄率 {pct}%",
     "noSpending": "本月暂无支出记录。",
     "creditsHint": "类别占比按正支出计算。退款仍计入总额。",
-    "trendsScope": "趋势保留其独立的报告期间。",
-    "viewTransactions": "查看所有交易",
     "setupHint": "完成工作区设置。",
     "currentBudgetScope": "使用当前预算设置；不保存历史预算快照。",
     "spent": "已花费",

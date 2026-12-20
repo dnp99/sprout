@@ -1,6 +1,5 @@
 "use client";
 import { useMemo } from "react";
-import { PieChart, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -72,30 +71,8 @@ export function GroupOverview({
       memberMonthlyShareCents(data, data.reportEntries ?? data.entries, month, data.group.memberId),
     [data, month],
   );
-  // Name the signed-in member on their own two cards; fall back to the generic
-  // "Your"/"You" labels if their name is somehow unavailable.
-  const memberName = data.members.find((member) => member.id === data.group.memberId)?.name;
   return (
     <OverviewDashboard
-      loading={loading}
-      metrics={
-        phone
-          ? [
-              // The viewer's split-adjusted cost and what they actually fronted. Both are
-              // computed server-side for the signed-in member (see monthlySummary).
-              {
-                label: memberName ? g("memberShare", { name: memberName }) : g("yourShare"),
-                cents: yourShareCents,
-                icon: <PieChart size={16} strokeWidth={2} />,
-              },
-              {
-                label: memberName ? g("memberPaid", { name: memberName }) : g("youPaid"),
-                cents: data.summary.youPaidCents,
-                icon: <HandCoins size={16} strokeWidth={2} />,
-              },
-            ]
-          : undefined
-      }
       calendar={(renderCards) => (
         <GroupCalendar
           renderCards={renderCards}
@@ -122,7 +99,7 @@ export function GroupOverview({
           savingsRatePct={totals.savingsRatePct}
           loading={loading}
           chart={
-            phone || source.loading ? undefined : (
+            source.loading ? undefined : (
               <BudgetSpendingChart
                 records={source.transactions}
                 month={month}
@@ -131,37 +108,35 @@ export function GroupOverview({
             )
           }
           footer={
-            phone ? undefined : (
-              // This month only. The all-time balance stays in Split & settle, so
-              // the difference between these two is never shown as money owed.
-              <div className="budget-member">
-                <dl>
-                  <div>
-                    <dt className="text-label text-muted">{t("yourShare")}</dt>
-                    <dd>{fmt.money(yourShareCents)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-label text-muted">{g("youPaid")}</dt>
-                    <dd>{fmt.money(data.summary.youPaidCents)}</dd>
-                  </div>
-                </dl>
-                <button
-                  type="button"
-                  onClick={onSettle}
-                  disabled={busy}
-                  className="dashboard-text-link"
-                >
-                  {g("settlements")}
-                </button>
-              </div>
-            )
+            // This month only. The all-time balance stays in Split & settle, so
+            // the difference between these two is never shown as money owed.
+            <div className="budget-member">
+              <dl>
+                <div>
+                  <dt className="text-label text-muted">{t("yourShare")}</dt>
+                  <dd>{fmt.money(yourShareCents)}</dd>
+                </div>
+                <div>
+                  <dt className="text-label text-muted">{g("youPaid")}</dt>
+                  <dd>{fmt.money(data.summary.youPaidCents)}</dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                onClick={onSettle}
+                disabled={busy}
+                className="dashboard-text-link"
+              >
+                {g("settlements")}
+              </button>
+            </div>
           }
           action={
             <button
               type="button"
               onClick={onBudget}
               disabled={busy}
-              className={phone ? "dashboard-link" : "dashboard-text-link"}
+              className="dashboard-text-link"
             >
               {t("viewBudget")}
             </button>
@@ -178,20 +153,7 @@ export function GroupOverview({
           month={month}
           loading={loading || source.loading}
           onExplore={onExplore}
-          phone={phone}
         />
-      }
-      actions={
-        phone && (
-          <>
-            <button type="button" onClick={onViewAll} className="dashboard-link">
-              {t("viewTransactions")}
-            </button>
-            <button type="button" onClick={onBudget} className="dashboard-link">
-              {t("viewBudget")}
-            </button>
-          </>
-        )
       }
     />
   );

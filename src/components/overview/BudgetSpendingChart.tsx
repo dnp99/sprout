@@ -12,7 +12,7 @@ const HEADROOM = 1.12;
 /** Day labels closer than this (in % of the width) would touch. */
 const LABEL_GAP = 14;
 
-/** Desktop budget card: spending added up day by day against the budget. It shows
+/** Budget card: spending added up day by day against the budget. It shows
  * only what is recorded, with no pace or projection. Trends has the full chart
  * with keyboard access; here the label carries the same figures. */
 export function BudgetSpendingChart({

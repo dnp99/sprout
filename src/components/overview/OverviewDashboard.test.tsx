@@ -151,13 +151,8 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
   const shared = () => host.querySelector('[aria-label="sharedBudget"]')!;
   expect(shared().textContent).toContain("$120");
   expect(ring()?.textContent).toContain("$880");
-  expect(shared().nextElementSibling?.className).toContain("dashboard-metrics");
-  // The budget card covers spending and income, so only the member's cards remain.
-  expect(host.querySelectorAll(".dashboard-metric")).toHaveLength(2);
-  // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid,
-  // on cards named after the signed-in member.
-  expect(host.querySelector('[aria-label="memberShare"]')?.textContent).toContain("$60");
-  expect(host.querySelector('[aria-label="memberPaid"]')?.textContent).toContain("$120");
+  // The viewer's split-adjusted share (half of 12000 in the mock) and what they paid.
+  expect(shared().querySelector(".budget-member dl")?.textContent).toBe("yourShare$60youPaid$120");
   expect(host.querySelector("[data-group-calendar]")?.getAttribute("data-group-calendar")).toBe(
     "maple",
   );
@@ -168,7 +163,7 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
   expect(ring()).toBeNull();
   expect(host.textContent).not.toContain("maple Market");
   act(() =>
-    [...host.querySelectorAll("button")].find((b) => b.textContent === "exploreTrends")!.click(),
+    [...host.querySelectorAll("button")].find((b) => b.textContent === "seeTrends")!.click(),
   );
   expect(explore).toHaveBeenCalledOnce();
   expect(capture.set).not.toHaveBeenCalled();
@@ -179,15 +174,13 @@ it.each([false, true])(
     act(() => root.render(<PersonalOverview mobile={mobile} />));
     expect(budgetCard().textContent).toContain("$100");
     act(() =>
-      [...host.querySelectorAll("button")]
-        .find((b) => b.textContent === (mobile ? "exploreTrends" : "seeTrends"))!
-        .click(),
+      [...host.querySelectorAll("button")].find((b) => b.textContent === "seeTrends")!.click(),
     );
     if (mobile) expect(capture.goMobile).toHaveBeenCalledWith("trends");
     else expect(capture.set).toHaveBeenCalledWith({ webView: "trends" });
   },
 );
-it("uses the established signed comparison engine for a full month, with only three category rows", () => {
+it("uses the established signed comparison engine for a full month, with a short category list", () => {
   const transaction = (
     id: string,
     categoryId: string,
@@ -225,12 +218,16 @@ it("uses the established signed comparison engine for a full month, with only th
         ]}
         loading={false}
         onExplore={vi.fn()}
-        phone
       />,
     ),
   );
-  expect(host.querySelector(".dashboard-budget-value")?.textContent).toBe("$170");
-  expect(host.querySelectorAll(".dashboard-category-preview > li")).toHaveLength(3);
+  // Food is net of its refund, and the future-dated row belongs to the full month.
+  expect([...host.querySelectorAll("li")].map((row) => row.textContent)).toEqual([
+    "food47%$80",
+    "rent29%$50",
+    "travel18%$30",
+    "books6%$10",
+  ]);
   expect(host.querySelector("[class*=comparison-chart]")).toBeNull();
 });
 
@@ -317,20 +314,16 @@ it("fills the ring with what is left, matching the figure inside it", () => {
   expect(arcShare()).toBe(0);
 });
 
-it("adds the spending chart and month-free title on desktop only", () => {
+it("shows the spending chart everywhere and names the month only on phones", () => {
   act(() => root.render(<PersonalOverview />));
   expect(budgetCard().querySelector("[data-budget-chart]")).not.toBeNull();
   expect(budgetCard().textContent).not.toContain("2026-");
   act(() => root.render(<PersonalOverview mobile key="phone" />));
-  expect(budgetCard().querySelector("[data-budget-chart]")).toBeNull();
+  expect(budgetCard().querySelector("[data-budget-chart]")).not.toBeNull();
+  expect(budgetCard().textContent).toContain("2026-");
 });
 
-it("keeps the member's own figures and Split & settle inside Group's desktop budget card", () => {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+it("links Group's budget card to Split & settle and, once, to the budget", () => {
   const settle = vi.fn();
   act(() =>
     root.render(
@@ -349,8 +342,6 @@ it("keeps the member's own figures and Split & settle inside Group's desktop bud
     ),
   );
   const card = host.querySelector('[aria-label="sharedBudget"]')!;
-  expect(host.querySelector(".dashboard-metric")).toBeNull();
-  expect(card.querySelector(".budget-member dl")?.textContent).toBe("yourShare$60youPaid$120");
   act(() =>
     [...card.querySelectorAll("button")].find((b) => b.textContent === "settlements")!.click(),
   );

@@ -10,7 +10,6 @@ vi.mock("@/i18n/useFormatters", () => ({
     locale: "en-CA",
     monthKey: (v: string) => v,
     money: (v: number) => String(v),
-    txnDate: (v: string) => `short:${v.slice(0, 10)}`,
   }),
 }));
 vi.mock("./RecordedTime", () => ({ RecordedTime: () => null }));
@@ -230,7 +229,7 @@ it("lists earlier records in Recent when the visible week has none", () => {
   expect(recent.textContent).not.toContain("Market future");
 });
 
-it("gives the phone Home one set of arrows and two-line recent records", () => {
+it("gives the phone Home one set of arrows and records grouped by day", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -275,9 +274,12 @@ it("gives the phone Home one set of arrows and two-line recent records", () => {
   act(() => month.click());
   expect(phoneArrows("Next month")).toHaveLength(1);
   expect(phoneArrows("nextWeek")).toHaveLength(0);
+  // Stepping picked a day; going back lists the latest records under day headings.
   const recent = [...container.querySelectorAll("button")].find(
     (b) => b.textContent === "recentTransactions",
   )!;
   act(() => recent.click());
-  expect(container.querySelector('[title="Food · short:2026-10-01"]')).not.toBeNull();
+  const card = container.querySelector(".dashboard-recent")!;
+  expect(card.querySelectorAll(".dashboard-day-row")).toHaveLength(1);
+  expect(card.querySelector("h3")?.textContent).toContain("Oct 1");
 });

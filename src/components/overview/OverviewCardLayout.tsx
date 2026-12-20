@@ -45,7 +45,7 @@ export function OverviewCardLayout({
       </div>
     ),
     insights: (
-      <div key="insights" data-dashboard-slot="insights" className="dashboard-insights-slot">
+      <div key="insights" data-dashboard-slot="insights">
         {insights}
       </div>
     ),
@@ -65,8 +65,8 @@ export function OverviewCardLayout({
         <>
           {slots.calendar}
           {slots.recent}
-          {slots.merchants}
           {slots.insights}
+          {slots.merchants}
         </>
       )}
     </div>

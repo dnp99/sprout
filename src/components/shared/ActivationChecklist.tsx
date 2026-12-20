@@ -34,7 +34,7 @@ export function ActivationChecklist({
   subtitle?: string;
   hideWhenComplete?: boolean;
   initiallyExpanded?: boolean;
-  /** Desktop Home: one line naming the next step, until the list is opened. */
+  /** Home: one line naming the next step, until the list is opened. */
   compact?: boolean;
 }) {
   const t = useTranslations("checklist");
@@ -53,7 +53,7 @@ export function ActivationChecklist({
   if (line && next)
     return (
       <div
-        className={`flex flex-wrap items-center justify-between gap-x-4 rounded-[14px] border border-edge bg-card px-4 py-1 text-body ${className ?? ""}`}
+        className={`flex flex-wrap items-center justify-between gap-x-4 rounded-[14px] border border-edge bg-card px-4 py-2 text-body ${className ?? ""}`}
       >
         <p className="text-muted">
           <span className="font-semibold text-ink">
