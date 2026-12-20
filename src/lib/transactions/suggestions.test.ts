@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { entryQuickPicks, frequentCategoryIds, recentMerchantNames } from "./suggestions";
+import {
+  entryQuickPicks,
+  frequentCategoryIds,
+  lastCategoryByMerchant,
+  recentMerchantNames,
+} from "./suggestions";
 
 describe("frequentCategoryIds", () => {
   it("orders by count, then first appearance, skipping income and null", () => {
@@ -82,5 +87,34 @@ describe("entryQuickPicks", () => {
       withCategories: true,
     });
     expect(picks.frequentCategories).toEqual([]);
+  });
+});
+
+describe("category last used for a merchant", () => {
+  const records = [
+    { merchant: "Maple Market", categoryId: "food", date: "2026-11-02" },
+    { merchant: " maple market ", categoryId: "gifts", date: "2026-12-01" },
+    { merchant: "Maple Market", categoryId: null, date: "2026-12-05" },
+    { merchant: "Alex", categoryId: "food", kind: "income", date: "2026-12-01" },
+    { merchant: "Old Shop", categoryId: "gone", date: "2026-12-01" },
+  ];
+  it("uses the latest categorized record, ignoring case, spaces and income", () => {
+    expect([...lastCategoryByMerchant(records)]).toEqual([
+      ["maple market", "gifts"],
+      ["old shop", "gone"],
+    ]);
+  });
+  it("never offers an archived category, or any for income", () => {
+    const categories = [
+      { id: "gifts", name: "Gifts", emoji: "🎁" },
+      { id: "gone", name: "Gone", emoji: "📦", archived: true },
+    ];
+    const picks = entryQuickPicks({ records, categories, withCategories: true });
+    expect(picks.categoryForMerchant?.("MAPLE MARKET")).toBe("gifts");
+    expect(picks.categoryForMerchant?.("Old Shop")).toBeUndefined();
+    expect(picks.categoryForMerchant?.("Nowhere")).toBeUndefined();
+    expect(
+      entryQuickPicks({ records, categories, withCategories: false }).categoryForMerchant,
+    ).toBeUndefined();
   });
 });

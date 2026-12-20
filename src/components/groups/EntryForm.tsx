@@ -191,7 +191,7 @@ export function EntryForm({
       })),
     [ledger],
   );
-  const { frequentCategories, recentMerchants } = useEntryQuickPicks(
+  const { frequentCategories, recentMerchants, categoryForMerchant } = useEntryQuickPicks(
     records,
     data.categories,
     !(income || kind === "refund"),
@@ -206,13 +206,8 @@ export function EntryForm({
       onSubmit={() => {
         void save();
       }}
-      disabled={
-        busy ||
-        !cents ||
-        custom.blocked ||
-        (!existing && newEntryIssues.length > 0) ||
-        !!data.group.archivedAt
-      }
+      disabled={busy || !!data.group.archivedAt}
+      incomplete={!cents || custom.blocked || (!existing && newEntryIssues.length > 0)}
       busy={busy}
       editing={!!existing}
       error={error}
@@ -256,6 +251,7 @@ export function EntryForm({
       <TransactionEntryFields
         frequentCategories={frequentCategories}
         recentMerchants={recentMerchants}
+        categoryForMerchant={existing ? undefined : categoryForMerchant}
         amountCents={cents}
         income={income}
         onAmountKey={(key) => {

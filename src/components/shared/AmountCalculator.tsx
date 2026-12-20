@@ -4,16 +4,23 @@ import { Calculator, Delete } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { calculateCents, calculatorInput } from "@/lib/calculator";
 
+/** Square icon action beside the phone amount. */
+export const entryIconClass =
+  "min-w-11 shrink-0 justify-center rounded-[10px] text-muted hover:bg-track hover:text-ink";
+
 /** An explicit Apply keeps an unfinished expression out of the saved draft. */
 export function AmountCalculator({
   cents = 0,
   onApply,
   children,
   actions,
+  iconOnly = false,
 }: {
   children?: ReactNode;
   /** Extra row actions placed before Calculator (the phone Scan receipt action). */
   actions?: ReactNode;
+  /** Phones: the amount shares this row, so the trigger is just its icon. */
+  iconOnly?: boolean;
   cents?: number;
   onApply: (cents: number) => void;
 }) {
@@ -35,7 +42,7 @@ export function AmountCalculator({
   }
   return (
     <div className="my-2 text-sm text-ink">
-      <div className="flex items-center gap-3">
+      <div className={`flex items-center ${iconOnly ? "gap-1" : "gap-3"}`}>
         <div className="min-w-0 flex-1">{children}</div>
         {actions}
         <button
@@ -48,10 +55,10 @@ export function AmountCalculator({
             }
             setOpen(!open);
           }}
-          className="inline-flex min-h-11 items-center gap-2 font-semibold"
+          className={`inline-flex min-h-11 items-center gap-2 font-semibold ${iconOnly ? entryIconClass : ""}`}
         >
-          <Calculator size={17} strokeWidth={2} />
-          {t("title")}
+          <Calculator size={iconOnly ? 20 : 17} strokeWidth={2} aria-hidden="true" />
+          <span className={iconOnly ? "sr-only" : undefined}>{t("title")}</span>
         </button>
       </div>
       {open && (

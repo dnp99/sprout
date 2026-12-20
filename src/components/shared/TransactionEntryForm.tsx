@@ -1,24 +1,21 @@
 "use client";
 
-import { DatePicker } from "@/components/ui/DatePicker";
-import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
-import { RecentMerchantChips, SuggestionChips } from "./SuggestionChips";
-import { Pill } from "@/components/ui/Pill";
-
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { SelectionOption as SegOption } from "@/components/ui/SegmentedControl";
-import { Keypad } from "@/components/ui/Keypad";
-import { AmountEntry } from "./AmountEntry";
-import { AmountCalculator } from "./AmountCalculator";
-import { ReceiptScanAction, ReceiptScanStatusLine, useReceiptScanFields } from "./ReceiptScan";
-import { transactionRequiredIssues } from "@/lib/transactions/requirements";
-import { localCalendarDate, shiftCalendarDate } from "@/lib/calendar";
-import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useMerchantCategory } from "@/hooks/useMerchantCategory";
 import { revealTransactionField } from "@/hooks/useTransactionFieldVisibility";
+import { transactionRequiredIssues } from "@/lib/transactions/requirements";
+import { AmountCalculator } from "./AmountCalculator";
+import { EntryAmountSection } from "./EntryAmountSection";
+import { EntryDateField } from "./EntryDateField";
+import { useReceiptScanFields } from "./ReceiptScan";
+import { RecentMerchantChips, SuggestionChips } from "./SuggestionChips";
+import { TransactionCategoryPicker } from "./TransactionCategoryPicker";
 
 export const transactionInputClass =
   "transaction-entry-field min-h-11 w-full min-w-0 rounded-[10px] border border-edge px-3 py-2 text-control text-ink placeholder:text-muted focus:border-primary focus:outline-none";
@@ -69,8 +66,11 @@ export function TransactionEntryFields({
   children,
   afterFields,
   dateCompanion,
+  companionInDetails = false,
+  detailsHint,
   frequentCategories,
   recentMerchants,
+  categoryForMerchant,
   extrasInDetails = false,
   detailsOpen = false,
 }: {
@@ -105,22 +105,42 @@ export function TransactionEntryFields({
   children?: ReactNode;
   afterFields?: ReactNode;
   dateCompanion?: ReactNode;
+  /** Phones: the companion is optional (Business), so it waits in More details. */
+  companionInDetails?: boolean;
+  /** Phones: what More details holds, shown under its heading. */
+  detailsHint?: string;
   /** Most-used categories shown as quick-pick chips under the category field. */
   frequentCategories?: TransactionCategoryOption[];
   /** Recently entered merchant names shown as quick-pick chips under merchant. */
   recentMerchants?: string[];
+  /** Phones, new records only: the category a merchant had last time. */
+  categoryForMerchant?: (merchant: string) => string | undefined;
 }) {
   const id = useId();
   const t = useTranslations("addFlow");
   const entry = useTranslations("transactionEntry");
-  const fmt = useFormatters();
-  const [keypad, setKeypad] = useState(false);
   const desktop = useDesktop(1280);
   const mobile = !useDesktop();
-  const showKeypad = keypad && !desktop && !mobile;
   const compactLayout = mobile || desktop;
   const attempted = useContext(TransactionValidationAttempt);
-  const { scan, scanPending, scanField, clearScanStatus } = useReceiptScanFields(mobile);
+  const receipt = useReceiptScanFields(mobile);
+  const { scan, scanPending, scanField, clearScanStatus } = receipt;
+  const autoCategory = useMerchantCategory({
+    lookup: mobile ? categoryForMerchant : undefined,
+    merchant,
+    categoryId,
+    onChange: onCategoryChange,
+    settled: scan?.status,
+  });
+  const changeMerchant = (value: string) => {
+    clearScanStatus();
+    onMerchantChange(value);
+    autoCategory.suggest(value);
+  };
+  const chooseCategory = (value: string) => {
+    autoCategory.release();
+    onCategoryChange(value);
+  };
   const requiredText = useTranslations("transactionRequirements");
   const [touched, setTouched] = useState({
     amount: false,
@@ -128,7 +148,6 @@ export function TransactionEntryFields({
     merchant: false,
     date: false,
   });
-  const amountInteracted = useRef(false);
   const merchantRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLButtonElement>(null);
   const categoryRef = useRef<HTMLDivElement>(null);
@@ -148,15 +167,16 @@ export function TransactionEntryFields({
     field.click();
   };
   const issues = transactionRequiredIssues({ amountCents, categoryId });
-  // Entering an amount starts the draft: guide users to missing required
-  // fields immediately, even while Save is disabled. Autofocus alone is quiet.
-  const revealRequired = attempted || amountCents > 0;
-  const amountError = (attempted || touched.amount) && issues.includes("amountRequired");
+  // Desktop: entering an amount starts the draft, so missing fields show at once.
+  // Phones stay quiet until Save, which is always tappable and names them.
+  const revealRequired = attempted || (!mobile && amountCents > 0);
+  const shown = (field: keyof typeof touched) => revealRequired || (!mobile && touched[field]);
+  const amountError =
+    (attempted || (!mobile && touched.amount)) && issues.includes("amountRequired");
   const categoryError =
-    categoryRequired && (revealRequired || touched.category) && issues.includes("categoryRequired");
-  const merchantError =
-    merchantRequired && (revealRequired || touched.merchant) && !merchant.trim();
-  const dateError = (revealRequired || touched.date) && !date;
+    categoryRequired && shown("category") && issues.includes("categoryRequired");
+  const merchantError = merchantRequired && shown("merchant") && !merchant.trim();
+  const dateError = shown("date") && !date;
   const touchAmount = () => setTouched((value) => ({ ...value, amount: true }));
   const amountKey = (key: string) => {
     touchAmount();
@@ -166,22 +186,13 @@ export function TransactionEntryFields({
   const nextMerchant = () => {
     touchAmount();
     if (amountCents <= 0) return;
-    setKeypad(false);
     // Synchronous focus inside the user's key/tap gesture preserves iOS's
     // keyboard handoff; delayed focus would require another tap to type.
     focusField(merchantRef.current);
   };
-  // Initial autofocus/focus trapping must not paint an untouched draft red.
-  // Mark amount blur only after pointer/keyboard interaction with its controls.
-  const leaveAmount = (event: React.FocusEvent<HTMLDivElement>) => {
-    if (
-      amountInteracted.current &&
-      !event.currentTarget.contains(event.relatedTarget as Node | null)
-    )
-      touchAmount();
-  };
   const extraFields = (
     <>
+      {mobile && companionInDetails && dateCompanion}
       {extrasInDetails && children}
       <TransactionField label={t("note")}>
         <textarea
@@ -210,163 +221,89 @@ export function TransactionEntryFields({
         />
       </div>
     ) : null;
-  // Date quick-picks use the device-local day, like the default date value:
-  // the UTC day rolls over to tomorrow during local evenings (e.g. after 7 pm EST).
-  const today = localCalendarDate();
-  const yesterday = shiftCalendarDate(today, -1);
-  const dateShortcut = (value: string, label: string) => (
-    <Pill
-      selected={date === value}
-      onClick={() => {
-        setTouched((previous) => ({ ...previous, date: true }));
-        clearScanStatus();
-        onDateChange(value);
+  const categoryField = (
+    <div
+      key="category"
+      ref={categoryRef}
+      onBlurCapture={(event) => {
+        const next = event.relatedTarget as HTMLElement | null;
+        // Portaled options remain part of this field's editing interaction.
+        if (next?.closest('[role="listbox"], [data-transaction-category-picker]')) return;
+        if (!event.currentTarget.contains(next))
+          setTouched((value) => ({ ...value, category: true }));
       }}
     >
-      {label}
-    </Pill>
-  );
-  return (
-    <>
-      {context}
-      <div
-        className="transaction-amount-section space-y-2"
-        onPointerDownCapture={() => {
-          amountInteracted.current = true;
-        }}
-        onKeyDownCapture={() => {
-          amountInteracted.current = true;
-        }}
-        onBlurCapture={leaveAmount}
-      >
-        {compactLayout && (
-          <AmountCalculator
-            cents={amountCents}
-            actions={scan ? <ReceiptScanAction scan={scan} /> : undefined}
-            onApply={(cents) => {
-              touchAmount();
-              clearScanStatus();
-              onAmountChange(cents);
-            }}
-          >
-            <span className="text-label font-semibold text-muted">
-              {t("amount")} <span className="text-danger">*</span>
-            </span>
-          </AmountCalculator>
-        )}
-        <div
-          {...scanField}
-          data-invalid={amountError || undefined}
-          className={`transaction-amount-field flex rounded-[10px] border tabular-nums ${compactLayout ? "min-h-11 justify-start border-edge bg-bg px-3 py-1 text-[20px] font-semibold" : "min-h-16 justify-center border-transparent py-2 text-[42px] font-bold sm:text-[46px]"} ${income ? "text-green" : "text-primary"}`}
-        >
-          <AmountEntry
-            required
-            compact={compactLayout}
-            label={t("amount")}
-            invalid={amountError}
-            describedBy={amountError ? `${id}-amount-error` : undefined}
-            display={fmt.money(amountCents, { forceCents: true, signed: income })}
-            onKey={amountKey}
-            onNext={nextMerchant}
-            inputMode={showKeypad ? "none" : "numeric"}
-          />
-        </div>
-        {scan && <ReceiptScanStatusLine scan={scan} />}
-        {amountError && (
-          <p
-            id={`${id}-amount-error`}
-            role="alert"
-            className="transaction-amount-error text-xs text-danger"
-          >
-            {requiredText("amountRequired")}
-          </p>
-        )}
-        {!desktop && !mobile && (
-          <div className="transaction-keypad-toggle flex gap-2">
-            <button
-              type="button"
-              aria-expanded={keypad}
-              aria-controls={`${id}-keypad`}
-              onClick={() => setKeypad(!keypad)}
-              className="flex min-h-11 flex-1 items-center justify-center rounded-[10px] text-xs font-semibold text-primary hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {entry(keypad ? "hideKeypad" : "showKeypad")}
-            </button>
-            {mobile && (
-              <button
-                type="button"
-                onClick={nextMerchant}
-                disabled={amountCents <= 0}
-                className="min-h-11 flex-1 rounded-[10px] text-xs font-semibold text-primary hover:bg-track disabled:opacity-50"
+      <TransactionField label={categoryFieldLabel ?? t("category")} required={categoryRequired}>
+        <TransactionCategoryPicker
+          categories={categories}
+          label={categoryFieldLabel ?? t("category")}
+          invalid={categoryError}
+          describedBy={categoryError ? `${id}-category-error` : undefined}
+          required={categoryRequired}
+          value={categoryId}
+          disabled={categoryDisabled || !categories.length}
+          onChange={chooseCategory}
+          placeholder={
+            categoryPlaceholder ?? t(categoryRequired ? "chooseCategory" : "uncategorized")
+          }
+          className={transactionInputClass}
+        />
+      </TransactionField>
+      {categoryError && (
+        <p id={`${id}-category-error`} role="alert" className="mt-1.5 text-xs text-danger">
+          {requiredText("categoryRequired")}
+        </p>
+      )}
+      {autoCategory.filledFrom && (
+        <p role="status" className="mt-1.5 text-meta text-muted">
+          {entry("categoryFromMerchant", { name: autoCategory.filledFrom })}
+        </p>
+      )}
+      {/* On phones the shortcuts have done their job once a category is set. */}
+      {frequentCategories && frequentCategories.length > 0 && !(mobile && categoryId) && (
+        <SuggestionChips label={entry("frequent")}>
+          {frequentCategories.map((option) => {
+            const active = option.id === categoryId;
+            return (
+              <Pill
+                key={option.id}
+                selected={active}
+                disabled={categoryDisabled}
+                icon={option.emoji ? <span aria-hidden="true">{option.emoji}</span> : undefined}
+                onClick={() => {
+                  setTouched((value) => ({ ...value, category: true }));
+                  chooseCategory(option.id);
+                }}
               >
-                {entry("nextMerchant")}
-              </button>
-            )}
-          </div>
-        )}
-        {showKeypad && (
-          <div id={`${id}-keypad`} className="transaction-keypad">
-            <Keypad onPress={amountKey} compact />
-          </div>
-        )}
-      </div>
-      {modeControl}
-      <div
-        ref={categoryRef}
-        onBlurCapture={(event) => {
-          const next = event.relatedTarget as HTMLElement | null;
-          // Portaled options remain part of this field's editing interaction.
-          if (next?.closest('[role="listbox"], [data-transaction-category-picker]')) return;
-          if (!event.currentTarget.contains(next))
-            setTouched((value) => ({ ...value, category: true }));
-        }}
-      >
-        <TransactionField label={categoryFieldLabel ?? t("category")} required={categoryRequired}>
-          <TransactionCategoryPicker
-            categories={categories}
-            label={categoryFieldLabel ?? t("category")}
-            invalid={categoryError}
-            describedBy={categoryError ? `${id}-category-error` : undefined}
-            required={categoryRequired}
-            value={categoryId}
-            disabled={categoryDisabled || !categories.length}
-            onChange={onCategoryChange}
-            placeholder={
-              categoryPlaceholder ?? t(categoryRequired ? "chooseCategory" : "uncategorized")
-            }
-            className={transactionInputClass}
-          />
-        </TransactionField>
-        {categoryError && (
-          <p id={`${id}-category-error`} role="alert" className="mt-1.5 text-xs text-danger">
-            {requiredText("categoryRequired")}
-          </p>
-        )}
-        {frequentCategories && frequentCategories.length > 0 && (
-          <SuggestionChips label={entry("frequent")}>
-            {frequentCategories.map((option) => {
-              const active = option.id === categoryId;
-              return (
-                <Pill
-                  key={option.id}
-                  selected={active}
-                  disabled={categoryDisabled}
-                  icon={option.emoji ? <span aria-hidden="true">{option.emoji}</span> : undefined}
-                  onClick={() => {
-                    setTouched((value) => ({ ...value, category: true }));
-                    onCategoryChange(option.id);
-                  }}
-                >
-                  {option.name}
-                </Pill>
-              );
-            })}
-          </SuggestionChips>
-        )}
-        {afterCategory}
-      </div>
-      <div>
-        {compactLayout ? (
+                {option.name}
+              </Pill>
+            );
+          })}
+        </SuggestionChips>
+      )}
+      {afterCategory}
+    </div>
+  );
+  const merchantField = (
+    <div key="merchant">
+      {compactLayout ? (
+        <label htmlFor={`${id}-merchant`} className="text-[12px] font-semibold text-muted">
+          {entry("merchant")}
+          {merchantRequired && (
+            <span aria-hidden="true" className="text-danger">
+              {" "}
+              *
+            </span>
+          )}
+        </label>
+      ) : (
+        <AmountCalculator
+          cents={amountCents}
+          onApply={(cents) => {
+            touchAmount();
+            onAmountChange(cents);
+          }}
+        >
           <label htmlFor={`${id}-merchant`} className="text-[12px] font-semibold text-muted">
             {entry("merchant")}
             {merchantRequired && (
@@ -376,126 +313,113 @@ export function TransactionEntryFields({
               </span>
             )}
           </label>
-        ) : (
-          <AmountCalculator
-            cents={amountCents}
-            onApply={(cents) => {
-              touchAmount();
-              onAmountChange(cents);
-            }}
-          >
-            <label htmlFor={`${id}-merchant`} className="text-[12px] font-semibold text-muted">
-              {entry("merchant")}
-              {merchantRequired && (
-                <span aria-hidden="true" className="text-danger">
-                  {" "}
-                  *
-                </span>
-              )}
-            </label>
-          </AmountCalculator>
-        )}
-        <div {...scanField} className="receipt-scan-field">
-          <input
-            ref={merchantRef}
-            id={`${id}-merchant`}
-            required={merchantRequired}
-            aria-required={merchantRequired}
-            aria-invalid={merchantError || undefined}
-            aria-describedby={merchantError ? `${id}-merchant-error` : undefined}
-            onBlur={() => setTouched((value) => ({ ...value, merchant: true }))}
-            maxLength={120}
-            value={merchant}
-            onChange={(event) => {
-              clearScanStatus();
-              onMerchantChange(event.target.value);
-            }}
-            enterKeyHint="next"
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-              event.preventDefault();
-              setTouched((value) => ({ ...value, merchant: true }));
-              if (merchantRequired && !merchant.trim()) return;
-              if (!date) focusField(dateRef.current);
-              else nextCategory();
-            }}
-            placeholder={entry("merchantExample")}
-            className={transactionInputClass}
-          />
-        </div>
-        {merchantError && (
-          <p id={`${id}-merchant-error`} role="alert" className="mt-1.5 text-xs text-danger">
-            {entry("merchantRequired")}
-          </p>
-        )}
-        {recentMerchants && recentMerchants.length > 0 && (
-          <RecentMerchantChips
-            names={recentMerchants}
-            disabled={scanPending}
-            onPick={(name) => {
-              setTouched((value) => ({ ...value, merchant: true }));
-              clearScanStatus();
-              onMerchantChange(name);
-            }}
-          />
-        )}
+        </AmountCalculator>
+      )}
+      <div {...scanField} className="receipt-scan-field">
+        <input
+          ref={merchantRef}
+          id={`${id}-merchant`}
+          required={merchantRequired}
+          aria-required={merchantRequired}
+          aria-invalid={merchantError || undefined}
+          aria-describedby={merchantError ? `${id}-merchant-error` : undefined}
+          onBlur={() => setTouched((value) => ({ ...value, merchant: true }))}
+          maxLength={120}
+          value={merchant}
+          onChange={(event) => changeMerchant(event.target.value)}
+          enterKeyHint="next"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            setTouched((value) => ({ ...value, merchant: true }));
+            if (merchantRequired && !merchant.trim()) return;
+            if (!date) focusField(dateRef.current);
+            else nextCategory();
+          }}
+          placeholder={entry("merchantExample")}
+          className={transactionInputClass}
+        />
       </div>
+      {merchantError && (
+        <p id={`${id}-merchant-error`} role="alert" className="mt-1.5 text-xs text-danger">
+          {entry("merchantRequired")}
+        </p>
+      )}
+      {recentMerchants && recentMerchants.length > 0 && (
+        <RecentMerchantChips
+          names={recentMerchants}
+          disabled={scanPending}
+          onPick={(name) => {
+            setTouched((value) => ({ ...value, merchant: true }));
+            changeMerchant(name);
+          }}
+        />
+      )}
+    </div>
+  );
+  const companionBeside = !mobile && !!dateCompanion;
+  return (
+    <>
+      {context}
+      <EntryAmountSection
+        id={id}
+        mobile={mobile}
+        desktop={desktop}
+        cents={amountCents}
+        income={income}
+        invalid={amountError}
+        receipt={receipt}
+        onKey={amountKey}
+        onApply={(cents) => {
+          touchAmount();
+          clearScanStatus();
+          onAmountChange(cents);
+        }}
+        onNext={nextMerchant}
+        onTouched={touchAmount}
+      />
+      {modeControl}
+      {/* A known place fills its category on phones, so there it comes first.
+          Keyed, so crossing the breakpoint moves the fields without losing focus. */}
+      {mobile ? [merchantField, categoryField] : [categoryField, merchantField]}
       {notice}
       <div
-        className={`transaction-date-details grid gap-3 ${dateCompanion ? "grid-cols-2" : "grid-cols-1"}`}
+        className={`transaction-date-details grid gap-3 ${companionBeside ? "grid-cols-2" : "grid-cols-1"}`}
       >
-        <div className="min-w-0">
-          <TransactionField label={t("transactionDate")} required>
-            <div {...scanField} className="receipt-scan-field flex items-center gap-2">
-              <DatePicker
-                ref={dateRef}
-                required
-                aria-invalid={dateError || undefined}
-                aria-describedby={dateError ? `${id}-date-error` : undefined}
-                onBlur={() => setTouched((value) => ({ ...value, date: true }))}
-                value={date}
-                onChange={(event) => {
-                  clearScanStatus();
-                  onDateChange(event.target.value);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter") return;
-                  event.preventDefault();
-                  setTouched((value) => ({ ...value, date: true }));
-                  if (date) nextCategory();
-                }}
-                className={transactionInputClass}
-              />
-              {/* Group pairs Date with "Paid by" in the next column; Personal fills
-                  the row with same-day shortcuts instead. */}
-              {!dateCompanion && (
-                <>
-                  {dateShortcut(today, entry("today"))}
-                  {dateShortcut(yesterday, entry("yesterday"))}
-                </>
-              )}
-            </div>
-          </TransactionField>
-          {dateError && (
-            <p id={`${id}-date-error`} role="alert" className="mt-1.5 text-xs text-danger">
-              {entry("dateRequired")}
-            </p>
-          )}
-        </div>
-        {dateCompanion}
+        <EntryDateField
+          id={id}
+          mobile={mobile}
+          shortcuts={mobile || !dateCompanion}
+          value={date}
+          invalid={dateError}
+          scanField={scanField}
+          fieldClass={transactionInputClass}
+          inputRef={dateRef}
+          onChange={(value) => {
+            clearScanStatus();
+            onDateChange(value);
+          }}
+          onTouched={() => setTouched((value) => ({ ...value, date: true }))}
+          onNext={nextCategory}
+        />
+        {!(mobile && companionInDetails) && dateCompanion}
       </div>
       {!extrasInDetails && children}
-      {
-        <details
-          open={detailsOpen || undefined}
-          className="transaction-more-details rounded-[10px] border border-edge"
-        >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-control font-semibold text-ink [&::-webkit-details-marker]:hidden">
-            {entry("moreDetails")} <ChevronDown size={16} aria-hidden="true" />
-          </summary>
-          <div className="space-y-3 px-3 pb-3">{extraFields}</div>
-        </details>
-      }
+      <details
+        open={detailsOpen || undefined}
+        className="transaction-more-details rounded-[10px] border border-edge"
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-control font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <span className={mobile && detailsHint ? "py-2" : undefined}>
+            {entry("moreDetails")}
+            {mobile && detailsHint && (
+              <span className="block text-meta font-normal text-muted">{detailsHint}</span>
+            )}
+          </span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="space-y-3 px-3 pb-3">{extraFields}</div>
+      </details>
     </>
   );
 }

@@ -54,7 +54,9 @@
     "today": "Aujourd’hui",
     "yesterday": "Hier",
     "seeMore": "Voir plus",
-    "seeLess": "Voir moins"
+    "seeLess": "Voir moins",
+    "categoryFromMerchant": "Comme la dernière fois chez {name}",
+    "addDetailsHint": "Entreprise, note, répétition"
   },
   "transactionRequirements": {
     "amountRequired": "Entrez un montant supérieur à zéro.",

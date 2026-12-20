@@ -15,6 +15,27 @@ native phone keyboards; hiding it restores numeric input mode. The shared body
 scrolls on short viewports and the Save footer stays within the form. Merchant
 label/calculator share a row and the input remains full-width below.
 
+## Phone layout (below 1024px)
+
+Where this section differs from the rest of this page, it wins on phones;
+desktop keeps the layout described elsewhere here.
+
+- The amount leads in large type, with Scan and Calculator as icons beside it.
+- The place comes before the category. On new records, a place used before fills
+  its latest category (`lastCategoryByMerchant`, `useMerchantCategory`). It only
+  fills an empty category or one it filled itself, never one the person chose,
+  and never an archived one. Editing a saved record does not do this.
+- Today and Yesterday always sit beside the date picker. Business moves into
+  More details, which starts open on Edit when a business is already set.
+- Frequent categories disappear once a category is chosen.
+- Save is full width below the scrolling fields and shows the amount. It stays
+  tappable while something is missing (`incomplete`); pressing it shows every
+  missing field and focuses the first. Entering an amount alone shows no errors.
+
+On every screen size, `AmountEntry` also reads digits from keyboards that send
+no usable key events (`typedAmountKeys`). Pastes are still ignored, because
+"42" could mean dollars or cents.
+
 ## Type leads, quick-picks and shortcuts
 
 Following the Add-transaction design board, the form is ordered so **type scopes

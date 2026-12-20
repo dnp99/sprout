@@ -230,7 +230,7 @@ it("keeps linked refund categories locked and retains the draft after save fails
   expect(
     container.querySelector<HTMLSelectElement>('select[aria-label="category"]')?.disabled,
   ).toBe(true);
-  expect(container.querySelector("[aria-pressed]")).toBeNull();
+  expect(container.querySelector(".transaction-mode-control")).toBeNull();
   const amount = container.querySelector('input[aria-label="amount"]')!;
   act(() => {
     amount.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true }));
@@ -258,13 +258,17 @@ it("keeps linked refund categories locked and retains the draft after save fails
   expect(onDone).not.toHaveBeenCalled();
 });
 
-it("requires amount and category before saving a new expense", async () => {
+it("requires amount and category before saving a new expense on desktop", async () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   const run = vi.fn();
   render(
     <EntryForm data={data} existing={null} refund={null} run={run} busy={false} onDone={vi.fn()} />,
   );
-  const save = () =>
-    [...container.querySelectorAll("button")].find((button) => button.textContent === "save")!;
+  const save = () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   expect(save().disabled).toBe(true);
   const amount = container.querySelector<HTMLInputElement>('input[aria-label="amount"]')!;
   expect(amount.getAttribute("aria-required")).toBe("true");
