@@ -367,7 +367,7 @@ textarea:not([readonly]):not(:disabled),
   background-color: color-mix(in srgb, var(--panel-peach) 28%, var(--card));
 }
 .record-selection-checkbox:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 

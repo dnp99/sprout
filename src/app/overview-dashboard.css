@@ -238,7 +238,7 @@
   color: var(--danger);
 }
 .budget-ring:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -296,7 +296,7 @@
 }
 .dashboard-text-link:focus-visible,
 .dashboard-day-row:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 .budget-member > .dashboard-text-link {
@@ -350,7 +350,7 @@
 }
 .dashboard-link:focus-visible,
 .dashboard-merchant-row:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 @media (hover: hover) {

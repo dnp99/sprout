@@ -104,8 +104,8 @@
     background: var(--card);
     border-color: var(--soft-border);
   }
-  :root[data-visual-theme="elegant"] .desktop-transactions .record-list > .txrow:is(:hover, [data-selected="true"]) {
-    background: var(--primary-soft);
+  :root[data-visual-theme="elegant"] .desktop-transactions .record-list > .txrow[data-selected="true"] {
+    background: var(--selection-fill, var(--primary-soft));
   }
 }
 

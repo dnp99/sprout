@@ -156,7 +156,7 @@
 .category-filter-rail button:focus-visible,
 .category-filter-chip:focus-visible,
 .category-filter-search:focus-within {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 .category-filter-preferences {

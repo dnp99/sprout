@@ -107,7 +107,7 @@
 
 .ledger-switch-trigger:focus-visible,
 .ledger-switch-option:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 

@@ -134,3 +134,13 @@ it.each([
   expect(resolve(palette, "--row-hover")).not.toBe(resolve(palette, "--selection-fill"));
   expect(resolve(palette, "--bg")).not.toBe(resolve(palette, "--card"));
 });
+
+it.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("gives %s every context panel a card value", (_mode, palette) => {
+  // Shared components use any panel without a theme check.
+  for (const panel of ["sage", "mint", "peach", "butter", "sky", "lemon", "rose"]) {
+    expect(palette[`--panel-${panel}`]).toBe("var(--card)");
+  }
+});

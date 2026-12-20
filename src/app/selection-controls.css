@@ -71,7 +71,7 @@
   box-shadow: var(--choice-shadow, none);
 }
 .choice-item:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 .choice-item:is(:disabled, [aria-disabled="true"]) {
@@ -361,5 +361,5 @@
 :root[data-visual-theme="vibrant"]
   :is(.bg-sidebar, .group-sidebar)
   .choice-item[data-layout="rail"][data-active="true"] {
-  --choice-ink: var(--rail-ink);
+  --choice-ink: var(--rail-accent, var(--rail-ink));
 }
