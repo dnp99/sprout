@@ -310,15 +310,16 @@ accessible label). Its menu lists Personal first, then a **Groups** heading
 above the group ledgers, then **Create / join group**.
 
 The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
-On mobile, the badge shows **Personal** or the current group name and opens a
-full-width **Personal / Groups** toggle in the same header row. **Personal**
-switches directly. Expanding the header refreshes group membership. **Groups**
-switches directly when there is one group, opens the group directory when there
-are none, and opens a named picker with **Create / join group** when there are
-multiple groups. Selecting a ledger restores the compact header. Desktop offers
-both Personal and the groups in one menu and refreshes membership on menu open.
-Personal and the group directory remain available when the request fails. The
-portaled menu avoids clipping and retains the trigger's ledger theme.
+On mobile, the badge shows **Personal** or the current group name. Both open the
+same menu in one tap: Personal, the groups, then **Create / join group**. The
+header never changes shape.
+
+The switcher loads the groups as soon as it is on screen (`groupListReady` in the
+store), so the menu opens complete. Opening it refreshes the list quietly. Only a
+first open that outruns that request shows a placeholder, sized like one group so
+the menu does not jump. If the first load fails the menu says so, and Personal and
+the group directory remain available. The portaled menu avoids clipping and
+retains the trigger's ledger theme.
 
 Links pass through the shared context route mapping. Budget, Goals,
 Transactions, Trends and other equivalent sections carry over to the

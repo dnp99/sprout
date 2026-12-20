@@ -37,7 +37,6 @@ export function ContextSwitch({
   group = false,
   groupName,
   desktop = false,
-  inlineHeader = false,
   collapsed = false,
   disabled = false,
   beforeNavigate,
@@ -46,7 +45,6 @@ export function ContextSwitch({
   group?: boolean;
   groupName?: string;
   desktop?: boolean;
-  inlineHeader?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
   beforeNavigate?: () => boolean | Promise<boolean>;
@@ -61,15 +59,10 @@ export function ContextSwitch({
   const router = useRouter();
   const search = useSearchParams();
   const list = useStore((s) => s.groupList);
+  const listReady = useStore((s) => s.groupListReady);
   const load = useStore((s) => s.loadGroupList);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const personalButton = useRef<HTMLButtonElement>(null);
-  const groupsButton = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef(false);
-  const toggleId = useId();
-  const [expandedHeight, setExpandedHeight] = useState<number | null>(null);
-  const expanded = expandedHeight !== null;
   const menuId = useId();
   const [position, setPosition] = useState<{
     left: number;
@@ -77,7 +70,7 @@ export function ContextSwitch({
     width: number;
     maxHeight: number;
   } | null>(null);
-  const [listStatus, setListStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [listFailed, setListFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const [checking, setChecking] = useState(false);
   const inFlight = useRef(false);
@@ -100,7 +93,7 @@ export function ContextSwitch({
     active: !isGroup,
     icon: UserRound,
   };
-  const groupEntries: LedgerLink[] = (expanded ? list : knownGroups)
+  const groupEntries: LedgerLink[] = knownGroups
     .filter((item) => !selection || !("archivedAt" in item) || !item.archivedAt)
     .map((item) => ({
       key: item.id,
@@ -116,41 +109,21 @@ export function ContextSwitch({
     active: pathname === "/groups" && search.get("manage") === "1",
     icon: Plus,
   };
-  const entries: LedgerLink[] = [
-    ...(!expanded ? [personal] : []),
-    ...groupEntries,
-    ...(!selection ? [manage] : []),
-  ];
-  const loadingGroups = listStatus === "loading";
-  const hasGroupPicker = listStatus === "ready" && groupEntries.length > 1;
+  const entries: LedgerLink[] = [personal, ...groupEntries, ...(!selection ? [manage] : [])];
+  const loadingGroups = !listReady && !listFailed;
 
-  const dismiss = useCallback(() => {
-    setPosition(null);
-    setExpandedHeight(null);
-  }, []);
+  const dismiss = useCallback(() => setPosition(null), []);
 
   function closeAndFocus() {
-    if (expanded) restoreFocus.current = true;
-    else trigger.current?.focus();
+    trigger.current?.focus();
     dismiss();
   }
 
-  function closeMenuAndFocus() {
-    if (!expanded) {
-      closeAndFocus();
-      return;
-    }
-    setPosition(null);
-    groupsButton.current?.focus();
-  }
-
+  // Ask for the groups as soon as the switcher is on screen, so the menu opens
+  // complete instead of growing under the reader's finger.
   useEffect(() => {
-    if (expanded) (isGroup ? groupsButton : personalButton).current?.focus();
-    else if (restoreFocus.current) {
-      restoreFocus.current = false;
-      trigger.current?.focus();
-    }
-  }, [expanded, isGroup]);
+    if (!listReady) void load().catch(() => {});
+  }, [listReady, load]);
 
   useEffect(() => {
     if (!pending && !checking) inFlight.current = false;
@@ -182,29 +155,10 @@ export function ContextSwitch({
       width,
       maxHeight: Math.max(44, window.innerHeight - rect.bottom - 18),
     });
-    if (!expanded) refreshGroups();
-  }
-
-  function refreshGroups() {
-    // The store keeps the membership list cached between opens. Show it right
-    // away and refresh silently; only surface the loading row on a cold open
-    // with nothing cached, so reopening never flashes "Loading…" and shrinks.
-    const cached = list.length > 0;
-    setListStatus(cached ? "ready" : "loading");
-    void load().then(
-      () => setListStatus("ready"),
-      () => setListStatus(cached ? "ready" : "error"),
-    );
-  }
-
-  function activateGroups(anchor: HTMLButtonElement) {
-    if (blocked || loadingGroups) return;
-    if (open) closeMenuAndFocus();
-    else if (hasGroupPicker) show(anchor);
-    else if (listStatus === "error") {
-      // The directory can retry membership loading without routing to a stale group.
-      void selectRoute({ ...manage, href: groupContextPath(undefined, section), active: false });
-    } else void selectRoute(groupEntries[0] ?? manage);
+    // Refresh quietly behind the list already shown. Only a first load that
+    // fails says so; a failed refresh keeps the known groups.
+    setListFailed(false);
+    void load().catch(() => setListFailed(true));
   }
 
   async function navigate(event: MouseEvent<HTMLAnchorElement>, entry: LedgerLink) {
@@ -241,13 +195,7 @@ export function ContextSwitch({
 
   function activateTrigger(anchor: HTMLButtonElement) {
     if (blocked) return;
-    if (inlineHeader) {
-      // Preserve the original header height even when a translated title wraps.
-      const row = anchor.closest(".transaction-page-identity") ?? anchor;
-      setExpandedHeight(row.getBoundingClientRect().height);
-      // Resolve membership before offering a picker or choosing a sole destination.
-      refreshGroups();
-    } else if (open) dismiss();
+    if (open) dismiss();
     else show(anchor);
   }
 
@@ -257,7 +205,7 @@ export function ContextSwitch({
         event.preventDefault();
         event.stopPropagation();
       }
-      closeMenuAndFocus();
+      closeAndFocus();
       return;
     }
     moveMenuFocus(event, menu.current);
@@ -265,123 +213,85 @@ export function ContextSwitch({
 
   return (
     <Popover
-      open={open || expanded}
+      open={open}
       onClose={dismiss}
       portalBoundary={menu}
-      className={
-        desktop
-          ? "relative w-full"
-          : `ledger-switch-mobile relative min-w-0 max-w-full ${expanded ? "ledger-switch-inline" : ""}`
-      }
+      className={desktop ? "relative w-full" : "ledger-switch-mobile relative min-w-0 max-w-full"}
     >
-      {expanded ? (
-        <div
-          id={toggleId}
-          role="group"
-          aria-label={t("context")}
-          className="ledger-switch-toggle"
-          style={{ minHeight: expandedHeight }}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape" || open) return;
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={t("switchLedger", {
+          name: namedGroup ? t("groupContext", { name: label }) : label,
+        })}
+        title={label}
+        data-ledger-kind={isGroup ? "group" : "personal"}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-busy={pending || checking}
+        disabled={disabled}
+        aria-disabled={blocked || undefined}
+        onClick={(event) => activateTrigger(event.currentTarget)}
+        onKeyDown={(event) => {
+          if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
-            event.stopPropagation();
-            closeAndFocus();
-          }}
-        >
-          <button
-            ref={personalButton}
-            type="button"
-            aria-pressed={!isGroup}
-            disabled={blocked}
-            className="ledger-switch-segment text-label"
-            onClick={() => void selectRoute(personal)}
-          >
-            <UserRound fill="currentColor" size={16} strokeWidth={2} aria-hidden="true" />
-            {personal.label}
-          </button>
-          <button
-            ref={groupsButton}
-            type="button"
-            aria-current={isGroup ? "true" : undefined}
-            aria-haspopup={hasGroupPicker ? "menu" : undefined}
-            aria-expanded={hasGroupPicker ? open : undefined}
-            aria-controls={open ? menuId : undefined}
-            aria-busy={loadingGroups}
-            aria-disabled={loadingGroups || undefined}
-            disabled={blocked}
-            className="ledger-switch-segment text-label"
-            onClick={(event) => activateGroups(event.currentTarget)}
-          >
-            <Users size={16} strokeWidth={2} aria-hidden="true" />
-            {t("title")}
-            {hasGroupPicker && <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />}
-          </button>
-        </div>
-      ) : (
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={t("switchLedger", {
-            name: namedGroup ? t("groupContext", { name: label }) : label,
-          })}
-          title={label}
-          data-ledger-kind={isGroup ? "group" : "personal"}
-          aria-haspopup={inlineHeader ? undefined : "menu"}
-          aria-expanded={open || expanded}
-          aria-controls={inlineHeader ? toggleId : open ? menuId : undefined}
-          aria-busy={pending || checking}
-          disabled={disabled}
-          aria-disabled={blocked || undefined}
-          onClick={(event) => activateTrigger(event.currentTarget)}
-          onKeyDown={(event) => {
-            if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-              event.preventDefault();
-              activateTrigger(event.currentTarget);
-            }
-          }}
-          className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
-        >
-          <Icon
-            size={16}
-            strokeWidth={2}
-            fill={isGroup ? "none" : "currentColor"}
-            aria-hidden="true"
-            className="shrink-0"
-          />
-          {!collapsed && (
-            <>
-              {desktop ? (
-                // The rail has room to name the space; a generic "Switch" made
-                // the current Personal/Group context unreadable at a glance.
-                <span className="ledger-switch-label min-w-0 flex-1 text-left">
-                  <span className="ledger-switch-kind block truncate">
-                    {t(isGroup ? "groupSpace" : "personalSpace")}
-                  </span>
-                  <span className="block truncate">{label}</span>
+            activateTrigger(event.currentTarget);
+          }
+        }}
+        className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
+      >
+        <Icon
+          size={16}
+          strokeWidth={2}
+          fill={isGroup ? "none" : "currentColor"}
+          aria-hidden="true"
+          className="shrink-0"
+        />
+        {!collapsed && (
+          <>
+            {desktop ? (
+              // The rail has room to name the space; a generic "Switch" made
+              // the current Personal/Group context unreadable at a glance.
+              <span className="ledger-switch-label min-w-0 flex-1 text-left">
+                <span className="ledger-switch-kind block truncate">
+                  {t(isGroup ? "groupSpace" : "personalSpace")}
                 </span>
-              ) : (
-                <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">
-                  {isGroup && !selection && !inlineHeader ? t("switchSpace") : label}
-                </span>
-              )}
-              <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-            </>
-          )}
-        </button>
-      )}
+                <span className="block truncate">{label}</span>
+              </span>
+            ) : (
+              <span className="ledger-switch-label min-w-0 flex-1 truncate text-left">{label}</span>
+            )}
+            <ChevronDown size={15} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+          </>
+        )}
+      </button>
       {position &&
         createPortal(
           <div
             ref={menu}
             id={menuId}
             role="menu"
-            aria-label={t(expanded ? "chooseGroup" : "context")}
+            aria-label={t("context")}
             data-ledger-context={isGroup ? "group" : "personal"}
             className={`ledger-switch-menu fixed ${selection ? "z-[170]" : "z-[80]"} overflow-y-auto overscroll-contain rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg`}
             style={position}
             onKeyDown={moveFocus}
           >
             {entries.map((entry, index) => {
+              // A first open that outruns the request holds one group's place.
+              const placeholder =
+                loadingGroups && !groupEntries.length && entry.key === "personal" ? (
+                  <div key="groups-loading" role="status" aria-label={t("loadingLedgers")}>
+                    <p aria-hidden="true" className="ledger-switch-heading text-meta text-muted">
+                      {t("title")}
+                    </p>
+                    <div aria-hidden="true" className="ledger-switch-option">
+                      <span className="skeleton-fill h-4 w-4 shrink-0 rounded" />
+                      <span className="skeleton-fill h-3 w-2/5 rounded" />
+                    </div>
+                  </div>
+                ) : null;
               const className = `ledger-switch-option w-full text-left text-label ${entry.key === "manage" ? "ledger-switch-manage" : ""}`;
               const content = (
                 <>
@@ -402,10 +312,7 @@ export function ContextSwitch({
               );
               // Separate Personal from shared ledgers so the list scans as two kinds.
               const heading =
-                !expanded &&
-                groupEntries.length > 0 &&
-                entry.key === groupEntries[0].key &&
-                index > 0 ? (
+                groupEntries.length > 0 && entry.key === groupEntries[0].key && index > 0 ? (
                   <p
                     key="groups-heading"
                     role="presentation"
@@ -446,11 +353,11 @@ export function ContextSwitch({
                   {content}
                 </Link>
               );
-              return heading ? [heading, item] : item;
+              return [heading, item, placeholder];
             })}
-            {listStatus !== "ready" && (
+            {!listReady && listFailed && (
               <p role="status" className="px-2 pb-1 pt-2 text-meta text-muted">
-                {t(listStatus === "loading" ? "loadingLedgers" : "loadLedgersFailed")}
+                {t("loadLedgersFailed")}
               </p>
             )}
           </div>,

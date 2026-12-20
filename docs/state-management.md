@@ -99,6 +99,7 @@ See [appearance.md](appearance.md).
 
 Group route selection lives in URLs rather than replacing personal `webView`,
 transactions, or budget state. A focused group slice holds `groupList`,
+`groupListReady` (loaded once, so an empty list really means no groups),
 `groupData`, loading/error state, and request/mutation helpers. Responses are
 scoped by request generation and signed-in identity. Context teardown/logout
 abort stale reads and clear group caches. Network retries retain their original

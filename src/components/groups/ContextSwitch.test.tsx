@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     { id: "cedar", name: "Cedar House" },
   ],
   push: vi.fn(),
+  ready: true,
   load: vi.fn(async () => {}),
 }));
 vi.mock("next/navigation", () => ({
@@ -30,7 +31,7 @@ vi.mock("next-intl", () => ({
 }));
 vi.mock("@/state/store", () => ({
   useStore: (selector: (state: unknown) => unknown) =>
-    selector({ groupList: mocks.list, loadGroupList: mocks.load }),
+    selector({ groupList: mocks.list, groupListReady: mocks.ready, loadGroupList: mocks.load }),
 }));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -48,8 +49,10 @@ const press = (node: Element, key: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.load.mockImplementation(async () => {});
   mocks.path = "/transactions";
   mocks.query = "";
+  mocks.ready = true;
   mocks.list = [
     { id: "maple", name: "Maple House" },
     { id: "cedar", name: "Cedar House" },
@@ -65,7 +68,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("loads named groups on open and switches directly to the equivalent section", async () => {
+it("refreshes named groups on open and switches directly to the equivalent section", async () => {
   mocks.path = "/categories";
   act(() => root.render(<ContextSwitch />));
   expect(mocks.load).not.toHaveBeenCalled();
@@ -79,11 +82,11 @@ it("loads named groups on open and switches directly to the equivalent section",
   expect(menu()).toBeNull();
 });
 
-it("keeps the Group trigger label compact and the full name accessible", () => {
+it("names the group on the mobile trigger and keeps the full name accessible", () => {
   mocks.path = "/groups/maple/budget";
   const name = "Maple House with a very long shared ledger name";
   act(() => root.render(<ContextSwitch group groupName={name} />));
-  expect(trigger().textContent).toBe("switchSpace");
+  expect(trigger().textContent).toBe(name);
   expect(trigger().getAttribute("aria-label")).toBe(`Group · ${name}`);
 });
 
@@ -109,58 +112,38 @@ it("shows the current group in a collapsed desktop rail before its list arrives"
   expect(mocks.push).toHaveBeenCalledWith("/categories", { scroll: false });
 });
 
-it("expands the mobile header and picks another named group on the same page", async () => {
-  mocks.path = "/groups/maple/trends";
-  act(() => root.render(<ContextSwitch group groupName="Maple House" inlineHeader />));
-  const compact = () => container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!;
-  expect(compact().textContent).toBe("Maple House");
-  await click(compact());
-  expect(menu()).toBeNull();
-  const segments = [...container.querySelectorAll<HTMLButtonElement>(".ledger-switch-segment")];
-  expect(segments.map((segment) => segment.textContent)).toEqual(["personal", "title"]);
-  expect(document.activeElement).toBe(segments[1]);
-
-  await click(segments[1]);
-  expect(item("personal")).toBeUndefined();
-  expect(menu()?.querySelector('[aria-current="page"]')).toBe(item("Maple House"));
-  press(item("Maple House"), "Escape");
-  expect(menu()).toBeNull();
-  expect(document.activeElement).toBe(segments[1]);
-  press(segments[1], "Escape");
-  expect(document.activeElement).toBe(compact());
-
-  await click(compact());
-  await click(trigger());
-  await click(item("Cedar House"));
-  expect(mocks.push).toHaveBeenCalledWith("/groups/cedar/trends", { scroll: false });
-  expect(menu()).toBeNull();
-  expect(compact()).not.toBeNull();
-});
-
-it("switches directly from the expanded mobile header to Personal", async () => {
-  mocks.path = "/groups/maple/trends";
-  act(() => root.render(<ContextSwitch group inlineHeader />));
-  await click(container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!);
-  await click(container.querySelector<HTMLButtonElement>('[aria-pressed="false"]')!);
-  expect(mocks.push).toHaveBeenCalledWith("/trends", { scroll: false });
-});
-
-it.each([
-  { groups: [{ id: "maple", name: "Maple House" }], destination: "/groups/maple/trends" },
-  { groups: [], destination: "/groups?manage=1&section=trends" },
-])("switches to $destination without a group picker", async ({ groups, destination }) => {
-  mocks.path = "/trends";
-  mocks.list = groups;
-  act(() => root.render(<ContextSwitch inlineHeader />));
-  await click(container.querySelector<HTMLButtonElement>(".ledger-switch-trigger")!);
-  const groupsButton = [
-    ...container.querySelectorAll<HTMLButtonElement>(".ledger-switch-segment"),
-  ][1];
-  expect(groupsButton.hasAttribute("aria-haspopup")).toBe(false);
+it("loads the groups before the menu is opened", () => {
+  mocks.ready = false;
+  act(() => root.render(<ContextSwitch />));
   expect(mocks.load).toHaveBeenCalledOnce();
-  await click(groupsButton);
   expect(menu()).toBeNull();
-  expect(mocks.push).toHaveBeenCalledWith(destination, { scroll: false });
+});
+
+it("holds a group's place when opened before the list arrives", async () => {
+  mocks.ready = false;
+  mocks.list = [];
+  mocks.load.mockReturnValue(new Promise(() => {}));
+  act(() => root.render(<ContextSwitch />));
+  await click(trigger());
+  expect(menu()?.querySelector('[role="status"]')?.getAttribute("aria-label")).toBe(
+    "loadingLedgers",
+  );
+  expect(item("personal")).toBeDefined();
+  expect(item("manageGroups")).toBeDefined();
+});
+
+it("says so only when the first load fails, not a refresh", async () => {
+  mocks.load.mockRejectedValue(new Error("offline"));
+  act(() => root.render(<ContextSwitch />));
+  await click(trigger());
+  expect(item("Maple House")).toBeDefined();
+  expect(menu()?.querySelector('[role="status"]')).toBeNull();
+  await click(trigger());
+  mocks.ready = false;
+  mocks.list = [];
+  act(() => root.render(<ContextSwitch key="first" />));
+  await click(trigger());
+  expect(menu()?.querySelector('[role="status"]')?.textContent).toBe("loadLedgersFailed");
 });
 
 it("moves between ledger links with the keyboard and restores focus on Escape", async () => {

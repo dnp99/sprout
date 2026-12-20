@@ -45,13 +45,7 @@ export function GroupAccountHeader({
       }
       identityTitle={title}
       transactionContext={
-        <ContextSwitch
-          group
-          inlineHeader
-          groupName={name}
-          disabled={disabled}
-          beforeNavigate={beforeNavigate}
-        />
+        <ContextSwitch group groupName={name} disabled={disabled} beforeNavigate={beforeNavigate} />
       }
     />
   );

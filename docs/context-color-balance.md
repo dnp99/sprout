@@ -16,9 +16,8 @@ warning and destructive actions. Personal and Group functionality stays separate
 
 The mobile ledger badge sits immediately before the avatar and shows **Personal**
 or the current group name. It centers the label between the icon and chevron,
-and Personal uses a filled person icon. Tapping it expands to a full-width
-**Personal / Groups** toggle while preserving the header height. The desktop
-switcher sits at the top of the sidebar and reads **Personal** or **Switch**.
+and Personal uses a filled person icon. Tapping it opens the same
+menu as the desktop switcher, which sits at the top of the sidebar.
 The desktop Group name sits below the page title and can wrap. The compact
 desktop rail keeps the trigger's icon and full accessible name. The mobile
 badge and menu rows keep a consistent size across names. Truncated names remain
