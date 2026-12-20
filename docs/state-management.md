@@ -35,7 +35,7 @@ keep in sync.
 ## Provider + SSR
 
 The store is created per-provider via a lazy `useState` initializer inside
-`StoreProvider` (wrapped once in `app/layout.tsx`), so each server request gets a
+`StoreProvider` (wrapped once in `app/(localized)/layout.tsx`), so each server request gets a
 fresh instance — no cross-request state bleed. `StoreProvider` also fires the
 one-time `bootstrap()` auth check on mount (guarded against React strict-mode
 double-invoke).

@@ -1106,6 +1106,7 @@
     "back": "返回"
   },
   "auth": {
+    "tooManyAttempts": "密码错误次数过多。请在 {minutes} 分钟后重试。",
     "emailInvalid": "请输入有效的电子邮箱地址。",
     "passwordsMismatch": "两次输入的密码不一致。",
     "genericError": "出了点问题。",

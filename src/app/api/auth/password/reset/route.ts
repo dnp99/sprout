@@ -1,5 +1,6 @@
 import { hashPassword } from "@/lib/auth/password";
 import { hashResetValue, resetPasswordWithToken } from "@/lib/auth/passwordReset";
+import { clearPasswordAttempts } from "@/lib/auth/passwordAttempts";
 import { MIN_PASSWORD } from "@/lib/auth/validation";
 import { badRequest, ok, serverError } from "@/lib/http";
 
@@ -22,7 +23,13 @@ export async function POST(request: Request) {
       hashResetValue(token),
       await hashPassword(newPassword),
     );
-    return changed ? ok({ ok: true }) : badRequest(INVALID_LINK);
+    if (!changed) return badRequest(INVALID_LINK);
+    // The password is already changed and the link used, so a failure here must
+    // not report the reset as failed; the block ends by itself soon after.
+    await clearPasswordAttempts(changed).catch((error) =>
+      console.error("Clearing password attempts after reset failed:", error),
+    );
+    return ok({ ok: true });
   } catch (error) {
     console.error("POST /api/auth/password/reset failed:", error);
     return serverError();

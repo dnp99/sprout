@@ -81,6 +81,36 @@ it("dismisses only the top mobile layer and preserves Next history state", () =>
   expect(b.index).toBe(0);
   controller.dispose();
 });
+it.each(["child first", "parent first"])(
+  "leaves no dead Back entry when a confirmation and its editor close together (%s)",
+  (order) => {
+    const b = browser(),
+      controller = createMobileHistory(b.win);
+    // Browsers finish `back()` later; a synchronous fake would hide a double traversal.
+    const land = b.history.back.getMockImplementation()!;
+    let queued = 0;
+    b.history.back.mockImplementation(() => void queued++);
+    const settle = () => {
+      for (let i = 0; i < 6; i++) {
+        b.flush();
+        while (queued) {
+          queued--;
+          land();
+        }
+      }
+    };
+    const edit = controller.open(vi.fn());
+    b.flush();
+    const confirm = controller.open(vi.fn());
+    b.flush();
+    expect(b.index).toBe(2);
+    (order === "child first" ? [confirm, edit] : [edit, confirm]).forEach((close) => close());
+    settle();
+    expect(b.index).toBe(0);
+    expect(b.history.back).toHaveBeenCalledTimes(2);
+    controller.dispose();
+  },
+);
 it("does not create an entry for a discarded StrictMode mount", () => {
   const b = browser(),
     controller = createMobileHistory(b.win);

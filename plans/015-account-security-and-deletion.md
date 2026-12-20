@@ -9,11 +9,14 @@
 > & Deletion legal page rewritten to self-serve, and route tests. No schema
 > migration. Verified end-to-end.
 >
+> **Shipped 2026-12-19:** limits on wrong passwords at login and every Settings
+> check. Standing doc:
+> [`docs/password-attempt-limits.md`](../docs/password-attempt-limits.md).
+>
 > **Deferred:** **Slice 4 — TOTP two-factor auth** (encrypted secret + hashed
 > recovery codes + login challenge). It needs a schema migration and is the
-> largest piece; likely to become its own dedicated follow-up plan. Also open:
-> rate-limiting
-> the password-verifying endpoints, and adding the password/2FA controls to the
+> largest piece; likely to become its own dedicated follow-up plan. Its challenge
+> should reuse the password attempt limits. Also open: adding the password/2FA controls to the
 > Security Overview legal page once 2FA ships.
 
 ## Outcome

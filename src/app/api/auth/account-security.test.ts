@@ -97,6 +97,23 @@ describe("POST /api/auth/delete", () => {
   });
 });
 
+describe("too many wrong passwords", () => {
+  const blocked = { ok: false, reason: "too_many", retryAfterSeconds: 120 } as const;
+  it("blocks a password change and an account deletion with the wait", async () => {
+    vi.mocked(verifyUserPassword).mockResolvedValue(blocked);
+    for (const res of [
+      await changePassword(post({ currentPassword: "old", newPassword: "longenough1" })),
+      await deleteAccount(post({ password: "pw", confirm: "DELETE" })),
+    ]) {
+      expect(res.status).toBe(429);
+      expect(res.headers.get("Retry-After")).toBe("120");
+      expect((await res.json()).retryAfterSeconds).toBe(120);
+    }
+    expect(updateUserPassword).not.toHaveBeenCalled();
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/auth/sessions/revoke-others", () => {
   it("401s when not signed in", async () => {
     vi.mocked(getSessionUser).mockResolvedValueOnce(null);

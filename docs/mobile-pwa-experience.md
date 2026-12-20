@@ -62,6 +62,9 @@ keeps its active tab/background.
 
 `useMobileBackLayer` and `mobile-history.ts` place same-URL UI layers above the
 current route. System/browser Back dismisses the top dialog or transient page.
+Confirmation popups (`ConfirmDialog`) are layers too, so Back cancels the popup
+and keeps the editor open. When a popup and its editor close together, their
+entries unwind one at a time, so no dead Back press remains.
 Nested dialogs close top-first; busy close guards remain authoritative. UI Close
 consumes its history layer. Registration waits one animation frame to avoid
 StrictMode phantom entries and close/open traversal races. New top-level route
@@ -143,14 +146,14 @@ in both ledgers. Installation does not imply offline financial writes.
 
 ## Changed file map
 
-| Area | Files |
-| --- | --- |
-| Mobile shells and visual rules | `src/components/mobile/MobileApp.tsx`, `src/components/groups/GroupApp.tsx`, `GroupMobileNavigation.tsx`, `GroupEntryDialog.tsx`, `src/app/mobile-app.css`, `root-document.tsx`, `GroupSplitWorkspace.tsx` (mobile footer offset only) |
-| Scroll, Back and modal boundaries | `src/hooks/useMobilePageScroll.ts`, `useMobileBackLayer.ts`, `useModalFocus.ts`, `src/lib/pwa/mobile-history.ts`, `presentation.ts`, `src/components/useRouteSync.ts` |
-| Origin and list state | `src/state/{types,initial,create-store}.ts`, mobile `Activity.tsx`, `CategoryDetail.tsx`, `TransactionDetail.tsx`, `MobileRecordList.tsx` |
-| Settings and localization | `src/components/settings/SettingsWorkspace.tsx`, four `src/messages/*.json` catalogs (Load more) |
-| Regression coverage | Colocated scroll, history, presentation, list, origin and Settings tests |
-| Documentation | This doc, PWA, design-system, mobile-transaction-layout, account-and-ledger-navigation docs and plan 031 |
+| Area                              | Files                                                                                                                                                                                                                                  |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mobile shells and visual rules    | `src/components/mobile/MobileApp.tsx`, `src/components/groups/GroupApp.tsx`, `GroupMobileNavigation.tsx`, `GroupEntryDialog.tsx`, `src/app/mobile-app.css`, `root-document.tsx`, `GroupSplitWorkspace.tsx` (mobile footer offset only) |
+| Scroll, Back and modal boundaries | `src/hooks/useMobilePageScroll.ts`, `useMobileBackLayer.ts`, `useModalFocus.ts`, `src/lib/pwa/mobile-history.ts`, `presentation.ts`, `src/components/useRouteSync.ts`                                                                  |
+| Origin and list state             | `src/state/{types,initial,create-store}.ts`, mobile `Activity.tsx`, `CategoryDetail.tsx`, `TransactionDetail.tsx`, `MobileRecordList.tsx`                                                                                              |
+| Settings and localization         | `src/components/settings/SettingsWorkspace.tsx`, four `src/messages/*.json` catalogs (Load more)                                                                                                                                       |
+| Regression coverage               | Colocated scroll, history, presentation, list, origin and Settings tests                                                                                                                                                               |
+| Documentation                     | This doc, PWA, design-system, mobile-transaction-layout, account-and-ledger-navigation docs and plan 031                                                                                                                               |
 
 ## Follow-up audit: ledger view identity
 

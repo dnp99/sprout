@@ -17,13 +17,28 @@ export function createMobileHistory(win: Window) {
     return Array.isArray(value) ? (value as string[]) : [];
   };
   const url = () => win.location.pathname + win.location.search + win.location.hash;
+  /** `history.back()` is asynchronous: a second call before it lands would skip
+   * past the entry below and leave the page. */
+  let traversing = false;
+  /** Consume the top entry once its layer was closed from the UI. Each traversal
+   * lands in `pop`, which continues when the next entry is also closed. */
+  const unwind = () => {
+    win.requestAnimationFrame(() => {
+      const top = layers.find((layer) => layer.id === ids()[ids().length - 1]);
+      if (traversing || !top?.closing || top.popped || top.url !== url()) return;
+      traversing = true;
+      win.history.back();
+    });
+  };
   const pop = (event: Event) => {
     if (settled.has(event)) return;
     settled.add(event);
+    traversing = false;
     const remaining = ids();
     const removed = layers.filter((layer) => !remaining.includes(layer.id));
     if (!removed.length) return;
     if (removed.every((layer) => layer.url === url())) handled.add(event);
+    unwind();
     removed.reverse().forEach((layer) => {
       layer.popped = true;
       if (!layer.closing && layer.url === url()) layer.close();
@@ -57,7 +72,8 @@ export function createMobileHistory(win: Window) {
       const register = () => {
         if (layer.closing) return;
         // Finish a pending UI-close traversal before placing a new dialog on top.
-        if (layers.some((entry) => entry.closing && !entry.popped && ids().includes(entry.id))) {
+        const top = layers.find((entry) => entry.id === ids()[ids().length - 1]);
+        if (top?.closing && !top.popped) {
           frame = win.requestAnimationFrame(register);
           return;
         }
@@ -70,10 +86,10 @@ export function createMobileHistory(win: Window) {
         layer.closing = true;
         win.cancelAnimationFrame(frame);
         if (!registered) return;
-        if (!layer.popped && layer.url === url() && ids()[ids().length - 1] === layer.id)
-          win.requestAnimationFrame(() => {
-            if (layer.url === url() && ids()[ids().length - 1] === layer.id) win.history.back();
-          });
+        // A confirmation and its editor can close together, in either order. A
+        // covered entry waits until the ones above it are gone; dropping it here
+        // would leave a Back that does nothing.
+        if (!layer.popped && layer.url === url() && ids().includes(layer.id)) unwind();
         else if (!layer.popped) {
           win.history.replaceState(
             { ...win.history.state, [FIELD]: ids().filter((id) => id !== layer.id) },
@@ -85,6 +101,7 @@ export function createMobileHistory(win: Window) {
       };
     },
     abandon() {
+      traversing = false;
       const owned = new Set(layers.map((layer) => layer.id));
       layers.forEach((layer) => {
         layer.closing = true;

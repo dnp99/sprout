@@ -1106,6 +1106,7 @@
     "back": "返回"
   },
   "auth": {
+    "tooManyAttempts": "密碼錯誤次數過多。請在 {minutes} 分鐘後重試。",
     "emailInvalid": "請輸入有效的電子郵件地址。",
     "passwordsMismatch": "兩次輸入的密碼不一致。",
     "genericError": "出了點問題。",

@@ -5,15 +5,15 @@ visitors, and forwards signed-in users straight to their dashboard.
 
 ## Route model
 
-| Route | Signed out | Signed in |
-| --- | --- | --- |
-| `/` | Marketing landing ([`Landing`](../src/components/landing/Landing.tsx)) | Server redirect → `/home` |
-| `/privacy`, `/terms`, `/security`, `/data` | Public legal / trust pages in the marketing shell | Same public legal / trust pages |
-| `/login` | Auth flow (login / signup) via `AppShell` | Client redirect → `/home` |
-| `/home`, `/transactions`, … | Client redirect → `/login` | The app (`WebApp` / `MobileApp`) |
+| Route                                      | Signed out                                                             | Signed in                        |
+| ------------------------------------------ | ---------------------------------------------------------------------- | -------------------------------- |
+| `/`                                        | Marketing landing ([`Landing`](../src/components/landing/Landing.tsx)) | Server redirect → `/home`        |
+| `/privacy`, `/terms`, `/security`, `/data` | Public legal / trust pages in the marketing shell                      | Same public legal / trust pages  |
+| `/login`                                   | Auth flow (login / signup) via `AppShell`                              | Client redirect → `/home`        |
+| `/home`, `/transactions`, …                | Client redirect → `/login`                                             | The app (`WebApp` / `MobileApp`) |
 
 The redirect on `/` happens **server-side** in
-[`app/page.tsx`](../src/app/page.tsx): it reads the session cookie with
+[`app/(public)/page.tsx`](<../src/app/(public)/page.tsx>): it reads the session cookie with
 [`getSessionUser()`](../src/lib/auth/currentUser.ts) and `redirect("/home")`s
 before rendering, so a logged-in visitor never sees a flash of the landing page.
 Section routes and `/login` still go through the client
@@ -44,6 +44,7 @@ dashboard UI change with `npm run capture:landing` (needs the dev server running
 and `npm run db:seed` for clean demo data) — it drives the system Chrome via
 `scripts/capture-landing-hero.mjs`, logs in as the demo user, sets a budget, and
 captures both themes.
+
 - [`ui.tsx`](../src/components/landing/ui.tsx) — shared primitives (`Container`,
   `Eyebrow`, `SectionHeading`, `IconTile`, `PrimaryCta`, `GhostCta`).
 
@@ -59,7 +60,7 @@ layout via [`LegalPage.tsx`](../src/components/landing/LegalPage.tsx). Full
 details live in [`docs/legal-pages.md`](./legal-pages.md).
 
 It uses only design-system tokens, so **light + dark come for free** via the
-no-FOUC theme class applied in [`layout.tsx`](../src/app/layout.tsx). A visitor
+no-FOUC theme class applied in [`root-document.tsx`](../src/app/root-document.tsx). A visitor
 with no stored preference follows their device (`prefers-color-scheme`); there's
 no theme toggle on the landing itself (that lives in the app's Settings). It uses
 **Geist** like the rest of the app (via the layout's `--font-geist`), so the type

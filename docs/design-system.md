@@ -112,7 +112,7 @@ but a category's real color is per-row data passed via `style`.
   `localStorage` under `sprout-theme` — **"system" is the default and removes the
   key**, so the app keeps following the device's `prefers-color-scheme` live
   (a `matchMedia` listener re-resolves on OS change while on "system").
-- A tiny no-FOUC script in [`../src/app/layout.tsx`](../src/app/layout.tsx)
+- A tiny no-FOUC script in [`../src/app/root-document.tsx`](../src/app/root-document.tsx)
   applies `.dark` **before hydration** (stored `dark`, or no/`system` key +
   OS is dark), so there's no light-mode flash. `StoreProvider` reconciles on mount.
 - The user picks **System / Light / Dark** from **Settings → Appearance** (web
@@ -130,7 +130,7 @@ icons in Cozy. See [appearance.md](appearance.md) for persistence and fallbacks.
 
 ## 3) Typography
 
-- **One typeface: Geist**, wired via `next/font` in `layout.tsx` as
+- **One typeface: Geist**, wired via `next/font` in `root-document.tsx` as
   `--font-geist`. Both `font-display` and `font-sans` resolve to it.
 - Weights are **restrained** (the biggest shift from the old playful look):
   titles `font-bold` (700), labels `font-semibold` (600) / `font-medium` (500).

@@ -161,6 +161,10 @@ are signed integer **cents**.
 - **password_reset_requests:** an unlinked, privacy-minimized rate-limit log.
   It stores SHA-256 hashes of a normalized email and request IP with its creation
   time, never the raw identifier or reset token.
+- **password_attempts:** an unlinked, short-lived log of recent wrong passwords
+  (`account_hash`, `ip_hash`, `created_at`; SHA-256 hashes only). It has no user key
+  so unknown emails count the same way. See
+  [`password-attempt-limits.md`](password-attempt-limits.md).
 - **users → accounts:** one-to-many (`ON DELETE CASCADE`). An account is a
   bank/card/loan (`name`, `type`, `mask`, `institution`, `current_balance_cents`),
   populated by CSV/bank import.

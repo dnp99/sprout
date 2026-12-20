@@ -5,7 +5,7 @@
 ## Outcome
 
 Replace the landing footer's dead-end `#` links with real, readable legal pages
- that make Sprout feel trustworthy without over-designing or over-claiming.
+that make Sprout feel trustworthy without over-designing or over-claiming.
 
 ## Goal
 
@@ -135,10 +135,10 @@ legal review.
 
 Add four standalone routes:
 
-- [`src/app/privacy/page.tsx`](../src/app/privacy/page.tsx)
-- [`src/app/terms/page.tsx`](../src/app/terms/page.tsx)
-- [`src/app/security/page.tsx`](../src/app/security/page.tsx)
-- [`src/app/data/page.tsx`](../src/app/data/page.tsx)
+- [`src/app/(public)/privacy/page.tsx`](<../../src/app/(public)/privacy/page.tsx>)
+- [`src/app/(public)/terms/page.tsx`](<../../src/app/(public)/terms/page.tsx>)
+- [`src/app/(public)/security/page.tsx`](<../../src/app/(public)/security/page.tsx>)
+- [`src/app/(public)/data/page.tsx`](<../../src/app/(public)/data/page.tsx>)
 
 If the pages share enough structure, extract a small legal-page shell rather than
 copying layout four times.

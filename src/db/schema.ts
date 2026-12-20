@@ -120,6 +120,24 @@ export const passwordResetRequests = pgTable(
   ],
 );
 
+/** Recent failed (or still running) password checks, kept only to slow down
+ * guessing. Like reset requests it stores hashes, not emails or addresses, and has
+ * no user key because attempts on unknown accounts must count the same way. */
+export const passwordAttempts = pgTable(
+  "password_attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    accountHash: text("account_hash").notNull(),
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("password_attempts_account_created_idx").on(table.accountHash, table.createdAt),
+    index("password_attempts_ip_created_idx").on(table.ipHash, table.createdAt),
+    index("password_attempts_created_idx").on(table.createdAt),
+  ],
+);
+
 export const categories = pgTable("categories", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id")

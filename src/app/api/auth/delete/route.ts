@@ -3,7 +3,8 @@ import { deleteUser } from "@/lib/auth/account";
 import { clearSessionCookie } from "@/lib/auth/cookies";
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { verifyUserPassword } from "@/lib/auth/reauth";
-import { badRequest, ok, serverError, unauthorized } from "@/lib/http";
+import { requestIp } from "@/lib/auth/requestIp";
+import { badRequest, ok, serverError, tooManyAttempts, unauthorized } from "@/lib/http";
 
 /** Confirmation phrase the client must echo — a deliberate speed bump on an
  *  irreversible action. */
@@ -28,7 +29,9 @@ export async function POST(request: Request) {
     if (confirm !== CONFIRM_PHRASE) {
       return badRequest(`Type ${CONFIRM_PHRASE} to confirm.`);
     }
-    const reauth = await verifyUserPassword(user.id, password);
+    const reauth = await verifyUserPassword(user.id, password, requestIp(request));
+    if (!reauth.ok && reauth.reason === "too_many")
+      return tooManyAttempts(reauth.retryAfterSeconds);
     if (!reauth.ok) return unauthorized("Password is incorrect.");
 
     await deleteUser(user.id); // cascades to all user data + sessions

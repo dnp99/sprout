@@ -1106,6 +1106,7 @@
     "back": "Back"
   },
   "auth": {
+    "tooManyAttempts": "Too many wrong passwords. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "emailInvalid": "Enter a valid email address.",
     "passwordsMismatch": "Passwords don't match.",
     "genericError": "Something went wrong.",

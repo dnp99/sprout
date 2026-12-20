@@ -19,7 +19,8 @@ lives in [`../docs/`](../docs/) instead.
 ## Active
 
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
-  — password change, device sign-out and account deletion shipped.
+  — password change, device sign-out, account deletion and wrong-password
+  limits shipped.
   **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
 
 ## Completed

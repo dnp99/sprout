@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { useMobileBackLayer } from "@/hooks/useMobileBackLayer";
 
 /** A centered confirmation popup (scrim + dialog) for destructive actions.
  *  Shared by every confirm flow — web and mobile — so the markup lives once.
@@ -26,6 +27,10 @@ export function ConfirmDialog({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Without its own layer, Back would reach the editor underneath and close both.
+  useMobileBackLayer(true, () => {
+    if (!busy) onCancel();
+  });
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLButtonElement>("button")?.focus();

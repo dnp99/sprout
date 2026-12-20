@@ -5,7 +5,15 @@ import { googleConfig } from "@/lib/auth/google";
 import { googleLinkStatus } from "@/lib/auth/google-account";
 import { beginGoogleFlow } from "@/lib/auth/google-flow";
 import { googleLinkReturnPath, googleSessionHash } from "@/lib/auth/google-link";
-import { ok, badRequest, unauthorized, serviceUnavailable, serverError } from "@/lib/http";
+import { requestIp } from "@/lib/auth/requestIp";
+import {
+  ok,
+  badRequest,
+  tooManyAttempts,
+  unauthorized,
+  serviceUnavailable,
+  serverError,
+} from "@/lib/http";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getSessionUser();
@@ -30,7 +38,8 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     if (typeof body?.password !== "string" || body.password.length > 1024)
       return badRequest("Password required.");
-    const proof = await verifyUserPassword(user.id, body.password);
+    const proof = await verifyUserPassword(user.id, body.password, requestIp(request));
+    if (!proof.ok && proof.reason === "too_many") return tooManyAttempts(proof.retryAfterSeconds);
     if (!proof.ok)
       return ok(
         { code: proof.reason === "no_password" ? "password_missing" : "password_invalid" },

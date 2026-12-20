@@ -1,5 +1,6 @@
 "use client";
 
+import { passwordRequestError } from "@/lib/auth/passwordError";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { appendAmountKey } from "@/lib/amount-entry";
 import { persistEditedHighlight } from "@/lib/edited-highlight";
@@ -413,7 +414,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ email, password }),
         });
-        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Login failed.");
+        if (!res.ok) throw await passwordRequestError(res, "Login failed.");
         const result = await load();
         if (result === "cancelled" || result === "signed-out") return;
         identifyUser(get().user.id);
