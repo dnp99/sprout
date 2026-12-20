@@ -142,13 +142,6 @@
     "yesterday": "Hier",
     "recordedAt": "Saisi le {time}"
   },
-  "hero": {
-    "daysLeft": "{days, plural, =0 {Dernier jour du mois.} one {# jour restant ce mois-ci.} other {# jours restants ce mois-ci.}}",
-    "daily": "Vous pouvez dépenser environ <b>{daily}</b> par jour.",
-    "dailyUntilPayday": "Vous pouvez dépenser environ <b>{daily}</b> par jour jusqu'à la paie.",
-    "paceOver": "À ce rythme, vous dépasserez d'environ <b>{over}</b>.",
-    "payday": "{days, plural, =0 {Paie aujourd'hui} one {Paie dans # jour} other {Paie dans # jours}} · {amount}"
-  },
   "checklist": {
     "captureTools": "Outils de saisie",
     "voiceText": "Voix et texte",

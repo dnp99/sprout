@@ -79,6 +79,10 @@
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+  /* Without a sentence below, the figures centre against the ring. */
+  .budget-summary:has(> .budget-summary-notes:empty) > .budget-ring {
+    grid-row: 1;
+  }
 }
 .budget-ring {
   position: relative;

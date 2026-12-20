@@ -142,13 +142,6 @@
     "yesterday": "昨天",
     "recordedAt": "记录于 {time}"
   },
-  "hero": {
-    "daysLeft": "{days, plural, =0 {本月最后一天。} other {本月还剩 # 天。}}",
-    "daily": "每天约可花 <b>{daily}</b>。",
-    "dailyUntilPayday": "发薪日前，每天约可花 <b>{daily}</b>。",
-    "paceOver": "按目前速度，将超支约 <b>{over}</b>。",
-    "payday": "{days, plural, =0 {今天发薪} other {还有 # 天发薪}} · {amount}"
-  },
   "checklist": {
     "captureTools": "记账工具",
     "voiceText": "语音与文字",

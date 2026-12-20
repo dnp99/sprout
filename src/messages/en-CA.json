@@ -142,13 +142,6 @@
     "yesterday": "Yesterday",
     "recordedAt": "Recorded {time}"
   },
-  "hero": {
-    "daysLeft": "{days, plural, =0 {Last day of the month.} one {# day left this month.} other {# days left this month.}}",
-    "daily": "You can spend about <b>{daily}</b> a day.",
-    "dailyUntilPayday": "You can spend about <b>{daily}</b> a day until payday.",
-    "paceOver": "At this pace you'll go over by about <b>{over}</b>.",
-    "payday": "{days, plural, =0 {Payday today} one {Payday in # day} other {Payday in # days}} · {amount}"
-  },
   "checklist": {
     "captureTools": "Transaction tools",
     "voiceText": "Voice & text",

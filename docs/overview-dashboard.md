@@ -27,13 +27,9 @@ income.
 - The card's own width (a container query), not the viewport, decides whether
   Spent and Budget sit side by side.
 
-**Personal guidance** (`budgetGuidance`, `src/lib/budget-guidance.ts`) adds a
-daily amount that counts today, or the amount until a paycheck due within five
-days. Under a dollar it keeps the cents. A pace
-warning names only the expected overshoot, and waits until a week has passed
-because early rent makes a straight-line projection absurd. It deliberately
-never shows a projected month total: next to the money left, people read it as a
-second "left" figure. Other months show no guidance.
+**No predictions.** Home reports what was spent and what is left. It does not
+suggest a daily amount, warn about pace, or count down to payday: the owner found
+those unhelpful, so do not add them back, including in new layouts.
 
 **Group** adds two cards for the signed-in member below the budget: **Your share
 this month** and **You paid**. _Your share_ is
@@ -67,14 +63,13 @@ snapshot picker, also matching Group. Its calendar reads/writes that same key. T
 retains the authoritative API `summary`; other months reuse `monthTotals` and
 the current Personal budget pool, matching the existing Budget view. Personal
 budget history is not stored, so other months explicitly identify current budget
-settings and suppress live allowance, days-left and payday guidance. Choosing a month
+settings. Choosing a month
 does not clear explicit Transactions date filters or write independent Trends periods.
 
 Personal's zero budget retains its existing unconfigured meaning.
 `GroupOverview` consumes only its authorized `GroupSnapshot`: selected-month
 spending/income, their existing net definition, and saved pool minus spending.
 Group `budget.exists` distinguishes an unconfigured budget from a configured zero.
-Group budgets never use Personal daily-allowance or safe-to-spend rules.
 
 The budget card names the period. Personal's header, calendar,
 summary and spending preview stay synchronized. Its API budget summary remains

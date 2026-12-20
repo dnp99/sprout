@@ -229,7 +229,7 @@ it("uses the established signed comparison engine for a full month, with only th
   expect(host.querySelector("[class*=comparison-chart]")).toBeNull();
 });
 
-it("Personal Overview uses the chosen month, without live coaching on historical totals", () => {
+it("Personal Overview uses the chosen month and says it uses the current budget", () => {
   capture.month = "2026-09";
   capture.rows = [
     {
@@ -248,7 +248,6 @@ it("Personal Overview uses the chosen month, without live coaching on historical
   expect(
     host.querySelector("[data-personal-calendar]")?.getAttribute("data-personal-calendar"),
   ).toBe("2026-09");
-  expect(budgetCard().textContent).not.toMatch(/daily|daysLeft/);
   act(() => ring()!.click());
   expect(document.querySelector('[role="dialog"]')?.textContent).toContain("currentBudgetScope");
 });
@@ -258,6 +257,8 @@ it.each([true, false])("Personal opens with the budget ring once (mobile=%s)", (
   expect(host.querySelector(".overview-dashboard")?.firstElementChild).toBe(budgetCard());
   expect(host.querySelectorAll(".budget-ring")).toHaveLength(1);
   expect(ring()!.textContent).toBe("$900left");
+  // Figures only: no daily allowance, pace or payday sentences.
+  expect(host.querySelector(".budget-summary-notes")?.textContent).toBe("incomeMore");
   expect(budgetCard().textContent).toContain("incomeMore");
 });
 
@@ -276,7 +277,7 @@ it("shows how far over budget, rounding against the reader", () => {
   act(() => root.render(<PersonalOverview mobile />));
   expect(ring()!.textContent).toBe("$1over");
   expect(ring()!.hasAttribute("data-over")).toBe(true);
-  expect(budgetCard().textContent).toContain("daysLeft");
+  expect(host.querySelector(".budget-summary-notes")?.textContent).toBe("");
   act(() => ring()!.click());
   const total = [...document.querySelectorAll('[role="dialog"] dd')].find(
     (value) => value.textContent === "$0.50",

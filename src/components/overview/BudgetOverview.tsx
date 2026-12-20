@@ -22,7 +22,6 @@ export function BudgetOverview({
   note,
   loading = false,
   action,
-  children,
 }: {
   title: string;
   period: string;
@@ -37,7 +36,6 @@ export function BudgetOverview({
   note?: string;
   loading?: boolean;
   action: ReactNode;
-  children?: ReactNode;
 }) {
   const t = useTranslations("dashboard"),
     fmt = useFormatters();
@@ -91,7 +89,6 @@ export function BudgetOverview({
             )}
             <div className="budget-summary-notes space-y-1 text-body text-muted empty:hidden">
               {!configured && <p>{t("budgetNotSet")}</p>}
-              {children}
               {income > 0 && (
                 <p>
                   {t(net < 0 ? "incomeLess" : "incomeMore", {

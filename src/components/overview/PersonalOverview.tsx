@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
-import { budgetGuidance } from "@/lib/budget-guidance";
 import { topRecurringMerchants } from "@/lib/trends";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { personalOverviewSummary } from "@/lib/personal-overview";
@@ -19,8 +18,8 @@ import { BudgetOverview } from "./BudgetOverview";
 import { FrequentSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
 
-/** Responsive shells share Overview period ownership. Current-month guidance
- * stays live; other months use existing totals without forward-looking coaching. */
+/** Responsive shells share Overview period ownership. It reports what
+ * happened and never forecasts or suggests a daily amount. */
 export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const s = useStore(
     useShallow((s) => ({
@@ -29,13 +28,11 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       transactions: s.transactions,
       loading: s.transactionsLoading,
       categories: s.categories,
-      recurring: s.recurring,
       set: s.set,
       goMobile: s.goMobile,
     })),
   );
   const t = useTranslations("dashboard"),
-    h = useTranslations("hero"),
     o = useTranslations("overview"),
     fmt = useFormatters();
   const activation = useActivationItems(mobile);
@@ -44,10 +41,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const { summary, live } = useMemo(
     () => personalOverviewSummary(s.summary, s.transactions, month),
     [s.summary, s.transactions, month],
-  );
-  const guidance = useMemo(
-    () => (live ? budgetGuidance(summary, s.recurring, new Date(), fmt.locale) : []),
-    [live, summary, s.recurring, fmt.locale],
   );
   const heroMetrics = useMemo(
     () =>
@@ -111,16 +104,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               </button>
             )
           }
-        >
-          {guidance.map(({ key, params }) => (
-            <p key={key}>
-              {h.rich(key as Parameters<typeof h.rich>[0], {
-                ...params,
-                b: (chunks) => <span className="font-semibold text-ink">{chunks}</span>,
-              })}
-            </p>
-          ))}
-        </BudgetOverview>
+        />
       }
       merchants={<FrequentSpots rows={merchants} loading={s.loading} onOpen={transactions} />}
       insights={
