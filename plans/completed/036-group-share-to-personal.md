@@ -19,7 +19,7 @@ over when it happens.
 
 > Never copy group activity into personal transactions …
 
-and [plan 022](../022-groups.md) lists "personal transaction linking/copying" as
+and [plan 022](022-groups.md) lists "personal transaction linking/copying" as
 deferred. [docs/groups.md](../../docs/groups.md) says no personal transaction
 linking exists.
 

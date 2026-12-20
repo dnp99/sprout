@@ -40,7 +40,7 @@ export function SpendingReportTransactions({
                   {recordName(row.merchant || row.categoryName)}
                 </p>
                 <p className="text-meta text-muted">
-                  {fmt.txnSearchDate(`${row.occurredAt.slice(0, 10)}T12:00:00`)}
+                  {fmt.txnSearchDate(`${row.occurredAt.slice(0, 10)}T12:00:00Z`)}
                   {" · "}
                   {row.kind === "reimbursement" && groupLedger
                     ? group("refund")

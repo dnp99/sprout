@@ -1,3 +1,4 @@
+import { localCalendarDate } from "@/lib/calendar";
 import type {
   BudgetSummary,
   Business,
@@ -57,7 +58,7 @@ export interface SummaryData {
 /** Phase 1 of the two-phase load: the fast summary payload. Time-boxed so a
  *  hanging summary can't stall the boot (it surfaces the error screen instead). */
 export async function fetchSummary(signal?: AbortSignal): Promise<SummaryData> {
-  const res = await fetchWithTimeout("/api/summary", { signal });
+  const res = await fetchWithTimeout(`/api/summary?today=${localCalendarDate()}`, { signal });
   if (!res.ok) throw new ApiResponseError(res.status, `Summary API error (${res.status})`);
   const body = await res.json();
   return {

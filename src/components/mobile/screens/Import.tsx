@@ -60,7 +60,7 @@ export function Import() {
     setReviewRow,
     removeReviewRow,
     aiStatus,
-    reviewError,
+    error,
   } = imp;
   const continueDisabled = busy || !mapping || preview.length === 0;
   const categoryOptions = useMemo(
@@ -160,12 +160,12 @@ export function Import() {
               {/* No card wrapper: like the Transactions list, rows use the full
                   screen width so names and categories aren't cut short. */}
               <div className="mt-4">
-                {reviewError && (
+                {error && (
                   <div
                     role="alert"
                     className="mb-3 rounded-[12px] border border-primary/30 bg-primary-soft px-3 py-2 text-[12.5px] font-semibold text-primary-dark"
                   >
-                    {reviewError}
+                    {error}
                   </div>
                 )}
                 <ImportReviewPanel

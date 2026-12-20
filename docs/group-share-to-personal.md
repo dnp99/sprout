@@ -90,9 +90,11 @@ Another member's edit can change my copy; that's intended.
   on Edit asks for confirmation, since it deletes a Personal row.
 - **Toast** (`usePersonalShareToast`): "Added −$40.00 to Personal · Groceries"
   with **View** and **Undo** (Undo deletes only the Personal copy), plus
-  "Updated…" / "Removed…" variants. `Toast` accepts up to two actions.
+  "Updated…" / "Removed…" variants. A failed Undo says the share is still in
+  Personal; once the copy is deleted, a failed group refresh is not an Undo failure. `Toast` accepts up to two actions.
 - **Group ledger:** a wallet marker on records linked to the viewer's own
-  Personal. The snapshot's `personal` field carries only the requester's prefs,
+  Personal. Hover, keyboard focus or a tap explains it in a tooltip
+  (`PersonalShareMark`); tapping it never opens the record. The snapshot's `personal` field carries only the requester's prefs,
   links and maps.
 - **Personal ledger:** linked rows carry a group tag (`TxnTags`); the edit form
   shows a **From group** panel (`GroupLinkPanel`) with full amount, share and

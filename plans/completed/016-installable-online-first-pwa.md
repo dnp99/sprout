@@ -1,6 +1,15 @@
 # 016 — Installable PWA: current baseline and next work
 
-**Status:** Online-first implementation in progress; native release verification remains open.
+**Status:** Done. The installable online-first app shipped, along with the sign-in
+install offer, push notifications and mobile app-shell polish that followed.
+Current behavior: [`docs/pwa.md`](../../docs/pwa.md).
+
+Not part of this plan's completion: physical-device checks, listed in
+[mobile PWA experience](../../docs/mobile-pwa-experience.md), and the offline
+workstream below, which is not planned: its parent direction,
+[plan 023](023-together-fusion.md), was discarded on 2026-12-19. The sections below are the plan as reviewed
+on 2026-10-29, so "remaining" there describes that date.
+
 **Created:** 2026-07-22 · **Reviewed:** 2026-10-29.
 
 **2026-11-02 progress:** Added five passing controller lifecycle regression tests

@@ -219,14 +219,23 @@ export function CategoryCell({
   categories,
   onEdit,
   inline = false,
+  categorizeIncome = true,
 }: CellLook & {
   row: ReviewRow;
   categories: TransactionCategoryOption[];
   onEdit: EditRow;
+  /** Groups keep expense categories off income, so there is nothing to pick. */
+  categorizeIncome?: boolean;
 }) {
   const t = useTranslations("importer");
   const tAdd = useTranslations("addFlow");
   const needs = reviewNeedsCategory(row);
+  if (!categorizeIncome && row.kind === "income")
+    return (
+      <span className={inline ? "text-meta text-muted" : "text-[12px] font-medium text-muted"}>
+        {tAdd("income")}
+      </span>
+    );
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <span className="min-w-0 max-w-full">

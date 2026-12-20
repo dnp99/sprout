@@ -1,5 +1,6 @@
 "use client";
 
+import { ledgerNow } from "@/lib/calendar";
 import { useMemo } from "react";
 import {
   cashFlowSummary,
@@ -106,7 +107,7 @@ export function useCashFlow(
   // expense bar. Tied to the real current month (not the selection), so it shows
   // on whichever bar is still filling up. Null when the window has no live month.
   const projection = useMemo(() => {
-    const now = new Date();
+    const now = ledgerNow();
     const cur = series.find((m) => m.key === monthKeyOf(now.toISOString()));
     return cur ? projectMonthPace(cur, now) : null;
   }, [series]);

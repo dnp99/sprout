@@ -28,19 +28,19 @@ search + filter-pills + table layout a real tool.
 
 ## What already exists to build on
 
-- **Rule storage + engine:** [`merchant_rules`](../src/db/schema.ts) already has
+- **Rule storage + engine:** [`merchant_rules`](../../src/db/schema.ts) already has
   `pattern` (a normalized merchant key), `categoryId`, and a `source` column
   that already distinguishes **`"ai" | "manual"`**, unique per `(user, pattern)`.
-  [`merchant-rules.ts`](../src/lib/import/merchant-rules.ts) exposes
+  [`merchant-rules.ts`](../../src/lib/import/merchant-rules.ts) exposes
   `loadMerchantRules` / `saveMerchantRules` / `normalizeMerchant`, and rules are
-  auto-applied on import ([`run.ts`](../src/lib/import/run.ts)) and in
-  [`categorizeBacklog`](../src/lib/transactions/backlog.ts).
+  auto-applied on import ([`run.ts`](../../src/lib/import/run.ts)) and in
+  [`categorizeBacklog`](../../src/lib/transactions/backlog.ts).
 - **Reactive rule creation already works:**
-  [`EditTransactionForm`](../src/components/shared/EditTransactionForm.tsx) has an
+  [`EditTransactionForm`](../../src/components/shared/EditTransactionForm.tsx) has an
   `applyToMerchant` toggle that, on save, writes a rule and updates the other
   same-merchant transactions. So Part A is a **management surface + proactive
   creation**, not new plumbing.
-- **Filtering:** [`filterTransactions`](../src/lib/search.ts) supports
+- **Filtering:** [`filterTransactions`](../../src/lib/search.ts) supports
   query / type / single-category / month. The Transactions toolbar (search bar +
   type pills + table) and `bulkCategorize` are in place.
 
@@ -190,7 +190,7 @@ docs/transactions.md (or extend an existing doc)
 
 `db:generate` + `db:migrate` are needed for A1 (`label`) and B2 (`saved_views`);
 B1 and the UI slices touch no schema. Never hand-write migrations — follow
-[`docs/database-migrations.md`](../docs/database-migrations.md).
+[`docs/database-migrations.md`](../../docs/database-migrations.md).
 
 ## Open questions
 

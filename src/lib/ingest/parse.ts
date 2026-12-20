@@ -1,3 +1,4 @@
+import { localCalendarDate, shiftCalendarDate } from "@/lib/calendar";
 import { parseMagnitudeCents } from "../import/amount";
 import {
   CAPTURE_EXPENSE,
@@ -101,7 +102,7 @@ const MONEY =
  *  no API cost, always works. Anything it can't confidently split comes back
  *  with `needsClarification` so the caller can ask instead of guessing (the
  *  Haiku fallback layers on top of this in a later slice). */
-export function parseCapture(text: string, now = new Date()): CaptureDraft {
+export function parseCapture(text: string, today = localCalendarDate()): CaptureDraft {
   const raw = text;
   let working = ` ${normalizeCaptureText(text).toLowerCase().trim()} `;
 
@@ -110,14 +111,14 @@ export function parseCapture(text: string, now = new Date()): CaptureDraft {
     !CAPTURE_EXPENSE.test(working) &&
     (CAPTURE_INCOME.test(working) || INCOME_WORDS.some((w) => wordRe(w).test(working)));
 
-  // Relative dates: "today" / "yesterday" resolve against `now` and are stripped
+  // Relative dates: "today" / "yesterday" resolve against `today` and are stripped
   // from the merchant. Weekday parsing ("on Tuesday") is left to the AI fallback.
   let occurredAt: string | undefined;
   if (/\byesterday\b|昨天|昨日|\bhier\b/.test(working)) {
-    occurredAt = isoDate(addDays(now, -1));
+    occurredAt = shiftCalendarDate(today, -1);
     working = working.replace(/\byesterday\b|昨天|昨日|\bhier\b/g, " ");
   } else if (/\btoday\b|今天|今日|aujourd’hui|aujourd'hui/.test(working)) {
-    occurredAt = isoDate(now);
+    occurredAt = today;
     working = working.replace(/\btoday\b|今天|今日|aujourd’hui|aujourd'hui/g, " ");
   }
 
@@ -175,16 +176,4 @@ function cleanMerchant(s: string): string {
 
 function wordRe(word: string): RegExp {
   return new RegExp(`(?:^|[^\\p{L}])${word}(?=$|[^\\p{L}])`, "u");
-}
-
-function addDays(d: Date, n: number): Date {
-  const copy = new Date(d);
-  copy.setDate(copy.getDate() + n);
-  return copy;
-}
-
-function isoDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")}`;
 }

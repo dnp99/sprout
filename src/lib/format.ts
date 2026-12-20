@@ -1,3 +1,4 @@
+import { localCalendarDate, shiftCalendarDate } from "./calendar";
 import { DEFAULT_LOCALE, type AppLocale } from "./locale";
 
 /** Currency + date formatting. Money is always handled as integer cents; the
@@ -234,17 +235,20 @@ export function formatWeekday(
   return date.toLocaleDateString(locale, { weekday: width });
 }
 
-/** "Today" | "Yesterday" | "Jun 12" relative to `now`. The two relative words
- *  arrive pre-translated (they're catalog strings; this helper stays pure). */
+/** "Today" | "Yesterday" | "Jun 12" relative to `now`; future days get their date. The two relative words
+ *  arrive pre-translated (they're catalog strings; this helper stays pure).
+ *  The transaction keeps its stored UTC calendar day, but "today" is the
+ *  device's: the UTC day rolls over during evenings west of UTC, which labelled
+ *  same-day entries "Yesterday". */
 export function relativeShortDate(
   date: Date,
   words: { today: string; yesterday: string },
   locale: AppLocale = DEFAULT_LOCALE,
   now = new Date(),
 ): string {
-  const startOf = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-  const days = Math.round((startOf(now) - startOf(date)) / (24 * 60 * 60 * 1000));
-  if (days <= 0) return words.today;
-  if (days === 1) return words.yesterday;
+  const day = date.toISOString().slice(0, 10);
+  const today = localCalendarDate(now);
+  if (day === today) return words.today;
+  if (day === shiftCalendarDate(today, -1)) return words.yesterday;
   return formatShortDate(date, locale);
 }

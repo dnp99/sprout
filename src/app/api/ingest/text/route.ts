@@ -1,6 +1,7 @@
 import { resolveApiToken } from "@/lib/ingest/auth";
 import { resolveCapture } from "@/lib/ingest/capture";
 import { ingestTransaction } from "@/lib/ingest/ingest";
+import { captureToday } from "@/lib/ingest/today";
 import { badRequest, ok, serverError, unauthorized } from "@/lib/http";
 
 /**
@@ -21,7 +22,8 @@ export async function POST(request: Request) {
     const text = typeof body?.text === "string" ? body.text : "";
     if (!text.trim()) return badRequest("text is required.");
 
-    const draft = await resolveCapture(text);
+    const today = await captureToday(userId);
+    const draft = await resolveCapture(text, today);
     // Nothing to log yet — no amount found. The channel should ask, not guess.
     if (draft.needsClarification || draft.amountCents === 0) {
       return badRequest("Couldn't find an amount to log.", { draft });
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
     const transaction = await ingestTransaction(userId, {
       merchant: draft.merchant,
       amountCents: draft.amountCents,
-      occurredAt: draft.occurredAt,
+      occurredAt: draft.occurredAt ?? today,
       externalId: key ? `siri:${key}` : null,
       source: "siri",
     });

@@ -49,7 +49,7 @@ future re-import.
 
 Design intent and history:
 [`../plans/completed/002-csv-import-pipeline.md`](../plans/completed/002-csv-import-pipeline.md)
-and [`../plans/014-import-presets-acquisition-wedge.md`](../plans/014-import-presets-acquisition-wedge.md).
+and [`../plans/014-import-presets-acquisition-wedge.md`](../plans/completed/014-import-presets-acquisition-wedge.md).
 Schema: [`er-diagram.md`](er-diagram.md).
 
 ## Pipeline
@@ -203,9 +203,8 @@ mobile and group imports. The stepper stays on screen with every step checked
 - **No success toast:** the Done step already says the import finished and offers
   the same actions.
 
-Importing also opens a confirmation dialog with a direct link to the complete
-preview. The preview is available for review before writing transactions, but
-users can proceed when they are ready without opening every row.
+There is no separate confirmation dialog: the Review step is the confirmation,
+for Personal and groups alike.
 
 After a successful import, Sprout shows a completion state instead of the
 active import form, with the imported, excluded, reconciled, AI-categorized, and
@@ -391,7 +390,7 @@ The `db:import` script still posts nothing — it calls `runImport` (the one-sho
 CSV path) directly.
 
 **The shared hook.** `useImport` ([`useImport.ts`](../src/components/shared/useImport.ts))
-drives the personal flow as a four-step stepper via a `step`
+drives Personal and group imports as a four-step stepper via a `step`
 (`"upload" | "mapping" | "review" | "result"`): choosing a file moves Upload →
 Mapping; `goToReview()` calls `/api/import/preview` and, on success, advances to
 Review; `doImport()` persists the reviewed rows and advances to Result. The
@@ -401,14 +400,16 @@ review slice lives in its own hook,
 `removeReviewRow` edits, `loadReview()` (the preview fetch) and its `aiStatus`
 (`idle | loading | ready | error`). `reviewRowsToEdited` projects the edited rows
 into the `EditedImportRow`s the final import validates — the confirmed
-`categoryId` is the (possibly overridden) suggestion. **Group import keeps the
-single-shot CSV contract** (`doImport` → `doGroupImport`, posting to the group
-endpoint with a stable `mutationId`) until it reaches parity.
+`categoryId` is the (possibly overridden) suggestion. Groups follow the same steps
+against their own endpoints (`target.endpoint` and `target.endpoint/preview`);
+`doGroupImport` adds a stable `mutationId`, the payer and the revision. A failed
+preview or import shows its message on the step the user is on (`error`) and keeps
+the rows.
 
 **The stepper UI.** `ImportStepper`
 ([`ImportStepper.tsx`](../src/components/shared/ImportStepper.tsx)) renders the
-four-step progress indicator (Upload → Map → Review → Done) above the personal
-flow, on **every** step including Upload so the path is visible from the start.
+four-step progress indicator (Upload → Map → Review → Done) above both
+flows, on **every** step including Upload so the path is visible from the start.
 The steps are numbered circles in four equal columns joined by connector lines,
 labels underneath, so it stays on one row at phone widths. Completed steps show
 a check and fill their outgoing line; the active step is filled with a soft ring;
@@ -425,7 +426,8 @@ date, and category are editable (or the row removed). It uses the shared
 in `lib/format`, never `/100` in the component). AI-suggested and likely-duplicate
 rows carry a small badge. Both Import screens reuse today's landing (Step 1) and
 preset picker / custom mapper (Step 2); the Step-2 CTA is **Continue to review**
-(`goToReview`) for personal, and the original **Import** confirm dialog for group.
+(`goToReview`). Preflight checks amounts after Flip signs, so the flip can correct
+a wrong-way file that has a transaction type column.
 
 The import summary reports `imported`, `excluded` (internal moves),
 `uncategorized`, `accounts`, and `aiCategorized`.
@@ -469,7 +471,7 @@ the row count → download.
 
 ## Shared group workspace
 
-Groups reuse these mapping, review and confirmation controls through an explicit
+Groups reuse these mapping and review controls through an explicit
 destination adapter, with group-only categories and payer selection. Personal
 imports still use `/api/import`. Group requests use `/api/groups/[id]/import`
 and the separate atomic household writer; see [group-import-export.md](group-import-export.md).

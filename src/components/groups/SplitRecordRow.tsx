@@ -80,7 +80,7 @@ export function SplitRecordRow({
         dateTime={entry.occurredOn}
         className="split-cell-date text-meta text-muted"
       >
-        {txnSearchDate(`${entry.occurredOn}T12:00:00`)}
+        {txnSearchDate(`${entry.occurredOn}T12:00:00Z`)}
       </time>
       <div role="cell" className="split-cell-payer min-w-0 break-words text-meta text-muted">
         <span className="split-payer-wide">{payer(entry.payerId)}</span>

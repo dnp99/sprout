@@ -3,17 +3,21 @@ import { listBusinesses } from "@/lib/businesses/repository";
 import { listGoals } from "@/lib/goals/repository";
 import { listOrCreateDefaultIncomeSources } from "@/lib/income-sources/repository";
 import { ok, serverError, unauthorized } from "@/lib/http";
+import { summaryNow } from "@/lib/summary-day";
 import { listRecurring } from "@/lib/recurring/repository";
 import { getBudgetSummary, listCategories } from "@/lib/transactions/repository";
 
-export async function GET() {
+/** `?today=YYYY-MM-DD` is the device's calendar day, so month totals roll over
+ *  at the user's midnight rather than UTC's. */
+export async function GET(request: Request) {
   try {
     const user = await getSessionUser();
     if (!user) return unauthorized();
 
+    const now = summaryNow(new URL(request.url).searchParams.get("today"));
     const [summary, categories, goals, recurring, incomeSources, businesses] = await Promise.all([
-      getBudgetSummary(user.id),
-      listCategories(user.id),
+      getBudgetSummary(user.id, now),
+      listCategories(user.id, now),
       listGoals(user.id),
       listRecurring(user.id),
       listOrCreateDefaultIncomeSources(user.id),

@@ -27,17 +27,17 @@ Today Sprout has **no i18n at all**:
 - All user-facing copy is hard-coded English across ~92 component files
   (labels, empty states, buttons, aria-labels, toasts, error messages).
 - 17 call sites hard-code a locale into formatting:
-  [`formatMoney`](../src/lib/format.ts) pins `en-CA`/`CAD` (chosen so CAD renders
+  [`formatMoney`](../../src/lib/format.ts) pins `en-CA`/`CAD` (chosen so CAD renders
   a plain `$`), and `toLocaleDateString("en-US", …)` is sprinkled through
   `trends.ts`, `reports.ts`, `bills.ts`-adjacent labels, headers, and steppers.
 - Some display strings are built **server-side**: transaction `dateLabel`
-  ([`transactions/dto.ts`](../src/lib/transactions/dto.ts)) and the summary's
-  `monthLabel` ([`transactions/repository.ts`](../src/lib/transactions/repository.ts))
+  ([`transactions/dto.ts`](../../src/lib/transactions/dto.ts)) and the summary's
+  `monthLabel` ([`transactions/repository.ts`](../../src/lib/transactions/repository.ts))
   arrive pre-formatted from the API, so the client can't reformat them for a
   different locale.
 - English sentences are also composed inside **pure libs** — the budget-hero
-  coach copy ([`budget-hero.ts`](../src/lib/budget-hero.ts)), report labels
-  ([`reports.ts`](../src/lib/reports.ts)), import summaries, and auth/validation
+  coach copy ([`budget-hero.ts`](../../src/lib/budget-hero.ts)), report labels
+  ([`reports.ts`](../../src/lib/reports.ts)), import summaries, and auth/validation
   error messages — not just in components.
 
 ## Product decisions (locked 2026-07-16)
@@ -135,7 +135,7 @@ crashing.
   variants (`fr-CA`), whole dollars, negatives where allowed, and invalid input.
   Keypad flows that already accumulate integer cents remain unchanged.
 - `ordinal()` / `dueLabel()` / `recurringFrequencyLabel()` in
-  [`bills.ts`](../src/lib/bills.ts) become message-based (ICU select/plural) —
+  [`bills.ts`](../../src/lib/bills.ts) become message-based (ICU select/plural) —
   "Monthly · 1st" does not translate structurally.
 
 ### C. Server-formatted strings become client-formatted
@@ -146,16 +146,16 @@ The API should return **data, not prose**:
   with the shared date helpers. (`dateLabel` stays in the type temporarily as a
   deprecated fallback until all consumers migrate.)
 - `monthLabel` leaves the summary — clients derive it from the month key.
-- Audit remaining API `message:` strings ([`http.ts`](../src/lib/http.ts),
+- Audit remaining API `message:` strings ([`http.ts`](../../src/lib/http.ts),
   validation errors): v1 keeps *server* errors English but maps known error
   `code`s to translated client copy; free-text messages display as-is.
 
 ### D. Pure-lib copy returns keys, not sentences
 
 The deepest refactor. View-models that today compose English —
-[`budget-hero.ts`](../src/lib/budget-hero.ts) (coach pill + sentence),
-[`reports.ts`](../src/lib/reports.ts) (`rangeLabel`, `periodLabel`),
-[`overview-comparison.ts`](../src/lib/overview-comparison.ts), import summaries —
+[`budget-hero.ts`](../../src/lib/budget-hero.ts) (coach pill + sentence),
+[`reports.ts`](../../src/lib/reports.ts) (`rangeLabel`, `periodLabel`),
+[`overview-comparison.ts`](../../src/lib/overview-comparison.ts), import summaries —
 switch to returning `{ key, params }` descriptors; components translate at the
 edge. Keeps the libs pure and unit-testable (assert on keys/params, not prose).
 

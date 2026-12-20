@@ -10,7 +10,7 @@ its author or split shares. Category names retain their full hierarchy.
 
 `buildTrendsReport` includes the complete selected month or multi-month window,
 including future-dated entries already recorded. `buildOverviewInsights` uses
-same-progress comparisons: the live month stops at today (UTC); an older month
+same-progress comparisons: the live month stops at today (the device's local day); an older month
 uses its final day. Explicit day selection supplies an exact cutoff. Its payer,
 category and comparison-preset filters are independent of the summary.
 Both engines net signed refunds and skip income/excluded records for spending.
@@ -135,7 +135,7 @@ The private dataset behind the brief's amounts was unavailable.
 | Source and scope | `src/lib/groups/trend-source.ts`, `src/lib/groups/report-presentation.ts`, `src/lib/overview-insights.ts` (additive cutoff metadata only) |
 | Styling and translations | `src/app/group-trends.css`, `src/app/root-document.tsx`, all four `src/messages/*.json` catalogs |
 | Regression coverage | Colocated `trend-source`, `GroupReports`, `GroupDetailedSpendingInsights`, `ReportCharts`, `ReportPeriodControl` and `AccountHeader` tests |
-| Documentation | This document, `docs/design-system.md`, `plans/033-group-trends-redesign.md` |
+| Documentation | This document, `docs/design-system.md`, `plans/completed/033-group-trends-redesign.md` |
 
 
 ## Focused UX polish

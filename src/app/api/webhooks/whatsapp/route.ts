@@ -1,6 +1,7 @@
 import { resolveChannelUser } from "@/lib/ingest/auth";
 import { resolveCapture } from "@/lib/ingest/capture";
 import { ingestTransaction } from "@/lib/ingest/ingest";
+import { captureToday } from "@/lib/ingest/today";
 import {
   clearLastIngest,
   getLastIngest,
@@ -101,14 +102,15 @@ export async function POST(request: Request) {
     }
 
     // Capture — write-first, idempotent on the message id.
-    const draft = await resolveCapture(cmd.text);
+    const today = await captureToday(userId);
+    const draft = await resolveCapture(cmd.text, today);
     if (draft.needsClarification || draft.amountCents === 0) {
       return xml(twimlMessage('I couldn\'t find an amount — try "coffee 4.50".'));
     }
     const txn = await ingestTransaction(userId, {
       merchant: draft.merchant,
       amountCents: draft.amountCents,
-      occurredAt: draft.occurredAt,
+      occurredAt: draft.occurredAt ?? today,
       externalId: `whatsapp:${messageSid}`,
       source: CHANNEL,
     });

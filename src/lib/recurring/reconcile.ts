@@ -1,3 +1,4 @@
+import { ledgerNow } from "@/lib/calendar";
 import { monthKeyLabel, monthKeyOf } from "@/lib/trends";
 import type { Cadence, RecurringItem, Transaction } from "@/lib/types";
 
@@ -108,7 +109,7 @@ export function recurringOccurrencesForMonth(
 export function reconcileRecurring(
   items: RecurringItem[],
   transactions: Transaction[],
-  { monthKey, now = new Date() }: ReconcileRecurringOptions,
+  { monthKey, now = ledgerNow() }: ReconcileRecurringOptions,
 ): RecurringMonthSummary {
   const occurrences = recurringOccurrencesForMonth(items, monthKey);
   const monthTransactions = transactions.filter(
@@ -164,7 +165,7 @@ export function reconcileRecurring(
 export function currentNeedsReviewCount(
   items: RecurringItem[],
   transactions: Transaction[],
-  now = new Date(),
+  now = ledgerNow(),
 ): number {
   const monthKey = monthKeyOf(now.toISOString());
   return reconcileRecurring(items, transactions, { monthKey, now }).unmatched.length;

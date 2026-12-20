@@ -92,4 +92,16 @@ describe("preflight", () => {
     expect(pf.invalidRows[0].row).toBe(2); // 1-based, header is line 1
     expect(pf.amountTotalCents).toBe(-500);
   });
+
+  it("judges and totals amounts after Flip signs", () => {
+    const typed: ImportMapping = { ...MAPPING, transactionType: { column: "Type" } };
+    const rows = (amount: string) =>
+      readCsv(`Date,Merchant,Category,Amount,Type\n2026-06-01,Market,Groceries,${amount},Expense`);
+    const run = (amount: string, flipSigns?: boolean) =>
+      preflight(rows(amount), { ...typed, flipSigns }, CATS, detection);
+    expect(run("5.00").validRows).toBe(0);
+    expect(run("5.00", true)).toMatchObject({ validRows: 1, amountTotalCents: -500 });
+    // Flipping a file that was already right is reported, not imported wrong-way.
+    expect(run("-5.00", true).validRows).toBe(0);
+  });
 });

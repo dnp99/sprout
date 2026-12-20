@@ -3,6 +3,7 @@ import { pushConfig } from "@/lib/notifications/config";
 import { dispatchNotifications } from "@/lib/notifications/delivery";
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { unauthorized } from "@/lib/http";
+import { MAX_GROUP_IMPORT_BYTES } from "./import-preview";
 import { GroupError } from "./validation";
 
 /** Keep session/CSRF/body limits consistent across every group write endpoint. */
@@ -54,5 +55,28 @@ export async function groupBody(request: Request): Promise<unknown> {
     return JSON.parse(body);
   } catch {
     throw new GroupError("Invalid request.");
+  }
+}
+
+/** Bound the actual stream, including requests without Content-Length. */
+export async function groupImportBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new GroupError("Missing import file.");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_GROUP_IMPORT_BYTES + 1_000_000) {
+      await reader.cancel();
+      throw new GroupError("Import request too large.", 413);
+    }
+    chunks.push(value);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new GroupError("Invalid import request.");
   }
 }

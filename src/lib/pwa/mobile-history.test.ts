@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createMobileHistory, isMobileLayerBack } from "./mobile-history";
+import { createMobileHistory, isMobileLayerBack, openMobileHistoryLayer } from "./mobile-history";
 
 function browser() {
   const target = new EventTarget();
@@ -106,4 +106,32 @@ it("re-arms a busy dialog that declines Back and abandons layers before a new ro
   expect(b.history.back).toHaveBeenCalledTimes(1);
   expect(b.history.state).toMatchObject({ __NA: true, __sproutMobileLayers: [] });
   controller.dispose();
+});
+it("recognizes a layer Back even when the route listener runs first", () => {
+  const frames: FrameRequestCallback[] = [];
+  const raf = vi
+    .spyOn(window, "requestAnimationFrame")
+    .mockImplementation((callback) => frames.push(callback));
+  const flush = () => frames.splice(0).forEach((callback) => callback(0));
+  // Chrome calls window listeners in registration order, ignoring `capture`, and
+  // route sync registers before the first dialog creates the layer controller.
+  // A capture listener added first gives jsdom the same order.
+  const answers: boolean[] = [];
+  const route = (event: Event) => answers.push(isMobileLayerBack(event));
+  window.addEventListener("popstate", route, true);
+  const close = vi.fn();
+  const base = window.history.state;
+  const stop = openMobileHistoryLayer(close);
+  flush();
+  window.history.replaceState(base, "");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  expect(answers).toEqual([true]);
+  expect(close).toHaveBeenCalledOnce();
+  stop();
+  flush();
+  // A Back with no open layer still belongs to route sync.
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  expect(answers).toEqual([true, false]);
+  window.removeEventListener("popstate", route, true);
+  raf.mockRestore();
 });

@@ -19,20 +19,22 @@ import type { CreateTransactionInput, UpdateTransactionInput } from "./validatio
 
 // UTC month bounds so the server buckets months the same way the client does
 // (occurredAt is stored UTC) — and so "this month" has a proper upper bound.
-function startOfMonth(now = new Date()): Date {
+function startOfMonth(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
-function startOfNextMonth(now = new Date()): Date {
+function startOfNextMonth(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 }
 
-function daysLeftInMonth(now = new Date()): number {
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return Math.max(0, end.getDate() - now.getDate());
+function daysLeftInMonth(now: Date): number {
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
+  return Math.max(0, end.getUTCDate() - now.getUTCDate());
 }
 
-export async function listCategories(userId: string): Promise<Category[]> {
+/** `now` is the viewer's ledger day (see `summaryNow`): "this month's" spending
+ *  must follow their calendar, not the server's UTC clock. */
+export async function listCategories(userId: string, now = new Date()): Promise<Category[]> {
   const db = getDb();
   const rows = await db
     .select()
@@ -50,8 +52,8 @@ export async function listCategories(userId: string): Promise<Category[]> {
       and(
         eq(transactions.userId, userId),
         eq(transactions.excludeFromBudget, false),
-        gte(transactions.occurredAt, startOfMonth()),
-        lt(transactions.occurredAt, startOfNextMonth()),
+        gte(transactions.occurredAt, startOfMonth(now)),
+        lt(transactions.occurredAt, startOfNextMonth(now)),
       ),
     )
     .groupBy(transactions.categoryId);
@@ -375,7 +377,7 @@ export async function deleteTransaction(userId: string, id: string): Promise<boo
   return deleted.length > 0;
 }
 
-export async function getBudgetSummary(userId: string): Promise<BudgetSummary> {
+export async function getBudgetSummary(userId: string, now = new Date()): Promise<BudgetSummary> {
   const db = getDb();
 
   // The total monthly budget is the user's pool (single source of truth);
@@ -402,8 +404,8 @@ export async function getBudgetSummary(userId: string): Promise<BudgetSummary> {
       and(
         eq(transactions.userId, userId),
         eq(transactions.excludeFromBudget, false),
-        gte(transactions.occurredAt, startOfMonth()),
-        lt(transactions.occurredAt, startOfNextMonth()),
+        gte(transactions.occurredAt, startOfMonth(now)),
+        lt(transactions.occurredAt, startOfNextMonth(now)),
       ),
     );
 
@@ -411,7 +413,6 @@ export async function getBudgetSummary(userId: string): Promise<BudgetSummary> {
   const allocatedCents = Number(allocRow?.allocated ?? 0);
   const spentCents = Number(flowRow?.spent ?? 0);
   const incomeCents = Number(flowRow?.income ?? 0);
-  const now = new Date();
 
   return {
     budgetCents,
@@ -425,6 +426,10 @@ export async function getBudgetSummary(userId: string): Promise<BudgetSummary> {
     // exceeds income (you dipped into savings). See the Saved tile.
     savedCents: incomeCents - spentCents,
     daysLeft: daysLeftInMonth(now),
-    monthLabel: now.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+    monthLabel: now.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
   };
 }

@@ -9,56 +9,54 @@ feature designs, and step-by-step build plans for upcoming work.
   dated file like `2026-07-connect-neon.md`. Numbering keeps them ordered.
 - A plan captures **what** we're building and **why**, the approach, and open
   questions — written before or alongside the work.
-- Move finished plans to `plans/completed/` (or mark them Done at the top) rather
-  than deleting them, so the history of decisions stays available.
+- Move finished plans to `plans/completed/` rather than deleting them, so the
+  history of decisions stays available. Update this index and any links in the
+  same commit. Only plans with work left to build or verify stay in this folder.
 
 Reference material that describes how the system _is_ (not what we plan to do)
 lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
-- [`037-align-personal-transaction-modal.md`](037-align-personal-transaction-modal.md)
-  — approved scope: move desktop Personal Edit onto the shared Group modal shell
-  (pinned Save, same field order and chips).
-
-- [`035-custom-transaction-split.md`](035-custom-transaction-split.md)
-  — approved scope: a one-off split (percent, amount or shares) on a single
-  group expense from the Add/Edit modals, overriding its category rule.
-
-- [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md) —
-  self-serve **Security** in Settings. **Slices 1–3 shipped** (`00cc3a8`): change
-  password (+ sign out other devices) and irreversible re-authenticated **account
-  deletion**, upgrading the Data & Deletion page from email-request to in-app.
-  **Remaining:** Slice 4, optional TOTP **two-factor auth** with recovery codes
-  (needs a migration; may split into a dedicated follow-up plan).
-- [`016-installable-online-first-pwa.md`](016-installable-online-first-pwa.md) —
-  installation foundation exists; reviewed 2026-10-29. Next: install lifecycle
-  fixes, accurate platform copy, Personal/Group standalone layout and auth/update
-  verification, and dedicated PWA tests. Online-only today; the separate offline
-  direction from 023 now has explicit storage/sync and financial-operation gates.
+- [`035-custom-transaction-split.md`](035-custom-transaction-split.md) — **not
+  built.** Approved scope: a one-off split (percent, amount or shares) on a
+  single group expense, overriding its category rule.
+- [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
+  — password change, device sign-out and account deletion shipped.
+  **Remaining:** Slice 4, optional two-factor sign-in (needs a migration).
 
 ## Completed
 
-- [`031-mobile-pwa-polish.md`](031-mobile-pwa-polish.md) — implemented locally:
-  bounded mobile scroll regions, stable tabs, history-aware Back/restoration,
-  keyboard geometry and incremental record rendering. Physical installed-device
-  acceptance remains outstanding; see [mobile PWA experience](../docs/mobile-pwa-experience.md).
-
-- [`022-groups.md`](022-groups.md) — separate household ledgers with monthly
-  budgets, memberships/invitations, expense splits, refunds and immediate
-  repayments. Implemented and verified locally.
-
 Finished plans live in [`completed/`](completed/):
 
+- [`overview-independent-columns.md`](completed/overview-independent-columns.md),
+  following [`overview-dashboard-redesign.md`](completed/overview-dashboard-redesign.md)
+  — shared Overview cards with independently stacked columns. Standing doc:
+  [`../docs/overview-dashboard.md`](../docs/overview-dashboard.md).
+- [`transactions-category-rail.md`](completed/transactions-category-rail.md) —
+  shared category filter rail and mobile sheet. Standing doc:
+  [`../docs/transactions-category-rail.md`](../docs/transactions-category-rail.md).
+- [`037-align-personal-transaction-modal.md`](completed/037-align-personal-transaction-modal.md)
+  — one transaction modal for Personal and Group, Add and Edit. Standing doc:
+  [`../docs/shared-transaction-entry.md`](../docs/shared-transaction-entry.md).
+- [`034-import-review-stepper.md`](completed/034-import-review-stepper.md) — the
+  four-step import with an editable Review step, for Personal and groups. Standing
+  docs: [`../docs/csv-import.md`](../docs/csv-import.md),
+  [`../docs/group-import-export.md`](../docs/group-import-export.md).
 - [`036-group-share-to-personal.md`](completed/036-group-share-to-personal.md)
   — shipped: a member's own share of group expenses lands in their Personal
   ledger per their Group Settings. See `docs/group-share-to-personal.md`.
 - [`038-compact-filter-chips.md`](completed/038-compact-filter-chips.md)
   — compact filter chips, one chip per fully selected parent category, and one
   filter state shared by phone and desktop. Shipped 2026-12-15.
+- [`033-group-trends-redesign.md`](completed/033-group-trends-redesign.md) — one
+  responsive Group report. Standing doc: [`../docs/group-trends.md`](../docs/group-trends.md).
 - [`032-split-settle-investigation.md`](completed/032-split-settle-investigation.md)
   — Split & settle workspace: balance-first settlement, member shares on record
   rows, repayment flows. Standing doc: [`../docs/split-and-settle.md`](../docs/split-and-settle.md).
+- [`031-mobile-pwa-polish.md`](completed/031-mobile-pwa-polish.md) — bounded mobile
+  scrolling, history-aware Back and keyboard geometry. Standing doc:
+  [`../docs/mobile-pwa-experience.md`](../docs/mobile-pwa-experience.md).
 - [`030-mobile-transaction-sheet.md`](completed/030-mobile-transaction-sheet.md)
   — full-viewport mobile entry with header Save and compact native inputs.
 - [`029-settings-investigation-plan.md`](completed/029-settings-investigation-plan.md)
@@ -69,6 +67,21 @@ Finished plans live in [`completed/`](completed/):
   Personal/Groups.
 - [`027-category-and-context-followups.md`](completed/027-category-and-context-followups.md)
   — superseded: the space switcher now names the current group beside the title.
+- [`026-category-editing-and-confirmation.md`](completed/026-category-editing-and-confirmation.md)
+  — focused category editor and organizer shared by both ledgers. Standing doc:
+  [`../docs/category-management.md`](../docs/category-management.md).
+- [`025-split-category-rules.md`](completed/025-split-category-rules.md) — group
+  split percentages per category. Standing doc:
+  [`../docs/split-and-settle.md`](../docs/split-and-settle.md).
+- [`024-themed-menus-and-everyday-calendar.md`](completed/024-themed-menus-and-everyday-calendar.md)
+  — themed selectors and the everyday calendar. Standing doc:
+  [`../docs/menus-and-calendar.md`](../docs/menus-and-calendar.md).
+- [`023-together-fusion.md`](completed/023-together-fusion.md) — **discarded**
+  2026-12-19. Parts shipped through later plans; the rest, including offline use,
+  is not planned.
+- [`022-groups.md`](completed/022-groups.md) — separate household ledgers with
+  budgets, invitations, splits and repayments. Standing doc:
+  [`../docs/groups.md`](../docs/groups.md).
 - [`021-reimbursements.md`](completed/021-reimbursements.md) — incoming
   repayments offset an expense category without inflating income.
 - [`020-business-activity-reporting.md`](completed/020-business-activity-reporting.md)
@@ -84,10 +97,11 @@ Finished plans live in [`completed/`](completed/):
   deferred the Slice 6 telemetry + the Slice 7 acquisition landing** — see the
   status note at the top of the plan. Standing doc:
   [`../docs/csv-import.md`](../docs/csv-import.md).
-- [`017-categorization-rules-and-saved-views.md`](017-categorization-rules-and-saved-views.md) —
-  merchant categorization rules, advanced transaction filters, and server-
-  persisted saved views. **Completed 2026-08-14.**
-
+- [`017-categorization-rules-and-saved-views.md`](completed/017-categorization-rules-and-saved-views.md)
+  — merchant categorization rules, advanced filters and saved views. Completed
+  2026-08-14.
+- [`016-installable-online-first-pwa.md`](completed/016-installable-online-first-pwa.md)
+  — installable online-only app for both ledgers. Standing doc: [`../docs/pwa.md`](../docs/pwa.md).
 - [`013-internationalization.md`](completed/013-internationalization.md) — locale
   system (next-intl, English + fr-CA beta): cookie-preference language setting,
   route-group split, locale-aware money/date formatting + parser, message

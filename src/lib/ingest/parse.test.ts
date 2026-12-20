@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseCapture } from "./parse";
 
 // Fixed "now" so the relative-date cases are deterministic.
-const NOW = new Date(2026, 6, 9); // Thu Jul 9 2026
+const NOW = "2026-07-09"; // Thu Jul 9 2026
 
 describe("parseCapture — expenses", () => {
   it("splits 'coffee 4.50' into a merchant and negative cents", () => {

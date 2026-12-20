@@ -1,7 +1,7 @@
 # Mobile PWA polish
 
 Status: implemented locally. Physical installed-device acceptance remains open.
-See [mobile PWA experience](../docs/mobile-pwa-experience.md). Mobile only; desktop geometry and behavior,
+See [mobile PWA experience](../../docs/mobile-pwa-experience.md). Mobile only; desktop geometry and behavior,
 all palettes, existing accounting and online-only writes remain unchanged.
 
 ## Audit

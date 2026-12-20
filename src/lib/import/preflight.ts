@@ -104,7 +104,10 @@ export function preflight(
     const date = parseDateStrict(record[mapping.date.column] ?? "", mapping.date.format);
     if (!date.ok) reasons.push(date.reason);
 
-    const amount = validateAmount(record, mapping.amount, mapping.decimal);
+    const raw = validateAmount(record, mapping.amount, mapping.decimal);
+    // Judge the amount that will be imported: Flip signs can correct a wrong-way
+    // file, and can equally turn a correct typed row the wrong way round.
+    const amount = raw.ok && mapping.flipSigns ? { ok: true as const, cents: -raw.cents } : raw;
     if (!amount.ok) reasons.push(amount.reason);
 
     if (mapping.transactionType) {

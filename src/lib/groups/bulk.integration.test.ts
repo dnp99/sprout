@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { getDb, closeDb } from "@/db";
 import { users, groupMembers, groupEntries, groups, transactions } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup } from "./repository";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { reviewedImport } from "./import-test-support";
 import { bulkGroup } from "./bulk";
 import { parseGroupBulk } from "./bulk-validation";
 import { parseOperation } from "./validation";
@@ -42,7 +43,7 @@ describe.skipIf(!url)("group bulk actions in isolated PostgreSQL", () => {
     await importGroup(
       a.id,
       source,
-      parseGroupImport({
+      await reviewedImport(a.id, source, {
         csv: "Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Market,-100,Bank,Expense,Groceries\n2026-10-02,Salary,200,Bank,Income,",
         preset: "sprout",
         payerId: initial.group.memberId,
@@ -118,18 +119,33 @@ describe.skipIf(!url)("group bulk actions in isolated PostgreSQL", () => {
     const stale = await f.request({ action: "date", occurredOn: "2026-10-12" });
     await bulkGroup(f.b, f.source, await f.request({ action: "date", occurredOn: "2026-10-10" }));
     await expect(bulkGroup(f.a, f.source, stale)).rejects.toMatchObject({ status: 409 });
-    const category = before.categories.find((c) => c.name === "Dining out")!;
+    const category = before.categories.find((c) => c.name === "Dining Out")!;
+    // Income is labelled by source, so a selection containing it changes nothing.
+    await expect(
+      bulkGroup(f.b, f.source, await f.request({ action: "category", categoryId: category.id })),
+    ).rejects.toThrow("Select only expenses and refunds");
+    const dated = await f.snapshot();
+    expect(dated.entries.map((e) => [e.occurredOn, e.version])).toEqual([
+      ["2026-10-10", 1],
+      ["2026-10-10", 1],
+    ]);
     await bulkGroup(
       f.b,
       f.source,
-      await f.request({ action: "category", categoryId: category.id }),
+      await f.request({ action: "category", categoryId: category.id }, [
+        { id: expense.id, version: 1 },
+      ]),
     );
     const after = await f.snapshot();
-    expect(
-      after.entries.every(
-        (e) => e.categoryId === category.id && e.occurredOn === "2026-10-10" && e.version === 2,
-      ),
-    ).toBe(true);
+    expect(after.entries.find((e) => e.id === expense.id)).toMatchObject({
+      categoryId: category.id,
+      occurredOn: "2026-10-10",
+      version: 2,
+    });
+    expect(after.entries.find((e) => e.kind === "income")).toMatchObject({
+      categoryId: null,
+      version: 1,
+    });
     expect(after.entries.find((e) => e.id === expense.id)?.shares).toEqual(expense.shares);
     expect(after.balances).toEqual(before.balances);
   });

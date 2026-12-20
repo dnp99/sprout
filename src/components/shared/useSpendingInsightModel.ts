@@ -1,5 +1,6 @@
 "use client";
 
+import { ledgerNow } from "@/lib/calendar";
 import { useMemo, useState } from "react";
 import {
   ALL_CATEGORIES,
@@ -42,7 +43,7 @@ export function useSpendingInsightModel(
         month,
         filters.preset,
         filters.category,
-        new Date(),
+        ledgerNow(),
         { ...filters, payers },
       ),
     [transactions, categories, payers, month, filters],

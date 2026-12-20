@@ -12,13 +12,14 @@ export type AiStatus = "idle" | "loading" | "ready" | "error";
 /** Review-step slice of the import flow (plan 034). Kept in its own hook so the
  *  main `useImport` stays under the code-hygiene ceiling. Owns the editable
  *  review rows, the per-row edit/remove actions, and the preview fetch that
- *  fills them (including its AI status). Personal-only for now — group import
- *  reaches parity in a later slice. */
+ *  fills them (including its AI status). Shared by Personal and group imports;
+ *  the caller names the preview endpoint. */
 export function useImportReview() {
   const t = useTranslations("importer");
   const [reviewRows, setReviewRows] = useState<ReviewRow[]>([]);
   const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
-  const [reviewError, setReviewError] = useState("");
+  // Rows the file had that the destination cannot store (group imports).
+  const [skippedRows, setSkippedRows] = useState(0);
   // Guard against setting state after the screen unmounts mid-request.
   const mounted = useRef(true);
   useEffect(() => {
@@ -36,31 +37,31 @@ export function useImportReview() {
     setReviewRows((rows) => rows.filter((r) => r.clientId !== clientId));
   }, []);
 
-  /** Dry-run the import: POST the source body to `/api/import/preview` and load
-   *  the returned rows for editing. Returns whether it succeeded so the caller
-   *  can advance the stepper only on success. */
+  /** Dry-run the import: POST the source body to the preview endpoint and load
+   *  the returned rows for editing. Returns null on success, else the message, so
+   *  the hook can show it on the step the user is still on. */
   const loadReview = useCallback(
-    async (sourceBody: Record<string, unknown>): Promise<boolean> => {
-      setAiStatus("loading");
-      setReviewError("");
+    async (endpoint: string, sourceBody: Record<string, unknown>): Promise<string | null> => {
+      // With AI switched off there is nothing to announce.
+      const ai = sourceBody.aiCategorize === true;
+      setAiStatus(ai ? "loading" : "idle");
       try {
-        const res = await fetch("/api/import/preview", {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(sourceBody),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error ?? t("importFailed"));
-        if (!mounted.current) return false;
-        setReviewRows((body as ImportPreview).rows ?? []);
-        setAiStatus("ready");
-        return true;
+        if (!mounted.current) return null;
+        const preview = body as ImportPreview;
+        setReviewRows(preview.rows ?? []);
+        setSkippedRows(preview.skipped ?? 0);
+        setAiStatus(ai ? "ready" : "idle");
+        return null;
       } catch (e) {
-        if (mounted.current) {
-          setAiStatus("error");
-          setReviewError(e instanceof Error ? e.message : t("importFailed"));
-        }
-        return false;
+        if (mounted.current) setAiStatus("error");
+        return e instanceof Error ? e.message : t("importFailed");
       }
     },
     [t],
@@ -68,8 +69,8 @@ export function useImportReview() {
 
   const resetReview = useCallback(() => {
     setReviewRows([]);
+    setSkippedRows(0);
     setAiStatus("idle");
-    setReviewError("");
   }, []);
 
   return {
@@ -78,7 +79,7 @@ export function useImportReview() {
     removeReviewRow,
     loadReview,
     aiStatus,
-    reviewError,
+    skippedRows,
     resetReview,
   };
 }

@@ -743,6 +743,17 @@ a duration. Hover and keyboard focus pause the remaining time. Identical active
 messages are deduplicated; errors announce assertively and successes politely.
 No motion is required, including for reduced-motion users.
 
+### Transaction modal
+
+There is one transaction modal for both ledgers. Personal and Group, Add and
+Edit, desktop and phone all render `TransactionDialog`: amount, type, category
+with Frequent chips, merchant with Recent chips, then date beside Business
+(Personal) or Paid by (Group), with the extras under **More details**. Save is
+pinned (desktop footer, phone header), so it never needs scrolling; only the
+fields scroll on short desktop windows. Do not build a separate layout for a new
+entry point; extend the shared form. Details:
+[shared transaction entry](shared-transaction-entry.md).
+
 Transaction Add/Edit dialogs show an indeterminate primary-colored saving bar
 immediately below the persistent modal header. The shared form portals this status
 to the shell for both ledgers and responsive layouts. Save retains its Saving…

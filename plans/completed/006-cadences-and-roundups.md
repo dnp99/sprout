@@ -102,4 +102,4 @@ transactions + roundup_swept_at   timestamptz?            -- set when swept
 - Per-sweep goal selection (single designated target instead).
 
 Branch rule / verification rule apply; no push without approval. Update
-[`docs/er-diagram.md`](../docs/er-diagram.md) when schema lands.
+[`docs/er-diagram.md`](../../docs/er-diagram.md) when schema lands.

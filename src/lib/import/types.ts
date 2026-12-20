@@ -108,6 +108,8 @@ export interface ReviewRow {
 export interface ImportPreview {
   rows: ReviewRow[];
   aiCategorized: number;
+  /** Group imports only: file rows a group cannot store, left out of `rows`. */
+  skipped?: number;
 }
 
 /** Outcome of an import run — returned to the client and logged by the CLI.

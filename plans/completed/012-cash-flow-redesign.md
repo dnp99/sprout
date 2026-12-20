@@ -33,7 +33,7 @@ transactions. No bank aggregation, no new schema.
 ## Goal
 
 Today the Trends screen
-([`src/components/web/views/Trends.tsx`](../src/components/web/views/Trends.tsx))
+([`src/components/web/views/Trends.tsx`](../../src/components/web/views/Trends.tsx))
 is **spending-only**:
 
 - one-color monthly **spend** bars (no income, no net)
@@ -73,12 +73,12 @@ parallel one.
 
 Useful building blocks already exist:
 
-- [`monthTotals`](../src/lib/trends.ts) → income + spent for one month.
-- [`periodMonthKeys` / `monthlySpendForKeys`](../src/lib/reports.ts) → the month
+- [`monthTotals`](../../src/lib/trends.ts) → income + spent for one month.
+- [`periodMonthKeys` / `monthlySpendForKeys`](../../src/lib/reports.ts) → the month
   windows behind the `month | 6m | 12m | ytd` period control.
-- [`categoryBreakdown`](../src/lib/trends.ts) and
-  [`topRecurringMerchants`](../src/lib/trends.ts) → breakdown rows.
-- [`buildTrendsReport`](../src/lib/reports.ts) → the current spending report shape
+- [`categoryBreakdown`](../../src/lib/trends.ts) and
+  [`topRecurringMerchants`](../../src/lib/trends.ts) → breakdown rows.
+- [`buildTrendsReport`](../../src/lib/reports.ts) → the current spending report shape
   the Trends view consumes.
 
 The gap is purely that none of these are composed into an **income + expense +
@@ -133,11 +133,11 @@ web and mobile render identical numbers.
 
 ### Web / mobile
 
-- **Web:** extend [`Trends.tsx`](../src/components/web/views/Trends.tsx) with the
+- **Web:** extend [`Trends.tsx`](../../src/components/web/views/Trends.tsx) with the
   mode toggle + a `CashFlow` sub-view (chart, stat row, breakdowns). Keep files
   under the ~500-line ceiling — extract the chart and breakdown into small
   components under `components/web/views/` or `components/ui/`.
-- **Mobile:** mirror in [`Trends`](../src/components/mobile/screens/Trends.tsx):
+- **Mobile:** mirror in [`Trends`](../../src/components/mobile/screens/Trends.tsx):
   stacked summary stats, a compact income/expense chart, then the breakdowns.
 
 ## UI slices

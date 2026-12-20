@@ -21,7 +21,7 @@ transaction table, with existing membership checks. No schema migration needed.
 
 Shared value selectors, themed menu surfaces and Personal/Group everyday
 calendars are implemented. Current behavior is documented in
-[menus-and-calendar.md](../docs/menus-and-calendar.md). Browser checks cover
+[menus-and-calendar.md](../../docs/menus-and-calendar.md). Browser checks cover
 Cozy light/dark, Vibrant light, desktop and 390px phone layouts, date-prefilled
 Add, category changes, history and month/week. Lint, production build and 378
 unit tests pass (17 environment-gated tests remain skipped).

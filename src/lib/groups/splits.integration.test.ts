@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { getDb, closeDb } from "@/db";
 import { users, groupMembers } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup } from "./repository";
-import { importGroup, parseGroupImport } from "./import";
+import { importGroup } from "./import";
+import { reviewedImport } from "./import-test-support";
 import { parseOperation } from "./validation";
 const url = process.env.GROUP_TEST_DATABASE_URL;
 describe.skipIf(!url)("category splits in isolated PostgreSQL", () => {
@@ -58,7 +59,7 @@ describe.skipIf(!url)("category splits in isolated PostgreSQL", () => {
       const result = await importGroup(
         a.id,
         g,
-        parseGroupImport({
+        await reviewedImport(a.id, g, {
           csv: `Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,${description},-100,Bank,Expense,${category}`,
           preset: "sprout",
           payerId: member.id,
@@ -131,7 +132,7 @@ describe.skipIf(!url)("category splits in isolated PostgreSQL", () => {
     expect(data.splitDefaults.valid).toBe(false);
     expect(data.categorySplits![0].valid).toBe(true);
     const input = (category: string) =>
-      parseGroupImport({
+      reviewedImport(f.a.id, f.g, {
         csv: `Date,Description,Amount,Source,Transaction Type,Category\n2026-10-01,Expense ${category},-100,Bank,Expense,${category}`,
         preset: "sprout",
         payerId: null,
@@ -140,9 +141,9 @@ describe.skipIf(!url)("category splits in isolated PostgreSQL", () => {
         revision: data.group.revision,
         mutationId: randomUUID(),
       });
-    await expect(importGroup(f.a.id, f.g, input(""))).resolves.toMatchObject({ imported: 1 });
+    await expect(importGroup(f.a.id, f.g, await input(""))).resolves.toMatchObject({ imported: 1 });
     const updated = await f.snapshot();
-    const second = input("Groceries");
+    const second = await input("Groceries");
     second.revision = updated.group.revision;
     await expect(importGroup(f.a.id, f.g, second)).resolves.toMatchObject({
       imported: 1,

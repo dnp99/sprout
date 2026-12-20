@@ -182,7 +182,7 @@ export function SplitPeriodPicker({
   const fmt = useFormatters();
   const [first] = props.ranges;
   const monthKey = first?.from.slice(0, 7);
-  const formatDate = (value: string) => fmt.txnSearchDate(`${value}T12:00:00`);
+  const formatDate = (value: string) => fmt.txnSearchDate(`${value}T12:00:00Z`);
   const summary =
     props.ranges.length !== 1
       ? t("splitPeriodsSelected", { count: props.ranges.length })

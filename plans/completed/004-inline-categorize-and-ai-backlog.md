@@ -6,9 +6,9 @@
 
 - ✅ **Backlog categorization core + CLI** (2026-07-06) — the reusable
   `categorizeBacklog(userId)` (cached rules → Haiku → apply) lives in
-  [`src/lib/transactions/backlog.ts`](../src/lib/transactions/backlog.ts)
+  [`src/lib/transactions/backlog.ts`](../../src/lib/transactions/backlog.ts)
   alongside `excludeCardBillPayments(userId)`, invoked via `npm run db:reclassify`
-  (see [`docs/csv-import.md`](../docs/csv-import.md)). Ran on the real 1,700-row
+  (see [`docs/csv-import.md`](../../docs/csv-import.md)). Ran on the real 1,700-row
   set: 82 card/bill payments excluded, 1,284 rows categorized (292/335 merchant
   patterns), uncategorized 1,460 → 176.
 - ✅ **Apply-to-merchant on the edit form** (2026-07-06) — setting/changing a
@@ -19,7 +19,7 @@
   row and upserts a **manual** merchant rule (wins over `ai`). Route:
   `PATCH /api/transactions/[id]` reads an `applyToMerchant` flag and returns
   `appliedToMerchant`. `normalizeMerchant` extracted to a pure
-  [`normalize.ts`](../src/lib/import/normalize.ts) so the client can group merchants.
+  [`normalize.ts`](../../src/lib/import/normalize.ts) so the client can group merchants.
 - ✅ **HTTP endpoint + in-app button** (2026-07-06) — `POST
   /api/transactions/categorize-backlog` (session-authed, 503 without an API key)
   wraps `categorizeBacklog`; a shared `CategorizeBacklogButton` ("✨ Categorize N
@@ -60,7 +60,7 @@ the precise manual cleanup for the rest and for corrections.
 - **Uncategorized view** — the `uncategorized` `TxnFilter` chip (web Transactions
   + mobile Search) already lists expenses with `categoryId === null` and shows a
   live count. This plan makes those rows _actionable_.
-- **AI categorization** — [`docs/csv-import.md`](../docs/csv-import.md);
+- **AI categorization** — [`docs/csv-import.md`](../../docs/csv-import.md);
   `categorizeMerchants` (`claude-haiku-4-5`, structured output),
   `normalizeMerchant`, `loadMerchantRules` / `saveMerchantRules`, and the
   `merchant_rules` table all exist from plan 002 slice 6. The AI + caching logic
@@ -155,7 +155,7 @@ patches local state; re-derive the uncategorized count from `transactions`.
 
 Branch off fresh `main` (branch rule). No push until approved; `lint` + `test` +
 `build` green first (verification rule). Update
-[`docs/csv-import.md`](../docs/csv-import.md) (category resolution now has a
+[`docs/csv-import.md`](../../docs/csv-import.md) (category resolution now has a
 manual + backlog path) when the work lands.
 
 ## Open questions

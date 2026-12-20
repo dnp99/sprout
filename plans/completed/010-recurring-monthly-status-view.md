@@ -24,7 +24,7 @@ Sprout.
 ## Goal
 
 Today the web Bills view in
-[`src/components/web/views/Bills.tsx`](../src/components/web/views/Bills.tsx)
+[`src/components/web/views/Bills.tsx`](../../src/components/web/views/Bills.tsx)
 is basic:
 
 - two stat cards (`Income / mo`, `Out / mo`)
@@ -32,7 +32,7 @@ is basic:
 - pause toggle + edit modal
 
 The mobile Bills view in
-[`src/components/mobile/screens/Bills.tsx`](../src/components/mobile/screens/Bills.tsx)
+[`src/components/mobile/screens/Bills.tsx`](../../src/components/mobile/screens/Bills.tsx)
 is also not month-aware. It shows:
 
 - one `Due this month` card
@@ -140,7 +140,7 @@ recurring definition is deleted.
 ### Existing derivation
 
 Recurring schedule helpers already exist in
-[`src/lib/bills.ts`](../src/lib/bills.ts):
+[`src/lib/bills.ts`](../../src/lib/bills.ts):
 
 - `nextDueDate`
 - `daysUntil`
@@ -154,7 +154,7 @@ do not reconcile against actual transactions.
 
 ### Existing recurring model
 
-[`RecurringItem`](../src/lib/types.ts) already has the fields we need for
+[`RecurringItem`](../../src/lib/types.ts) already has the fields we need for
 schedule derivation:
 
 - `amountCents`
@@ -166,7 +166,7 @@ schedule derivation:
 - `isIncome`
 - `categoryId`
 
-[`Transaction`](../src/lib/types.ts) already gives enough v1 signals for fuzzy
+[`Transaction`](../../src/lib/types.ts) already gives enough v1 signals for fuzzy
 matching:
 
 - `merchant`
@@ -180,7 +180,7 @@ No recurring-transaction link exists today.
 
 ### Web gap
 
-[`Bills.tsx`](../src/components/web/views/Bills.tsx) currently computes only
+[`Bills.tsx`](../../src/components/web/views/Bills.tsx) currently computes only
 `recurringTotals(recurring)` and renders the raw rows. There is:
 
 - no selected month
@@ -190,7 +190,7 @@ No recurring-transaction link exists today.
 
 ### Mobile gap
 
-[`src/components/mobile/screens/Bills.tsx`](../src/components/mobile/screens/Bills.tsx)
+[`src/components/mobile/screens/Bills.tsx`](../../src/components/mobile/screens/Bills.tsx)
 derives `Upcoming` and a simple `Subscriptions` grouping, but also has:
 
 - no selected month
@@ -339,7 +339,7 @@ We should avoid implying bank-grade certainty when v1 is heuristic.
 
 ### 1. Keep `bills.ts` focused on schedule math
 
-[`src/lib/bills.ts`](../src/lib/bills.ts) already owns cadence math and upcoming
+[`src/lib/bills.ts`](../../src/lib/bills.ts) already owns cadence math and upcoming
 due-date helpers. The new monthly status work should not turn it into a giant
 file that handles schedule math, matching, grouping, formatting, and UI state.
 
@@ -527,7 +527,7 @@ Mitigation:
 
 ### Overloading the existing row component
 
-[`RecurringRow`](../src/components/ui/RecurringRow.tsx) currently renders a
+[`RecurringRow`](../../src/components/ui/RecurringRow.tsx) currently renders a
 simple editable schedule row with a pause toggle. Trying to force it into both
 "schedule editor row" and "monthly status row" may create a confused API.
 
