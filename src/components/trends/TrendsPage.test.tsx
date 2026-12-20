@@ -1,0 +1,186 @@
+import { act, type ComponentProps } from "react";
+import { createRoot } from "react-dom/client";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { downloadTextFile } from "@/lib/download";
+import type { SpendingRecord } from "@/lib/overview-insights";
+import messages from "@/messages/en-CA.json";
+import { TrendsPage } from "./TrendsPage";
+
+vi.mock("@/lib/download", () => ({ downloadTextFile: vi.fn() }));
+vi.mock("@/state/store", () => ({
+  useStore: (select: (state: { locale: string }) => unknown) => select({ locale: "en-CA" }),
+}));
+
+const row = (id: string, day: string, amountCents: number, extra = {}) =>
+  ({
+    id,
+    merchant: "Maple Market",
+    categoryId: "food",
+    categoryName: "Groceries",
+    amountCents,
+    isIncome: false,
+    occurredAt: `${day}T12:00:00Z`,
+    ...extra,
+  }) as SpendingRecord;
+const transactions = [
+  row("buy", "2026-10-02", -25000),
+  row("credit", "2026-10-03", 5000, { merchant: "Store credit", kind: "reimbursement" }),
+  row("pay", "2026-10-04", 80000, { isIncome: true, merchant: "Work", incomeSourceName: "Salary" }),
+  row("old", "2026-09-03", -30000, { merchant: "September market" }),
+];
+
+let host: HTMLDivElement;
+let root: ReturnType<typeof createRoot>;
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-19T15:00:00Z") });
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+const onScopeChange = vi.fn();
+const onSideChange = vi.fn();
+function render(props: Partial<ComponentProps<typeof TrendsPage>> = {}) {
+  act(() =>
+    root.render(
+      <NextIntlClientProvider locale="en-CA" messages={messages} timeZone="UTC">
+        <TrendsPage
+          transactions={transactions}
+          categories={[]}
+          recurring={[]}
+          period="month"
+          month="2026-10"
+          side="spending"
+          onScopeChange={onScopeChange}
+          onSideChange={onSideChange}
+          {...props}
+        />
+      </NextIntlClientProvider>,
+    ),
+  );
+}
+const button = (text: string) =>
+  [...host.querySelectorAll("button")].find((node) =>
+    `${node.getAttribute("aria-label") ?? ""} ${node.textContent}`.includes(text),
+  )!;
+const click = (text: string) => act(() => button(text).click());
+const dialog = () => host.ownerDocument.querySelector('[role="dialog"]');
+
+it("leads with the total and its change, in words", () => {
+  render();
+  expect(host.textContent).toContain("Spent · October 2026");
+  expect(button("Spent · October").textContent).toContain("$200");
+  expect(host.querySelector("[data-trends-delta]")!.textContent).toBe(
+    "$100 less than in September 2026",
+  );
+  expect(host.querySelector("[data-trends-figures]")!.textContent).toBe(
+    "Income$800Net+$600Saved75%",
+  );
+});
+
+it("opens the records behind a category and behind the net figure", () => {
+  render();
+  click("Groceries");
+  expect(dialog()!.textContent).toContain("Store credit");
+  expect(dialog()!.textContent).toContain("$200");
+  expect(dialog()!.textContent).not.toContain("September market");
+  expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
+  act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  render();
+  click("Net");
+  expect(dialog()!.textContent).toContain("+$600");
+});
+
+it("reads both months at a chosen day from one keyboard stop", () => {
+  render();
+  const slider = host.querySelector<HTMLElement>('[role="slider"]')!;
+  expect(slider.getAttribute("aria-valuetext")).toBe("Oct 31: $200, compared with $300");
+  const press = (key: string) =>
+    act(() => slider.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+  press("Home");
+  press("ArrowRight");
+  expect(slider.getAttribute("aria-valuetext")).toBe("Oct 2: $250, compared with $0");
+  expect(host.querySelector("[data-chart-readout]")!.textContent).toContain("Oct 2");
+});
+
+it("opens a month from its bar and steps a range by its own length", () => {
+  render({ period: "6m" });
+  expect(host.querySelector('[role="slider"]')).toBeNull();
+  click("Open September 2026");
+  expect(onScopeChange).toHaveBeenLastCalledWith({ period: "month", month: "2026-09" });
+  click("Previous period");
+  expect(onScopeChange).toHaveBeenLastCalledWith({ period: "6m", month: "2026-04" });
+});
+
+it("leaves the chart out when there is nothing to draw", () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  for (const period of ["month", "6m"] as const) {
+    render({ transactions: [], period });
+    expect(host.querySelector(".soft-chart")).toBeNull();
+    expect(host.textContent).toContain("No spending in this period.");
+  }
+  expect(error).not.toHaveBeenCalled();
+  error.mockRestore();
+});
+
+it("switches period straight away, keeping the month", () => {
+  render();
+  click("12 mo");
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "12m", month: "2026-10" });
+  expect(dialog()).toBeNull();
+});
+
+it("shows where income came from, without the spending-only list", () => {
+  render({ side: "income" });
+  expect(host.textContent).toContain("Where it came from");
+  expect(button("Salary").textContent).toContain("$800");
+  expect([...host.querySelectorAll("button")].map((node) => node.textContent)).not.toContain(
+    "Type",
+  );
+});
+
+it("stages filters until Apply, and Cancel leaves the report alone", () => {
+  render({
+    payers: [
+      { id: "alex", name: "Alex" },
+      { id: "taylor", name: "Taylor" },
+    ],
+    groupFigures: [{ label: "Your share", value: "$100" }],
+    transactions: transactions.map((item) => ({ ...item, payerId: "alex" })),
+  });
+  expect(host.querySelector("[data-trends-figures]")!.textContent).toContain("Your share$100");
+  const choose = () => {
+    click("Filter and export");
+    const select = [...dialog()!.querySelectorAll("select")].at(-1)!;
+    act(() => {
+      select.value = "taylor";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  };
+  choose();
+  click("Cancel");
+  expect(button("Spent · October").textContent).toContain("$200");
+  choose();
+  click("Apply");
+  expect(button("Spent · October").textContent).toContain("$0");
+  // Share figures cover every payer, so they step aside for a narrowed report.
+  expect(host.querySelector("[data-trends-figures]")).toBeNull();
+  expect(button("1 active filter")).toBeDefined();
+});
+
+it("exports the six months up to the month on screen", () => {
+  render();
+  click("Export CSV");
+  const [name, csv] = vi.mocked(downloadTextFile).mock.calls[0];
+  expect(name).toContain("2026-05-to-2026-10");
+  expect(csv.split("\n")).toHaveLength(7);
+  expect(csv).toContain("October 2026,800.00,200.00,600.00");
+});

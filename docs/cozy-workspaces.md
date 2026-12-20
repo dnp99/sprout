@@ -98,11 +98,9 @@ with a compact empty state so removing the companion card leaves no gap.
 
 ## Linked chart card
 
-The independent reporting cards described above have been superseded by one
-shared spending-insights card and one set of time/category controls. Ring,
-category amounts and time comparison now update together; categories found in
-only one period remain separately visible. See [overview-insights.md](overview-insights.md)
-for period cutoffs, non-overlap, refunds and positive-area pie semantics.
+The independent reporting cards described above have been superseded by the
+shared [Trends page](trends-reports.md), where one set of period and filter
+controls drives the chart and the category list together.
 
 ## Group warm-dominant surfaces
 

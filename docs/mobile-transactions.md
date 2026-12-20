@@ -22,12 +22,18 @@ including each light/dark variant. No accounting, API or permission rules change
   keyboard, swipe and advanced-filter behavior. Type segments use equal shares
   with intrinsic label minimums; unusually long translations can scroll within
   the control rather than overflowing the page or breaking words.
-- `MobileTransactionTotals` uses two balanced cells with a divider, flow icons,
-  tabular amounts and positive income ink. Integer-cent calculations and
-  formatting remain at their existing call sites. Large amounts can wrap.
-  Totals use 6px vertical padding and body-sized semibold amounts. The idle
-  count/Select row borrows 4px of surrounding whitespace on either side while
-  retaining its 44px button; active bulk toolbars retain their normal spacing.
+- The type segments, a search icon and the filter icon share one row
+  (`SearchDialog`'s `lead` slot), so records start higher on the screen. Tapping
+  search opens the field beneath the row and focuses it; tapping it again closes
+  the field and clears the query. A query set elsewhere, such as by a saved view,
+  always shows the field, so results are never narrowed invisibly. When long
+  translations don't fit, the icons wrap to the next line. Active filter chips
+  still appear below.
+- `MobileTransactionTotals` is one line of labelled amounts inside the idle
+  count/Select row, with tabular figures and positive income ink. Integer-cent
+  calculations and formatting remain at their existing call sites. Large amounts
+  wrap. While selecting, the row becomes the selection toolbar and the totals
+  step aside until Done.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
 - Existing row/detail/menu components remain in use. Transactions rows have a
@@ -37,6 +43,10 @@ including each light/dark variant. No accounting, API or permission rules change
 - `ScrollRecordAction` clears measured bottom navigation, visual-viewport keyboard
   offsets and the Group pager. Page-end clearance reserves room for records and
   menus beneath the floating action. Existing keyboard hiding remains in place.
+  The button also hides while scrolling down and returns on the way up.
+- Until Personal rows first arrive (`transactionsLoading`), the list shows
+  placeholder rows and withholds totals, the count and "No matching transactions",
+  none of which are true yet. A later refresh keeps the rows already on screen.
 - Shared mobile tabs retain all five destinations and labels. The active icon
   has a compact primary highlight instead of filling the complete label tile.
   Other mobile pages inherit this navigation treatment; desktop navigation does not.

@@ -31,6 +31,7 @@ import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogBu
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { TransactionRowActions } from "@/components/web/TransactionRowActions";
+import { SkeletonRows } from "@/components/ui/Skeleton";
 import { TransactionCard } from "@/components/ui/rows";
 import { formatMoney } from "@/lib/format";
 import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
@@ -72,6 +73,8 @@ export function Activity() {
     })),
   );
 
+  // Rows arrive after the shell; until then zero totals and "no matches" are untrue.
+  const loading = useStore((s) => s.transactionsLoading) && !transactions.length;
   const sourceRows = useBusinessLedger();
   const businessId = useStore((s) => s.txnBusinessId);
   const period = useStore((s) => s.txnBusinessPeriod);
@@ -238,18 +241,6 @@ export function Activity() {
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
       <GroupShareNotices className="mb-2" mobile />
-      <TransactionScopeSwitch
-        value={mobileTxnScope}
-        onChange={(scope) => {
-          setIncomeSourceFilter("all");
-          set({
-            mobileTxnScope: scope,
-            txnQuickType: "all",
-            txnCategory: "all",
-            txnCategoryIds: [],
-          });
-        }}
-      />
       <div className="mb-2 flex flex-col gap-2">
         <div className="flex w-full items-start gap-2">
           <ActivityFilters
@@ -259,6 +250,20 @@ export function Activity() {
             onIncomeSourceChange={setIncomeSourceFilter}
             sort={sort}
             onSort={setSort}
+            lead={
+              <TransactionScopeSwitch
+                value={mobileTxnScope}
+                onChange={(scope) => {
+                  setIncomeSourceFilter("all");
+                  set({
+                    mobileTxnScope: scope,
+                    txnQuickType: "all",
+                    txnCategory: "all",
+                    txnCategoryIds: [],
+                  });
+                }}
+              />
+            }
           />
         </div>
       </div>
@@ -276,133 +281,140 @@ export function Activity() {
         <CategorizeBacklogButton className="mt-3" />
       )}
 
-      <div className="mobile-transaction-summary">
-        {businessId === "all" && (
-          <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
-        )}
-
+      <div className="mobile-transaction-summary" hidden={loading}>
         <BusinessActivitySummary rows={filtered} />
       </div>
-      <MobileSelectionBar
-        summary={<MobileTransactionCount count={rows.length} total={monthlyCount} />}
-        actions={
-          selected.size > 0 ? (
-            <div className="space-y-2">
-              {selectedExpenseCount > 0 && (
-                <div className="mt-2 border-t border-edge pt-3">
-                  <div className="mb-2 text-[11px] font-semibold text-muted">
-                    {t("expenseSelectedN", { count: selectedExpenseCount })}
-                  </div>
-                  <div className="flex gap-2">
-                    <Select
-                      value={bulkCategoryId}
-                      onChange={(event) => setBulkCategoryId(event.target.value)}
-                      aria-label={t("applyCategory")}
-                      className="h-11 min-w-0 flex-1 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-medium text-ink outline-none"
-                    >
-                      <option value="" disabled>
-                        {t("selectCategory")}
-                      </option>
-                      {categories.map((category) => (
-                        <option data-icon={category.emoji} key={category.id} value={category.id}>
-                          {categoryLabel(categories, category)}
-                        </option>
-                      ))}
-                    </Select>
-                    <button
-                      type="button"
-                      onClick={() => void applyCategory()}
-                      disabled={applyingCategory || !bulkCategoryId}
-                      className="h-11 rounded-[8px] bg-primary px-4 text-[12px] font-semibold text-onprimary disabled:opacity-50"
-                    >
-                      {applyingCategory ? t("applying") : t("apply")}
-                    </button>
-                  </div>
-                </div>
+      {!loading && (
+        <MobileSelectionBar
+          summary={
+            <>
+              {businessId === "all" && (
+                <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
               )}
-
-              {selectedIncomeCount > 0 && (
-                <div className="mt-2 border-t border-edge pt-3">
-                  <div className="mb-2 text-[11px] font-semibold text-muted">
-                    {t("incomeSelectedN", { count: selectedIncomeCount })}
-                  </div>
-                  <div className="flex gap-2">
-                    <Select
-                      value={bulkIncomeSourceId}
-                      onChange={(event) => setBulkIncomeSourceId(event.target.value)}
-                      aria-label={t("setIncomeSource")}
-                      className="h-11 min-w-0 flex-1 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-medium text-ink outline-none"
-                    >
-                      <option value="">{t("unassignedIncome")}</option>
-                      {incomeSources.map((source) => (
-                        <option data-icon={source.emoji} key={source.id} value={source.id}>
-                          {source.name}
+              <MobileTransactionCount count={rows.length} total={monthlyCount} />
+            </>
+          }
+          actions={
+            selected.size > 0 ? (
+              <div className="space-y-2">
+                {selectedExpenseCount > 0 && (
+                  <div className="mt-2 border-t border-edge pt-3">
+                    <div className="mb-2 text-[11px] font-semibold text-muted">
+                      {t("expenseSelectedN", { count: selectedExpenseCount })}
+                    </div>
+                    <div className="flex gap-2">
+                      <Select
+                        value={bulkCategoryId}
+                        onChange={(event) => setBulkCategoryId(event.target.value)}
+                        aria-label={t("applyCategory")}
+                        className="h-11 min-w-0 flex-1 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-medium text-ink outline-none"
+                      >
+                        <option value="" disabled>
+                          {t("selectCategory")}
                         </option>
-                      ))}
-                    </Select>
-                    <button
-                      type="button"
-                      onClick={() => void applyIncomeSource()}
-                      disabled={applyingSource || selected.size === 0}
-                      className="h-11 rounded-[8px] bg-primary px-4 text-[12px] font-semibold text-onprimary disabled:opacity-50"
-                    >
-                      {applyingSource ? t("applying") : t("apply")}
-                    </button>
+                        {categories.map((category) => (
+                          <option data-icon={category.emoji} key={category.id} value={category.id}>
+                            {categoryLabel(categories, category)}
+                          </option>
+                        ))}
+                      </Select>
+                      <button
+                        type="button"
+                        onClick={() => void applyCategory()}
+                        disabled={applyingCategory || !bulkCategoryId}
+                        className="h-11 rounded-[8px] bg-primary px-4 text-[12px] font-semibold text-onprimary disabled:opacity-50"
+                      >
+                        {applyingCategory ? t("applying") : t("apply")}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-edge pt-3">
-                <button
-                  type="button"
-                  onClick={() => void excludeSelected()}
-                  disabled={excluding || selected.size === 0}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-semibold text-muted disabled:opacity-40"
-                >
-                  <CircleMinus size={14} strokeWidth={2.2} />
-                  {excluding ? t("excluding") : t("exclude")}
-                </button>
-                <IconAction
-                  action="delete"
-                  className="rounded-[8px] border border-edge bg-card text-primary hover:bg-track"
-                  label={t("delete")}
-                  type="button"
-                  onClick={() => {
-                    if (requiresDeleteConfirmation(selected.size)) setConfirmDelete(true);
-                    else if (selected.size) void deleteSelected();
-                  }}
-                  disabled={selected.size === 0}
-                />
+                {selectedIncomeCount > 0 && (
+                  <div className="mt-2 border-t border-edge pt-3">
+                    <div className="mb-2 text-[11px] font-semibold text-muted">
+                      {t("incomeSelectedN", { count: selectedIncomeCount })}
+                    </div>
+                    <div className="flex gap-2">
+                      <Select
+                        value={bulkIncomeSourceId}
+                        onChange={(event) => setBulkIncomeSourceId(event.target.value)}
+                        aria-label={t("setIncomeSource")}
+                        className="h-11 min-w-0 flex-1 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-medium text-ink outline-none"
+                      >
+                        <option value="">{t("unassignedIncome")}</option>
+                        {incomeSources.map((source) => (
+                          <option data-icon={source.emoji} key={source.id} value={source.id}>
+                            {source.name}
+                          </option>
+                        ))}
+                      </Select>
+                      <button
+                        type="button"
+                        onClick={() => void applyIncomeSource()}
+                        disabled={applyingSource || selected.size === 0}
+                        className="h-11 rounded-[8px] bg-primary px-4 text-[12px] font-semibold text-onprimary disabled:opacity-50"
+                      >
+                        {applyingSource ? t("applying") : t("apply")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-2 grid grid-cols-2 gap-2 border-t border-edge pt-3">
+                  <button
+                    type="button"
+                    onClick={() => void excludeSelected()}
+                    disabled={excluding || selected.size === 0}
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-semibold text-muted disabled:opacity-40"
+                  >
+                    <CircleMinus size={14} strokeWidth={2.2} />
+                    {excluding ? t("excluding") : t("exclude")}
+                  </button>
+                  <IconAction
+                    action="delete"
+                    className="rounded-[8px] border border-edge bg-card text-primary hover:bg-track"
+                    label={t("delete")}
+                    type="button"
+                    onClick={() => {
+                      if (requiresDeleteConfirmation(selected.size)) setConfirmDelete(true);
+                      else if (selected.size) void deleteSelected();
+                    }}
+                    disabled={selected.size === 0}
+                  />
+                </div>
+                {confirmDelete && (
+                  <ConfirmDialog
+                    title={t("deleteN", { count: selected.size })}
+                    message={t("bulkDeleteConfirm")}
+                    confirmLabel={t("delete")}
+                    cancelLabel={t("cancel")}
+                    busy={deleting}
+                    onCancel={() => setConfirmDelete(false)}
+                    onConfirm={() => void deleteSelected()}
+                  />
+                )}
               </div>
-              {confirmDelete && (
-                <ConfirmDialog
-                  title={t("deleteN", { count: selected.size })}
-                  message={t("bulkDeleteConfirm")}
-                  confirmLabel={t("delete")}
-                  cancelLabel={t("cancel")}
-                  busy={deleting}
-                  onCancel={() => setConfirmDelete(false)}
-                  onConfirm={() => void deleteSelected()}
-                />
-              )}
-            </div>
-          ) : null
-        }
-        count={rows.length}
-        selectedCount={selected.size}
-        hiddenCount={hiddenSelectionCount(
-          selected,
-          rows.map((row) => row.id),
-        )}
-        active={selectMode}
-        onStart={() => setSelectMode(true)}
-        onDone={exitSelect}
-        onSelectAll={() =>
-          setSelected((previous) => new Set([...previous, ...rows.map((row) => row.id)]))
-        }
-      />
+            ) : null
+          }
+          count={rows.length}
+          selectedCount={selected.size}
+          hiddenCount={hiddenSelectionCount(
+            selected,
+            rows.map((row) => row.id),
+          )}
+          active={selectMode}
+          onStart={() => setSelectMode(true)}
+          onDone={exitSelect}
+          onSelectAll={() =>
+            setSelected((previous) => new Set([...previous, ...rows.map((row) => row.id)]))
+          }
+        />
+      )}
 
-      {rows.length === 0 ? (
+      {loading ? (
+        <SkeletonRows rows={6} className="mt-2" />
+      ) : rows.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">
             <ArrowLeftRight size={26} strokeWidth={1.8} className="text-muted" />

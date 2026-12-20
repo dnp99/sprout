@@ -28,6 +28,7 @@ export function SearchDialog({
   onClearAll,
   onOpenFilters,
   desktopToolbar,
+  lead,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
@@ -39,11 +40,15 @@ export function SearchDialog({
   onOpenFilters?: () => void;
   desktopToolbar?: DesktopTransactionToolbar;
   activeFilters?: ActiveFilterChip[];
+  /** Phones: controls that share the row, with search reduced to an icon. */
+  lead?: ReactNode;
 }) {
   const t = useTranslations("txns");
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const searchOpen = searching || !!query;
   useEffect(() => {
     if (!shortcut || disabled) return;
     const focus = (event: KeyboardEvent) => {
@@ -66,40 +71,65 @@ export function SearchDialog({
     window.addEventListener("keydown", focus);
     return () => window.removeEventListener("keydown", focus);
   }, [shortcut, disabled]);
+  const field = (
+    <div className="ledger-search-field flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-edge bg-card px-3 focus-within:border-primary">
+      <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
+      <input
+        ref={input}
+        autoFocus={!!lead && searching}
+        type="search"
+        maxLength={120}
+        disabled={disabled}
+        aria-label={t("searchPlaceholder")}
+        placeholder={placeholder ?? t("searchPlaceholder")}
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        className="ledger-search-input min-h-11 min-w-0 flex-1 border-0 bg-transparent text-control text-ink outline-none placeholder:text-muted"
+      />
+      {query && (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={t("clearSearch")}
+          onClick={() => {
+            onQueryChange("");
+            input.current?.focus();
+          }}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-muted hover:bg-track"
+        >
+          <X size={16} />
+        </button>
+      )}
+    </div>
+  );
   return (
     <div
       className="ledger-inline-search min-w-0 flex-1"
       data-desktop-toolbar={desktopToolbar ? "" : undefined}
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <div className="ledger-search-field flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-edge bg-card px-3 focus-within:border-primary">
-          <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
-          <input
-            ref={input}
-            type="search"
-            maxLength={120}
-            disabled={disabled}
-            aria-label={t("searchPlaceholder")}
-            placeholder={placeholder ?? t("searchPlaceholder")}
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            className="ledger-search-input min-h-11 min-w-0 flex-1 border-0 bg-transparent text-control text-ink outline-none placeholder:text-muted"
-          />
-          {query && (
+      <div className={`flex min-w-0 items-center gap-2 ${lead ? "flex-wrap" : ""}`}>
+        {lead ? (
+          <>
+            <div className="min-w-0 max-w-full flex-[1_0_auto]">{lead}</div>
             <button
               type="button"
               disabled={disabled}
-              aria-label={t("clearSearch")}
+              aria-label={t("searchPlaceholder")}
+              title={t("searchPlaceholder")}
+              aria-expanded={searchOpen}
               onClick={() => {
-                onQueryChange("");
-                input.current?.focus();
+                // Hiding a live query would leave results narrowed for no visible reason.
+                if (query) onQueryChange("");
+                setSearching(!searchOpen);
               }}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-muted hover:bg-track"
+              className={`ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-edge ${searchOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
             >
-              <X size={16} />
+              <Search size={17} aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </>
+        ) : (
+          field
+        )}
         {children && (
           <button
             type="button"
@@ -133,6 +163,7 @@ export function SearchDialog({
         )}
         {desktopToolbar?.primary}
       </div>
+      {lead && searchOpen && <div className="mt-2 flex">{field}</div>}
       {desktopToolbar && (
         <div className="desktop-ledger-secondary flex flex-wrap items-center justify-between gap-2">
           {desktopToolbar.types}

@@ -99,6 +99,12 @@ Recent transactions, avoiding another duplicate in that card. Floating controls
 retain palette-specific color/shape and stay above mobile bottom navigation and
 safe areas. They use the existing active-ledger composer and disabled rules.
 
+On phones the button fades out while the page scrolls down, so it doesn't cover
+amounts and row menus. Scrolling up, reaching the top or the end of the page, or
+moving keyboard focus to it brings it back (`useHiddenOnScroll` in
+`ScrollRecordAction.tsx`). It stays in the tab order, and reduced-motion settings
+remove the fade. Desktop's button never hides.
+
 This supersedes the earlier scroll-triggered floating-action behavior and the
 older Settings → Appearance navigation described in earlier design notes.
 
@@ -116,7 +122,7 @@ next to the Week/Month control; neither heading nor hint is visually rendered.
 Its background/ink use the same primary-soft/primary-ink tokens as the selected
 agenda date segment, preserving the current palette's light orange or companion
 context tint. It opens the existing composer for the selected calendar date.
-The always-visible floating action remains on Home and Transactions; the former
+The floating action remains on Home and Transactions; the former
 wide shell-level action is removed. The calendar agenda still has no extra plus.
 
 Group Home displays its actual group name in a bold, tinted title box instead of
@@ -188,35 +194,16 @@ calendar or analysis.
 
 ## Mobile bottom-navigation selected state
 
-### Group mobile Trends report parity
+### Trends, Budget and Goals on phones
 
-Group mobile Trends uses [reporting periods](group-report-periods.md).
-Personal and Group mobile Budget show the same month picker below the Budget /
-Goals switch.
+Personal and Group Trends are the same [Trends page](trends-reports.md). Personal
+and Group mobile Budget show the same month picker below the Budget / Goals
+switch.
 
-Both ledgers share the [Trends toolbar](group-trends.md#shared-trends-toolbar),
-with Cash flow / Spending before the date controls. Group’s payer/category
-filters and comparison analysis follow the Spending report. Group Home and desktop reports
-retain their existing analysis layout.
-
-Fresh Group visits default to Spending with the Month period, matching the
-reviewed mobile preview; Cash flow remains available through the view switch.
-
-Mobile Cash flow shares `MobileReportStat` with Spending and shows a labeled
-net-savings headline above its chart. Group Budget and Goals use the same
-two-column compact summary and quiet bordered detail surfaces. Budget summaries
-show saved pool, allocation, spending and remainder; Goals show saved/target
-totals and total/reached counts. These summaries describe saved data, not unsaved
-budget edits. Existing budget editors, goal actions and desktop composition stay
-in place. Mobile Budget / Goals uses the same card-backed switch treatment as
-Cash flow / Spending. Cozy and Vibrant share geometry and semantic colors.
-
-The Group adapter uses the complete authorized `reportEntries`, excludes voided
-records and preserves refund/reimbursement semantics and integer cents. Loading
-does not show a partial page as a complete report. Categories, recurring items,
-selected month, mode and period remain Group-scoped; chart selection never
-writes Personal report preferences. The shared cash-flow scope regression test
-checks Group selection isolation and the unchanged Personal fallback.
+Group Budget and Goals use a two-column compact summary (`MobileReportStat`) and
+quiet bordered detail surfaces. Budget summaries show saved pool, allocation,
+spending and remainder; Goals show saved/target totals and total/reached counts.
+These summaries describe saved data, not unsaved budget edits.
 
 Mobile Personal and Group tabs use Transactions, Budget & goals, Home, Trends,
 Settings order, placing Home in the center. Home uses a slightly heavier 2.5px

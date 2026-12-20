@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
@@ -21,12 +22,14 @@ export function GroupSearch({
   disabled,
   onChange,
   desktopToolbar,
+  lead,
 }: {
   data: GroupSnapshot;
   filters: GroupLedgerFilters;
   month: string;
   disabled: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
+  lead?: ReactNode;
   onChange: (next: GroupLedgerFilters) => void;
 }) {
   const t = useTranslations("txns"),
@@ -44,6 +47,7 @@ export function GroupSearch({
   return (
     <TransactionFilterControl
       desktopToolbar={desktopToolbar}
+      lead={lead}
       disabled={disabled}
       query={filters.query ?? ""}
       onQueryChange={(query) =>

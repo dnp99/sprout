@@ -49,7 +49,7 @@ turn them into shared features:
 | Group Settings | Membership, permissions, archive/leave, category organization and split rules |
 | Group import | Destination, payer and member-balance defaults |
 | Personal tools | Voice capture, income sources, budget exclusion, saved views and personal account integrations |
-| Reports | Personal report periods/cash flow and Group payer/settlement analysis |
+| Reports | Personal net and savings figures; Group share, paid and payer analysis |
 
 “Void” and “Delete” deliberately retain their distinct names because their
 accounting/audit behavior differs. Matching labels never imply matching data

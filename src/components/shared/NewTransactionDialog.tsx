@@ -151,7 +151,7 @@ export function NewTransactionDialog({
   // sheet stays allowed and aborts the request on unmount.
   const scanning = receipt.status === "scanning";
   const noteTooLong = state.note.length > 280;
-  // Spell out the action and running total on the desktop footer Save.
+  // Spell out the action and running total on Save.
   const saveLabelKey =
     state.mode === "income"
       ? "saveIncomeAmount"
@@ -160,10 +160,7 @@ export function NewTransactionDialog({
         : "saveExpenseAmount";
   const personalSubmitLabel =
     state.amountCents > 0 ? t(saveLabelKey, { amount: fmt.money(state.amountCents) }) : undefined;
-  const personalDisabled =
-    busy ||
-    scanning ||
-    noteTooLong ||
+  const personalIncomplete =
     !state.merchant.trim() ||
     transactionRequiredIssues({
       amountCents: state.amountCents,
@@ -234,7 +231,8 @@ export function NewTransactionDialog({
         ) : (
           <TransactionEntryForm
             key="personal"
-            disabled={personalDisabled}
+            disabled={busy || scanning || noteTooLong}
+            incomplete={personalIncomplete}
             busy={state.busy}
             error={noteTooLong ? t("personalNoteTooLong") : state.error}
             submitLabel={personalSubmitLabel}

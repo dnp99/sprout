@@ -298,15 +298,16 @@ export function GroupTransactions({
           />
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <GroupTypeFilters {...filterProps} mobile />
-            </div>
+            <GroupSearch
+              {...filterProps}
+              month={month}
+              lead={<GroupTypeFilters {...filterProps} mobile />}
+            />
             <div className="desktop-ledger-toolbar flex flex-wrap items-start justify-between gap-2">
               <div className="desktop-transaction-tools flex flex-wrap items-center gap-2">
                 {categorize}
               </div>
             </div>
-            <GroupSearch {...filterProps} month={month} />
           </>
         )}
         {selectedDate && (
@@ -315,26 +316,26 @@ export function GroupTransactions({
           </button>
         )}
         {!desktop && (
-          <>
-            <div className="mobile-transaction-summary">
-              <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
-            </div>
-            <MobileSelectionBar
-              summary={<MobileTransactionCount count={count} total={monthlyCount} />}
-              actions={bulk}
-              count={count}
-              selectedCount={selected.length}
-              hiddenCount={hiddenCount}
-              active={selecting}
-              disabled={busy}
-              onStart={() => setSelecting(true)}
-              onDone={() => {
-                clear();
-                setSelecting(false);
-              }}
-              onSelectAll={() => chooseRows(matches)}
-            />
-          </>
+          <MobileSelectionBar
+            summary={
+              <>
+                <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
+                <MobileTransactionCount count={count} total={monthlyCount} />
+              </>
+            }
+            actions={bulk}
+            count={count}
+            selectedCount={selected.length}
+            hiddenCount={hiddenCount}
+            active={selecting}
+            disabled={busy}
+            onStart={() => setSelecting(true)}
+            onDone={() => {
+              clear();
+              setSelecting(false);
+            }}
+            onSelectAll={() => chooseRows(matches)}
+          />
         )}
         <div
           className={

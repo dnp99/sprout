@@ -61,8 +61,8 @@
   }
 }
 
-/* Mobile Save stays in the header; desktop keeps it as a flex sibling.
-   Neither layout lets sticky actions cover fields as the keyboard opens. */
+/* Save is a flex sibling of the scrolling fields, and the dialog follows the
+   visual viewport, so it sits above the phone keyboard without covering fields. */
 .transaction-dialog .modal-body {
   display: flex;
   flex-direction: column;
@@ -170,8 +170,16 @@
   .transaction-more-details[open] > summary svg {
     transform: rotate(180deg);
   }
+  /* The amount leads the phone form. !important because the shared
+     input rule in typography.css is more specific; fluid so $99,999.99 still fits beside both icons. */
+  :root .transaction-dialog .transaction-amount-display > input {
+    font-size: clamp(26px, 8.6vw, 34px) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.2 !important;
+  }
   .transaction-entry-save {
-    max-width: 140px;
+    min-height: 48px;
   }
 }
 

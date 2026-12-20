@@ -9,6 +9,7 @@ import {
   transactionInputClass,
 } from "./TransactionEntryForm";
 import { RecordedTime } from "@/components/shared/RecordedTime";
+import { useDesktop } from "@/hooks/useDesktop";
 import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
@@ -199,8 +200,11 @@ export function EditTransactionForm({
     </TransactionField>
   );
   // Collapsed by default, but never hide a saved value: open when the record
-  // already has a note or is excluded from the budget.
-  const [detailsOpen] = useState(Boolean(txn.note?.trim() || txn.excludeFromBudget));
+  // already has a note, is excluded from the budget or (phones) has a business.
+  const desktop = useDesktop();
+  const [detailsOpen] = useState(
+    Boolean(txn.note?.trim() || txn.excludeFromBudget || (!desktop && txn.businessId)),
+  );
   const { frequentCategories, recentMerchants } = usePersonalQuickPicks(kind !== "income");
   const budgetControl = (
     <button
@@ -234,7 +238,7 @@ export function EditTransactionForm({
     <TransactionEntryForm
       editing
       onSubmit={() => void save()}
-      disabled={!merchant.trim() || magnitude <= 0}
+      incomplete={!merchant.trim() || magnitude <= 0}
       busy={busy}
       error={error}
       secondaryActions={
@@ -250,6 +254,7 @@ export function EditTransactionForm({
     >
       <TransactionEntryFields
         extrasInDetails
+        companionInDetails
         detailsOpen={detailsOpen}
         dateCompanion={businessField}
         frequentCategories={frequentCategories}

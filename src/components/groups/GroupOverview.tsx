@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Wallet, TrendingUp, PieChart, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { topRecurringMerchants } from "@/lib/trends";
@@ -39,6 +40,8 @@ export function GroupOverview({
   const t = useTranslations("dashboard"),
     g = useTranslations("groups"),
     fmt = useFormatters();
+  const phone = !useDesktop();
+  const leadBudget = phone && data.budget.exists;
   const source = useMemo(
     () =>
       groupTrendSource(data, { sharedFunds: g("sharedFunds"), uncategorized: g("uncategorized") }),
@@ -63,6 +66,7 @@ export function GroupOverview({
     <OverviewDashboard
       period={fmt.monthKey(month)}
       frequentSpotsFirst
+      leadBudget={leadBudget}
       loading={loading}
       metrics={[
         {
@@ -100,12 +104,14 @@ export function GroupOverview({
           loading={loading}
           busy={busy}
           dashboard
+          phone={phone}
         />
       )}
       budget={
         <BudgetOverview
           title={t("sharedBudget")}
-          label={g("remaining")}
+          label={leadBudget ? t("sharedRemaining") : g("remaining")}
+          lead={leadBudget}
           value={fmt.money(remaining)}
           spent={data.summary.spendingCents}
           budget={data.budget.poolCents}

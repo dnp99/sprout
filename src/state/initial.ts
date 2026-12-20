@@ -88,9 +88,8 @@ export const initialState = (): Omit<
   webBudgets: {},
   webEditTxnId: null,
   trendMonthKey: "",
-  trendPeriod: "6m",
-  trendView: "spending",
-  cashFlowMonthKey: "",
+  trendPeriod: "month",
+  trendSide: "spending",
   viewMonthKey: localCalendarDate().slice(0, 7),
   // SSR defaults; reconciled to localStorage/OS by StoreProvider on mount.
   visualTheme: DEFAULT_VISUAL_THEME,

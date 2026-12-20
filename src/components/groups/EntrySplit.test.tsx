@@ -157,12 +157,13 @@ it("blocks a changed total until the dollar split is rebalanced", async () => {
   keys("amount", "Backspace", "Backspace");
   keys("amount", "0", "Backspace", "5");
   expect(container.textContent).toContain("customSplitIssue_amountMismatch");
-  expect(save().disabled).toBe(true);
   await submit();
   expect(run).not.toHaveBeenCalled();
   click("customSplitScale");
   expect(container.textContent).not.toContain("customSplitIssue");
   expect(save().disabled).toBe(false);
+  await submit();
+  expect(run).toHaveBeenCalledOnce();
 });
 
 it("leaves an untouched split out of the save and sends null after Reset", async () => {

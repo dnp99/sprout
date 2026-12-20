@@ -15,6 +15,7 @@ import { PersonalCalendar } from "@/components/shared/PersonalCalendar";
 import { BudgetHeroMessage } from "@/components/shared/BudgetRingHero";
 import { ActivationChecklist } from "@/components/shared/ActivationChecklist";
 import { useActivationItems } from "@/components/shared/useActivationItems";
+import { IconAction } from "@/components/ui/IconAction";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { useHeroDelta, NetCashFlowSub, SavingsRateSub } from "./HeroMetricParts";
 import { BudgetOverview } from "./BudgetOverview";
@@ -64,6 +65,8 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       ),
     [summary, s.transactions, month],
   );
+  // Without a budget the card is only a setup prompt, which shouldn't lead Home.
+  const leadBudget = mobile && hero.hasBudget;
   const deltaFor = useHeroDelta();
   const merchants = useMemo(() => topRecurringMerchants(s.transactions, 3), [s.transactions]);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
@@ -77,6 +80,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       // Frequent spots leads the left stack (above Budget overview), matching
       // the Group ledger's order so both ledgers surface spending habits first.
       frequentSpotsFirst
+      leadBudget={leadBudget}
       metricsVariant="hero"
       metrics={[
         {
@@ -99,6 +103,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
         <PersonalCalendar
           renderCards={renderCards}
           compact={mobile}
+          phone={mobile}
           dashboard
           month={month}
           onMonthChange={(viewMonthKey) => s.set({ viewMonthKey })}
@@ -113,14 +118,24 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           spent={summary.spentCents}
           configured={hero.hasBudget}
           loading={s.loading}
+          lead={leadBudget}
           action={
-            <button
-              type="button"
-              onClick={budget}
-              className={`dashboard-link ${!hero.hasBudget ? "dashboard-primary bg-primary text-onprimary" : ""}`}
-            >
-              {hero.hasBudget ? t("editBudget") : t("setBudget")}
-            </button>
+            leadBudget ? (
+              <IconAction
+                action="edit"
+                label={t("editBudget")}
+                onClick={budget}
+                className="-my-3 -mr-3 rounded-[10px] text-primary hover:bg-primary-soft"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={budget}
+                className={`dashboard-link ${!hero.hasBudget ? "dashboard-primary bg-primary text-onprimary" : ""}`}
+              >
+                {hero.hasBudget ? t("editBudget") : t("setBudget")}
+              </button>
+            )
           }
         >
           {!live && <p className="mt-3 text-meta text-muted">{t("currentBudgetScope")}</p>}
@@ -132,7 +147,10 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
               <p>
                 <BudgetHeroMessage t={h} m={hero.coach.sentence} />
               </p>
-              <p className="text-meta">{h("daysLeft", { days: hero.daysLeft })}</p>
+              {/* The leading card's daily allowance already says how many days. */}
+              {!(leadBudget && hero.sub.key === "subDefault") && (
+                <p className="text-meta">{h("daysLeft", { days: hero.daysLeft })}</p>
+              )}
               {hero.payday && (
                 <div className="rounded-[8px] bg-track p-2 text-body">
                   <BudgetHeroMessage t={h} m={hero.payday.title} /> · {hero.payday.amountLabel}

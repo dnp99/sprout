@@ -55,7 +55,7 @@ Personal Activity rows now provide the same separate trailing ellipsis area as G
 Opening a Personal transaction now leaves its ledger behind a `TransactionDialog`, matching Group editing. The shared `TransactionEntryForm` and `TransactionEntryFields` supply amount/keypad/calculator, merchant, type segments, date/category or income-source fields, note and the responsive Save placement described above. Personal's existing save adapter remains authoritative for signed cents, local occurrence dates, business assignment, income sources, reimbursements, exclusion and merchant-wide category rules. Delete and recording metadata remain available. The editor cannot dismiss while a save/delete is pending and never substitutes the first record for a missing selected ID. Desktop keeps its existing edit presentation and uses the same underlying save logic.
 
 
-Transaction type filters precede the search row in both ledgers and both viewport sizes. Desktop search remains beside secondary and Add actions in its compact toolbar, directly below the type/business/payer filter row. Mobile shows its All/Expenses/Income segments before the full-width search field. DOM order matches visual and keyboard order.
+Transaction type filters precede search in both ledgers and both viewport sizes. On phones they share one row with search and filter icons, and the search field opens beneath on demand (see [Mobile Transactions](mobile-transactions.md)). Desktop search remains beside secondary and Add actions in its compact toolbar, directly below the type/business/payer filter row. DOM order matches visual and keyboard order.
 
 ## Required-field guidance after amount entry
 
@@ -172,11 +172,8 @@ Desktop page headings prepend an 18px muted UserRound (Personal) or Users
 uses semantic muted ink, and is hidden on mobile, where greeting identity stays
 explicit. Section titles and header height are unchanged.
 
-Group desktop Trends places its reporting-period date picker in the main page
-header. Spending insights portals its existing stateful control into that slot,
-so yearly comparison presets and exact-day cutoffs remain tied to the report
-without a duplicate picker inside the card. Mobile retains its header period
-control. Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
+Trends keeps its date control in its own toolbar, in both ledgers.
+Budget uses the [shared mobile month picker](group-report-periods.md#mobile-budget-month).
 
 ## Production phone browsing refinement
 

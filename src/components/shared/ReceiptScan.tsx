@@ -3,6 +3,7 @@
 import { createContext, useContext, useId, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ScanLine, X } from "lucide-react";
+import { entryIconClass } from "./AmountCalculator";
 import { RECEIPT_IMAGE_TYPES } from "@/lib/import/receipt";
 import type { ReceiptScanControl } from "@/hooks/useReceiptScan";
 
@@ -13,7 +14,13 @@ export const ReceiptScanContext = createContext<ReceiptScanControl | null>(null)
 /** Compact "Scan" action beside Calculator. While scanning it becomes a spinner
  * with Cancel. The file input has no `capture` attribute on purpose, so phones
  * offer both the camera and the photo library (e-receipt screenshots). */
-export function ReceiptScanAction({ scan }: { scan: ReceiptScanControl }) {
+export function ReceiptScanAction({
+  scan,
+  iconOnly = false,
+}: {
+  scan: ReceiptScanControl;
+  iconOnly?: boolean;
+}) {
   const t = useTranslations("receipt");
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -51,10 +58,10 @@ export function ReceiptScanAction({ scan }: { scan: ReceiptScanControl }) {
       />
       <label
         htmlFor={inputId}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-primary/60"
+        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-primary/60 ${iconOnly ? entryIconClass : ""}`}
       >
-        <ScanLine size={17} strokeWidth={2} aria-hidden="true" />
-        {t("scanButton")}
+        <ScanLine size={iconOnly ? 20 : 17} strokeWidth={2} aria-hidden="true" />
+        <span className={iconOnly ? "sr-only" : undefined}>{t("scanButton")}</span>
       </label>
     </>
   );

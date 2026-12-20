@@ -44,6 +44,10 @@
 .month-selector[data-stepper="true"]:not([data-muted="true"]) .month-selector-label {
   inline-size: 90px;
 }
+.month-selector[data-fit-label="true"][data-stepper="true"]:not([data-muted="true"])
+  .month-selector-label {
+  inline-size: max-content;
+}
 .month-selector-arrow {
   border-radius: 9px;
   color: var(--muted);

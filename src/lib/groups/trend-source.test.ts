@@ -2,8 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { groupTrendSource } from "./trend-source";
 import type { GroupEntry, GroupSnapshot } from "./dto";
 import { ALL_CATEGORIES, buildOverviewInsights } from "@/lib/overview-insights";
-import { buildTrendsReport } from "@/lib/reports";
-import { incomeByCategory } from "@/lib/cash-flow";
+import { buildTrendsPage, trendsRows } from "@/lib/trends-page";
 import { searchLedger } from "./search";
 
 const entry = (id: string, day: string, cents: number, extra = {}) =>
@@ -30,7 +29,7 @@ const source = (rows?: GroupEntry[]) =>
   groupTrendSource(snapshot(rows), { sharedFunds: "Shared funds", uncategorized: "Uncategorized" });
 afterEach(() => vi.useRealTimers());
 
-it("uses a shared income source in Cash Flow and ledger filters without reading legacy expense labels", () => {
+it("uses a shared income source in Trends and ledger filters without reading legacy expense labels", () => {
   const rows = [
     entry("labeled", "2026-10-02", 2000, { kind: "income", incomeSourceId: "source" }),
     entry("legacy", "2026-10-03", 500, { kind: "income" }),
@@ -42,9 +41,18 @@ it("uses a shared income source in Cash Flow and ledger filters without reading 
     unassignedIncome: "Unassigned income",
   };
   const result = groupTrendSource(data, labels);
-  expect(incomeByCategory(result.transactions, "2026-10")).toEqual([
-    expect.objectContaining({ name: "Freelance", cents: 2000 }),
-    expect.objectContaining({ name: "Income", cents: 500 }),
+  const page = buildTrendsPage({
+    transactions: result.transactions,
+    period: "month",
+    month: "2026-10",
+    side: "income",
+  });
+  // The empty key is the view's translated "Unassigned income".
+  expect(
+    trendsRows(page, "category", { categories: [], recurring: [] }).map((r) => [r.key, r.cents]),
+  ).toEqual([
+    ["Freelance", 2000],
+    ["", 500],
   ]);
   expect(
     searchLedger(rows, "2026-10", { kind: "income", category: "source" }, data).map(
@@ -70,7 +78,12 @@ it("preserves payer identity, income and signed refunds, excluding voids", () =>
     ["refund", "alex", false, 200],
     ["income", null, true, 4000],
   ]);
-  const report = buildTrendsReport(result.transactions, "month", "2026-10");
+  const { summary: report } = buildTrendsPage({
+    transactions: result.transactions,
+    period: "month",
+    month: "2026-10",
+    side: "spending",
+  });
   const detail = buildOverviewInsights(
     result.transactions,
     result.categories,
@@ -79,8 +92,8 @@ it("preserves payer identity, income and signed refunds, excluding voids", () =>
     ALL_CATEGORIES,
     new Date("2026-11-11T12:00:00Z"),
   );
-  expect(report.spendingCents).toBe(800);
-  expect(detail.comparison.headlineAmountCents).toBe(report.spendingCents);
+  expect(report.expenseCents).toBe(800);
+  expect(detail.comparison.headlineAmountCents).toBe(report.expenseCents);
   expect(report.incomeCents).toBe(4000);
 });
 it("explains full-month versus live-day totals without changing money calculations", () => {
@@ -91,7 +104,14 @@ it("explains full-month versus live-day totals without changing money calculatio
     entry("future", "2026-11-20", -28852),
     entry("outside", "2026-12-01", -700),
   ]);
-  expect(buildTrendsReport(result.transactions, "month", "2026-11").spendingCents).toBe(181371);
+  const page = buildTrendsPage({
+    transactions: result.transactions,
+    period: "month",
+    month: "2026-11",
+    side: "spending",
+  });
+  expect(page.totalCents).toBe(181371);
+  expect(page.future).toEqual({ count: 1, cents: 28852 });
   expect(
     buildOverviewInsights(result.transactions, result.categories, "2026-11", "month-vs-last-month")
       .comparison.headlineAmountCents,

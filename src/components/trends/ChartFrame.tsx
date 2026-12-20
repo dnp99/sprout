@@ -1,0 +1,52 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { MoneyAxisTick } from "@/lib/chart-axis";
+
+/** Money axis and gridlines shared by the daily line and the monthly bars, so
+ * switching period never shifts the plot. */
+export function ChartFrame({
+  ticks,
+  maxCents,
+  children,
+  labels,
+}: {
+  ticks: MoneyAxisTick[];
+  maxCents: number;
+  children: ReactNode;
+  labels: ReactNode;
+}) {
+  const top = (value: number) => `${(1 - value / maxCents) * 100}%`;
+  return (
+    <div className="soft-chart mt-4 grid grid-cols-[42px_minmax(0,1fr)] gap-x-2 lg:gap-x-3">
+      <div className="relative h-[140px] lg:h-[200px]" aria-hidden="true">
+        {ticks.map((tick) => (
+          <span
+            key={tick.value}
+            className="absolute right-0 -translate-y-1/2 text-meta font-medium tabular-nums text-muted"
+            style={{ top: top(tick.value) }}
+          >
+            {tick.label}
+          </span>
+        ))}
+      </div>
+      <div className="relative h-[140px] min-w-0 lg:h-[200px]">
+        {ticks.map((tick) => (
+          <span
+            key={tick.value}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 border-t border-edge"
+            style={{ top: top(tick.value) }}
+          />
+        ))}
+        {children}
+      </div>
+      <div
+        className="relative col-start-2 mt-2 h-4 text-meta font-medium text-muted"
+        aria-hidden="true"
+      >
+        {labels}
+      </div>
+    </div>
+  );
+}

@@ -37,7 +37,7 @@ import { GroupTransactionsBack } from "./GroupTransactionsBack";
 import { HeaderActionsSlot } from "@/components/shared/HeaderActions";
 import { GroupImport } from "./GroupImport";
 import { GroupSettings } from "./GroupSettings";
-import { GroupSpendingInsights } from "./GroupSpendingInsights";
+import { GroupTrends } from "./GroupTrends";
 import type { TrendPeriod } from "@/lib/reports";
 import { NewTransactionDialog } from "@/components/shared/NewTransactionDialog";
 import { GroupEntryDialog } from "./GroupEntryDialog";
@@ -94,9 +94,6 @@ export function GroupApp() {
   const viewportRef = usePageScrollReset(`${id ?? "directory"}:${tab}`, desktop);
   const ledgerFilters = ledgerSearch.groupId === id ? ledgerSearch.filters : emptyLedgerFilters;
   const [ledgerDate, setLedgerDate] = useState<string | undefined>();
-  // Match the reviewed landing layout on every fresh Group visit, rather than
-  // relying on a temporary selection made while capturing its preview.
-  const [trendView, setTrendView] = useState<"cashflow" | "spending">("spending");
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriod>("month");
   // Trends reads the full report history, so its month need not change the
   // ledger snapshot, pagination, or the remembered Transactions month.
@@ -398,16 +395,15 @@ export function GroupApp() {
                   />
                 )}
                 {tab === "trends" && (
-                  <GroupSpendingInsights
-                    mobileTrends={{
-                      view: trendView,
-                      period: trendPeriod,
-                      onViewChange: setTrendView,
-                      onPeriodChange: setTrendPeriod,
-                    }}
+                  <GroupTrends
+                    // Filters and the chosen list belong to one group's report.
+                    key={snapshot.group.id}
                     data={snapshot}
-                    month={trendMonth}
-                    onMonthChange={setTrendMonth}
+                    scope={{ period: trendPeriod, month: trendMonth }}
+                    onScopeChange={({ period, month: nextMonth }) => {
+                      setTrendPeriod(period);
+                      setTrendMonth(nextMonth);
+                    }}
                   />
                 )}
                 {(tab === "goals" || tab === "bills" || tab === "budget") && (

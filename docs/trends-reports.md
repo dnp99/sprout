@@ -1,121 +1,89 @@
-# Trends & reports
+# Trends
 
-Trends has two modes, chosen by a top-of-view toggle (see
-[Cash flow](#cash-flow-mode-toggle) below): **Cash flow** (default —
-income vs. expenses vs. net) and **Spending**, the period-aggregate report
-described first here.
+Trends is one page, shared by Personal and Groups on desktop, phone and PWA. It
+answers three questions in order: how much, compared with what, and where it
+went. There are no separate Cash flow and Spending modes.
 
-The **Spending** report is a **period-aggregate** view (from the "Budget App"
-claude.ai/design handoff), not a single-month view. The user picks a reporting
-period and every panel rolls up that whole window.
+## What is on the page
 
-## Periods
+1. **Toolbar:** Month / 6 mo / 12 mo / YTD, one date control, Filters and
+   Export CSV. On phones Export CSV sits inside the Filters sheet.
+2. **Main card:** the total, its comparison, a Spending / Income switch and the
+   chart. Month draws a running line for the selected month and a dashed line
+   for the comparison. Longer periods draw one bar per month; selecting a bar
+   opens that month. With nothing recorded on either line the chart is left out.
+3. **Three figures:** Personal shows income (or spending on the Income side),
+   net and percent saved. Groups show income, the signed-in member's share and
+   what they paid. They are hidden while a filter narrows the page, because
+   they would no longer describe the same records.
+4. **Where it went / Where it came from:** one list with amount, share and
+   change. It can be grouped by category, place, type (fixed or flexible) and,
+   in Groups, who paid. Income groups by source or place. Six rows show first;
+   View all reveals the rest.
 
-`TrendPeriod` (in [`../src/lib/reports.ts`](../src/lib/reports.ts)) — stored in
-the app store as `trendPeriod` (default `"6m"`):
+The total, income/spending/net figures and every list row open the transactions
+behind them in place. That list uses the page's own period and filters, so it
+adds up to the number selected.
 
-| Value   | Toggle label (web / mobile) | Window                                      |
-| ------- | --------------------------- | ------------------------------------------- |
-| `month` | This month / Month          | The anchor month only                       |
-| `6m`    | Last 6 months / 6 mo        | Trailing 6 calendar months                  |
-| `12m`   | Last 12 months / 12 mo      | Trailing 12 months                          |
-| `ytd`   | Year to date / YTD          | January of the anchor's year → anchor month |
+## One set of records
 
-Personal Spending initially anchors to the latest month with data. On mobile
-and desktop, Month exposes previous/next arrows and a month/year picker.
-Rolling periods can choose an ending month, and YTD can choose a year. A
-monthly chart bar opens that month. These controls set `trendPeriod` and
-`trendMonthKey` independently of the Transactions dates and filters.
+[`buildTrendsPage`](../src/lib/trends-page.ts) is a pure view-model in integer
+cents. Every number on the page comes from its one filtered set of records, so
+the headline, chart, list and drill-downs always agree.
 
-## The report
+- `excludeFromBudget` records never count. Refunds and reimbursements reduce
+  spending and stay visible in their own category.
+- The headline covers the complete window, including records dated later than
+  today. Those are named separately ("Includes $40 dated after today."), and
+  the label reads "Total spending" instead of "Spent so far".
+- A category filter narrows spending only; income has no spending category.
 
-`buildTrendsReport(transactions, period, anchorKey?)` returns everything the view
-renders — pure, colocated tests in `reports.test.ts`. Internal moves
-(`excludeFromBudget`) are excluded so totals match the budget math.
+## Comparisons
 
-- **Summary stats:** `incomeCents`, `spendingCents`, `netCents`, `txnCount` over
-  the window, plus `rangeLabel` (e.g. "Feb–Jul 2026") and `periodLabel`.
-- **`byCategory`:** expense per category with its share (`pct`) of window spend.
-- **`topMovers`:** per-category spend delta vs the **previous equal-length**
-  window (negative = spent less = green; positive = terracotta), labeled with
-  the exact localized `previousRangeLabel` rather than a generic period name.
-- **`frequentSpots`:** most-visited merchants in the window (ranked by visit
-  count — unlike the Home habit widget, no min-span filter).
-- **`chart`:** a monthly spending series with total + `changePct` vs the prior
-  equal window. For the single `month` period the chart switches to **daily**
-  spend within the selected month; `6m`, `12m`, and `YTD` stay **monthly**. The
-  chart also returns the exact localized prior `comparisonLabel`, plus a shared
-  rounded currency axis (`yTicks` and `axisMaxCents`). Web and mobile render
-  those values through `SpendingBarChart`, which keeps day/month ticks in a
-  separate x-axis row and shows visible y-axis labels and gridlines. Hovering
-  or focusing a bar shows a `ChartTooltip` pill ("Day 6 · $102.18"); Group
-  Trends reuses the identical tooltip (see `docs/group-trends.md`). A live
-  single-month report compares month-to-date spend with the previous month
-  through the same day, exposed as `comparisonThroughDay`, rather than comparing
-  a partial month against a completed one. The chart header displays this
-  percentage and comparison caption only for the single-month period; `6m`,
-  `12m`, and `YTD` show the aggregate total without that secondary comparison.
+| Period | Compared with |
+| --- | --- |
+| Month | The previous month. Filters also offer the average of the previous six months, or the same month last year |
+| 6 mo, 12 mo | The equal-length run before it, or the same months last year |
+| YTD | The same months last year |
 
-## Cash flow (mode toggle)
+A month still in progress is compared **through the same day** of the earlier
+month, never with a finished one. On its last day the whole earlier month
+counts. Row changes use the same cut-off, so they add up to the headline's
+change. When the earlier window has no records the page says so and shows no
+change, rather than calling everything an increase.
 
-Trends has two modes, chosen by a `Cash flow` ⇄ `Spending` toggle at the top of
-the view (`trendView` in the store, default **`cashflow`**). "Spending" is the
-period-aggregate report above; "Cash flow" is the income-vs-expenses view from
-plan [012](../plans/completed/012-cash-flow-redesign.md).
+**Count up to** (Month only) reports the month as it stood on a chosen day. It
+lapses when another month is opened.
 
-Unlike the spending report, cash flow uses a **fixed trailing-6-month window**
-(ending at the latest month with data) and does **not** share the period control.
-A **focused-month stepper** (`‹ July 2026 ›`) replaces it in the desktop and
-mobile Trends toolbars. It uses the same shared `MonthSelector` visual shell as every
-other month control. Tapping a chart bar uses the shared `cashFlowMonthKey`.
-The focused month drives the summary + breakdowns.
+The month-end estimate is a straight line from spending so far. It never falls
+below what is already recorded for the rest of the month.
 
-The numbers come from a pure view-model,
-[`src/lib/cash-flow.ts`](../src/lib/cash-flow.ts) (colocated `cash-flow.test.ts`),
-composed for the UI by the shared
-[`useCashFlow`](../src/components/shared/useCashFlow.ts) hook so web + mobile render
-identical figures. It reuses the same `excludeFromBudget` exclusion as everything
-else, so cash flow ties out to the budget.
+## Dates
 
-- **`monthlyCashFlow(txns, keys)`** → `{ key, label, incomeCents, expenseCents,
-netCents }[]` — drives the chart (income up / expense down with a net line, or a
-  two-line view; toggled `Bar` ⇄ `Line`, shared
-  [`CashFlowChart`](../src/components/shared/CashFlowChart.tsx)).
-- **`cashFlowSummary(month)`** → the four-up stat row: income, expenses, **total
-  savings** (net, signed), **savings rate** (`net ÷ income`, whole-number %; `—`
-  when income is 0). Goal contributions do **not** count as saved.
-- **Breakdowns** for the selected month, each a share-of-total row list:
-  - Income — `incomeByCategory` / `merchantBreakdown(…, true)` (`Category` |
-    `Merchant`).
-  - Expenses — `categoryBreakdown` / `merchantBreakdown(…, false)` / **`Group`**
-    (`expenseByGroup`), where Group collapses spend into **Fixed vs Flexible**
-    reusing 011's `isFixedCategory` classifier (recurring-backed + bills/rent
-    fallback). Group is expense-only — income has no fixed/flexible sense.
-- **`projectMonthPace(month, now)`** → a straight-line full-month **spend**
-  estimate for the in-progress month (`actual × daysInMonth ÷ daysElapsed`),
-  drawn as a dashed ghost on the current month's expense bar + a caption
-  formatted as `Estimated month-end spending: $X · D/N days so far.` `null` for
-  past months.
-- **`cashFlowCsv` / `cashFlowCsvFilename`** → the `Export CSV` button downloads the
-  6-month table (Month / Income / Expenses / Net) client-side via
-  [`downloadTextFile`](../src/lib/download.ts) — no server round-trip.
+6 mo and 12 mo end in the chosen month; their arrows move one month. YTD runs
+from January to the chosen month. Trends dates never move the ledger month used
+by Transactions, Budget or the calendar.
 
-## UI
+- **Personal** opens on Month, at the latest month with data. The selection is
+  `trendPeriod`, `trendMonthKey` and `trendSide` in the store.
+- **Groups** open on Month, at the current month. The group workspace holds the
+  selection, and it resets when another group is opened.
 
-Tapping a Spending summary tile or category row opens its contributing
-transactions in place. The breakdown uses the same report window and
-exclusions as the number, showing merchant, date, signed amount and any note.
-Refunds and reimbursements reduce spending and remain visible in its details.
-Both ledgers reuse the breakdown selection and dialog.
+## Export
 
-- Shared [`SpendingPeriodControls`](../src/components/shared/SpendingPeriodControls.tsx)
-  supplies month navigation and the period picker on mobile and desktop.
-- Web: [`views/Trends.tsx`](../src/components/web/views/Trends.tsx); the toggle
-  lives in the shared Trends toolbar. Mobile:
-  [`screens/Trends.tsx`](../src/components/mobile/screens/Trends.tsx), a pushed
-  screen reached from Categories.
-- The web report's lower grid is content-sized: By category stretches alongside
-  the stacked Frequent spots and Top movers cards, and the page scrolls rather
-  than clipping rows or allowing them to spill beyond a card border. The Trends
-  view itself is also content-height driven so the app shell's bottom padding
-  remains visible after the final cards at every viewport height.
+Export CSV contains Month / Income / Expenses / Net for the months shown,
+through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
+
+## Where the code is
+
+| Area | Files |
+| --- | --- |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the estimate and CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
+| Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
+| Wording | `trendsPage` in all four message catalogs |
+
+The line chart is a single keyboard slider (arrow keys, Home, End) whose legend
+is the readout. Monthly bars are buttons named with their month and amount.
+Chart ink uses the theme's own tokens, and both ledgers and all three
+appearances share the same layout.

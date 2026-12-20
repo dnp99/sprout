@@ -46,10 +46,15 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
     })),
   );
   // Expense/reimbursement quick-picks; income categorizes by source, so it has none.
-  const { frequentCategories, recentMerchants } = usePersonalQuickPicks(state.mode !== "income");
+  const { frequentCategories, recentMerchants, categoryForMerchant } = usePersonalQuickPicks(
+    state.mode !== "income",
+  );
   return (
     <TransactionEntryFields
       extrasInDetails
+      companionInDetails
+      detailsHint={entry("addDetailsHint")}
+      categoryForMerchant={categoryForMerchant}
       dateCompanion={
         <TransactionField label={t("business")}>
           <Select

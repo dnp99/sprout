@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  cashFlowCsv,
-  cashFlowWindowKeys,
-  cashFlowSummary,
-  expenseByGroup,
-  incomeByCategory,
-  merchantBreakdown,
-  monthlyCashFlow,
-  projectMonthPace,
-  selectedCashFlowMonthKey,
-} from "./cash-flow";
-import type { Category, RecurringItem, Transaction } from "./types";
+import { cashFlowCsv, cashFlowSummary, monthlyCashFlow, projectMonthPace } from "./cash-flow";
+import type { Transaction } from "./types";
 
 const iso = (y: number, m: number, d: number) => new Date(y, m, d, 12).toISOString();
 
@@ -82,15 +72,6 @@ describe("monthlyCashFlow", () => {
   });
 });
 
-describe("cashFlowWindowKeys", () => {
-  it("builds a trailing six-month window and resets a selection outside it", () => {
-    const keys = cashFlowWindowKeys(ROWS);
-    expect(keys).toEqual(["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"]);
-    expect(selectedCashFlowMonthKey(keys, "2026-04")).toBe("2026-04");
-    expect(selectedCashFlowMonthKey(keys, "2025-12")).toBe("2026-06");
-  });
-});
-
 describe("cashFlowSummary", () => {
   it("computes net and savings rate", () => {
     const s = cashFlowSummary({ incomeCents: 340000, expenseCents: 7000 });
@@ -108,174 +89,6 @@ describe("cashFlowSummary", () => {
     const s = cashFlowSummary({ incomeCents: 10000, expenseCents: 15000 });
     expect(s.netCents).toBe(-5000);
     expect(s.savingsRatePct).toBe(-50);
-  });
-});
-
-describe("incomeByCategory", () => {
-  it("groups income by source, largest first, ignoring expenses + excluded rows", () => {
-    const rows = incomeByCategory(ROWS, "2026-06");
-    expect(rows.map((r) => [r.name, r.cents])).toEqual([
-      ["Paychecks", 300000],
-      ["Side gig", 40000],
-    ]);
-  });
-
-  it("is empty for a month with no income", () => {
-    expect(incomeByCategory(ROWS, "2026-05")).toEqual([]);
-  });
-
-  it("keeps legacy income without a source in the neutral Income bucket", () => {
-    const rows = incomeByCategory(
-      [
-        txn({ amountCents: 12500, isIncome: true, occurredAt: iso(2026, 5, 3) }),
-        txn({ amountCents: 7500, isIncome: true, occurredAt: iso(2026, 5, 6) }),
-      ],
-      "2026-06",
-    );
-    expect(rows).toEqual([{ name: "Income", emoji: "💰", cents: 20000 }]);
-  });
-});
-
-describe("merchantBreakdown", () => {
-  const rows: Transaction[] = [
-    txn({ merchant: "Whole Foods", amountCents: -5000, occurredAt: iso(2026, 5, 10) }),
-    txn({ merchant: "Whole Foods", amountCents: -3000, occurredAt: iso(2026, 5, 15) }),
-    txn({ merchant: "Blue Bottle", amountCents: -450, occurredAt: iso(2026, 5, 12) }),
-    txn({
-      merchant: "Acme Corp",
-      amountCents: 300000,
-      isIncome: true,
-      occurredAt: iso(2026, 5, 1),
-    }),
-    txn({
-      merchant: "Bank",
-      amountCents: -100000,
-      excludeFromBudget: true,
-      occurredAt: iso(2026, 5, 5),
-    }),
-  ];
-
-  it("groups expenses by merchant, largest first, excluding transfers", () => {
-    expect(merchantBreakdown(rows, "2026-06", false).map((r) => [r.name, r.cents])).toEqual([
-      ["Whole Foods", 8000],
-      ["Blue Bottle", 450],
-    ]);
-  });
-
-  it("groups income by merchant", () => {
-    expect(merchantBreakdown(rows, "2026-06", true).map((r) => [r.name, r.cents])).toEqual([
-      ["Acme Corp", 300000],
-    ]);
-  });
-});
-
-describe("expenseByGroup", () => {
-  const recurring: RecurringItem[] = [
-    {
-      id: "r1",
-      name: "Rent",
-      emoji: "🏠",
-      amountCents: -185000,
-      cadence: "monthly",
-      dayOfMonth: 1,
-      dayOfWeek: null,
-      monthOfYear: null,
-      categoryId: "rent",
-      frequencyLabel: "Monthly · 1st",
-      paused: false,
-      isIncome: false,
-    },
-  ];
-  const rows: Transaction[] = [
-    // Recurring-backed category → Fixed.
-    txn({
-      categoryId: "rent",
-      categoryName: "Rent",
-      amountCents: -185000,
-      occurredAt: iso(2026, 5, 1),
-    }),
-    // Name matches the bills fallback → Fixed, even without a recurring item.
-    txn({
-      categoryId: "util",
-      categoryName: "Utilities",
-      amountCents: -8000,
-      occurredAt: iso(2026, 5, 10),
-    }),
-    // No recurring, ordinary name → Flexible.
-    txn({
-      categoryId: "dining",
-      categoryName: "Dining out",
-      amountCents: -5000,
-      occurredAt: iso(2026, 5, 12),
-    }),
-    txn({
-      categoryId: "fun",
-      categoryName: "Fun",
-      amountCents: -2000,
-      occurredAt: iso(2026, 5, 15),
-    }),
-    // Excluded + income never count toward the expense split.
-    txn({
-      categoryName: "Transfer",
-      amountCents: -100000,
-      excludeFromBudget: true,
-      occurredAt: iso(2026, 5, 5),
-    }),
-    txn({
-      categoryName: "Paychecks",
-      amountCents: 300000,
-      isIncome: true,
-      occurredAt: iso(2026, 5, 1),
-    }),
-  ];
-
-  it("splits expenses into Fixed vs Flexible via the recurring/bills rule, Fixed first", () => {
-    expect(expenseByGroup(rows, "2026-06", recurring).map((r) => [r.name, r.cents])).toEqual([
-      ["Fixed", 193000], // rent 1850.00 + utilities 80.00
-      ["Flexible", 7000], // dining 50.00 + fun 20.00
-    ]);
-  });
-
-  it("omits an empty group", () => {
-    const flexOnly = [
-      txn({
-        categoryId: "dining",
-        categoryName: "Dining out",
-        amountCents: -5000,
-        occurredAt: iso(2026, 5, 12),
-      }),
-    ];
-    expect(expenseByGroup(flexOnly, "2026-06", []).map((r) => r.name)).toEqual(["Flexible"]);
-  });
-
-  it("uses explicit category preferences over the legacy grouping inference", () => {
-    const categories: Category[] = [
-      {
-        id: "rent",
-        name: "Rent",
-        emoji: "🏠",
-        color: "#d97a54",
-        monthlyBudgetCents: 0,
-        budgetGroup: "flexible",
-        spentCents: 0,
-      },
-      {
-        id: "dining",
-        name: "Dining out",
-        emoji: "🍽️",
-        color: "#7e9b6b",
-        monthlyBudgetCents: 0,
-        budgetGroup: "fixed",
-        spentCents: 0,
-      },
-    ];
-
-    expect(
-      expenseByGroup(rows, "2026-06", recurring, categories).map((row) => [row.name, row.cents]),
-    ).toEqual([
-      ["Fixed", 13000],
-      ["Flexible", 187000],
-    ]);
   });
 });
 

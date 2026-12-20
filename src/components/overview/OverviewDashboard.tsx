@@ -53,6 +53,7 @@ export function OverviewDashboard({
   insights,
   actions,
   frequentSpotsFirst,
+  leadBudget = false,
 }: {
   period: string;
   metrics: DashboardMetric[];
@@ -64,12 +65,15 @@ export function OverviewDashboard({
   insights: ReactNode;
   actions?: ReactNode;
   frequentSpotsFirst?: boolean;
+  /** Phones open with the money left instead of reaching it after the calendar. */
+  leadBudget?: boolean;
 }) {
   const t = useTranslations("dashboard"),
     fmt = useFormatters();
   return (
     <div data-overview-dashboard className="overview-dashboard">
       <p className="text-meta text-muted">{t("snapshot", { period })}</p>
+      {leadBudget && budget}
       {metricsVariant === "hero" ? (
         <div className="dashboard-hero-metrics">
           {metrics.map((metric) => (
@@ -123,7 +127,7 @@ export function OverviewDashboard({
         <OverviewCardLayout
           calendar={dates}
           recent={recent}
-          budget={budget}
+          budget={leadBudget ? null : budget}
           merchants={merchants}
           insights={insights}
           frequentSpotsFirst={frequentSpotsFirst}

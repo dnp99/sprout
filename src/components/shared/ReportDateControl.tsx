@@ -25,6 +25,7 @@ export function ReportDateControl({
   className = "",
   mobileSheet = false,
   fullWidth = false,
+  weekStep,
 }: {
   disabled?: boolean;
   nextDisabled?: boolean;
@@ -34,6 +35,13 @@ export function ReportDateControl({
   mobileSheet?: boolean;
   /** Span the row on mobile so a lone month control fills the width. */
   fullWidth?: boolean;
+  /** Arrows step by week and the label names it; the picker still jumps by month. */
+  weekStep?: {
+    label: string;
+    previousLabel: string;
+    nextLabel: string;
+    onStep: (direction: -1 | 1) => void;
+  };
   month: string;
   date?: string;
   yearly: boolean;
@@ -78,25 +86,34 @@ export function ReportDateControl({
     >
       <MonthSelector
         fullWidth={fullWidth}
+        previousLabel={weekStep?.previousLabel}
+        nextLabel={weekStep?.nextLabel}
+        fitLabel={!!weekStep}
         shortLabel={
-          date && !yearly
-            ? dateLabel(date, { month: "short", day: "numeric" })
-            : dateLabel(`${month}-01`, { month: "short", year: "numeric" })
+          weekStep
+            ? weekStep.label
+            : date && !yearly
+              ? dateLabel(date, { month: "short", day: "numeric" })
+              : dateLabel(`${month}-01`, { month: "short", year: "numeric" })
         }
         compact
         label={
-          date && !yearly
-            ? dateLabel(date, { year: "numeric", month: "short", day: "numeric" })
-            : fmt.monthKey(month)
+          weekStep
+            ? weekStep.label
+            : date && !yearly
+              ? dateLabel(date, { year: "numeric", month: "short", day: "numeric" })
+              : fmt.monthKey(month)
         }
         ariaLabel={t(monthOnly ? "chooseMonth" : "categoryPeriod")}
         onPrevious={() => {
           setOpen(false);
-          onMonthChange(shiftMonthKey(month, -1));
+          if (weekStep) weekStep.onStep(-1);
+          else onMonthChange(shiftMonthKey(month, -1));
         }}
         onNext={() => {
           setOpen(false);
-          onMonthChange(shiftMonthKey(month, 1));
+          if (weekStep) weekStep.onStep(1);
+          else onMonthChange(shiftMonthKey(month, 1));
         }}
         previousDisabled={disabled}
         nextDisabled={disabled || nextDisabled}

@@ -141,3 +141,38 @@ it("keeps an applied filter visible and removable while the panel is closed", ()
   );
   expect(clear).toHaveBeenCalledOnce();
 });
+
+it("folds phone search into an icon, and never hides a live query", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const change = vi.fn();
+  const render = (query: string) =>
+    act(() =>
+      root.render(
+        <SearchDialog query={query} onQueryChange={change} lead={<span>Types</span>}>
+          <span>Advanced filters</span>
+        </SearchDialog>,
+      ),
+    );
+  const field = () => container.querySelector<HTMLInputElement>('input[type="search"]');
+  const toggle = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="searchPlaceholder"]')!;
+  render("");
+  expect(container.textContent).toContain("Types");
+  expect(field()).toBeNull();
+  act(() => toggle().click());
+  expect(document.activeElement).toBe(field());
+  expect(toggle().getAttribute("aria-expanded")).toBe("true");
+  act(() => toggle().click());
+  expect(field()).toBeNull();
+  expect(change).not.toHaveBeenCalled();
+  // A query restored from elsewhere (for example a saved view) shows its field.
+  render("market");
+  expect(field()!.value).toBe("market");
+  act(() => toggle().click());
+  expect(change).toHaveBeenCalledExactlyOnceWith("");
+  render("");
+  expect(field()).toBeNull();
+});

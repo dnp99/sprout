@@ -71,6 +71,11 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+/* The phone Home's headline figure outranks the totals below it. */
+.dashboard-budget-value.dashboard-budget-lead {
+  margin-top: 0;
+  font-size: 30px;
+}
 .dashboard-layout,
 .dashboard-calendar-grid {
   display: grid;

@@ -17,12 +17,14 @@ export function GroupCalendar({
   loading,
   busy,
   dashboard = false,
+  phone = false,
   renderCards,
 }: {
   data: GroupSnapshot;
   loading: boolean;
   busy: boolean;
   dashboard?: boolean;
+  phone?: boolean;
   renderCards?: CalendarCardLayout;
   month: string;
   onMonthChange: (month: string) => void;
@@ -35,6 +37,7 @@ export function GroupCalendar({
   return (
     <EverydayCalendar
       dashboard={dashboard}
+      phone={phone}
       renderCards={renderCards}
       month={month}
       loading={loading}

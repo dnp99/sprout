@@ -12,7 +12,8 @@ import type {
   RoundupSweepResult,
 } from "@/lib/api";
 import type { AppLocale, LocalePref } from "@/lib/locale";
-import type { TrendPeriod, TrendView } from "@/lib/reports";
+import type { TrendPeriod } from "@/lib/reports";
+import type { TrendsSide } from "@/lib/trends-page";
 import type { SortDir, SortKey } from "@/lib/search";
 import type {
   AddMode,
@@ -125,10 +126,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   trendMonthKey: string;
   // Selected reporting period on the Trends view (this month / 6m / 12m / YTD).
   trendPeriod: TrendPeriod;
-  // Which Trends report is showing — spending (default) or cash flow (plan 012).
-  trendView: TrendView;
-  // Focused month in Cash Flow's fixed six-month window; blank selects its latest month.
-  cashFlowMonthKey: string;
+  // Which half of Trends leads the page: spending (default) or income.
+  trendSide: TrendsSide;
   // Shared Personal month for Overview, Transactions, Budget and Bills.
   // New sessions start in the current month; an explicit empty key retains
   // the existing latest-data fallback used by legacy callers.

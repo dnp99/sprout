@@ -21,7 +21,6 @@ export function GroupPlanningSummary({
           {
             label: t("budget"),
             value: formatMoney(data.budget.poolCents),
-            filled: true,
           },
           {
             label: t("allocated"),
@@ -39,7 +38,6 @@ export function GroupPlanningSummary({
           {
             label: t("saved"),
             value: formatMoney(goals.reduce((sum, goal) => sum + goal.savedCents, 0)),
-            filled: true,
           },
           {
             label: t("target"),

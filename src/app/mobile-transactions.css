@@ -69,7 +69,8 @@
     flex: 1 0 0;
     min-width: max-content;
   }
-  .group-transactions > section > div:first-child .calendar-segments {
+  /* Type, search and filters share this row, whose own gap sets the spacing. */
+  [data-workspace="transactions"] .ledger-inline-search .calendar-segments {
     margin-bottom: 0;
   }
   [data-workspace="transactions"] .ledger-search-field {
@@ -80,21 +81,10 @@
   }
 
   .mobile-transaction-totals {
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--card);
     margin-block: 0;
-    padding-block: 6px;
-  }
-  .mobile-transaction-totals > div {
-    padding-inline: 10px;
-  }
-  .mobile-transaction-totals > div + div {
-    border-left: 1px solid var(--border);
   }
   .mobile-transaction-totals dd {
-    margin-top: 2px;
-    font-size: var(--font-size-body);
+    margin: 0;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
@@ -105,9 +95,6 @@
     border-radius: 0;
     background: transparent;
     padding-inline: 0;
-    /* Borrow surrounding whitespace, not the Select button's 44px hit area.
-       The following list retains its own 4px margin; records never overlap. */
-    margin-block: -4px;
   }
   [data-workspace="transactions"] .record-list-connected {
     gap: 0;

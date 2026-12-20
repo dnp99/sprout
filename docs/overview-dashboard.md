@@ -9,6 +9,15 @@ Calendar and Recent transactions, keep that order for Frequent spots and Budget,
 and end with the spending preview and contextual actions. The DOM follows the
 same order for keyboard navigation.
 
+**Phones lead with the money left.** Below 1024px, when the ledger has a budget,
+`leadBudget` renders the Budget card directly under the period line, above the
+metrics, and drops it from its later slot, so exactly one copy is mounted. The
+card is titled by what its figure means ("Yours to spend" / "Shared budget
+remaining") and the amount is larger than the totals below it. Personal uses a
+compact pencil for Edit budget and omits the separate days-left line when the
+daily allowance already names the days. Without a budget the card is only a setup
+prompt, so it stays in its usual later position. Desktop is unaffected.
+
 The top metrics support two presentations via `metricsVariant`, and the two
 ledgers diverge here because a household has member-specific figures a solo budget
 does not.
@@ -120,13 +129,18 @@ clears unrelated advanced filters and supplies explicit inclusive month bounds
 (including leap years); Group navigates through its existing selected-month route.
 Edit actions and archived-group restrictions remain in the ledger adapters.
 
+On phones the wrappers pass `phone`, which shortens both cards without changing
+their data. Week mode has one stepper: its arrows move by week and its label is
+the week range, while tapping the label still opens the month/day picker
+(`ReportDateControl`'s `weekStep`). Month mode steps by month as before. Recent
+rows have two lines, with a short date ("Dec 16") and no entry time; the record's
+own screen still shows that time. The heading that repeats the selected
+Today/Recent tab is kept for screen readers only.
+
 ## Detailed analysis and navigation
 
-Overview no longer mounts the full `OverviewSpendingInsights` report. Personal's
-former filters, distribution, category/payer lists and cumulative comparisons
-remain available through `DetailedSpendingAnalysis` in desktop/mobile Trends.
-This native disclosure mounts the existing report on demand. Group retains its
-existing detailed Trends workspace. No analytical engine was removed.
+Overview shows a short spending preview; the full comparison, filters and
+category/payer lists live on the [Trends page](trends-reports.md).
 Explore Trends changes only the active page/route and preserves the selected
 group. It does not synchronize or overwrite independent Trends period/filter
 state. The preview explicitly explains that Trends owns its reporting period.

@@ -7,7 +7,7 @@ import { TabList } from "@/components/ui/Tabs";
 export type PortTab = "export" | "import";
 
 /** Import/export owners supply Tabs so the control and its panel share IDs and
- *  scroll policy. Matches the Trends Cash flow/Spending segments
+ *  scroll policy. Matches the Trends Spending/Income segments
  *  (rounded, compact) so every page toggle looks the same. `fullWidth` stretches the track to fill its
  *  container (mobile); on desktop the owner portals it into the page header. */
 export function PortTabs({

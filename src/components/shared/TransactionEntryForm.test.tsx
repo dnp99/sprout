@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   TransactionDialog,
   TransactionEntryFields,
@@ -33,6 +33,14 @@ function render(node: React.ReactNode) {
   document.body.append(container);
   root = createRoot(container);
   act(() => root.render(node));
+}
+/** Every min-width query answers the same way: a phone, or a wide desktop. */
+function viewport(desktop: boolean) {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: desktop,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
 }
 it.each(
   [false, true].flatMap((desktop) =>
@@ -107,8 +115,9 @@ it.each(
         </TransactionEntryForm>
       </TransactionDialog>,
     );
-    const host = desktop ? ".transaction-entry-actions" : ".transaction-mobile-header-action";
-    const save = container.querySelector<HTMLButtonElement>(`${host} button[type="submit"]`)!;
+    const save = container.querySelector<HTMLButtonElement>(
+      '.transaction-entry-actions button[type="submit"]',
+    )!;
     const destination = document.getElementById(save.getAttribute("aria-describedby")!);
     expect(destination?.textContent).toBe(`Saves to ${groupName ?? "personal"}`);
     expect(save.previousElementSibling).toBe(destination);
@@ -179,6 +188,7 @@ it("marks required fields after a submit attempt and clears outlines/messages on
 });
 
 it("shows a category error on blur while leaving an untouched amount neutral", () => {
+  viewport(true);
   render(
     <TransactionEntryFields
       context="Group · Maple House"
@@ -214,7 +224,7 @@ it("shows a category error on blur while leaving an untouched amount neutral", (
 });
 
 it.each([false, true])(
-  "keeps mobile Save in the scroll flow and desktop Save separate (desktop: %s)",
+  "keeps Save below the scrolling fields, never inside them (desktop: %s)",
   (desktop) => {
     vi.stubGlobal("matchMedia", () => ({
       matches: desktop,
@@ -231,15 +241,15 @@ it.each([false, true])(
     const actions = container.querySelector(".transaction-entry-actions")!;
     expect(fields.contains(container.querySelector("input"))).toBe(true);
     expect(fields.contains(container.querySelector("textarea"))).toBe(true);
-    expect(fields.contains(actions)).toBe(!desktop);
-    expect(actions.parentElement).toBe(desktop ? fields.parentElement : fields);
+    expect(actions.parentElement).toBe(fields.parentElement);
     expect(actions.querySelector('button[type="submit"]')).not.toBeNull();
   },
 );
 
 it.each(["keyboard", "keypad", "calculator"])(
-  "reveals missing required fields as soon as an amount is entered with the %s",
+  "desktop reveals missing required fields as soon as an amount is entered with the %s",
   (method) => {
+    viewport(true);
     if (method === "keypad")
       vi.stubGlobal("matchMedia", (query: string) => ({
         matches: query.includes("1024"),
@@ -389,7 +399,8 @@ it("offers recent-merchant chips that fill the merchant", () => {
   expect(onMerchantChange).toHaveBeenCalledWith("Costco");
 });
 
-it("shows Today/Yesterday date shortcuts only without a date companion", () => {
+it("shows desktop Today/Yesterday date shortcuts only without a date companion", () => {
+  viewport(true);
   const onDateChange = vi.fn();
   render(<TransactionEntryFields {...baseFieldProps()} onDateChange={onDateChange} />);
   const today = [...container.querySelectorAll("button")].find((b) => b.textContent === "today")!;
@@ -422,7 +433,7 @@ it("dates Today/Yesterday by the local day during a late evening", () => {
   }
 });
 
-it("uses the rich submit label only on the desktop footer", () => {
+it("uses the rich submit label on phone and desktop", () => {
   for (const desktop of [true, false]) {
     vi.stubGlobal("matchMedia", () => ({
       matches: desktop,
@@ -440,7 +451,7 @@ it("uses the rich submit label only on the desktop footer", () => {
       </TransactionEntryForm>,
     );
     const save = container.querySelector<HTMLButtonElement>(".transaction-entry-save")!;
-    expect(save.textContent).toBe(desktop ? "Save expense · $42.50" : "save");
+    expect(save.textContent).toBe("Save expense · $42.50");
     act(() => root.unmount());
   }
 });
@@ -585,3 +596,161 @@ it.each([false, true])(
     expect(save.querySelector("svg")).toBeNull();
   },
 );
+
+it("asks for the place before the category on phones, and the reverse on desktop", () => {
+  for (const desktop of [false, true]) {
+    viewport(desktop);
+    render(<TransactionEntryFields {...baseFieldProps()} />);
+    const merchant = container.querySelector('input[maxlength="120"]')!;
+    const category = container.querySelector('select[aria-label="category"]')!;
+    const merchantFirst = !!(
+      merchant.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(merchantFirst).toBe(!desktop);
+    act(() => root.unmount());
+    container.remove();
+  }
+});
+
+it("keeps phone date shortcuts beside a companion and moves an optional one to More details", () => {
+  viewport(false);
+  const companion = <span data-companion="" />;
+  render(<TransactionEntryFields {...baseFieldProps()} dateCompanion={companion} />);
+  const inDetails = () => !!container.querySelector(".transaction-more-details [data-companion]");
+  expect([...container.querySelectorAll("button")].some((b) => b.textContent === "today")).toBe(
+    true,
+  );
+  expect(inDetails()).toBe(false);
+  act(() => root.unmount());
+  container.remove();
+  render(
+    <TransactionEntryFields {...baseFieldProps()} dateCompanion={companion} companionInDetails />,
+  );
+  expect(inDetails()).toBe(true);
+  expect(container.querySelectorAll("[data-companion]")).toHaveLength(1);
+});
+
+describe("category from the place, on phones", () => {
+  const known: Record<string, string> = { "maple market": "food", "city transit": "transport" };
+  const chosen = () =>
+    container.querySelector<HTMLSelectElement>('select[aria-label="category"]')!.value;
+  const type = (value: string) =>
+    act(() => {
+      const input = container.querySelector<HTMLInputElement>('input[maxlength="120"]')!;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  const click = (text: string) =>
+    act(() =>
+      [...container.querySelectorAll("button")].find((b) => b.textContent === text)!.click(),
+    );
+  function Draft({ initial = "" }: { initial?: string }) {
+    const [merchant, setMerchant] = useState("");
+    const [categoryId, setCategoryId] = useState(initial);
+    return (
+      <TransactionEntryFields
+        {...baseFieldProps()}
+        merchant={merchant}
+        onMerchantChange={setMerchant}
+        categoryId={categoryId}
+        onCategoryChange={setCategoryId}
+        categories={[
+          { id: "food", name: "Food" },
+          { id: "transport", name: "Transport" },
+          { id: "fun", name: "Fun" },
+        ]}
+        frequentCategories={[{ id: "fun", name: "Fun" }]}
+        recentMerchants={["Maple Market"]}
+        categoryForMerchant={(name) => known[name.trim().toLowerCase()]}
+      />
+    );
+  }
+
+  it("follows the place until the person chooses for themselves", () => {
+    viewport(false);
+    render(<Draft />);
+    click("Maple Market");
+    expect(chosen()).toBe("food");
+    expect(container.textContent).toContain("categoryFromMerchant");
+    type("City Transit");
+    expect(chosen()).toBe("transport");
+    type("Somewhere new");
+    expect(chosen()).toBe("");
+    expect(container.textContent).not.toContain("categoryFromMerchant");
+    click("Fun");
+    click("Maple Market");
+    expect(chosen()).toBe("fun");
+  });
+
+  it("never replaces a category the form opened with, and stays off on desktop", () => {
+    viewport(false);
+    render(<Draft initial="fun" />);
+    click("Maple Market");
+    expect(chosen()).toBe("fun");
+    act(() => root.unmount());
+    container.remove();
+    viewport(true);
+    render(<Draft />);
+    click("Maple Market");
+    expect(chosen()).toBe("");
+  });
+});
+
+it("keeps phone Save tappable, then names and focuses the first missing field", () => {
+  viewport(false);
+  const submit = vi.fn();
+  function Draft() {
+    const [cents, setCents] = useState(0);
+    return (
+      <TransactionEntryForm onSubmit={submit} incomplete busy={false}>
+        <TransactionEntryFields
+          {...baseFieldProps()}
+          amountCents={cents}
+          onAmountKey={(key) => setCents((value) => appendAmountKey(value, key))}
+          merchantRequired
+        />
+      </TransactionEntryForm>
+    );
+  }
+  render(<Draft />);
+  const amount = container.querySelector<HTMLInputElement>('input[aria-label="amount"]')!;
+  const save = container.querySelector<HTMLButtonElement>(".transaction-entry-save")!;
+  act(() => amount.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true })));
+  // Entering an amount is not yet a mistake in the fields below it.
+  expect(container.querySelector('[aria-invalid="true"]')).toBeNull();
+  expect(save.disabled).toBe(false);
+  act(() => save.click());
+  expect(submit).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("merchantRequired");
+  expect(container.textContent).toContain("categoryRequired");
+  expect(document.activeElement).toBe(container.querySelector('input[maxlength="120"]'));
+});
+
+it("accepts digits from keyboards that send no key events", () => {
+  function Draft() {
+    const [cents, setCents] = useState(0);
+    return (
+      <TransactionEntryFields
+        {...baseFieldProps()}
+        amountCents={cents}
+        onAmountKey={(key) => setCents((value) => appendAmountKey(value, key))}
+      />
+    );
+  }
+  render(<Draft />);
+  const amount = container.querySelector<HTMLInputElement>('input[aria-label="amount"]')!;
+  const edit = (value: string, init: InputEventInit) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        amount,
+        value,
+      );
+      amount.dispatchEvent(new InputEvent("input", { bubbles: true, ...init }));
+    });
+  edit("$0.004", { inputType: "insertText", data: "4" });
+  edit("$0.042", { inputType: "insertText", data: "2" });
+  edit("$0.425", { inputType: "insertText", data: "5" });
+  expect(amount.value).toBe("$4.25");
+  edit("$4.2", { inputType: "deleteContentBackward" });
+  expect(amount.value).toBe("$0.42");
+});

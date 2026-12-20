@@ -43,7 +43,8 @@ export function OverviewCardLayout({
         {recent}
       </div>
     ),
-    budget: (
+    // Null when the dashboard already leads with it; a wrapper would leave a gap.
+    budget: budget && (
       <div key="budget" data-dashboard-slot="budget">
         {budget}
       </div>

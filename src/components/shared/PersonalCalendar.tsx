@@ -16,12 +16,14 @@ import { recordName } from "@/lib/record-name";
 export function PersonalCalendar({
   compact = false,
   dashboard = false,
+  phone = false,
   renderCards,
   month: controlledMonth,
   onMonthChange,
 }: {
   compact?: boolean;
   dashboard?: boolean;
+  phone?: boolean;
   renderCards?: CalendarCardLayout;
   month?: string;
   onMonthChange?: (month: string) => void;
@@ -37,6 +39,7 @@ export function PersonalCalendar({
   return (
     <EverydayCalendar
       dashboard={dashboard}
+      phone={phone}
       renderCards={renderCards}
       month={month}
       onMonthChange={onMonthChange ?? setMonth}

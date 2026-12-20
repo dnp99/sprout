@@ -79,7 +79,12 @@ it.each(["expense", "income", "reimbursement"] as const)(
   },
 );
 
-it("guides required merchant entry in the editor", () => {
+it("guides required merchant entry in the desktop editor", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -131,7 +136,12 @@ function renderEdit(txn: Transaction) {
   act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} />));
 }
 
-it("puts Business beside the date and keeps Delete in the pinned actions", () => {
+it("puts desktop Business beside the date and Delete in the pinned actions", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   renderEdit(base);
   const row = container.querySelector(".transaction-date-details")!;
   expect(row.querySelector('select[aria-label="business"]')).not.toBeNull();
@@ -155,4 +165,12 @@ it("keeps More details collapsed unless the record has a note or is excluded", (
   expect(container.querySelector("details.transaction-more-details")!.hasAttribute("open")).toBe(
     true,
   );
+});
+
+it("moves phone Business into More details, opened when one is already set", () => {
+  renderEdit({ ...base, businessId: "studio" });
+  const details = container.querySelector("details.transaction-more-details")!;
+  expect(details.querySelector('select[aria-label="business"]')).not.toBeNull();
+  expect(details.hasAttribute("open")).toBe(true);
+  expect(container.querySelector(".transaction-entry-scroll")?.textContent).toContain("delete");
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
+import { typedAmountKeys } from "@/lib/amount-entry";
 
 /** Cents entry uses a trailing focus cue because digits always fill from the right. */
 export function AmountEntry({
@@ -32,13 +33,20 @@ export function AmountEntry({
   onNext?: () => void;
 }) {
   const [focused, setFocused] = useState(false);
+  // Some phone keyboards (Android especially) report every key as
+  // "Unidentified", so onKeyDown can't act and only the edit itself arrives.
+  // Keys handled below call preventDefault, so nothing is counted twice.
+  const edited = (event: ChangeEvent<HTMLInputElement>) => {
+    const { inputType, data } = event.nativeEvent as InputEvent;
+    typedAmountKeys({ inputType, data, before: display, after: event.target.value }).forEach(onKey);
+  };
   const input = (
     <input
       autoFocus={autoFocus}
       data-initial-focus={autoFocus || undefined}
       disabled={disabled}
       value={display}
-      onChange={() => {}}
+      onChange={edited}
       onFocus={() => {
         setFocused(true);
         onFocus?.();
