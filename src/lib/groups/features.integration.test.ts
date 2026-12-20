@@ -72,9 +72,11 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
     expect(
       await getDb().select().from(recurringItems).where(eq(recurringItems.userId, f.a)),
     ).toEqual([]);
-    expect(await getDb().select().from(transactions).where(eq(transactions.userId, f.a))).toEqual(
-      [],
-    );
+    // The payer's record reaches the other member only as their own private share.
+    const personal = await getDb().select().from(transactions).where(eq(transactions.userId, f.a));
+    expect(personal).toHaveLength(1);
+    expect(personal[0]).toMatchObject({ source: "group", kind: "expense" });
+    expect([-6172, -6173]).toContain(personal[0].amountCents);
     await mutate(f.a, f.g, { type: "settings", name: "Closed", archived: true });
     await expect(mutate(f.a, f.g, { type: "goalDelete", id: data.goals![0].id })).rejects.toThrow();
   });
@@ -85,7 +87,7 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
     const draft = moveGroupCategory(
       categoryTreeDraft(data.categories),
       f.category,
-      data.categories[1].id,
+      data.categories.find((c) => c.id !== f.category && !c.parentId)!.id,
     );
     await expect(
       mutate(f.a, f.g, { type: "categoryTree", draft, expectedRevision: data.group.revision }),
@@ -114,6 +116,7 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
         monthlyBudgetCents: 0,
         budgetGroup: null,
       };
+    const groupTree = (await snapshot(f.a, f.g)).categories;
     const a = await createCategory(f.a, input),
       b = await createCategory(f.a, { ...input, name: "Food" });
     await getDb()
@@ -132,7 +135,7 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
     await organizeCategories(f.a, draft, categoryRevision(current));
     const rows = await getDb().select().from(transactions).where(eq(transactions.userId, f.a));
     expect(rows[0]).toMatchObject({ categoryId: null, amountCents: -1000 });
-    expect((await snapshot(f.a, f.g)).categories.every((c) => !c.parentId)).toBe(true);
+    expect((await snapshot(f.a, f.g)).categories).toEqual(groupTree);
     expect(await deleteCategory(f.b, a.id)).toBe(false);
     expect(await deleteCategory(f.a, a.id)).toBe(true);
     await expect(organizeCategories(f.a, draft, categoryRevision(current))).rejects.toMatchObject({
