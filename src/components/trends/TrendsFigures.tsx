@@ -47,7 +47,7 @@ export function TrendsFigures({
   ];
   return (
     <div
-      className={`${trendsCard} grid grid-cols-3 gap-1 !p-1.5 lg:!p-2.5`}
+      className={`${trendsCard} grid grid-cols-[repeat(3,auto)] gap-1 !p-1.5 lg:!p-2.5`}
       data-cozy-surface="butter"
       data-trends-figures
     >
@@ -59,7 +59,7 @@ export function TrendsFigures({
             type={onOpen ? "button" : undefined}
             aria-haspopup={onOpen ? "dialog" : undefined}
             onClick={onOpen}
-            className={`min-h-11 min-w-0 rounded-[8px] p-2 text-left ${onOpen ? `hover:bg-track ${trendsFocus}` : ""}`}
+            className={`flex min-h-11 min-w-0 flex-col items-start rounded-[8px] p-2 text-left ${onOpen ? `hover:bg-track ${trendsFocus}` : ""}`}
           >
             <span className="block text-meta font-medium text-muted">{label}</span>
             <span

@@ -50,6 +50,9 @@
   align-items: center;
   gap: 12px 16px;
 }
+.budget-summary:not(:has(> .budget-ring)) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .budget-figures {
   display: flex;
   flex-direction: column;

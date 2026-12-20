@@ -37,6 +37,7 @@ export function TrendsLineChart({
       ...points.map((row) => Math.max(row.currentCents ?? 0, showCompare ? row.compareCents : 0)),
     ),
     2,
+    fmt.locale,
   );
   const span = Math.max(1, points.length - 1);
   const x = (index: number) => (index / span) * 100;

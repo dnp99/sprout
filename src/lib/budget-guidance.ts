@@ -60,9 +60,14 @@ export function budgetGuidance(
   if (leftCents <= 0) return [{ key: "daysLeft", params: { days: daysLeft } }];
 
   const payday = findPayday(recurring, now, daysLeft);
-  // With a paycheck close by, the money only has to last until then.
-  const allowanceDays = Math.max(1, payday?.days || daysLeft);
-  const daily = roundedMoney(leftCents / allowanceDays, locale);
+  // `daysLeft` counts the days after today, which still needs its own share. With
+  // a paycheck close by, the money only has to last until then.
+  const dailyCents = leftCents / (payday?.days || daysLeft + 1);
+  // Under a dollar, rounding would say "$0 a day" while money is left.
+  const daily =
+    dailyCents < 100
+      ? formatMoney(Math.floor(dailyCents), { locale })
+      : roundedMoney(dailyCents, locale);
   if (payday)
     return [
       { key: payday.days ? "dailyUntilPayday" : "daily", params: { daily } },

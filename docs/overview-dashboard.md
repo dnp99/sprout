@@ -28,7 +28,8 @@ income.
   Spent and Budget sit side by side.
 
 **Personal guidance** (`budgetGuidance`, `src/lib/budget-guidance.ts`) adds a
-daily amount, or the amount until a paycheck due within five days. A pace
+daily amount that counts today, or the amount until a paycheck due within five
+days. Under a dollar it keeps the cents. A pace
 warning names only the expected overshoot, and waits until a week has passed
 because early rent makes a straight-line projection absurd. It deliberately
 never shows a projected month total: next to the money left, people read it as a

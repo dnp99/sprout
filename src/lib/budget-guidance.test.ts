@@ -28,11 +28,11 @@ const salary = (dayOfMonth: number) =>
 
 describe("budgetGuidance", () => {
   it("gives only a daily amount when on track", () => {
-    expect(guide(4298)).toEqual([{ key: "daily", params: { daily: "$331" } }]);
+    expect(guide(4298)).toEqual([{ key: "daily", params: { daily: "$310" } }]);
   });
   it("formats money for the locale", () => {
     const [m] = budgetGuidance(
-      { daysLeft: 1, budgetCents: 500100, spentCents: 0 },
+      { daysLeft: 0, budgetCents: 500100, spentCents: 0 },
       [],
       NOW,
       "fr-CA",
@@ -42,9 +42,12 @@ describe("budgetGuidance", () => {
   it("warns with the overshoot, not a projected total, when the pace lands over", () => {
     // $2,708.63 by day 16 projects to $5,247.97 against $5,001.
     expect(guide(270863)).toEqual([
-      { key: "daily", params: { daily: "$153" } },
+      { key: "daily", params: { daily: "$143" } },
       { key: "paceOver", params: { over: "$247" } },
     ]);
+  });
+  it("never says $0 a day while money is left", () => {
+    expect(guide(499100)).toContainEqual({ key: "daily", params: { daily: "$0.62" } });
   });
   it("does not project from the first few days", () => {
     const messages = guide(200000, [], { daysLeft: 28, now: new Date(2026, 6, 3, 12) });

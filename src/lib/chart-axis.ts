@@ -1,16 +1,9 @@
+import { formatMoney } from "./format";
+import { DEFAULT_LOCALE, type AppLocale } from "./locale";
+
 export interface MoneyAxisTick {
   value: number;
   label: string;
-}
-
-function compactMoney(cents: number): string {
-  const dollars = cents / 100;
-  if (dollars >= 1000) {
-    const rounded =
-      dollars >= 10000 ? Math.round(dollars / 1000) : Math.round((dollars / 1000) * 10) / 10;
-    return `$${rounded}K`;
-  }
-  return `$${Math.round(dollars)}`;
 }
 
 function niceCeiling(value: number): number {
@@ -30,6 +23,7 @@ function niceCeiling(value: number): number {
 export function buildMoneyAxis(
   maxCents: number,
   intervals = 4,
+  locale: AppLocale = DEFAULT_LOCALE,
 ): {
   maxCents: number;
   ticks: MoneyAxisTick[];
@@ -38,7 +32,7 @@ export function buildMoneyAxis(
   const ticks = Array.from({ length: intervals + 1 }, (_, index) => index / intervals).map(
     (ratio) => {
       const value = Math.round(ceiling * ratio);
-      return { value, label: compactMoney(value) };
+      return { value, label: formatMoney(value, { compact: true, locale }) };
     },
   );
   return { maxCents: ceiling, ticks };
