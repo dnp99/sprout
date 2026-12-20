@@ -5,12 +5,11 @@ import messages from "@/messages/en-CA.json";
 import { WhatsNewPrompt, WhatsNewCard } from "./WhatsNew";
 
 const state = vi.hoisted(() => ({
-  desktop: true,
   user: { id: "alex", whatsNewSeenVersion: 0 },
   acknowledgeRelease: vi.fn(),
   push: vi.fn(),
 }));
-vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => state.desktop }));
+vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => true }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/home",
   useRouter: () => ({ push: state.push }),
@@ -32,10 +31,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
-  state.desktop = true;
   state.user = { id: "alex", whatsNewSeenVersion: 0 };
   state.acknowledgeRelease.mockReset().mockImplementation(async () => {
-    state.user = { ...state.user, whatsNewSeenVersion: 1 };
+    state.user = { ...state.user, whatsNewSeenVersion: 2 };
   });
   state.push.mockReset();
   container = document.createElement("div");
@@ -65,39 +63,45 @@ it("offers after sign-in, waits for other dialogs, and acknowledges only on dism
   expect(document.body.textContent).toBe("");
   editor.remove();
   wait();
-  expect(document.body.textContent).toContain("Clearer group balances");
+  expect(document.body.textContent).toContain("Settings moved on your phone");
   expect(state.acknowledgeRelease).not.toHaveBeenCalled();
   await click("Got it");
-  expect(state.acknowledgeRelease).toHaveBeenCalledWith(1);
+  expect(state.acknowledgeRelease).toHaveBeenCalledWith(2);
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   render();
   wait();
   expect(document.body.textContent).toBe("");
 });
-it("hides automatic updates on phones and for already acknowledged accounts", () => {
-  state.desktop = false;
+it("hides automatic updates for already acknowledged accounts", () => {
+  state.user.whatsNewSeenVersion = 2;
   render();
   wait();
   expect(document.body.textContent).toBe("");
-  state.desktop = true;
-  state.user.whatsNewSeenVersion = 1;
+});
+it("lets the phone install offer go first", () => {
+  const offer = document.createElement("div");
+  offer.setAttribute("data-install-offer", "");
+  document.body.append(offer);
   render();
   wait();
-  expect(document.body.textContent).toBe("");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  offer.remove();
+  wait();
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
 });
 it("retains the popup on acknowledgement failure and retries before following a link", async () => {
   state.acknowledgeRelease.mockRejectedValueOnce(new Error("Offline"));
   render();
   wait();
-  await click("Explore groups");
+  await click("Open settings");
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Could not save");
   expect(state.push).not.toHaveBeenCalled();
-  await click("Explore groups");
-  expect(state.push).toHaveBeenCalledWith("/groups");
+  await click("Open settings");
+  expect(state.push).toHaveBeenCalledWith("/settings");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
 });
 it("allows replay from Settings without resetting or resaving an acknowledgement", async () => {
-  state.user.whatsNewSeenVersion = 1;
+  state.user.whatsNewSeenVersion = 2;
   render(<WhatsNewCard />);
   await click("View updates");
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();

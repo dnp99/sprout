@@ -54,7 +54,7 @@ becomes shorter, browser clamping still applies.
 
 ## Navigation and Back
 
-The existing five bottom tabs and Next routes remain. Internal navigation uses
+The bottom tabs and Next routes remain. Internal navigation uses
 client navigation with `scroll:false`; each mobile shell owns its scroll policy.
 Transaction/category return origins are recorded in the existing Zustand store.
 An editor launched from Home, search or a category returns to that origin and

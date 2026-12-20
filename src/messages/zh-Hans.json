@@ -1577,20 +1577,20 @@
     "saveFailed": "无法保存偏好，请重试。",
     "settingsDescription": "随时查看最新改进。",
     "viewUpdates": "查看更新",
-    "settlements": {
-      "title": "更清晰的群组余额",
-      "body": "查看谁欠谁，从建议中记录还款，并在应用分摊前审核结果。",
-      "action": "探索群组"
+    "navigation": {
+      "title": "手机上的设置换了位置",
+      "body": "点按右上角的姓名首字，即可打开设置、账户和群组成员。底部栏现在是首页、交易、趋势和预算。",
+      "action": "打开设置"
     },
-    "entry": {
-      "title": "熟悉的群组记账方式",
-      "body": "群组记录现已采用与个人记账一致的大号金额输入、计算器和支出／收入切换。",
-      "action": "打开群组"
+    "home": {
+      "title": "预算一目了然",
+      "body": "首页现在先显示已花金额，并用圆环显示剩余预算。选择圆环即可查看计算方式。",
+      "action": "前往首页"
     },
-    "appearance": {
-      "title": "每个页面都遵循你的风格",
-      "body": "选择 Vibrant 或 Cozy，以及浅色、深色或系统模式。个人和群组页面都会遵循你的偏好。",
-      "action": "选择外观"
+    "trends": {
+      "title": "趋势集中在一处",
+      "body": "现金流和支出现已合并为一个更简洁的趋势页面。",
+      "action": "查看趋势"
     }
   },
   "mobileReports": {
@@ -1644,7 +1644,11 @@
     "searchCategories": "搜索分类",
     "noCategories": "没有匹配的分类。",
     "ruleHelp": "规则如何运作",
-    "subcategories": "子分类"
+    "subcategories": "子分类",
+    "accountMenu": "账户与设置",
+    "yourAccount": "你的账户",
+    "personalSettings": "个人设置",
+    "groupSettings": "群组设置"
   },
   "dashboard": {
     "income": "收入",

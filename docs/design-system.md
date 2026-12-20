@@ -244,9 +244,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   The month selector uses one rounded card, a quiet border, a bold centered
   label, and muted arrows with 44px hit targets. A fixed label slot keeps the
   arrows from shifting across months. Narrow layouts abbreviate the label.
-- **Mobile (`<lg`):** a centered `max-w-app` column with a sticky bottom bar — a
-  full-width "Add transaction" button above a 5-icon lucide tab row (Home,
-  Transactions, Categories, Goals, Bills). Touch targets ≥ 44px. Rendered by
+- **Mobile (`<lg`):** a centered `max-w-app` column with a floating four-tab
+  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings and
+  the account. Touch targets ≥ 44px. Rendered by
   [`../src/components/mobile/MobileApp.tsx`](../src/components/mobile/MobileApp.tsx).
 - **Auth screens:** login/signup render as a centered rounded card with a clear
   title, short supporting copy, form fields using 16px mobile-safe input text,

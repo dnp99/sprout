@@ -2,7 +2,11 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Tags, KeyRound } from "lucide-react";
-import { SettingsWorkspace, settingsSectionFromHash } from "./SettingsWorkspace";
+import {
+  SettingsWorkspace,
+  settingsSectionFromHash,
+  showSettingsSection,
+} from "./SettingsWorkspace";
 
 let desktop = false;
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => desktop }));
@@ -99,4 +103,14 @@ it("defaults desktop to the first panel and responds to fragment navigation", ()
   });
   expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("Personal capture");
   expect(settingsSectionFromHash("#settings-unknown", ["categories"])).toBeNull();
+});
+it("moves an open workspace to a section and back to its index from outside", () => {
+  desktop = false;
+  render();
+  act(() => showSettingsSection("categories"));
+  expect(window.location.hash).toBe("#settings-categories");
+  expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("Categories");
+  act(() => showSettingsSection(null));
+  expect(window.location.hash).toBe("");
+  expect(container.querySelector('[aria-current="page"]')).toBeNull();
 });

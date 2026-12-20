@@ -73,14 +73,27 @@ user icon with an accessible Account label. Keyboard arrows, Home/End, Escape,
 and outside clicks support menu navigation and dismissal.
 
 Mobile shows the page title/avatar above Personal / Groups on ledger tabs,
-retaining the greeting on Home. The avatar opens the full Account settings dialog. Existing account APIs, logout behavior, and permissions
+retaining the greeting on Home. The avatar opens `MobileAccountMenu`, the one
+place phones reach settings from. It has two labelled parts, because they affect
+different people:
+
+1. **The open space**, headed by its name: Personal settings, or Group settings
+   plus a **Members & invitations** shortcut. These go to the ledger's Settings
+   page. The group directory has no open space, so it omits this part.
+2. **Your account**: Profile, Security, Appearance and Notifications, each
+   opening the account dialog at that section, then Sign out.
+
+Group entries use the same leave guard as the tabs and are disabled while a group
+change is saving. `showSettingsSection` moves a Settings page that is already
+open, because a router link to the current page would change nothing. Arrow keys,
+Home and End come from `moveMenuFocus`, shared with the desktop account menu and
+the ledger switcher. Existing account APIs, logout behavior, and permissions
 remain unchanged.
 
 ## Ledger settings and planning navigation
 
-Mobile tabs are Home, Transactions, Budget & goals, Trends, Settings. Settings
-occupies the far-right slot and opens the current ledger's settings, not account
-preferences. Personal Settings contains budget, currency/cycle, import/export,
+Mobile tabs are Home, Transactions, Trends, Budget & goals. The current ledger's
+Settings page opens from the avatar menu; desktop keeps Settings in its rail. Personal Settings contains budget, currency/cycle, import/export,
 connected apps, merchant rules, businesses and setup/device support panels. Group
 Settings retains membership, categories, splits and other existing Group controls.
 
@@ -317,7 +330,7 @@ move between menu items; Escape returns focus to the trigger. Outside clicks
 and viewport movement dismiss the menu. Group selections use the same
 settlement draft guard and navigation cleanup as sidebar and bottom navigation.
 Modified links retain native browser behavior. The avatar and desktop Account
-menu continue to open account settings independently.
+menu open account settings independently of the switcher.
 
 ## Category management in ledger settings
 

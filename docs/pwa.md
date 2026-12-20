@@ -124,7 +124,8 @@ session-bound subscriptions and required deployment secrets are documented in
 [push-notifications.md](push-notifications.md). The push worker does not cache or
 intercept financial requests.
 
-Desktop replaces the automatic install card with [What’s new](whats-new.md).
+Desktop replaces the automatic install card with [What’s new](whats-new.md);
+phones show What’s new after the install card is closed.
 The optional installation action remains in Settings on every surface.
 
 ## Installed icon artwork

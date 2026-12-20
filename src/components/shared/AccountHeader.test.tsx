@@ -8,7 +8,7 @@ vi.mock("@/state/store", () => ({
     select({ user: { name: "Alex", greetingName: "Alex" } }),
 }));
 vi.mock("@/components/settings/AccountSettings", () => ({
-  AccountSettings: () => <div>account-preferences</div>,
+  AccountSettings: ({ section }: { section: string }) => <div>account-{section}</div>,
 }));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -17,6 +17,15 @@ afterEach(() => {
   container?.remove();
   vi.unstubAllGlobals();
 });
+const openMenu = () =>
+  act(() => container.querySelector<HTMLButtonElement>('[aria-label="accountMenu"]')!.click());
+const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+const choose = (label: string) =>
+  act(() =>
+    menuItems()
+      .find((item) => item.textContent === label)!
+      .click(),
+  );
 it.each([undefined, "nav.trends"])(
   "uses a compact page identity (%s) and keeps account access",
   (identityTitle) => {
@@ -37,12 +46,9 @@ it.each([undefined, "nav.trends"])(
     expect(container.querySelector(".transaction-page-identity button")?.textContent).toBe(
       "Maple House with a long shared name",
     );
-    act(() =>
-      container.querySelector<HTMLButtonElement>('button[aria-label="titles.settings"]')!.click(),
-    );
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain(
-      "account-preferences",
-    );
+    openMenu();
+    choose("appearance");
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain("account-appearance");
   },
 );
 it("opens account settings locally from the avatar without replacing the ledger", () => {
@@ -58,11 +64,57 @@ it("opens account settings locally from the avatar without replacing the ledger"
       </section>,
     ),
   );
-  act(() =>
-    container.querySelector<HTMLButtonElement>('button[aria-label="titles.settings"]')!.click(),
-  );
-  expect(container.querySelector('[role="dialog"]')?.textContent).toContain("account-preferences");
+  openMenu();
+  // Without an open space (the group directory) only account entries remain.
+  expect(menuItems().map((item) => item.textContent)).toEqual([
+    "accountProfile",
+    "security",
+    "appearance",
+    "notifications",
+    "logout",
+  ]);
+  choose("security");
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  expect(container.querySelector('[role="dialog"]')?.textContent).toContain("account-security");
   expect(container.textContent).toContain("group-workspace");
   act(() => container.querySelector<HTMLButtonElement>('button[aria-label="close"]')!.click());
   expect(container.querySelector('[role="dialog"]')).toBeNull();
+});
+it("offers the open space's settings first and runs them without an account dialog", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const onOpen = vi.fn();
+  const onMembers = vi.fn();
+  const render = (disabled = false) =>
+    act(() =>
+      root.render(
+        <AccountHeader
+          space={{ kind: "group", name: "Maple House", disabled, onOpen, onMembers }}
+        />,
+      ),
+    );
+  render();
+  openMenu();
+  expect(document.querySelector('[role="menu"]')?.textContent).toMatch(
+    /^Maple HousegroupSettingsmembersyourAccount/,
+  );
+  expect(document.activeElement?.textContent).toBe("groupSettings");
+  act(() => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+  });
+  expect(document.activeElement?.textContent).toBe("members");
+  choose("members");
+  expect(onMembers).toHaveBeenCalledOnce();
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  openMenu();
+  choose("groupSettings");
+  expect(onOpen).toHaveBeenCalledOnce();
+  render(true);
+  openMenu();
+  choose("groupSettings");
+  expect(onOpen).toHaveBeenCalledOnce();
 });

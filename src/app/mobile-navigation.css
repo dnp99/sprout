@@ -11,11 +11,11 @@
        pointer-events:none / overflow-x:auto wrapper over the page scroller let
        iOS hand the first tap to the scroller (stopping its momentum) instead
        of the tab, so tabs needed a second tap. `clip` trims rather than
-       scrolls if a very narrow phone ever overflows the five tabs. */
+       scrolls if a very narrow phone ever overflows the four tabs. */
     overflow-x: clip;
   }
   .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
-    grid-template-columns: repeat(5, minmax(min-content, 1fr));
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
     min-width: min-content;
     gap: 2px;
     padding: 4px;
@@ -34,13 +34,10 @@
     min-width: 44px;
     min-height: 50px;
     justify-content: center;
-    padding: 4px 2px;
+    /* Keep end labels clear of the capsule ends and inset focus ring. */
+    padding: 4px 8px;
     border-radius: 999px;
     font-weight: 500;
-  }
-  /* Keep these labels clear of the capsule ends and inset focus ring. */
-  .mobile-bottom-nav .mobile-ledger-tab:is([data-destination="transactions"], [data-destination="budget"]) {
-    padding-inline: 10px;
   }
   /* Active tab mirrors the desktop rail: a soft tinted pill with the accent
      ink on the glyph + label, rather than a heavy filled capsule. The fill and
@@ -77,16 +74,7 @@
     padding-inline: 3px;
   }
   .mobile-bottom-nav .mobile-ledger-tab {
-    padding-inline: 0;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab[data-destination="transactions"] {
-    padding-inline: 7px;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab[data-destination="budget"] {
-    padding-inline: 5px;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
-    font-size: calc(var(--font-size-label) - 1.5px);
+    padding-inline: 4px;
   }
 }
 

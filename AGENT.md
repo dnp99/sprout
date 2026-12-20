@@ -178,9 +178,11 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   treatments. Keep ledger-specific functions in logical secondary areas for
   later review, without changing their permissions or accounting behavior.
 - Desktop account controls use the bottom Account menu (no avatar, name or
-  greeting in the rail), including a separated Log out action. Mobile account
-  identity/security/appearance remain reached through the avatar above the
-  ledger context switch. Ledger Settings stays separate (far-right mobile tab).
+  greeting in the rail), including a separated Log out action. On mobile the
+  avatar opens one menu with two labelled parts: the open ledger's Settings
+  (plus Members in a group), then the person's account and Log out. Keep those
+  parts separate. The mobile tabs are Home, Transactions, Trends, Budget;
+  Settings is not a tab there, and stays in the desktop rail.
   Budget and Goals share a navigation slot but retain separate pages and data.
   Home keeps a persistent floating record action; on phones it may step aside
   only while scrolling down. Desktop Transactions uses a

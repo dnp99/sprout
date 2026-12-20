@@ -1577,20 +1577,20 @@
     "saveFailed": "Could not save your preference. Try again.",
     "settingsDescription": "Catch up on the latest improvements whenever you like.",
     "viewUpdates": "View updates",
-    "settlements": {
-      "title": "Clearer group balances",
-      "body": "See who owes whom, record repayments from a suggestion, and review a split before applying it.",
-      "action": "Explore groups"
+    "navigation": {
+      "title": "Settings moved on your phone",
+      "body": "Tap your initial at the top right for settings, your account and group members. The bottom bar is now Home, Transactions, Trends and Budget.",
+      "action": "Open settings"
     },
-    "entry": {
-      "title": "A familiar way to add group transactions",
-      "body": "Group records now share the large amount entry, calculator and Expense / Income toggle you know from Personal.",
-      "action": "Open groups"
+    "home": {
+      "title": "Your budget at a glance",
+      "body": "Home now opens with what you’ve spent and a ring showing what’s left. Select the ring to see how it adds up.",
+      "action": "Go to Home"
     },
-    "appearance": {
-      "title": "Your style, in every workspace",
-      "body": "Choose Vibrant or Cozy and light, dark or system mode. Personal and group screens follow your preferences.",
-      "action": "Choose your appearance"
+    "trends": {
+      "title": "One place for trends",
+      "body": "Cash flow and spending now share one simpler Trends page.",
+      "action": "See your trends"
     }
   },
   "mobileReports": {
@@ -1644,7 +1644,11 @@
     "searchCategories": "Search categories",
     "noCategories": "No matching categories.",
     "ruleHelp": "How rules work",
-    "subcategories": "Subcategories"
+    "subcategories": "Subcategories",
+    "accountMenu": "Account and settings",
+    "yourAccount": "Your account",
+    "personalSettings": "Personal settings",
+    "groupSettings": "Group settings"
   },
   "dashboard": {
     "income": "Income",

@@ -5,13 +5,14 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Palette, Receipt, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, ChartPie, Sparkles, TrendingUp, UserRound } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
-import { useDesktop } from "@/hooks/useDesktop";
 import { CURRENT_RELEASE, hasUnseenRelease } from "@/lib/whats-new";
 import { useStore } from "@/state/store";
 
-const symbols = { settlements: Users, entry: Receipt, appearance: Palette };
+const symbols = { navigation: UserRound, home: ChartPie, trends: TrendingUp };
+
+const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
 /** One account acknowledgement covers both dismissal and following a release highlight. */
 function WhatsNewDialog({ onDone }: { onDone: () => void }) {
@@ -103,25 +104,25 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** Desktop replaces the automatic install offer; active forms always keep their focus. */
+/** Every screen size announces a release: people on phones are the ones whose
+ * controls moved. Open dialogs and the phone install offer always go first. */
 export function WhatsNewPrompt() {
-  const desktop = useDesktop();
   const userId = useStore((s) => s.user.id);
   const seen = useStore((s) => s.user.whatsNewSeenVersion);
   const [open, setOpen] = useState(false);
   const unseen = hasUnseenRelease(seen);
   useEffect(() => {
-    if (!desktop || !unseen) return;
+    if (!unseen) return;
     let timer: ReturnType<typeof setTimeout>;
     const offer = () => {
-      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+      if (document.hidden || document.querySelector(BUSY)) {
         timer = setTimeout(offer, 3000);
       } else setOpen(true);
     };
     timer = setTimeout(offer, 3000);
     return () => clearTimeout(timer);
-  }, [desktop, unseen, userId]);
-  if (!desktop || !unseen || !open) return null;
+  }, [unseen, userId]);
+  if (!unseen || !open) return null;
   return <WhatsNewDialog key={userId} onDone={() => setOpen(false)} />;
 }
 

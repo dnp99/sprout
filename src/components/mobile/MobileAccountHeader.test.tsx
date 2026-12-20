@@ -73,7 +73,7 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
     expect(switchers).toHaveLength(1);
     expect(switchers[0].textContent).toBe(group ? "Maple House" : "Personal");
     expect(host.querySelector(".ledger-name")).toBeNull();
-    expect(host.querySelector('[aria-label="titles.settings"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="settingsNavigation.accountMenu"]')).not.toBeNull();
   }
 });
 it.each([false, true])("uses the compact Overview identity on Home (group=%s)", (group) => {
