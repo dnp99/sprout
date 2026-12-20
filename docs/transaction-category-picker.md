@@ -49,9 +49,10 @@ tooltips and accessible labels; surfaces and focus use semantic theme tokens.
 The desktop rail heading and collapse chevron share a vertically centered flex
 row; removing the subtitle must not leave the title aligned to the button’s top.
 
-The current entry order is Amount → Category → Merchant/description →
+On desktop the current entry order is Amount → Category → Merchant/description →
 Transaction date / Group payer → transaction type → More details. The type
-control remains shared and keeps its existing options and behavior.
+control remains shared and keeps its existing options and behavior. Phones ask
+for the merchant first; see [`shared-transaction-entry.md`](shared-transaction-entry.md).
 
 Category selection buttons fill their available row width, including indented
 children and search results. Parents with children use the shared

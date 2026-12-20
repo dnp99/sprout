@@ -2,18 +2,19 @@
 
 Personal and Group composers share `TransactionEntryFields` and the shell in
 `TransactionEntryShell`. On phones/tablets below 1024px the dialog fills the
-visual viewport above the native keyboard, with Close, title/destination and
-Save in a non-scrolling header. Save is associated with the form by its `form`
-attribute, so native validation and existing adapters still own submission.
-There is no mobile Save footer competing with the keyboard. Desktop uses the same compact amount field and collapsed More details inside
+visual viewport above the native keyboard, with Close, title and destination in
+a non-scrolling header. Save is a full-width footer below the scrolling fields,
+so it sits directly above the keyboard and never covers a field. Field order and
+how Save handles missing fields are in
+[`shared-transaction-entry.md`](shared-transaction-entry.md). Desktop uses the same compact amount field and collapsed More details inside
 a centered modal, with separate footer actions.
 
-Mobile amount entry is a visible, normal-sized native numeric field using the
-same integer-cent typing model. The giant display, optional custom keypad and
-Next-merchant button are removed on mobile. Desktop also uses a normal-sized
+Mobile amount entry is a visible native numeric field using the same
+integer-cent typing model, in large type with Scan and Calculator as icons
+beside it. It has no custom keypad or Next-merchant button. Desktop also uses a normal-sized
 amount field with Calculator beside its label. Calculator is an explicit optional
-control. Merchant stays directly below amount; compact type controls and a
-Category/Date row follow. Payer remains directly available in Groups. Personal
+control. On phones the type control, merchant, category and date follow in that
+order. Payer remains directly available in Groups. Personal
 business/source controls, Note and recurring/supporting fields collapse under
 More details on both mobile and desktop. Hidden optional fields retain
 their draft values. Category/date tracks and native inputs have shrinking width
@@ -28,7 +29,7 @@ short browser viewport tests approximate the available layout, not iOS input.
 
 Connected mobile transaction lists use neutral theme card surfaces and thin semantic border dividers. Selected and recently edited states retain their existing highlights. Rows use their normal full-width inset; there is no permanent trailing lane for the floating Add action. Dividers use a restrained semantic border/card colour mix. The floating action retains its existing visibility behaviour. Desktop layout is unchanged; all mobile appearance variants use the same geometry and their own semantic colours.
 
-Regression coverage checks mobile Save in the header, native form association, optional fields, and desktop footer behavior. Full lint, unit tests and production build validate shared form integration. Native iOS keyboard/date-control rendering still requires device verification.
+Regression coverage checks mobile Save below the scrolling fields, missing-field guidance, optional fields, and desktop footer behavior. Full lint, unit tests and production build validate shared form integration. Native iOS keyboard/date-control rendering still requires device verification.
 
 
 ## Compact browsing hierarchy
