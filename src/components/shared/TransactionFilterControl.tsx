@@ -20,6 +20,7 @@ export function TransactionFilterControl({
   shortcut = true,
   savedViews,
   desktopToolbar,
+  lead,
 }: {
   applied: FilterDraft;
   config: FilterConfig;
@@ -29,6 +30,7 @@ export function TransactionFilterControl({
   disabled?: boolean;
   shortcut?: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
+  lead?: ReactNode;
   savedViews?: {
     onOpen: () => void;
     list: (onClose: () => void) => ReactNode;
@@ -71,6 +73,7 @@ export function TransactionFilterControl({
   return (
     <SearchDialog
       desktopToolbar={desktopToolbar}
+      lead={lead}
       query={query}
       onQueryChange={onQueryChange}
       shortcut={shortcut}

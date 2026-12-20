@@ -241,18 +241,6 @@ export function Activity() {
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
       <GroupShareNotices className="mb-2" mobile />
-      <TransactionScopeSwitch
-        value={mobileTxnScope}
-        onChange={(scope) => {
-          setIncomeSourceFilter("all");
-          set({
-            mobileTxnScope: scope,
-            txnQuickType: "all",
-            txnCategory: "all",
-            txnCategoryIds: [],
-          });
-        }}
-      />
       <div className="mb-2 flex flex-col gap-2">
         <div className="flex w-full items-start gap-2">
           <ActivityFilters
@@ -262,6 +250,20 @@ export function Activity() {
             onIncomeSourceChange={setIncomeSourceFilter}
             sort={sort}
             onSort={setSort}
+            lead={
+              <TransactionScopeSwitch
+                value={mobileTxnScope}
+                onChange={(scope) => {
+                  setIncomeSourceFilter("all");
+                  set({
+                    mobileTxnScope: scope,
+                    txnQuickType: "all",
+                    txnCategory: "all",
+                    txnCategoryIds: [],
+                  });
+                }}
+              />
+            }
           />
         </div>
       </div>
@@ -280,15 +282,18 @@ export function Activity() {
       )}
 
       <div className="mobile-transaction-summary" hidden={loading}>
-        {businessId === "all" && (
-          <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
-        )}
-
         <BusinessActivitySummary rows={filtered} />
       </div>
       {!loading && (
         <MobileSelectionBar
-          summary={<MobileTransactionCount count={rows.length} total={monthlyCount} />}
+          summary={
+            <>
+              {businessId === "all" && (
+                <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
+              )}
+              <MobileTransactionCount count={rows.length} total={monthlyCount} />
+            </>
+          }
           actions={
             selected.size > 0 ? (
               <div className="space-y-2">

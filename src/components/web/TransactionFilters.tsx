@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
@@ -36,6 +36,7 @@ export function TransactionFilters({
   onIncomeSourceChange,
   income = false,
   desktopToolbar,
+  lead,
 }: {
   mobile?: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
@@ -44,6 +45,7 @@ export function TransactionFilters({
   incomeSourceFilter?: string;
   onIncomeSourceChange?: (value: string) => void;
   income?: boolean;
+  lead?: ReactNode;
 }) {
   const t = useTranslations("txns"),
     b = useTranslations("businessActivity");
@@ -160,6 +162,7 @@ export function TransactionFilters({
             ),
           }
         }
+        lead={lead}
         applied={applied}
         onApply={apply}
         savedViews={

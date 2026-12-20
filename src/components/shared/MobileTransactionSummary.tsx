@@ -1,9 +1,8 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
-/** Both mobile ledgers keep totals balanced without repeating the month selector. */
+/** Both mobile ledgers keep totals on one line above the record count. */
 export function MobileTransactionTotals({
   spentCents,
   incomeCents,
@@ -14,19 +13,13 @@ export function MobileTransactionTotals({
   const t = useTranslations("txns");
   const fmt = useFormatters();
   return (
-    <dl className="mobile-transaction-totals grid grid-cols-2 text-muted">
-      <div className="min-w-0">
-        <dt className="flex items-center gap-1.5 text-meta">
-          <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-          {t("spentLabel")}
-        </dt>
+    <dl className="mobile-transaction-totals flex flex-wrap gap-x-3 text-muted">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+        <dt className="text-meta">{t("spentLabel")}</dt>
         <dd className="text-body font-semibold tabular-nums text-ink">{fmt.money(spentCents)}</dd>
       </div>
-      <div className="min-w-0">
-        <dt className="flex items-center gap-1.5 text-meta">
-          <ArrowDownLeft size={14} strokeWidth={2} aria-hidden="true" />
-          {t("chipIncome")}
-        </dt>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+        <dt className="text-meta">{t("chipIncome")}</dt>
         <dd className="text-body font-semibold tabular-nums text-green">
           {fmt.money(incomeCents)}
         </dd>
