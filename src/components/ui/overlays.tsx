@@ -18,6 +18,7 @@ export function Modal({
   mobileFullScreen = false,
   headerAction,
   headerAfter,
+  footer,
 }: {
   onClose: () => void;
   title: React.ReactNode;
@@ -31,6 +32,8 @@ export function Modal({
   mobileFullScreen?: boolean;
   headerAction?: React.ReactNode;
   headerAfter?: React.ReactNode;
+  /** Actions that stay visible below the scrolling content. */
+  footer?: React.ReactNode;
   /** Long import workspaces need a viewport overlay, independent of page scroll. */
   fixed?: boolean;
 }) {
@@ -88,6 +91,7 @@ export function Modal({
         <div className="modal-body no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-6 pb-6 pt-4">
           {children}
         </div>
+        {footer && <footer className="modal-footer shrink-0 bg-card px-6 py-3">{footer}</footer>}
       </div>
     </div>
   );

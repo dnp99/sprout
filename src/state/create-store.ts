@@ -16,7 +16,7 @@ import {
   updateBusinessApi,
   updateCategoryApi,
   deleteCategoryApi,
-  updateBudgetPoolApi,
+  saveBudgetPlanApi,
   createGoal as apiCreateGoal,
   createRecurring as apiCreateRecurring,
   deleteGoalApi,
@@ -61,33 +61,8 @@ type AppStoreApi = StoreApi<AppStore>;
  *  layout inject the request-resolved locale so SSR + hydration agree (plan 013). */
 export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
   return createStore<AppStore>()((set, get) => {
-    // Debounce DB writes per category so rapid stepper clicks / typing persist
-    // once the user pauses, then refresh so the summary (total budget) updates.
-    const budgetTimers = new Map<string, ReturnType<typeof setTimeout>>();
-    let poolTimer: ReturnType<typeof setTimeout> | null = null;
-
     const personal = createPersonalLoader(set, get);
     const load = personal.load;
-    const persistBudget = (id: string) => {
-      const existing = budgetTimers.get(id);
-      if (existing) clearTimeout(existing);
-      budgetTimers.set(
-        id,
-        setTimeout(() => {
-          budgetTimers.delete(id);
-          const cat = get().categories.find((c) => c.id === id);
-          const cents = get().webBudgets[id];
-          if (!cat || cents === undefined) return;
-          void updateCategoryApi(id, {
-            name: cat.name,
-            emoji: cat.emoji,
-            color: cat.color,
-            monthlyBudgetCents: cents,
-            budgetGroup: cat.budgetGroup ?? null,
-          }).then(() => load());
-        }, 600),
-      );
-    };
 
     return {
       ...initialState(),
@@ -385,27 +360,22 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         return result;
       },
 
-      setBudget: (id, cents) => {
-        set((prev) => ({
-          webBudgets: { ...prev.webBudgets, [id]: Math.max(0, Math.round(cents)) },
-        }));
-        persistBudget(id);
-      },
-
-      // Optimistic update + debounced persist of the monthly budget pool.
-      setBudgetPool: (cents) => {
-        const value = Math.max(0, Math.round(cents));
+      saveBudgetPlan: async (plan) => {
+        const { id: userId, budgetPoolCents } = get().user;
+        await saveBudgetPlanApi(plan);
+        if (get().user.id !== userId) return;
         // Funnel step: fire once when the budget goes from unset (0) to a real
         // value. No amount is sent — just that a budget now exists.
-        if (get().user.budgetPoolCents === 0 && value > 0) trackEvent("budget_set");
-        set((prev) => ({ user: { ...prev.user, budgetPoolCents: value } }));
-        if (poolTimer) clearTimeout(poolTimer);
-        poolTimer = setTimeout(() => {
-          // Refetch after persisting so the server-derived summary (safe-to-spend,
-          // and the Home checklist/hero "has budget" signal) reflects the new
-          // total — mirrors persistBudget for per-category edits.
-          void updateBudgetPoolApi(get().user.budgetPoolCents).then(() => load());
-        }, 600);
+        if (budgetPoolCents === 0 && (plan.budgetPoolCents ?? 0) > 0) trackEvent("budget_set");
+        // The committed amounts show at once, even if the refresh below fails.
+        set((prev) => ({
+          user: {
+            ...prev.user,
+            budgetPoolCents: plan.budgetPoolCents ?? prev.user.budgetPoolCents,
+          },
+          webBudgets: { ...prev.webBudgets, ...plan.allocations },
+        }));
+        await load();
       },
 
       login: async (email, password) => {
@@ -441,10 +411,6 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
 
       clearSessionState: () => {
         personal.cancel();
-        for (const timer of budgetTimers.values()) clearTimeout(timer);
-        budgetTimers.clear();
-        if (poolTimer) clearTimeout(poolTimer);
-        poolTimer = null;
         get().clearGroup();
         get().clearBusinessLedger();
         const { visualTheme, themePref, theme, editedHighlight, localePref, locale } = get();

@@ -57,12 +57,45 @@ It combines:
 
 ## Editing
 
-Editing still happens in the shared budget editor:
+Personal has one budget editor,
+[`EditBudgetDialog`](../src/components/shared/budget-editor/EditBudgetDialog.tsx):
+a centered dialog on desktop
+([`EditBudgetModal`](../src/components/web/EditBudgetModal.tsx)) and a full-screen
+one over the Budget tab on phones
+([`BudgetSetup`](../src/components/mobile/screens/BudgetSetup.tsx)).
 
-- desktop:
-  [`src/components/web/EditBudgetModal.tsx`](../src/components/web/EditBudgetModal.tsx)
-- mobile:
-  [`src/components/mobile/screens/BudgetSetup.tsx`](../src/components/mobile/screens/BudgetSetup.tsx)
+- **Pinned summary and Save.** Allocated of the limit, a progress bar and what is
+  left (or over) stay above the scrolling plan; Save stays below it. Both follow
+  what is typed, not what is saved.
+- **Grouped categories.** Subcategories sit under their parent with a group total.
+  A parent's own amount is the `(general)` row: allocations are independent, so
+  the total is the parent's amount plus its children's. Groups with money start
+  open and all-zero groups start collapsed. Opening, closing or editing a group
+  fixes its state until the editor closes. Rows without an amount are muted and
+  show a dash.
+- **Manage** in a section heading reveals the delete icons; they are hidden
+  otherwise. Every delete is confirmed.
+- **Everything saves on Save.** Amounts, the limit and new income sources are a
+  local draft ([`useBudgetPlanDraft`](../src/components/shared/budget-editor/useBudgetPlanDraft.ts)).
+  Closing with edits (X, backdrop, Escape or phone Back) asks before discarding
+  them. Two actions do not wait for Save: a confirmed delete, and creating a
+  category through its own form.
+- **Save is blocked** while allocations exceed the limit, an amount is unreadable
+  or a new income source has no name. The reason is shown above the button.
+
+Save sends only changed amounts to `PATCH /api/budget`
+([`src/lib/budget-plan`](../src/lib/budget-plan)). It runs in one transaction: if a
+category or source no longer exists, nothing is saved. It never writes names or
+icons, so it cannot undo an edit made elsewhere. In the store, `webBudgets` always
+mirrors saved category budgets.
+
+The limit, category amounts and expected income are one standing Personal plan, not
+one per month. The month under the title is the month being viewed.
+
+The group Budget page keeps its own per-month form, permissions and **Copy previous
+month**, and shares the amount field, grouped list and summary. Its summary and Save
+stick to the bottom of the page. An archived category stays listed while the month
+has money in it.
 
 The tracking view is intentionally read-first; the editor remains the single
 place for changing the total budget, category allocations, category group, and category list.

@@ -9,6 +9,7 @@ import "./date-picker.css";
 import "./cozy-palette.css";
 import "./cozy-colors.css";
 import "./transaction-dialog.css";
+import "./budget-editor.css";
 import "./vibrant-theme.css";
 import "./desktop-transactions.css";
 import "./elegant-desktop-surfaces.css";

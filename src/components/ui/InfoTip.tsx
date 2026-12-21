@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Popover } from "@/components/ui/Popover";
 
 const EDGE = 8;
@@ -20,15 +20,18 @@ export function InfoTip({
   icon: ReactNode;
   inRow?: boolean;
 }) {
-  const [style, setStyle] = useState<CSSProperties | null>(null);
+  // The trigger's box when open. The tooltip is placed against it once its own
+  // height is known (see the layout effect), so long text never runs off screen.
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const tip = useRef<HTMLSpanElement>(null);
   const touch = useRef(false);
-  const open = style !== null;
-  const close = () => setStyle(null);
+  const open = anchor !== null;
+  const close = () => setAnchor(null);
 
   // Fixed coordinates go stale as soon as the list moves.
   useEffect(() => {
     if (!open) return;
-    const hide = () => setStyle(null);
+    const hide = () => setAnchor(null);
     window.addEventListener("scroll", hide, true);
     window.addEventListener("resize", hide);
     return () => {
@@ -37,16 +40,29 @@ export function InfoTip({
     };
   }, [open]);
 
-  // Fixed positioning escapes the ledger's clipped rows; flip below near the top.
-  const show = (target: HTMLElement) => {
-    const box = target.getBoundingClientRect();
-    const left = Math.max(EDGE, Math.min(box.left - 12, window.innerWidth - MAX_WIDTH - EDGE));
-    setStyle(
-      box.top > 120
-        ? { left, bottom: window.innerHeight - box.top + EDGE, maxWidth: MAX_WIDTH }
-        : { left, top: box.bottom + EDGE, maxWidth: MAX_WIDTH },
-    );
-  };
+  // Above the icon when it fits, else below; if neither side fits, the roomier
+  // side, kept inside the viewport. Measured before paint, so it never flickers.
+  useLayoutEffect(() => {
+    const node = tip.current;
+    if (!anchor || !node) return;
+    const height = node.offsetHeight;
+    const above = anchor.top - EDGE - height;
+    const below = anchor.bottom + EDGE;
+    const fitsAbove = above >= EDGE;
+    const fitsBelow = below + height <= window.innerHeight - EDGE;
+    const preferAbove =
+      fitsAbove || (!fitsBelow && anchor.top > window.innerHeight - anchor.bottom);
+    const top = preferAbove
+      ? Math.max(EDGE, above)
+      : Math.min(below, Math.max(EDGE, window.innerHeight - EDGE - height));
+    node.style.top = `${top}px`;
+    node.style.visibility = "visible";
+  }, [anchor]);
+
+  const show = (target: HTMLElement) => setAnchor(target.getBoundingClientRect());
+  const left = anchor
+    ? Math.max(EDGE, Math.min(anchor.left - 12, window.innerWidth - MAX_WIDTH - EDGE))
+    : 0;
   const trigger = {
     "aria-label": label,
     // Invisible padding gives the 13px icon a 44px touch target.
@@ -87,10 +103,12 @@ export function InfoTip({
           {icon}
         </button>
       )}
-      {style && (
+      {anchor && (
+        // Fixed positioning escapes clipped rows and dialog scroll areas.
         <span
+          ref={tip}
           role="tooltip"
-          style={style}
+          style={{ left, top: 0, maxWidth: MAX_WIDTH, visibility: "hidden" }}
           className="pointer-events-none fixed z-50 w-max rounded-lg bg-ink px-2.5 py-1.5 text-left text-meta font-medium text-bg shadow-lg"
         >
           {label}
