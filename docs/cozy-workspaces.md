@@ -7,7 +7,8 @@ hard-coded colors. Vibrant keeps its existing panel treatment.
 
 Transactions uses a peach category rail/footer, butter search, sage table header
 and mint rows. Budget assigns the larger category group to mint and its smaller
-companion to peach; the summary uses butter. Goals cycle mint/peach/sky. These
+companion to peach; the summary uses butter, in Personal and Group alike.
+A budget with more than two sections (a group's parent categories) uses mint for all of them. Goals cycle mint/peach/sky. These
 roles follow the broad cool/warm balance of Overview rather than rigid columns.
 The pure helpers in `src/lib/appearance/workspace.ts` share these assignments
 between desktop and mobile.

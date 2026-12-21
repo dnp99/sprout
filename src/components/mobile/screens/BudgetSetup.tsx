@@ -8,5 +8,13 @@ import { useStore } from "@/state/store";
  *  the dialog, which asks before dropping unsaved amounts. */
 export function BudgetSetup() {
   const goMobile = useStore((s) => s.goMobile);
-  return <EditBudgetDialog onClose={() => goMobile("categories")} />;
+  const set = useStore((s) => s.set);
+  return (
+    <EditBudgetDialog
+      onClose={() => {
+        set({ budgetFocusId: null });
+        goMobile("categories");
+      }}
+    />
+  );
 }

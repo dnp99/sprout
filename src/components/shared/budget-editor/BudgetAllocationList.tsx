@@ -29,6 +29,7 @@ export function BudgetAllocationList<T extends BudgetListCategory>({
   disabled = false,
   onDelete,
   detail,
+  focusId,
 }: {
   categories: readonly T[];
   cents: Record<string, number>;
@@ -39,12 +40,17 @@ export function BudgetAllocationList<T extends BudgetListCategory>({
   onDelete?: (category: T) => void;
   /** Optional second line under a category name (group spending). */
   detail?: (category: T) => ReactNode;
+  /** Open this category's group and start in its field. */
+  focusId?: string | null;
 }) {
   const t = useTranslations("budget");
   const locale = useStore((s) => s.locale);
   // Only explicit choices are stored; everything else follows the total, so an
   // amount copied from another month opens its group.
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [toggled, setToggled] = useState<Record<string, boolean>>(() => {
+    const target = categories.find((category) => category.id === focusId);
+    return target ? { [target.parentId ?? target.id]: true } : {};
+  });
   const idPrefix = useId();
 
   function row(category: T, root: T | null) {
@@ -68,6 +74,7 @@ export function BudgetAllocationList<T extends BudgetListCategory>({
           value={text(category.id)}
           label={t("amountFor", { name: general ? name : categoryLabel(categories, category) })}
           disabled={disabled}
+          initialFocus={category.id === focusId}
           onChange={(value) => {
             // Clearing the last amount must not fold the group under the cursor.
             if (root) setToggled((prev) => ({ ...prev, [root.id]: true }));

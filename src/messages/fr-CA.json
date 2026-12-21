@@ -153,7 +153,30 @@
     "discardTitle": "Abandonner les modifications?",
     "discardBody": "Vos modifications non enregistrées seront perdues.",
     "discardConfirm": "Abandonner",
-    "keepEditing": "Continuer"
+    "keepEditing": "Continuer",
+    "allocated": "Réparti",
+    "spentThisMonth": "Dépensé ce mois-ci",
+    "budgetAndSpent": "Budget {budget} · {spent} dépensés",
+    "spentAmount": "{amount} dépensés",
+    "categoryCount": "{count, plural, one {# catégorie} other {# catégories}}",
+    "otherCategories": "Autres catégories",
+    "noBudgetYet": "Aucun budget pour {month}",
+    "spentSoFar": "{amount} dépensés jusqu’ici. Définissez un budget pour voir ce qu’il reste.",
+    "setBudget": "Définir un budget",
+    "leftThisMonth": "Reste ce mois-ci",
+    "overThisMonth": "Dépassement ce mois-ci",
+    "ofMonthlyBudget": "sur {amount} · {month}",
+    "setAsideFixed": "Réservé aux dépenses fixes",
+    "freeToUse": "Libre d’utilisation",
+    "unallocatedAmount": "{amount} pas encore répartis",
+    "overBudgetCount": "{count, plural, one {# dépassement} other {# dépassements}}",
+    "noBudget": "Aucun budget",
+    "setBudgetShort": "Définir un budget",
+    "setBudgetFor": "Définir un budget pour {name}",
+    "showUnused": "{count, plural, one {Afficher # catégorie inutilisée} other {Afficher # catégories inutilisées}}",
+    "hideUnused": "Masquer les catégories inutilisées",
+    "fixed": "Fixe",
+    "flexible": "Flexible"
   },
   "home": {
     "greeting": "Salut {name}"
@@ -1619,10 +1642,6 @@
     }
   },
   "mobileReports": {
-    "budget": "Budget mensuel",
-    "allocated": "Attribué",
-    "spent": "Dépensé",
-    "remaining": "Restant",
     "saved": "Épargné",
     "target": "Objectif",
     "goals": "Objectifs",

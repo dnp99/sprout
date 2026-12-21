@@ -153,7 +153,30 @@
     "discardTitle": "Discard changes?",
     "discardBody": "Your unsaved budget changes will be lost.",
     "discardConfirm": "Discard",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "allocated": "Allocated",
+    "spentThisMonth": "Spent this month",
+    "budgetAndSpent": "{budget} budget · {spent} spent",
+    "spentAmount": "{amount} spent",
+    "categoryCount": "{count, plural, one {# category} other {# categories}}",
+    "otherCategories": "Other categories",
+    "noBudgetYet": "No budget for {month} yet",
+    "spentSoFar": "{amount} spent so far. Set a budget to see what’s left.",
+    "setBudget": "Set a budget",
+    "leftThisMonth": "Left this month",
+    "overThisMonth": "Over budget this month",
+    "ofMonthlyBudget": "of {amount} · {month}",
+    "setAsideFixed": "Set aside for fixed",
+    "freeToUse": "Free to use",
+    "unallocatedAmount": "{amount} not allocated yet",
+    "overBudgetCount": "{count} over budget",
+    "noBudget": "No budget",
+    "setBudgetShort": "Set budget",
+    "setBudgetFor": "Set a budget for {name}",
+    "showUnused": "{count, plural, one {Show # unused category} other {Show # unused categories}}",
+    "hideUnused": "Hide unused categories",
+    "fixed": "Fixed",
+    "flexible": "Flexible"
   },
   "home": {
     "greeting": "Hey {name}"
@@ -1619,10 +1642,6 @@
     }
   },
   "mobileReports": {
-    "budget": "Monthly budget",
-    "allocated": "Allocated",
-    "spent": "Spent",
-    "remaining": "Remaining",
     "saved": "Saved",
     "target": "Target",
     "goals": "Goals",

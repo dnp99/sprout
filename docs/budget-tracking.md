@@ -5,19 +5,32 @@ editors.
 
 ## What the screen shows
 
-For the selected month, Budget surfaces:
+For the selected month, the summary card leads with what is left (or how far over)
+of the monthly budget, then shows spent, allocated and not-yet-allocated amounts.
+In Personal it splits what is left:
 
-- the user's total monthly budget (`budgetPoolCents`)
-- how much has been allocated across categories
-- how much has been spent in that month
-- how much is unallocated
-- how much is available to spend
+- **Set aside for fixed** is the unspent part of the Fixed section's budget, never
+  below zero. It is hidden when nothing is planned as Fixed.
+- **Free to use** is what is left minus that. It regroups the month's real figures and
+  is not a forecast.
 
-Each category row is shown as:
+Each section header has its own meter, what is left and an "N over budget" count, so a
+collapsed section cannot hide a problem. Rows depend on their status:
 
-- planned budget
-- actual month spend
-- remaining amount (or over-budget state)
+| Status     | When                                     | Shown                                                |
+| ---------- | ---------------------------------------- | ---------------------------------------------------- |
+| over       | spent more than its budget               | red meter and red "over" amount                      |
+| near       | 75% used or more, including exactly 100% | amber meter                                          |
+| ok         | below 75%                                | green meter                                          |
+| unbudgeted | spending but no budget                   | "$50 spent · No budget" and **Set budget**, no meter |
+| unused     | no budget and no spending                | folded under **Show unused categories**              |
+
+Rows are ordered over, near, unbudgeted, then ok, keeping the ledger's order within each.
+Subcategories stay with their parent, which takes the place of its most urgent row and
+gets a heading when two or more of the family are in use
+([`src/lib/budget-organize.ts`](../src/lib/budget-organize.ts)). If nothing in a section
+is in use, its rows are listed instead of folded. **Set budget** opens the editor with
+the cursor in that category's field.
 
 Selecting a category opens a category-detail drill-down on both surfaces rather
 than redirecting to the Transactions section. The detail pairs spend-versus-
@@ -47,6 +60,10 @@ legacy categories are treated as `Flexible`. The editor calls this state
 The shared view-model lives in
 [`src/lib/budget-view.ts`](../src/lib/budget-view.ts). Web and mobile both use
 it so the summary totals, group assignment, and row math stay consistent.
+
+The summary card and category sections are shared too, in
+[`src/components/shared/budget-tracking`](../src/components/shared/budget-tracking);
+`compact` selects the phone density. Personal and Group render the same components.
 
 It combines:
 
@@ -92,16 +109,38 @@ mirrors saved category budgets.
 The limit, category amounts and expected income are one standing Personal plan, not
 one per month. The month under the title is the month being viewed.
 
-The group Budget page keeps its own per-month form, permissions and **Copy previous
-month**, and shares the amount field, grouped list and summary. Its summary and Save
-stick to the bottom of the page. An archived category stays listed while the month
-has money in it.
+Both ledgers' editors use
+[`BudgetDialogShell`](../src/components/shared/budget-editor/BudgetDialogShell.tsx) for
+the frame, pinned summary, Save and discard question.
 
 The tracking view is intentionally read-first; the editor remains the single
 place for changing the total budget, category allocations, category group, and category list.
 On desktop, `Add category` is also promoted to a primary Budget-header action
 that opens the shared category form directly; `Edit budget` remains a secondary
 action for changing the total pool and per-category amounts.
+
+## Group Budget
+
+The group page ([`GroupBudget`](../src/components/groups/GroupBudget.tsx)) matches
+Personal's on desktop and phone: the same card, the same rows, and a pencil that opens
+[`GroupBudgetDialog`](../src/components/groups/GroupBudgetDialog.tsx). Its view-model is
+[`src/lib/groups/budget-view.ts`](../src/lib/groups/budget-view.ts). What differs:
+
+- **One budget per month.** The dialog edits the month being viewed and includes
+  **Copy previous month**, which replaces every row in the draft and saves nothing
+  until Save.
+- **Sections are parent categories.** Group categories have no Fixed/Flexible setting.
+  A parent's own amount is its `(general)` row; parents without children share
+  **Other categories**. Sections with nothing planned or spent fold together under
+  **Show unused categories**. There is no set-aside split.
+- **Rows add up to the month's spending.** Uncategorized spending gets its own row, and
+  an archived category stays listed while the month has money in it.
+- **No Income tab.** Group budgets do not store expected income.
+- **No budget yet** shows a **Set a budget** prompt. Only sections with
+  spending are listed then, without meters or "over" amounts.
+- **Archived groups** have no edit action.
+
+Selecting a row opens the group's Transactions filtered to that category and month.
 
 ## Income sources
 

@@ -153,7 +153,30 @@
     "discardTitle": "放棄更改？",
     "discardBody": "未儲存的預算更改將會遺失。",
     "discardConfirm": "放棄",
-    "keepEditing": "繼續編輯"
+    "keepEditing": "繼續編輯",
+    "allocated": "已分配",
+    "spentThisMonth": "本月已花費",
+    "budgetAndSpent": "預算 {budget} · 已花費 {spent}",
+    "spentAmount": "已花費 {amount}",
+    "categoryCount": "{count, plural, other {# 個分類}}",
+    "otherCategories": "其他分類",
+    "noBudgetYet": "{month}尚未設定預算",
+    "spentSoFar": "目前已花費 {amount}。設定預算即可查看剩餘金額。",
+    "setBudget": "設定預算",
+    "leftThisMonth": "本月剩餘",
+    "overThisMonth": "本月超出預算",
+    "ofMonthlyBudget": "共 {amount} · {month}",
+    "setAsideFixed": "為固定支出預留",
+    "freeToUse": "可自由運用",
+    "unallocatedAmount": "尚有 {amount} 未分配",
+    "overBudgetCount": "{count} 項超出預算",
+    "noBudget": "無預算",
+    "setBudgetShort": "設定預算",
+    "setBudgetFor": "為{name}設定預算",
+    "showUnused": "顯示 {count} 個未使用的分類",
+    "hideUnused": "隱藏未使用的分類",
+    "fixed": "固定",
+    "flexible": "彈性"
   },
   "home": {
     "greeting": "你好，{name}"
@@ -1619,10 +1642,6 @@
     }
   },
   "mobileReports": {
-    "budget": "每月預算",
-    "allocated": "已分配",
-    "spent": "已支出",
-    "remaining": "剩餘",
     "saved": "已存金額",
     "target": "目標金額",
     "goals": "目標數量",

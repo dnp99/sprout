@@ -562,9 +562,9 @@ report filter state.
 
 ### Supporting progress colors
 
-Progress fills mix their category/status token with the card surface (Cozy 66%, Vibrant 76% color). The normal/near-limit/over-limit thresholds and textual amounts remain unchanged. This reduces the visual contrast of long budget bars while keeping recognizable green, amber and terracotta hues. Goal fills retain their existing comfortable category colors. Plot palettes are independent: do not fade entire charts or reduce data opacity to style a progress indicator. Shared `ProgressBar` and proportional bars in Trends/Cash flow use this finish on mobile and desktop.
+Progress fills mix their category/status token with the card surface (Cozy 66%, Vibrant 76% color). Budget meters turn amber from 75% and red only above 100%: a bill paid exactly to plan is not a warning in red. "Over" amounts use `.budget-over` (`--danger` deepened with ink, so small text stays readable on tinted cards). This reduces the visual contrast of long budget bars while keeping recognizable green, amber and terracotta hues. Goal fills retain their existing comfortable category colors. Plot palettes are independent: do not fade entire charts or reduce data opacity to style a progress indicator. Shared `ProgressBar` and proportional bars in Trends/Cash flow use this finish on mobile and desktop.
 
-The budget summary's **Spent this month** fill uses the positive green token rather than the pale primary button token. This preserves a visible green fill on the Cozy yellow summary card; overspend remains explicit in the amount and “over” text. Desktop and mobile share the same choice.
+The budget summary's **Spent this month** fill uses the positive green token rather than the pale primary button token, and `--danger` once overspent. This preserves a visible green fill on the Cozy yellow summary card; overspend remains explicit in the amount and “over” text. Desktop and mobile share the same choice.
 
 ### Group category accent controls
 

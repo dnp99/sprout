@@ -12,6 +12,7 @@ export function BudgetAmountInput({
   label,
   disabled = false,
   wide = false,
+  initialFocus = false,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -19,6 +20,8 @@ export function BudgetAmountInput({
   disabled?: boolean;
   /** Full-width field (the spending limit) instead of the fixed row column. */
   wide?: boolean;
+  /** Start here when the dialog opens. */
+  initialFocus?: boolean;
 }) {
   const locale = useStore((s) => s.locale);
   const cents = parseAmountDraft(value, locale);
@@ -32,6 +35,7 @@ export function BudgetAmountInput({
       </span>
       <input
         value={value}
+        data-initial-focus={initialFocus || undefined}
         aria-label={label}
         aria-invalid={cents === null || undefined}
         disabled={disabled}

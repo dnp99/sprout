@@ -65,7 +65,7 @@ export function GroupFeatures({
           {error}
         </p>
       )}
-      {tab === "goals" && <GroupPlanningSummary data={data} section="goals" />}
+      {tab === "goals" && <GroupPlanningSummary data={data} />}
       <fieldset
         disabled={!!data.group.archivedAt}
         className={`min-w-0 ${tab === "goals" ? "group-planning-report" : ""}`}

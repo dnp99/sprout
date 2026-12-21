@@ -11,6 +11,7 @@ import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import { GroupAccountHeader } from "./GroupAccountHeader";
 import { MobileBudgetControls } from "@/components/shared/MobileBudgetControls";
 import { GroupSectionTitle } from "./GroupHeaderTitle";
+import { UNCATEGORIZED_ROW } from "@/lib/groups/budget-view";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
@@ -141,7 +142,7 @@ export function GroupApp() {
         editing === undefined &&
         !busy &&
         !document.querySelector('[role="dialog"],input:focus,textarea:focus,select:focus') &&
-        !["budget", "settlements", "settings", "import"].includes(tab)
+        !["settlements", "settings", "import"].includes(tab)
       )
         void refresh(true).catch(() => {});
     };
@@ -154,9 +155,8 @@ export function GroupApp() {
   }, [refresh, editing, busy, tab]);
   const snapshot = data?.group.id === id ? data : null;
   const groupName = id ? snapshot?.group.name || listedGroupName : undefined;
-  // Never mount the editable budget for a new month with the previous snapshot.
-  const budgetLoading =
-    !desktop && tab === "budget" && (rememberedMonth !== month || (loading && !busy));
+  // Never show or edit a new month with the previous month's snapshot.
+  const budgetLoading = tab === "budget" && (rememberedMonth !== month || (loading && !busy));
   const prepareNavigation = async () => {
     if (busy || !(await settlementGuard.beforeLeave())) return false;
     settlementGuard.setDirty(false);
@@ -418,6 +418,19 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
+                    onOpenCategory={(categoryId) => {
+                      setLedgerDate(undefined);
+                      setLedgerSearch({
+                        groupId: id,
+                        filters: {
+                          scope: "month",
+                          ...(categoryId === UNCATEGORIZED_ROW
+                            ? { quick: "uncategorized" }
+                            : { categoryIds: [categoryId] }),
+                        },
+                      });
+                      void navigate(`/groups/${id}/transactions`);
+                    }}
                   />
                 )}
                 {tab === "settlements" && (

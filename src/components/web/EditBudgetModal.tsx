@@ -8,5 +8,7 @@ import { useStore } from "@/state/store";
  *  and the empty safe-to-spend tile all just flip the flag. */
 export function EditBudgetModal() {
   const set = useStore((s) => s.set);
-  return <EditBudgetDialog onClose={() => set({ webEditBudgetOpen: false })} />;
+  return (
+    <EditBudgetDialog onClose={() => set({ webEditBudgetOpen: false, budgetFocusId: null })} />
+  );
 }
