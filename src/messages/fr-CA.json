@@ -153,7 +153,22 @@
     "discardTitle": "Abandonner les modifications?",
     "discardBody": "Vos modifications non enregistrées seront perdues.",
     "discardConfirm": "Abandonner",
-    "keepEditing": "Continuer"
+    "keepEditing": "Continuer",
+    "monthlyBudget": "Budget mensuel",
+    "trackingMonth": "Suivi de {month}",
+    "allocated": "Réparti",
+    "spentThisMonth": "Dépensé ce mois-ci",
+    "unallocated": "Non réparti",
+    "availableToSpend": "Disponible à dépenser",
+    "left": "restants",
+    "over": "en trop",
+    "budgetAndSpent": "Budget {budget} · {spent} dépensés",
+    "spentAmount": "{amount} dépensés",
+    "categoryCount": "{count, plural, one {# catégorie} other {# catégories}}",
+    "otherCategories": "Autres catégories",
+    "noBudgetYet": "Aucun budget pour {month}",
+    "spentSoFar": "{amount} dépensés jusqu’ici. Définissez un budget pour voir ce qu’il reste.",
+    "setBudget": "Définir un budget"
   },
   "home": {
     "greeting": "Salut {name}"
@@ -1619,10 +1634,6 @@
     }
   },
   "mobileReports": {
-    "budget": "Budget mensuel",
-    "allocated": "Attribué",
-    "spent": "Dépensé",
-    "remaining": "Restant",
     "saved": "Épargné",
     "target": "Objectif",
     "goals": "Objectifs",

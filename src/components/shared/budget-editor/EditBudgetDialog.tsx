@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { AddCategoryForm } from "@/components/shared/AddCategoryForm";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Modal } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/Toast";
 import { useFormatters } from "@/i18n/useFormatters";
 import { formatMoney } from "@/lib/format";
@@ -15,15 +14,13 @@ import type { Category, IncomeSource } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { BudgetAllocationList } from "./BudgetAllocationList";
 import { BudgetAmountInput } from "./BudgetAmountInput";
-import { BudgetPlanSummary } from "./BudgetPlanSummary";
+import { BudgetDialogShell } from "./BudgetDialogShell";
 import { BudgetSectionHeading } from "./BudgetSectionHeading";
 import { ExpectedIncomeSection } from "./ExpectedIncomeSection";
 import { useBudgetPlanDraft } from "./useBudgetPlanDraft";
 
 type Confirmation =
-  | { type: "discard" }
-  | { type: "category"; category: Category }
-  | { type: "income"; source: IncomeSource };
+  { type: "category"; category: Category } | { type: "income"; source: IncomeSource };
 
 /** The Personal budget editor: a centered dialog on desktop, full screen on
  *  phones. Amounts are a draft until Save; deleting is its own confirmed action
@@ -50,16 +47,8 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const money = (cents: number) => formatMoney(cents, { locale: s.locale });
 
-  /** Every way out (X, scrim, Escape, phone Back) comes through here. */
-  function requestClose() {
-    if (busy) return;
-    if (draft.dirty) setConfirming({ type: "discard" });
-    else onClose();
-  }
-
   async function save() {
     if (busy || draft.over || draft.invalid || draft.missingName) return;
-    if (!draft.dirty) return onClose();
     setBusy(true);
     try {
       await s.saveBudgetPlan(draft.patch);
@@ -73,7 +62,6 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
 
   async function confirm() {
     if (!confirming) return;
-    if (confirming.type === "discard") return onClose();
     setBusy(true);
     try {
       if (confirming.type === "category") await s.removeCategory(confirming.category.id);
@@ -96,39 +84,17 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
         : null;
 
   return (
-    <Modal
+    <BudgetDialogShell
       title={adding ? t("addCategory") : t("editBudget")}
-      subtitle={fmt.monthKey(resolveViewMonth(s.viewMonthKey, s.transactions))}
-      onClose={requestClose}
-      width={560}
-      className="budget-dialog"
-      mobileFullScreen
-      headerAfter={
-        !adding && (
-          <div className="budget-plan-bar shrink-0 border-b px-6 py-3">
-            <BudgetPlanSummary allocations={draft.categoryCents} limitCents={draft.limitCents} />
-          </div>
-        )
-      }
-      footer={
-        !adding && (
-          <>
-            {problem && (
-              <p role="alert" className="mb-2 text-label font-medium text-danger">
-                {problem}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => void save()}
-              disabled={busy || problem !== null}
-              className="min-h-11 w-full rounded-[12px] bg-primary px-4 text-center text-body font-semibold text-onprimary disabled:opacity-50"
-            >
-              {busy ? t("saving") : t("saveChanges")}
-            </button>
-          </>
-        )
-      }
+      month={fmt.monthKey(resolveViewMonth(s.viewMonthKey, s.transactions))}
+      allocations={draft.categoryCents}
+      limitCents={draft.limitCents}
+      problem={problem}
+      dirty={draft.dirty}
+      busy={busy}
+      onSave={() => void save()}
+      onClose={onClose}
+      hideBars={adding}
     >
       {adding ? (
         <>
@@ -192,29 +158,20 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
       )}
       {confirming && (
         <ConfirmDialog
-          {...(confirming.type === "discard"
-            ? {
-                title: t("discardTitle"),
-                message: t("discardBody"),
-                confirmLabel: t("discardConfirm"),
-                cancelLabel: t("keepEditing"),
-              }
-            : {
-                title:
-                  confirming.type === "category" ? t("deleteCategoryTitle") : t("deleteSource"),
-                message:
-                  confirming.type === "category"
-                    ? t("deleteCategoryBody", { name: confirming.category.name })
-                    : t("deleteSourceBody", { name: confirming.source.name }),
-                confirmLabel: t("delete"),
-                cancelLabel: t("keep"),
-                busyLabel: t("deleting"),
-              })}
+          title={confirming.type === "category" ? t("deleteCategoryTitle") : t("deleteSource")}
+          message={
+            confirming.type === "category"
+              ? t("deleteCategoryBody", { name: confirming.category.name })
+              : t("deleteSourceBody", { name: confirming.source.name })
+          }
+          confirmLabel={t("delete")}
+          cancelLabel={t("keep")}
+          busyLabel={t("deleting")}
           busy={busy}
           onCancel={() => setConfirming(null)}
           onConfirm={() => void confirm()}
         />
       )}
-    </Modal>
+    </BudgetDialogShell>
   );
 }

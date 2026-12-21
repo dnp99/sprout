@@ -16,9 +16,13 @@ export interface BudgetCategoryRow {
   isOver: boolean;
 }
 
+/** One section of the Budget page: Fixed/Flexible in Personal, a parent
+ *  category in a group. */
 export interface BudgetGroup {
-  id: BudgetGroupId;
+  id: string;
   label: string;
+  /** Nothing planned or spent, so the section can start folded. */
+  startCollapsed?: boolean;
   budgetCents: number;
   spentCents: number;
   remainingCents: number;
@@ -26,9 +30,8 @@ export interface BudgetGroup {
   rows: BudgetCategoryRow[];
 }
 
-export interface BudgetTrackingView {
-  monthKey: string;
-  monthLabel: string;
+/** The figures on the Monthly budget card, identical in both ledgers. */
+export interface BudgetTotals {
   budgetCents: number;
   allocatedCents: number;
   leftToAllocateCents: number;
@@ -38,6 +41,11 @@ export interface BudgetTrackingView {
   spendPercent: number;
   overAllocated: boolean;
   overSpent: boolean;
+}
+
+export interface BudgetTrackingView extends BudgetTotals {
+  monthKey: string;
+  monthLabel: string;
   groups: BudgetGroup[];
 }
 
@@ -64,7 +72,53 @@ export function isFixedCategory(
   return FIXED_FALLBACK_LABELS.some((token) => normalized.includes(token));
 }
 
-function emptyGroup(id: BudgetGroupId, label: string): BudgetGroup {
+export function budgetTotals(
+  budgetCents: number,
+  allocations: Record<string, number>,
+  spentCents: number,
+): BudgetTotals {
+  const { allocated, remaining, percent, over } = allocation(allocations, budgetCents);
+  return {
+    budgetCents,
+    allocatedCents: allocated,
+    leftToAllocateCents: remaining,
+    spentCents,
+    leftToSpendCents: budgetCents - spentCents,
+    allocationPercent: percent,
+    spendPercent: spentPercent(spentCents, budgetCents),
+    overAllocated: over,
+    overSpent: spentCents > budgetCents,
+  };
+}
+
+export function budgetRow(
+  category: { id: string; name: string; emoji: string; color: string },
+  budgetCents: number,
+  spentCents: number,
+): BudgetCategoryRow {
+  return {
+    categoryId: category.id,
+    name: category.name,
+    emoji: category.emoji,
+    color: category.color,
+    budgetCents,
+    spentCents,
+    remainingCents: budgetCents - spentCents,
+    progressPercent: spentPercent(spentCents, budgetCents),
+    isOver: spentCents > budgetCents,
+  };
+}
+
+/** Add a row and keep the section's totals equal to the sum of its rows. */
+export function addBudgetRow(group: BudgetGroup, row: BudgetCategoryRow) {
+  group.rows.push(row);
+  group.budgetCents += row.budgetCents;
+  group.spentCents += row.spentCents;
+  group.remainingCents += row.remainingCents;
+  group.rowCount += 1;
+}
+
+export function emptyGroup(id: string, label: string): BudgetGroup {
   return {
     id,
     label,
@@ -89,7 +143,6 @@ export function buildBudgetTrackingView(args: {
 }): BudgetTrackingView {
   const { totalBudgetCents, budgets, categories, recurring, transactions, monthKey } = args;
   const { spentCents } = monthTotals(transactions, monthKey);
-  const { allocated, remaining, percent, over } = allocation(budgets, totalBudgetCents);
   const spentByCategory = categorySpentForMonth(transactions, monthKey);
 
   const groups = new Map<BudgetGroupId, BudgetGroup>([
@@ -98,42 +151,18 @@ export function buildBudgetTrackingView(args: {
   ]);
 
   for (const category of categories) {
-    const budgetCents = budgets[category.id] ?? 0;
-    const categorySpent = spentByCategory.get(category.id) ?? 0;
-    const remainingCents = budgetCents - categorySpent;
-    const row: BudgetCategoryRow = {
-      categoryId: category.id,
-      name: category.name,
-      emoji: category.emoji,
-      color: category.color,
-      budgetCents,
-      spentCents: categorySpent,
-      remainingCents,
-      progressPercent: spentPercent(categorySpent, budgetCents),
-      isOver: categorySpent > budgetCents,
-    };
-
     const group = groups.get(isFixedCategory(category, recurring) ? "fixed" : "flexible");
     if (!group) continue;
-    group.rows.push(row);
-    group.budgetCents += budgetCents;
-    group.spentCents += categorySpent;
-    group.remainingCents += remainingCents;
-    group.rowCount += 1;
+    addBudgetRow(
+      group,
+      budgetRow(category, budgets[category.id] ?? 0, spentByCategory.get(category.id) ?? 0),
+    );
   }
 
   return {
     monthKey,
     monthLabel: monthKeyLabel(monthKey),
-    budgetCents: totalBudgetCents,
-    allocatedCents: allocated,
-    leftToAllocateCents: remaining,
-    spentCents,
-    leftToSpendCents: totalBudgetCents - spentCents,
-    allocationPercent: percent,
-    spendPercent: spentPercent(spentCents, totalBudgetCents),
-    overAllocated: over,
-    overSpent: spentCents > totalBudgetCents,
+    ...budgetTotals(totalBudgetCents, budgets, spentCents),
     groups: [...groups.values()].filter((group) => group.rowCount > 0),
   };
 }

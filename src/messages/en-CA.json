@@ -153,7 +153,22 @@
     "discardTitle": "Discard changes?",
     "discardBody": "Your unsaved budget changes will be lost.",
     "discardConfirm": "Discard",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "monthlyBudget": "Monthly budget",
+    "trackingMonth": "Tracking {month}",
+    "allocated": "Allocated",
+    "spentThisMonth": "Spent this month",
+    "unallocated": "Unallocated",
+    "availableToSpend": "Available to spend",
+    "left": "left",
+    "over": "over",
+    "budgetAndSpent": "{budget} budget · {spent} spent",
+    "spentAmount": "{amount} spent",
+    "categoryCount": "{count, plural, one {# category} other {# categories}}",
+    "otherCategories": "Other categories",
+    "noBudgetYet": "No budget for {month} yet",
+    "spentSoFar": "{amount} spent so far. Set a budget to see what’s left.",
+    "setBudget": "Set a budget"
   },
   "home": {
     "greeting": "Hey {name}"
@@ -1619,10 +1634,6 @@
     }
   },
   "mobileReports": {
-    "budget": "Monthly budget",
-    "allocated": "Allocated",
-    "spent": "Spent",
-    "remaining": "Remaining",
     "saved": "Saved",
     "target": "Target",
     "goals": "Goals",

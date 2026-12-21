@@ -153,7 +153,22 @@
     "discardTitle": "放弃更改？",
     "discardBody": "未保存的预算更改将会丢失。",
     "discardConfirm": "放弃",
-    "keepEditing": "继续编辑"
+    "keepEditing": "继续编辑",
+    "monthlyBudget": "每月预算",
+    "trackingMonth": "跟踪{month}",
+    "allocated": "已分配",
+    "spentThisMonth": "本月已花费",
+    "unallocated": "未分配",
+    "availableToSpend": "可支出",
+    "left": "剩余",
+    "over": "超出",
+    "budgetAndSpent": "预算 {budget} · 已花费 {spent}",
+    "spentAmount": "已花费 {amount}",
+    "categoryCount": "{count, plural, other {# 个分类}}",
+    "otherCategories": "其他分类",
+    "noBudgetYet": "{month}尚未设置预算",
+    "spentSoFar": "目前已花费 {amount}。设置预算即可查看剩余金额。",
+    "setBudget": "设置预算"
   },
   "home": {
     "greeting": "你好，{name}"
@@ -1619,10 +1634,6 @@
     }
   },
   "mobileReports": {
-    "budget": "月度预算",
-    "allocated": "已分配",
-    "spent": "已支出",
-    "remaining": "剩余",
     "saved": "已存金额",
     "target": "目标金额",
     "goals": "目标数量",
