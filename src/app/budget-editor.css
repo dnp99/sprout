@@ -1,0 +1,36 @@
+/* Some appearances make --border transparent on cards. An amount field must
+   still read as a field, and the pinned bars must still show where they end. */
+.budget-amount-field { border-color: color-mix(in srgb, var(--fg) 24%, var(--card)); }
+.budget-amount-field:focus-within { border-color: var(--primary); }
+.budget-amount-field[data-invalid] { border-color: var(--danger); }
+.budget-plan-bar { border-color: color-mix(in srgb, var(--fg) 20%, var(--card)); }
+
+/* The phone budget editor is a full viewport workspace, like the transaction
+   dialog: the summary and Save stay put while only the plan scrolls. */
+@media (max-width: 1023px) {
+  .modal-fullscreen-mobile:has(> .budget-dialog) {
+    padding: 0 !important;
+    align-items: stretch;
+  }
+  .modal-fullscreen-mobile > .budget-dialog {
+    max-width: none !important;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    /* The palettes round every card, with a more specific rule. */
+    border-radius: 0 !important;
+  }
+  .budget-dialog .modal-header {
+    padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+  }
+  .budget-dialog .modal-header + div {
+    padding-inline: 16px;
+  }
+  .budget-dialog .modal-body {
+    flex: 1;
+    padding: 12px 16px 16px;
+  }
+  .budget-dialog .modal-footer {
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  }
+}

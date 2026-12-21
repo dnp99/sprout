@@ -1,3 +1,4 @@
+import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type { BusinessLedgerState } from "./business-ledger";
 import type { GroupState } from "./groups";
 import type { VisualTheme } from "@/lib/appearance";
@@ -206,8 +207,8 @@ export interface AppActions {
   saveBusiness: (input: BusinessInput, id?: string) => Promise<void>;
   removeBusiness: (id: string) => Promise<void>;
   categorizeBacklog: () => Promise<BacklogResult>;
-  setBudget: (id: string, cents: number) => void;
-  setBudgetPool: (cents: number) => void;
+  /** Save the edited monthly plan in one request; rejects if nothing was saved. */
+  saveBudgetPlan: (plan: BudgetPlanPatch) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => void;

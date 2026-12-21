@@ -42,7 +42,8 @@ const SCREENS: Record<MobileScreen, () => React.ReactNode> = {
   categories: Categories,
   catDetail: CategoryDetail,
   addCat: AddCategory,
-  budget: BudgetSetup,
+  // The editor opens over the Budget tab; see isBudgetEditor below.
+  budget: Categories,
   settings: Settings,
   search: Search,
   trends: Trends,
@@ -73,13 +74,16 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
   const resetAdd = useStore((s) => s.resetAdd);
   const isAddScreen = mobileScreen === "add";
   const isEditScreen = mobileScreen === "txnDetail";
-  const backgroundScreen = isEditScreen
-    ? txnReturnTo
-    : isAddScreen
-      ? addReturnTo === "add"
-        ? "home"
-        : addReturnTo
-      : mobileScreen;
+  const isBudgetEditor = mobileScreen === "budget";
+  const backgroundScreen = isBudgetEditor
+    ? "categories"
+    : isEditScreen
+      ? txnReturnTo
+      : isAddScreen
+        ? addReturnTo === "add"
+          ? "home"
+          : addReturnTo
+        : mobileScreen;
   const desktop = useDesktop();
   const detail = !sectionForMobileScreen(backgroundScreen);
   const previous = useRef(backgroundScreen);
@@ -135,6 +139,7 @@ export function MobileApp({ loading = false }: { loading?: boolean }) {
       <TabBar screen={backgroundScreen} />
       {isAddScreen && !loading && <Add />}
       {isEditScreen && !loading && <TransactionDetail />}
+      {isBudgetEditor && !loading && <BudgetSetup />}
     </div>
   );
 }

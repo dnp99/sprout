@@ -1,4 +1,5 @@
 import { localCalendarDate } from "@/lib/calendar";
+import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type {
   BudgetSummary,
   Business,
@@ -237,9 +238,6 @@ export const updateProfile = (input: ProfileInput) => patchMe({ ...input });
 /** Acknowledge a curated release for the signed-in account, without editing profile fields. */
 export const acknowledgeReleaseApi = (version: number) => patchMe({ whatsNewSeenVersion: version });
 
-/** Update just the monthly budget pool (cents). */
-export const updateBudgetPoolApi = (budgetPoolCents: number) => patchMe({ budgetPoolCents });
-
 async function writeJson(url: string, method: string, body?: unknown): Promise<void> {
   const res = await fetch(url, {
     method,
@@ -250,6 +248,9 @@ async function writeJson(url: string, method: string, body?: unknown): Promise<v
     throw new Error((await res.json().catch(() => ({}))).error ?? "Request failed.");
   }
 }
+
+/** Save the monthly plan's changed amounts in one all-or-nothing request. */
+export const saveBudgetPlanApi = (plan: BudgetPlanPatch) => writeJson("/api/budget", "PATCH", plan);
 
 export interface GoalInput {
   name: string;

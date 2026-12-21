@@ -128,8 +128,12 @@ body {
      a visible divider where its fixed header meets the scrolling content. */
   border-block-end: 1px solid color-mix(in srgb, var(--fg) 20%, var(--card));
 }
+.modal-footer {
+  border-block-start: 1px solid color-mix(in srgb, var(--fg) 20%, var(--card));
+}
 @media (forced-colors: active) {
   .modal-header { border-block-end-color: CanvasText; }
+  .modal-footer { border-block-start-color: CanvasText; }
 }
 
 /* Elegant interprets the artwork's ivory, forest, olive and ochre as semantic

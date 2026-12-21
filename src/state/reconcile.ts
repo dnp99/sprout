@@ -3,8 +3,8 @@ import type { SummaryData } from "@/lib/api";
 import type { Transaction } from "@/lib/types";
 
 /** Phase 1: merge the summary payload (everything but transactions) and paint
- *  the shell. Seeds webBudgets from category budgets on the first load only (so
- *  later refetches don't wipe in-progress budget edits). Flags transactions as
+ *  the shell. webBudgets always mirrors the saved category budgets; unsaved
+ *  edits live in the budget editor's own draft. Flags transactions as
  *  loading only when we don't already have them (so a refresh keeps stale rows
  *  on screen instead of flashing skeletons). */
 export function withSummary(prev: AppState, data: SummaryData): Partial<AppState> {
@@ -23,9 +23,7 @@ export function withSummary(prev: AppState, data: SummaryData): Partial<AppState
     addCategoryId: data.categories.some((c) => c.id === prev.addCategoryId)
       ? prev.addCategoryId
       : "",
-    webBudgets: prev.loaded
-      ? prev.webBudgets
-      : Object.fromEntries(data.categories.map((c) => [c.id, c.monthlyBudgetCents])),
+    webBudgets: Object.fromEntries(data.categories.map((c) => [c.id, c.monthlyBudgetCents])),
   };
 }
 
