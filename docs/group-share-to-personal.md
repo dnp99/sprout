@@ -77,9 +77,34 @@ Nothing is back-filled for records saved before the feature shipped.
 | Record voided                                           | Row deleted; one-time "removed — voided" notice          |
 | Member leaves the group                                 | Link kept; no further updates                            |
 | Group deleted                                           | Row kept; link's group/entry set to null                 |
-| Member edits the copy's amount or date                  | `detached_at` set; sync stops; **Re-sync** relinks       |
 
 Another member's edit can change my copy; that's intended.
+
+## What the member can change in Personal
+
+The copy's **amount, date and type are read-only** in Personal: they always
+mirror the group record. To change them, edit the record in the group; the
+copy follows on save. The member can still change the **category, merchant,
+note, business** and **Exclude from budget**, and can **delete** the copy (with
+the usual confirmation). Deleting removes only the Personal row; it stays
+deleted, because later group edits never re-add it — only ticking "Add my share
+to Personal" on that record again does.
+
+- `updateTransaction` rejects a change to a linked copy's amount, calendar day
+  or type with `LockedGroupShareError` (`src/lib/group-personal/locked.ts`); the
+  PATCH route answers 400 with `details.locked`. The day is compared by calendar
+  date, since the edit form sends a bare date.
+- A merchant edited in Personal is overwritten if the group record's
+  description changes later.
+- **Retired "hand-edited" state.** Copies used to stop following the group once
+  their amount or date was edited (`transaction_group_links.detached_at`, with a
+  Re-sync button). That state no longer arises. Run
+  `npm run db:resync-group-shares` once per database after deploying: it
+  re-syncs every such copy to its group record (amount, date, merchant; the
+  member's category and note are kept) and clears the marker
+  (`resyncDetachedCopies()`). Sync also clears it whenever it updates a copy.
+  Copies of a deleted group or a former member stay at their last amount. The
+  column remains for now.
 
 ## UI
 
@@ -96,9 +121,18 @@ Another member's edit can change my copy; that's intended.
   Personal. Hover, keyboard focus or a tap explains it in a tooltip
   (`PersonalShareMark`); tapping it never opens the record. The snapshot's `personal` field carries only the requester's prefs,
   links and maps.
-- **Personal ledger:** linked rows carry a group tag (`TxnTags`); the edit form
-  shows a **From group** panel (`GroupLinkPanel`) with full amount, share and
-  refund share, a detach warning, and Re-sync for detached copies. Personal
+- **Personal ledger:** linked rows are marked two ways (`GroupShareMarks`), on
+  phone and desktop rows and in the category detail list: a small "people"
+  badge on the category icon's corner (`TxnSymbol`), for spotting them while
+  scrolling, and a tag beside the merchant naming the group and the member's
+  share, e.g. "Maple House · 40%" (`GroupShareTag`). Both use `bg-primary` /
+  `bg-primary-soft` tokens, so they follow every appearance and mode.
+- **Personal edit form:** for a linked copy, the amount entry, type control and
+  date field are replaced by a read-only **From group** panel
+  (`GroupLinkPanel`, via `TransactionEntryFields`' `lockedValues`): the share
+  with a lock icon, the date, the full amount and any refund share. Its info
+  icon (`InfoTip`: hover or focus, tap on touch) says the values come from the
+  group and that they change by editing the record in the group. Personal
   Overview/Transactions show one-time notices (`group_personal_notices`) and a
   reminder when shares landed in Uncategorized (`GroupShareNotices`).
   - The "added from others" notice is sent once per member and group, so it
@@ -111,12 +145,11 @@ Another member's edit can change my copy; that's intended.
 
 ## API
 
-| Route                                             | Purpose                                                               |
-| ------------------------------------------------- | --------------------------------------------------------------------- |
-| `POST /api/groups/[id]` (`entry` operation)       | Accepts `personalShare`; returns `personalShare` result for the toast |
-| `GET/PUT/DELETE /api/groups/[id]/personal`        | Read/save own prefs; remove own linked shares                         |
-| `POST /api/group-personal/[transactionId]/resync` | Recompute and relink a detached copy                                  |
-| `GET/POST /api/group-personal/notices`            | Unseen notices; mark seen                                             |
+| Route                                       | Purpose                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| `POST /api/groups/[id]` (`entry` operation) | Accepts `personalShare`; returns `personalShare` result for the toast |
+| `GET/PUT/DELETE /api/groups/[id]/personal`  | Read/save own prefs; remove own linked shares                         |
+| `GET/POST /api/group-personal/notices`      | Unseen notices; mark seen                                             |
 
 Prefs and removals never bump the group revision — they are personal data.
 
@@ -140,7 +173,8 @@ Prefs and removals never bump the group revision — they are personal data.
 ## Tests
 
 `share.test.ts`, `preview.test.ts` and `validation.test.ts` cover the pure
-rules. `sync.integration.test.ts` covers settings gating, refunds, void,
-detach/re-sync, rollback, group/account deletion and removal; like the other
+rules. `locked.test.ts` covers which edits the lock rejects.
+`sync.integration.test.ts` covers settings gating, refunds, void, the
+read-only share and the one-time re-sync, rollback, group/account deletion and removal; like the other
 group integration suites it runs only with `GROUP_TEST_DATABASE_URL` pointing at
 a `sprout_groups_test_N` database.
