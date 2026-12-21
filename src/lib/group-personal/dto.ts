@@ -41,7 +41,6 @@ export interface TransactionGroupLink {
   groupEntryId: string | null;
   origin: "mine" | "others";
   basis: ShareBasis;
-  detached: boolean;
 }
 
 export interface GroupPersonalNotice {

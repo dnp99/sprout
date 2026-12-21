@@ -156,15 +156,10 @@ describe("resolvePersonalCategory", () => {
 describe("syncLinkedCopy", () => {
   const basis = memberShareBasis(rules, [expense], "costco", "taylor")!;
   const copy = personalCopyDraft(expense, basis, "Maple House");
-  const link = { detachedAt: null, shareBasis: basis };
+  const link = { shareBasis: basis };
 
-  it("skips unchanged, detached and unlinked copies", () => {
+  it("skips unchanged and unlinked copies", () => {
     expect(syncLinkedCopy(link, copy, expense, basis, "Maple House")).toEqual({ type: "skip" });
-    const edited = { ...expense, amountCents: -20000 };
-    const next = memberShareBasis(rules, [edited], "costco", "taylor");
-    expect(
-      syncLinkedCopy({ ...link, detachedAt: new Date() }, copy, edited, next, "Maple House").type,
-    ).toBe("skip");
     expect(syncLinkedCopy(link, copy, undefined, null, "Maple House").type).toBe("skip");
   });
 

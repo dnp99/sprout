@@ -7,7 +7,8 @@ import { normalizeMerchant, saveMerchantRules } from "@/lib/import/merchant-rule
 import type { BudgetSummary, Category, Transaction } from "@/lib/types";
 import type { ExportRow } from "@/lib/export";
 import { toCategory, toTransaction } from "./dto";
-import { detachIfHandEdited, linksForTransactions } from "@/lib/group-personal/repository";
+import { linksForTransactions } from "@/lib/group-personal/repository";
+import { LockedGroupShareError, lockedFieldChanges } from "@/lib/group-personal/locked";
 import type { TransactionGroupLink } from "@/lib/group-personal/dto";
 import type { CreateTransactionInput, UpdateTransactionInput } from "./validation";
 
@@ -222,10 +223,21 @@ export async function updateTransaction(
 ): Promise<Transaction | null> {
   const db = getDb();
   const [before] = await db
-    .select({ amountCents: transactions.amountCents, occurredAt: transactions.occurredAt })
+    .select({
+      amountCents: transactions.amountCents,
+      occurredAt: transactions.occurredAt,
+      kind: transactions.kind,
+      source: transactions.source,
+    })
     .from(transactions)
     .where(and(eq(transactions.id, id), eq(transactions.userId, userId)));
   if (!before) return null;
+  // A group share's amount, date and type always mirror the group record
+  // (plan 036); the member may still recategorize, annotate or delete it.
+  if (before.source === "group" && (await linksForTransactions(db, userId, [id])).size) {
+    const locked = lockedFieldChanges(before, input);
+    if (locked.length) throw new LockedGroupShareError(locked);
+  }
   const [row] = await db
     .update(transactions)
     .set({
@@ -255,8 +267,6 @@ export async function updateTransaction(
   const business = row.businessId
     ? ((await db.select().from(businesses).where(eq(businesses.id, row.businessId)))[0] ?? null)
     : null;
-  // A hand-edited group share stops following the group record (plan 036).
-  if (row.source === "group") await detachIfHandEdited(db, userId, id, before, input);
   const links = await linksForTransactions(db, userId, row.source === "group" ? [id] : []);
   return withGroupLink(toTransaction(row, category, incomeSource, business), links);
 }

@@ -4,7 +4,9 @@ import { closeDb, getDb } from "@/db";
 import { groupEntries, groups, transactionGroupLinks, transactions, users } from "@/db/schema";
 import { fixture, mutate, snapshot } from "@/lib/groups/integration-fixtures";
 import type { GroupOperation } from "@/lib/groups/validation";
-import { removeLinkedShares, resyncLinkedCopy, savePersonalPrefs } from "./repository";
+import { removeLinkedShares, savePersonalPrefs } from "./repository";
+import { LockedGroupShareError } from "./locked";
+import { resyncDetachedCopies } from "./resync-detached";
 import { updateTransaction } from "@/lib/transactions/repository";
 
 const url = process.env.GROUP_TEST_DATABASE_URL;
@@ -83,7 +85,7 @@ describe.skipIf(!url)("group share to Personal (plan 036) on isolated PostgreSQL
     expect(await copies(f.b)).toEqual([]);
   });
 
-  it("nets refunds, deletes on void and leaves detached copies alone", async () => {
+  it("nets refunds, deletes on void and keeps the share read-only", async () => {
     const f = await fixture();
     const saved = (await mutate(
       f.a,
@@ -94,19 +96,38 @@ describe.skipIf(!url)("group share to Personal (plan 036) on isolated PostgreSQL
     expect((await copies(f.a))[0].txn.amountCents).toBe(-4000);
 
     const [mine] = await copies(f.a);
-    await updateTransaction(f.a, mine.txn.id, {
+    const edit = {
       merchant: mine.txn.merchant,
-      amountCents: -3000,
+      amountCents: -4000,
       categoryId: null,
       incomeSourceId: null,
       kind: "expense",
-      note: null,
+      note: "Bulk run",
       excludeFromBudget: false,
-    } as Parameters<typeof updateTransaction>[2]);
-    expect((await copies(f.a))[0].link.detachedAt).not.toBeNull();
-    await resyncLinkedCopy(f.a, mine.txn.id);
+    } as Parameters<typeof updateTransaction>[2];
+    // Note and category stay editable; amount and date belong to the group.
+    await updateTransaction(f.a, mine.txn.id, edit);
+    expect((await copies(f.a))[0].txn.note).toBe("Bulk run");
+    await expect(
+      updateTransaction(f.a, mine.txn.id, { ...edit, amountCents: -3000 }),
+    ).rejects.toBeInstanceOf(LockedGroupShareError);
+    await expect(
+      updateTransaction(f.a, mine.txn.id, { ...edit, occurredAt: "2026-10-01" }),
+    ).rejects.toBeInstanceOf(LockedGroupShareError);
+
+    // Copies hand-edited before the lock catch up with the group record.
+    await getDb()
+      .update(transactions)
+      .set({ amountCents: -3000 })
+      .where(eq(transactions.id, mine.txn.id));
+    await getDb()
+      .update(transactionGroupLinks)
+      .set({ detachedAt: new Date() })
+      .where(eq(transactionGroupLinks.transactionId, mine.txn.id));
+    await resyncDetachedCopies();
     const [resynced] = await copies(f.a);
     expect(resynced.txn.amountCents).toBe(-4000);
+    expect(resynced.txn.note).toBe("Bulk run");
     expect(resynced.link.detachedAt).toBeNull();
 
     const s = await snapshot(f.a, f.g);

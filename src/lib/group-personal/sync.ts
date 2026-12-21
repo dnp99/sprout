@@ -141,7 +141,8 @@ export async function syncGroupPersonal(
         .where(eq(transactions.id, txn.id));
       await tx
         .update(transactionGroupLinks)
-        .set({ shareBasis: action.basis })
+        // Clears the retired "hand-edited" marker too (see resyncDetachedCopies).
+        .set({ shareBasis: action.basis, detachedAt: null })
         .where(eq(transactionGroupLinks.transactionId, link.transactionId));
     }
   }

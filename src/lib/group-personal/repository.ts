@@ -132,64 +132,6 @@ export async function removeLinkedShares(userId: string, groupId: string) {
   });
 }
 
-/** Re-link a hand-edited copy: recompute from the group record and resume sync.
- * Requires current membership — a former member's copy stays as it is. */
-export async function resyncLinkedCopy(userId: string, transactionId: string) {
-  return getDb().transaction(async (tx) => {
-    const [link] = await tx
-      .select()
-      .from(transactionGroupLinks)
-      .where(
-        and(
-          eq(transactionGroupLinks.transactionId, transactionId),
-          eq(transactionGroupLinks.userId, userId),
-        ),
-      );
-    if (!link?.groupId || !link.groupEntryId)
-      throw new GroupError("This share is no longer linked to a group record.", 404);
-    const { group, actor } = await groupContext(tx, userId, link.groupId, true);
-    const { entries, rules } = await readShareState(tx, group);
-    const entry = entries.find((e) => e.id === link.groupEntryId);
-    const basis = entry ? memberShareBasis(rules, entries, entry.id, actor.id) : null;
-    if (!entry || !basis)
-      throw new GroupError("The group record can't be shared right now. Try again later.", 409);
-    await tx
-      .update(transactions)
-      .set({ ...personalCopyDraft(entry, basis, group.name), updatedAt: new Date() })
-      .where(eq(transactions.id, transactionId));
-    await tx
-      .update(transactionGroupLinks)
-      .set({ shareBasis: basis, detachedAt: null })
-      .where(eq(transactionGroupLinks.transactionId, transactionId));
-    return { id: transactionId };
-  });
-}
-
-/** Personal edits to a copy's amount or date stop group sync for that row. */
-export async function detachIfHandEdited(
-  db: Db,
-  userId: string,
-  transactionId: string,
-  before: { amountCents: number; occurredAt: Date },
-  after: { amountCents?: number; occurredAt?: string },
-) {
-  const amountChanged = after.amountCents !== undefined && after.amountCents !== before.amountCents;
-  const dateChanged =
-    after.occurredAt !== undefined &&
-    new Date(after.occurredAt).getTime() !== before.occurredAt.getTime();
-  if (!amountChanged && !dateChanged) return;
-  await db
-    .update(transactionGroupLinks)
-    .set({ detachedAt: new Date() })
-    .where(
-      and(
-        eq(transactionGroupLinks.transactionId, transactionId),
-        eq(transactionGroupLinks.userId, userId),
-        isNull(transactionGroupLinks.detachedAt),
-      ),
-    );
-}
-
 /** Link details for a user's personal rows, keyed by transaction id. */
 export async function linksForTransactions(
   db: Db,
@@ -215,7 +157,6 @@ export async function linksForTransactions(
       groupEntryId: link.groupEntryId,
       origin: link.origin === "others" ? "others" : "mine",
       basis: link.shareBasis,
-      detached: !!link.detachedAt,
     });
   return result;
 }

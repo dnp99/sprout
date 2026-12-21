@@ -116,17 +116,15 @@ export function resolvePersonalCategory(
   return own(defaultCategoryId);
 }
 
-export type LinkState = {
-  detachedAt: Date | string | null;
-  shareBasis: ShareBasis;
-};
+export type LinkState = { shareBasis: ShareBasis };
 export type CopyState = { amountCents: number; merchant: string; occurredAt: Date };
 export type SyncAction =
   { type: "skip" } | { type: "delete" } | { type: "update"; basis: ShareBasis; values: CopyState };
 
-/** What a group write means for one linked copy. Hand-edited (detached) copies
- * are never touched; a voided record removes the copy; invalid split rules keep
- * the last good amount rather than guessing. */
+/** What a group write means for one linked copy. Personal can't change a
+ * copy's amount, date or type, so every linked copy follows the group record; a
+ * voided record removes the copy; invalid split rules keep the last good amount
+ * rather than guessing. */
 export function syncLinkedCopy(
   link: LinkState,
   copy: CopyState,
@@ -134,7 +132,7 @@ export function syncLinkedCopy(
   basis: ShareBasis | null,
   groupName: string,
 ): SyncAction {
-  if (link.detachedAt || !entry) return { type: "skip" };
+  if (!entry) return { type: "skip" };
   if (entry.voidedAt) return { type: "delete" };
   if (!basis) return { type: "skip" };
   const values = personalCopyDraft(entry, basis, groupName);

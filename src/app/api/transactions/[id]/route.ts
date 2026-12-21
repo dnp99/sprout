@@ -8,6 +8,7 @@ import {
   updateTransaction,
 } from "@/lib/transactions/repository";
 import { validateUpdateTransaction } from "@/lib/transactions/validation";
+import { LockedGroupShareError } from "@/lib/group-personal/locked";
 
 /** Edit a transaction (merchant, amount, category, note). With
  *  `applyToMerchant: true` and a category set, the same category is also
@@ -36,7 +37,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return badRequest("Invalid transaction.", ["businessId must be one of your businesses"]);
     }
 
-    const transaction = await updateTransaction(user.id, id, validation.value);
+    let transaction;
+    try {
+      transaction = await updateTransaction(user.id, id, validation.value);
+    } catch (error) {
+      // Group shares keep the group's amount, date and type (plan 036).
+      if (error instanceof LockedGroupShareError)
+        return badRequest(error.message, { locked: error.fields });
+      throw error;
+    }
     if (!transaction) return notFound("Transaction not found.");
 
     // Propagate to the whole merchant only when asked and a category was set.
