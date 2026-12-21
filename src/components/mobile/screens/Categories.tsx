@@ -30,6 +30,7 @@ export function Categories() {
     webBudgets,
     openCategory,
     goMobile,
+    set,
   } = useStore(
     useShallow((s) => ({
       user: s.user,
@@ -40,6 +41,7 @@ export function Categories() {
       webBudgets: s.webBudgets,
       openCategory: s.openCategory,
       goMobile: s.goMobile,
+      set: s.set,
     })),
   );
   const [addingCategory, setAddingCategory] = useState(false);
@@ -56,8 +58,9 @@ export function Categories() {
         recurring,
         transactions,
         monthKey,
+        labels: { fixed: t("fixed"), flexible: t("flexible") },
       }),
-    [user.budgetPoolCents, webBudgets, categories, recurring, transactions, monthKey],
+    [user.budgetPoolCents, webBudgets, categories, recurring, transactions, monthKey, t],
   );
 
   return (
@@ -93,7 +96,15 @@ export function Categories() {
           ) : (
             <>
               <div className="mt-4">
-                <BudgetSections compact groups={view.groups} onOpen={openCategory} />
+                <BudgetSections
+                  compact
+                  groups={view.groups}
+                  onOpen={openCategory}
+                  onSetBudget={(id) => {
+                    set({ budgetFocusId: id });
+                    goMobile("budget");
+                  }}
+                />
               </div>
               <BudgetAddAction className="mt-3" onClick={() => setAddingCategory(true)}>
                 {t("addCategory")}

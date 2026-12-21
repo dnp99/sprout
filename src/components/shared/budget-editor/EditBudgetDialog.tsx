@@ -32,6 +32,7 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
   const s = useStore(
     useShallow((state) => ({
       locale: state.locale,
+      budgetFocusId: state.budgetFocusId,
       categories: state.categories,
       viewMonthKey: state.viewMonthKey,
       transactions: state.transactions,
@@ -149,6 +150,7 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
               text={draft.categoryText}
               onChange={draft.setCategory}
               disabled={busy}
+              focusId={s.budgetFocusId}
               onDelete={
                 managing ? (category) => setConfirming({ type: "category", category }) : undefined
               }

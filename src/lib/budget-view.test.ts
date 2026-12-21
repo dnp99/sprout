@@ -76,6 +76,7 @@ describe("buildBudgetTrackingView", () => {
       recurring,
       transactions: txns,
       monthKey: "2026-07",
+      labels: { fixed: "Fixed", flexible: "Flexible" },
     });
 
     expect(view.monthLabel).toBe("July 2026");
@@ -83,6 +84,8 @@ describe("buildBudgetTrackingView", () => {
     expect(view.leftToAllocateCents).toBe(50000);
     expect(view.spentCents).toBe(197000);
     expect(view.leftToSpendCents).toBe(103000);
+    // $2,000 fixed plan less $1,850 rent paid.
+    expect(view.setAsideCents).toBe(15000);
 
     expect(view.groups.map((group) => group.id)).toEqual(["fixed", "flexible"]);
     expect(view.groups[0].rows.map((row) => row.categoryId)).toEqual(["bills"]);
@@ -97,11 +100,12 @@ describe("buildBudgetTrackingView", () => {
       recurring,
       transactions: txns,
       monthKey: "2026-07",
+      labels: { fixed: "Fixed", flexible: "Flexible" },
     });
 
     expect(view.overSpent).toBe(true);
     expect(view.leftToSpendCents).toBe(-97000);
-    expect(view.groups[0].rows[0].isOver).toBe(true);
+    expect(view.groups[0].rows[0].status).toBe("over");
   });
 
   it("honors an explicit preference over the legacy recurring and name inference", () => {
@@ -115,6 +119,7 @@ describe("buildBudgetTrackingView", () => {
       recurring,
       transactions: txns,
       monthKey: "2026-07",
+      labels: { fixed: "Fixed", flexible: "Flexible" },
     });
 
     expect(view.groups[0].rows.map((row) => row.categoryId)).toEqual(["groceries"]);

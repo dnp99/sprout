@@ -74,6 +74,7 @@ export const initialState = (): Omit<
   webAddOpen: false,
   webAddCategoryOpen: false,
   webEditBudgetOpen: false,
+  budgetFocusId: null,
   goalComposerOpen: false,
   webUserMenuOpen: false,
   webTxnType: "all",

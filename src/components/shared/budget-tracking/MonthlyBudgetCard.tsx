@@ -27,6 +27,8 @@ export function MonthlyBudgetCard({
   const t = useTranslations("budget");
   const locale = useStore((s) => s.locale);
   const money = (cents: number) => formatMoney(cents, { locale });
+  // Unspent Fixed budget is still "left", but it is spoken for.
+  const freeCents = view.leftToSpendCents - (view.setAsideCents ?? 0);
   const barHeight = compact ? 7 : 8;
   if (!hasBudget)
     return (
@@ -57,94 +59,87 @@ export function MonthlyBudgetCard({
       className={`rounded-[14px] border border-edge bg-card ${compact ? "p-4" : "p-5"}`}
     >
       <MonthlyBudgetHeading
-        amountCents={view.budgetCents}
-        label={t("monthlyBudget")}
+        amountCents={Math.abs(view.leftToSpendCents)}
+        label={view.overSpent ? t("overThisMonth") : t("leftThisMonth")}
+        over={view.overSpent}
         editLabel={t("editBudget")}
         onEdit={onEdit}
       />
       <div className="mt-1.5 text-[12px] font-medium text-muted">
-        {t("trackingMonth", { month: monthLabel })}
+        {t("ofMonthlyBudget", { amount: money(view.budgetCents), month: monthLabel })}
       </div>
 
-      <div className={compact ? "mt-4" : "mt-5"}>
-        <div className="flex items-center justify-between text-[12px] font-medium text-muted">
-          <span>{t("allocated")}</span>
-          <span className={view.overAllocated ? "text-primary" : "text-green"}>
-            {money(view.allocatedCents)}
-          </span>
-        </div>
-        <ProgressBar
-          percent={view.allocationPercent}
-          color={view.overAllocated ? "var(--primary)" : "var(--pos)"}
-          height={barHeight}
-          className="mt-2"
-        />
-      </div>
+      {view.setAsideCents !== undefined && (
+        <dl className="mt-4 flex flex-col gap-1.5 text-[13px] font-medium text-muted">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt>{t("setAsideFixed")}</dt>
+            <dd className="font-semibold tabular-nums text-ink">{money(view.setAsideCents)}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <dt>{t("freeToUse")}</dt>
+            <dd
+              className={`text-[16px] font-bold tabular-nums ${freeCents < 0 ? "budget-over" : "text-green"}`}
+            >
+              {freeCents < 0 ? t("overBy", { amount: money(-freeCents) }) : money(freeCents)}
+            </dd>
+          </div>
+        </dl>
+      )}
 
-      <div className={compact ? "mt-3.5" : "mt-4"}>
-        <div className="flex items-center justify-between text-[12px] font-medium text-muted">
-          <span>{t("spentThisMonth")}</span>
-          <span className={view.overSpent ? "text-primary" : "text-ink"}>
-            {money(view.spentCents)}
-          </span>
-        </div>
-        <ProgressBar
-          percent={view.spendPercent}
-          color="var(--pos)"
-          height={barHeight}
-          className="mt-2"
-        />
-      </div>
-
-      <div
-        className={`grid grid-cols-2 gap-3 border-t border-edge pt-4 ${compact ? "mt-4" : "mt-5"}`}
+      <Meter
+        className="mt-4 border-t border-edge pt-4"
+        label={t("spentThisMonth")}
+        value={money(view.spentCents)}
+        percent={view.spendPercent}
+        over={view.overSpent}
+        height={barHeight}
+      />
+      <Meter
+        className="mt-3.5"
+        label={t("allocated")}
+        value={money(view.allocatedCents)}
+        percent={view.allocationPercent}
+        over={view.overAllocated}
+        height={barHeight}
+      />
+      <p
+        className={`mt-1.5 text-[12px] font-medium ${view.overAllocated ? "budget-over" : "text-muted"}`}
       >
-        <SummaryStat
-          compact={compact}
-          label={t("unallocated")}
-          value={money(Math.abs(view.leftToAllocateCents))}
-          over={view.overAllocated}
-        />
-        <SummaryStat
-          compact={compact}
-          label={t("availableToSpend")}
-          value={money(Math.abs(view.leftToSpendCents))}
-          over={view.overSpent}
-        />
-      </div>
+        {view.overAllocated
+          ? t("overBy", { amount: money(-view.leftToAllocateCents) })
+          : t("unallocatedAmount", { amount: money(view.leftToAllocateCents) })}
+      </p>
     </div>
   );
 }
 
-function SummaryStat({
+function Meter({
   label,
   value,
+  percent,
   over,
-  compact,
+  height,
+  className,
 }: {
   label: string;
   value: string;
+  percent: number;
   over: boolean;
-  compact: boolean;
+  height: number;
+  className: string;
 }) {
-  const t = useTranslations("budget");
   return (
-    <div className={compact ? "rounded-[12px] bg-card/55 px-3 py-2.5" : ""}>
-      <div
-        className={`font-semibold uppercase tracking-[.05em] text-muted ${compact ? "text-[10.5px]" : "text-[11px]"}`}
-      >
-        {label}
+    <div className={className}>
+      <div className="flex items-center justify-between text-[12px] font-medium text-muted">
+        <span>{label}</span>
+        <span className={over ? "budget-over" : "text-ink"}>{value}</span>
       </div>
-      <div
-        className={`mt-1 font-bold tracking-[-0.02em] tabular-nums ${compact ? "text-[20px]" : "text-[24px]"} ${
-          over ? "text-primary" : "text-green"
-        }`}
-      >
-        {value}
-      </div>
-      <div className={`mt-0.5 font-medium text-muted ${compact ? "text-[11px]" : "text-[12px]"}`}>
-        {over ? t("over") : t("left")}
-      </div>
+      <ProgressBar
+        percent={percent}
+        color={over ? "var(--danger)" : "var(--pos)"}
+        height={height}
+        className="mt-2"
+      />
     </div>
   );
 }

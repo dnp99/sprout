@@ -10,12 +10,15 @@ export function MonthlyBudgetHeading({
   label,
   editLabel,
   onEdit,
+  over = false,
 }: {
   amountCents: number;
   label: string;
   editLabel: string;
   /** Omit for a read-only budget. */
   onEdit?: () => void;
+  /** The amount is an overspend. */
+  over?: boolean;
 }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[auto_auto] gap-x-3 gap-y-1">
@@ -33,7 +36,7 @@ export function MonthlyBudgetHeading({
         />
       )}
       <div
-        className="col-start-1 row-start-2 min-w-0 break-words text-[28px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-ink lg:text-[36px]"
+        className={`col-start-1 row-start-2 min-w-0 break-words text-[28px] font-bold leading-tight tracking-[-0.03em] tabular-nums lg:text-[36px] ${over ? "budget-over" : "text-ink"}`}
         title={formatMoney(amountCents)}
       >
         {formatMoney(amountCents)}

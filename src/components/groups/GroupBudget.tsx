@@ -31,7 +31,8 @@ export function GroupBudget({
   const groups = useTranslations("groups");
   const fmt = useFormatters();
   const compact = !useDesktop();
-  const [editing, setEditing] = useState(false);
+  // The id is the category to start at, when opened from a row.
+  const [editing, setEditing] = useState<{ focusId?: string } | null>(null);
   const view = useMemo(
     () =>
       buildGroupBudgetView(data, {
@@ -49,7 +50,7 @@ export function GroupBudget({
           view={view}
           hasBudget={view.hasBudget}
           monthLabel={fmt.monthKey(month)}
-          onEdit={data.group.archivedAt ? undefined : () => setEditing(true)}
+          onEdit={data.group.archivedAt ? undefined : () => setEditing({})}
         />
         <div className="min-w-0">
           <BudgetSections
@@ -57,6 +58,7 @@ export function GroupBudget({
             groups={view.groups}
             hasBudget={view.hasBudget}
             onOpen={onOpenCategory}
+            onSetBudget={data.group.archivedAt ? undefined : (focusId) => setEditing({ focusId })}
           />
         </div>
       </div>
@@ -66,7 +68,8 @@ export function GroupBudget({
           month={month}
           run={run}
           busy={busy}
-          onClose={() => setEditing(false)}
+          focusId={editing.focusId}
+          onClose={() => setEditing(null)}
         />
       )}
     </>

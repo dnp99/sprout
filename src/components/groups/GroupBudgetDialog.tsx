@@ -24,12 +24,15 @@ export function GroupBudgetDialog({
   run,
   busy,
   onClose,
+  focusId,
 }: {
   data: GroupSnapshot;
   month: string;
   run: (op: GroupOperation) => Promise<unknown>;
   busy: boolean;
   onClose: () => void;
+  /** Category to start at, from a row's "Set budget". */
+  focusId?: string;
 }) {
   const t = useTranslations("groups"),
     tBudget = useTranslations("budget"),
@@ -132,6 +135,7 @@ export function GroupBudgetDialog({
           <h3 className="mb-1.5 text-label font-semibold text-muted">{tBudget("expenses")}</h3>
           <BudgetAllocationList
             categories={categories}
+            focusId={focusId}
             cents={amounts.cents}
             text={(id) => amountText(allocations, id, saved[id] ?? 0, locale)}
             onChange={(id, value) => setAllocations((prev) => ({ ...prev, [id]: value }))}

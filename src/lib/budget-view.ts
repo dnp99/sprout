@@ -4,8 +4,13 @@ import type { BudgetGroupPreference, Category, RecurringItem, Transaction } from
 
 export type BudgetGroupId = "fixed" | "flexible";
 
+/** `unbudgeted` is spending without a plan: there is nothing to be over. */
+export type BudgetRowStatus = "over" | "near" | "ok" | "unbudgeted" | "unused";
+
 export interface BudgetCategoryRow {
   categoryId: string;
+  /** Set when the section should nest the row under its parent. */
+  parentId?: string | null;
   name: string;
   emoji: string;
   color: string;
@@ -13,7 +18,9 @@ export interface BudgetCategoryRow {
   spentCents: number;
   remainingCents: number;
   progressPercent: number;
-  isOver: boolean;
+  status: BudgetRowStatus;
+  /** False when no budget can be set here (uncategorized or archived). */
+  canBudget?: boolean;
 }
 
 /** One section of the Budget page: Fixed/Flexible in Personal, a parent
@@ -41,6 +48,9 @@ export interface BudgetTotals {
   spendPercent: number;
   overAllocated: boolean;
   overSpent: boolean;
+  /** Unspent Fixed budget still inside "left". Absent where categories have no
+   *  Fixed setting (groups) or nothing is planned as Fixed. */
+  setAsideCents?: number;
 }
 
 export interface BudgetTrackingView extends BudgetTotals {
@@ -91,13 +101,26 @@ export function budgetTotals(
   };
 }
 
+function rowStatus(budgetCents: number, spentCents: number): BudgetRowStatus {
+  if (budgetCents <= 0) return spentCents === 0 ? "unused" : "unbudgeted";
+  if (spentCents > budgetCents) return "over";
+  return spentCents * 4 >= budgetCents * 3 ? "near" : "ok";
+}
+
 export function budgetRow(
-  category: { id: string; name: string; emoji: string; color: string },
+  category: {
+    id: string;
+    name: string;
+    emoji: string;
+    color: string;
+    parentId?: string | null;
+  },
   budgetCents: number,
   spentCents: number,
 ): BudgetCategoryRow {
   return {
     categoryId: category.id,
+    parentId: category.parentId,
     name: category.name,
     emoji: category.emoji,
     color: category.color,
@@ -105,7 +128,7 @@ export function budgetRow(
     spentCents,
     remainingCents: budgetCents - spentCents,
     progressPercent: spentPercent(spentCents, budgetCents),
-    isOver: spentCents > budgetCents,
+    status: rowStatus(budgetCents, spentCents),
   };
 }
 
@@ -140,21 +163,18 @@ export function buildBudgetTrackingView(args: {
   recurring: RecurringItem[];
   transactions: Transaction[];
   monthKey: string;
+  labels: Record<BudgetGroupId, string>;
 }): BudgetTrackingView {
-  const { totalBudgetCents, budgets, categories, recurring, transactions, monthKey } = args;
+  const { totalBudgetCents, budgets, categories, recurring, transactions, monthKey, labels } = args;
   const { spentCents } = monthTotals(transactions, monthKey);
   const spentByCategory = categorySpentForMonth(transactions, monthKey);
 
-  const groups = new Map<BudgetGroupId, BudgetGroup>([
-    ["fixed", emptyGroup("fixed", "Fixed")],
-    ["flexible", emptyGroup("flexible", "Flexible")],
-  ]);
+  const fixed = emptyGroup("fixed", labels.fixed);
+  const flexible = emptyGroup("flexible", labels.flexible);
 
   for (const category of categories) {
-    const group = groups.get(isFixedCategory(category, recurring) ? "fixed" : "flexible");
-    if (!group) continue;
     addBudgetRow(
-      group,
+      isFixedCategory(category, recurring) ? fixed : flexible,
       budgetRow(category, budgets[category.id] ?? 0, spentByCategory.get(category.id) ?? 0),
     );
   }
@@ -163,6 +183,7 @@ export function buildBudgetTrackingView(args: {
     monthKey,
     monthLabel: monthKeyLabel(monthKey),
     ...budgetTotals(totalBudgetCents, budgets, spentCents),
-    groups: [...groups.values()].filter((group) => group.rowCount > 0),
+    setAsideCents: fixed.budgetCents > 0 ? Math.max(0, fixed.remainingCents) : undefined,
+    groups: [fixed, flexible].filter((group) => group.rowCount > 0),
   };
 }

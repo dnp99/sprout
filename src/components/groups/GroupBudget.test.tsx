@@ -146,3 +146,30 @@ it("keeps an archived group readable but not editable", () => {
   expect(host.textContent).toContain("Groceries");
   expect(host.querySelector('[aria-label="Edit budget"]')).toBeNull();
 });
+
+it("offers a budget for unplanned spending and opens its field", () => {
+  render({
+    ...data(),
+    budget: { poolCents: 100000, allocations: { food: 5000 }, exists: true },
+  } as GroupSnapshot);
+  expect(host.textContent).toContain("$25 spent · No budget");
+  expect(host.textContent).not.toContain("over");
+  act(() =>
+    host.querySelector<HTMLButtonElement>('[aria-label="Set a budget for Groceries"]')!.click(),
+  );
+  expect(field("Budget amount for Food / Groceries").hasAttribute("data-initial-focus")).toBe(true);
+});
+
+it("counts over-budget rows in a closed section and folds unused ones", () => {
+  render({
+    ...data(),
+    budget: { poolCents: 100000, allocations: { groceries: 1000 }, exists: true },
+  } as GroupSnapshot);
+  const header = host.querySelector<HTMLButtonElement>("section [aria-expanded]")!;
+  act(() => header.click());
+  expect(header.textContent).toContain("1 over budget");
+  act(() => header.click());
+  expect(host.textContent).not.toContain("Food (general)");
+  act(() => button("Show 1 unused category")!.click());
+  expect(host.textContent).toContain("Food (general)");
+});

@@ -51,7 +51,7 @@ it("groups by parent and keeps section totals equal to their rows", () => {
     remainingCents: 5000,
   });
   expect(result.groups[0].rows[0].name).toBe("food (general)");
-  expect(result.groups[0].rows[1].isOver).toBe(true);
+  expect(result.groups[0].rows[1].status).toBe("over");
   expect(result).toMatchObject({ allocatedCents: 50000, leftToSpendCents: 54500 });
 });
 

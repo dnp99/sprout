@@ -34,3 +34,7 @@
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
   }
 }
+
+/* Small "over" amounts sit on tinted Cozy sections, where plain --danger falls
+   just short of 4.5:1. Mixing in ink keeps it red and works in both modes. */
+.budget-over { color: color-mix(in srgb, var(--danger) 78%, var(--fg)); }

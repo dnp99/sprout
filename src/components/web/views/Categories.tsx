@@ -51,8 +51,9 @@ export function Categories() {
         recurring,
         transactions,
         monthKey,
+        labels: { fixed: t("fixed"), flexible: t("flexible") },
       }),
-    [user.budgetPoolCents, webBudgets, categories, recurring, transactions, monthKey],
+    [user.budgetPoolCents, webBudgets, categories, recurring, transactions, monthKey, t],
   );
   const selectedCategory = selectedCategoryId
     ? categories.find((category) => category.id === selectedCategoryId)
@@ -134,7 +135,12 @@ export function Categories() {
                   onOpenTransaction={(id) => set({ webEditTxnId: id })}
                 />
               ) : (
-                <BudgetSections groups={view.groups} onOpen={editCategory} onEdit={editCategory} />
+                <BudgetSections
+                  groups={view.groups}
+                  onOpen={editCategory}
+                  onEdit={editCategory}
+                  onSetBudget={(id) => set({ webEditBudgetOpen: true, budgetFocusId: id })}
+                />
               )}
             </TabPanel>
           </div>
