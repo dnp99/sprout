@@ -10,6 +10,7 @@ import { formatMoney, spentPercent } from "@/lib/format";
 import type { Category, Transaction } from "@/lib/types";
 import { ProgressBar } from "./ProgressBar";
 import { TxnTags } from "./TxnTags";
+import { GroupShareTag, TxnSymbol } from "./GroupShareMarks";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
 import { transactionLabel } from "@/lib/transactions/label";
@@ -54,11 +55,14 @@ export function TransactionCard({
         </span>
       )}
       <span className="transaction-row-icon shrink-0 text-xl leading-none">
-        <EntitySymbol emoji={txn.emoji} />
+        <TxnSymbol txn={txn}>
+          <EntitySymbol emoji={txn.emoji} />
+        </TxnSymbol>
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</span>
+          <GroupShareTag txn={txn} />
         </div>
         <RecordSummary
           category={transactionLabel(txn, t("unassignedIncome"))}

@@ -1,0 +1,57 @@
+"use client";
+
+import { Users } from "lucide-react";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { useFormatters } from "@/i18n/useFormatters";
+import type { TransactionGroupLink } from "@/lib/group-personal/dto";
+import type { Transaction } from "@/lib/types";
+
+/** "40%" for a share basis weight stored in hundredths of a percent. */
+export function useSharePercent() {
+  const fmt = useFormatters();
+  return (link: TransactionGroupLink) =>
+    new Intl.NumberFormat(fmt.locale, { style: "percent", maximumFractionDigits: 2 }).format(
+      link.basis.weight / 10000,
+    );
+}
+
+/**
+ * A Personal row's category symbol, with a small "people" badge on its corner
+ * when the row is the member's share of a group expense (plan 036). The badge
+ * lets these rows be spotted while scrolling; GroupShareTag names the group.
+ */
+export function TxnSymbol({ txn, children }: { txn: Transaction; children: ReactNode }) {
+  if (!txn.groupLink) return <>{children}</>;
+  return (
+    <span data-group-share-symbol="" className="relative inline-flex">
+      {children}
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-onprimary ring-2 ring-[var(--card)]"
+      >
+        <Users size={10} strokeWidth={2.5} />
+      </span>
+    </span>
+  );
+}
+
+/** Group name and share, shown beside the merchant on a linked Personal row. */
+export function GroupShareTag({ txn }: { txn: Transaction }) {
+  const t = useTranslations("groupPersonal");
+  const percent = useSharePercent();
+  const link = txn.groupLink;
+  if (!link) return null;
+  const group = link.groupName ?? t("formerGroup");
+  const label = t("shareTag", { group, percent: percent(link) });
+  return (
+    <span
+      data-group-tag=""
+      title={label}
+      className="inline-flex min-w-0 max-w-[11rem] flex-none items-center gap-1 rounded-full bg-primary-soft px-1.5 py-px text-[10.5px] font-medium text-primary"
+    >
+      <Users size={11} strokeWidth={2} aria-hidden="true" className="flex-none" />
+      <span className="truncate">{label}</span>
+    </span>
+  );
+}
