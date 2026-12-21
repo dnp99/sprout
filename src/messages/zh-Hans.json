@@ -1719,15 +1719,15 @@
     "fullAmount": "总金额",
     "yourShare": "你的份额（{percent}）",
     "refunds": "你的退款份额",
-    "detached": "已编辑 — 不再同步",
-    "resync": "重新同步",
-    "resynced": "已与群组重新同步",
-    "detachWarning": "更改金额或日期后，此记录将不再跟随群组记录。",
     "noticeOthersAdded": "其他成员在 {group} 记录的支出，你的份额现在会加入个人账本。可在群组设置中更改。",
     "noticeVoided": "已移除你在 {merchant} 的份额 — {group} 的记录已作废。",
     "needsCategory": "{count, plural, other {# 笔群组份额需要}}类别",
     "dismiss": "关闭",
-    "enterAmount": "输入金额以查看你的份额。"
+    "enterAmount": "输入金额以查看你的份额。",
+    "date": "日期",
+    "shareTag": "{group} · {percent}",
+    "lockedHint": "金额和日期跟随群组。删除只会移除这条个人副本。",
+    "lockedInfo": "金额和日期来自 {group} 的记录，因此无法在这里修改。如需修改，请在 {group} → 交易 中编辑该记录，你的个人副本会自动更新。类别、商家和备注可以自行编辑。"
   },
   "trendsPage": {
     "spentSoFar": "目前支出",

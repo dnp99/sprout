@@ -754,3 +754,45 @@ it("accepts digits from keyboards that send no key events", () => {
   edit("$4.2", { inputType: "deleteContentBackward" });
   expect(amount.value).toBe("$0.42");
 });
+
+it.each([false, true])(
+  "shows a group share's amount and date read-only (desktop: %s)",
+  (desktop) => {
+    viewport(desktop);
+    render(
+      <TransactionEntryForm onSubmit={vi.fn()} busy={false}>
+        <TransactionEntryFields
+          amountCents={4000}
+          income={false}
+          onAmountKey={vi.fn()}
+          onAmountChange={vi.fn()}
+          merchant="Costco"
+          onMerchantChange={vi.fn()}
+          date="2026-11-02"
+          onDateChange={vi.fn()}
+          categoryId=""
+          onCategoryChange={vi.fn()}
+          categories={[{ id: "food", name: "Food" }]}
+          note=""
+          onNoteChange={vi.fn()}
+          mode="expense"
+          modeOptions={[
+            { value: "expense", label: "Expense" },
+            { value: "income", label: "Income" },
+          ]}
+          onModeChange={vi.fn()}
+          lockedValues={<section data-testid="locked">Your share</section>}
+        />
+      </TransactionEntryForm>,
+    );
+    expect(container.querySelector('[data-testid="locked"]')).not.toBeNull();
+    expect(container.querySelector('input[aria-label="amount"]')).toBeNull();
+    expect(container.querySelector('input[type="date"]')).toBeNull();
+    expect(container.querySelector(".transaction-mode-control")).toBeNull();
+    expect(container.querySelector(".transaction-date-details")).toBeNull();
+    // The member's own fields stay editable.
+    expect(container.querySelector<HTMLInputElement>("input[maxlength='120']")?.value).toBe(
+      "Costco",
+    );
+  },
+);

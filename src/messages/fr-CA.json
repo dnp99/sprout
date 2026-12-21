@@ -1719,15 +1719,15 @@
     "fullAmount": "Montant total",
     "yourShare": "Votre part ({percent})",
     "refunds": "Votre part des remboursements",
-    "detached": "Modifiée — plus synchronisée",
-    "resync": "Resynchroniser",
-    "resynced": "Resynchronisée avec le groupe",
-    "detachWarning": "Modifier le montant ou la date arrête le suivi de la transaction du groupe.",
     "noticeOthersAdded": "Votre part des dépenses que d’autres inscrivent dans {group} est maintenant ajoutée à Personnel. Modifiez ce réglage dans les paramètres du groupe.",
     "noticeVoided": "Votre part de {merchant} a été retirée — la transaction de {group} a été annulée.",
     "needsCategory": "{count, plural, one {# part de groupe a besoin} other {# parts de groupe ont besoin}} d'une catégorie",
     "dismiss": "Fermer",
-    "enterAmount": "Saisissez un montant pour voir votre part."
+    "enterAmount": "Saisissez un montant pour voir votre part.",
+    "date": "Date",
+    "shareTag": "{group} · {percent}",
+    "lockedHint": "Le montant et la date suivent le groupe. Supprimer retire seulement cette copie personnelle.",
+    "lockedInfo": "Le montant et la date viennent de l’opération de {group}; vous ne pouvez pas les modifier ici. Pour les changer, modifiez l’opération dans {group} → Transactions; votre copie personnelle se met à jour automatiquement. La catégorie, le marchand et la note restent modifiables."
   },
   "trendsPage": {
     "spentSoFar": "Dépensé jusqu’ici",

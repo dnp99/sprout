@@ -63,6 +63,7 @@ export function TransactionEntryFields({
   modeOptions,
   onModeChange,
   notice,
+  lockedValues,
   children,
   afterFields,
   dateCompanion,
@@ -102,6 +103,9 @@ export function TransactionEntryFields({
   modeOptions?: SegOption<string>[];
   onModeChange?: (value: string) => void;
   notice?: ReactNode;
+  /** Read-only amount and date (a Personal copy of a group share). Replaces
+   * the amount entry, type control and date field, which then can't change. */
+  lockedValues?: ReactNode;
   children?: ReactNode;
   afterFields?: ReactNode;
   dateCompanion?: ReactNode;
@@ -209,7 +213,7 @@ export function TransactionEntryFields({
   // Type leads the form: it scopes which categories apply, so it renders above
   // the category field rather than near the footer.
   const modeControl =
-    modeOptions && onModeChange ? (
+    modeOptions && onModeChange && !lockedValues ? (
       <div className="transaction-mode-control">
         <SegmentedControl
           appearance="surface"
@@ -286,7 +290,7 @@ export function TransactionEntryFields({
   );
   const merchantField = (
     <div key="merchant">
-      {compactLayout ? (
+      {compactLayout || lockedValues ? (
         <label htmlFor={`${id}-merchant`} className="text-[12px] font-semibold text-muted">
           {entry("merchant")}
           {merchantRequired && (
@@ -357,53 +361,61 @@ export function TransactionEntryFields({
       )}
     </div>
   );
-  const companionBeside = !mobile && !!dateCompanion;
+  const companionBeside = !mobile && !!dateCompanion && !lockedValues;
+  const showCompanion = !(mobile && companionInDetails) && !!dateCompanion;
   return (
     <>
       {context}
-      <EntryAmountSection
-        id={id}
-        mobile={mobile}
-        desktop={desktop}
-        cents={amountCents}
-        income={income}
-        invalid={amountError}
-        receipt={receipt}
-        onKey={amountKey}
-        onApply={(cents) => {
-          touchAmount();
-          clearScanStatus();
-          onAmountChange(cents);
-        }}
-        onNext={nextMerchant}
-        onTouched={touchAmount}
-      />
+      {lockedValues}
+      {!lockedValues && (
+        <EntryAmountSection
+          id={id}
+          mobile={mobile}
+          desktop={desktop}
+          cents={amountCents}
+          income={income}
+          invalid={amountError}
+          receipt={receipt}
+          onKey={amountKey}
+          onApply={(cents) => {
+            touchAmount();
+            clearScanStatus();
+            onAmountChange(cents);
+          }}
+          onNext={nextMerchant}
+          onTouched={touchAmount}
+        />
+      )}
       {modeControl}
       {/* A known place fills its category on phones, so there it comes first.
           Keyed, so crossing the breakpoint moves the fields without losing focus. */}
       {mobile ? [merchantField, categoryField] : [categoryField, merchantField]}
       {notice}
-      <div
-        className={`transaction-date-details grid gap-3 ${companionBeside ? "grid-cols-2" : "grid-cols-1"}`}
-      >
-        <EntryDateField
-          id={id}
-          mobile={mobile}
-          shortcuts={mobile || !dateCompanion}
-          value={date}
-          invalid={dateError}
-          scanField={scanField}
-          fieldClass={transactionInputClass}
-          inputRef={dateRef}
-          onChange={(value) => {
-            clearScanStatus();
-            onDateChange(value);
-          }}
-          onTouched={() => setTouched((value) => ({ ...value, date: true }))}
-          onNext={nextCategory}
-        />
-        {!(mobile && companionInDetails) && dateCompanion}
-      </div>
+      {(!lockedValues || showCompanion) && (
+        <div
+          className={`transaction-date-details grid gap-3 ${companionBeside ? "grid-cols-2" : "grid-cols-1"}`}
+        >
+          {!lockedValues && (
+            <EntryDateField
+              id={id}
+              mobile={mobile}
+              shortcuts={mobile || !dateCompanion}
+              value={date}
+              invalid={dateError}
+              scanField={scanField}
+              fieldClass={transactionInputClass}
+              inputRef={dateRef}
+              onChange={(value) => {
+                clearScanStatus();
+                onDateChange(value);
+              }}
+              onTouched={() => setTouched((value) => ({ ...value, date: true }))}
+              onNext={nextCategory}
+            />
+          )}
+          {showCompanion && dateCompanion}
+        </div>
+      )}
       {!extrasInDetails && children}
       <details
         open={detailsOpen || undefined}
