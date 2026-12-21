@@ -48,6 +48,10 @@ The shared view-model lives in
 [`src/lib/budget-view.ts`](../src/lib/budget-view.ts). Web and mobile both use
 it so the summary totals, group assignment, and row math stay consistent.
 
+The summary card and category sections are shared too, in
+[`src/components/shared/budget-tracking`](../src/components/shared/budget-tracking);
+`compact` selects the phone density. Personal and Group render the same components.
+
 It combines:
 
 - allocation math from [`src/lib/budget.ts`](../src/lib/budget.ts)
@@ -92,16 +96,37 @@ mirrors saved category budgets.
 The limit, category amounts and expected income are one standing Personal plan, not
 one per month. The month under the title is the month being viewed.
 
-The group Budget page keeps its own per-month form, permissions and **Copy previous
-month**, and shares the amount field, grouped list and summary. Its summary and Save
-stick to the bottom of the page. An archived category stays listed while the month
-has money in it.
+Both ledgers' editors use
+[`BudgetDialogShell`](../src/components/shared/budget-editor/BudgetDialogShell.tsx) for
+the frame, pinned summary, Save and discard question.
 
 The tracking view is intentionally read-first; the editor remains the single
 place for changing the total budget, category allocations, category group, and category list.
 On desktop, `Add category` is also promoted to a primary Budget-header action
 that opens the shared category form directly; `Edit budget` remains a secondary
 action for changing the total pool and per-category amounts.
+
+## Group Budget
+
+The group page ([`GroupBudget`](../src/components/groups/GroupBudget.tsx)) matches
+Personal's on desktop and phone: the same card, the same rows, and a pencil that opens
+[`GroupBudgetDialog`](../src/components/groups/GroupBudgetDialog.tsx). Its view-model is
+[`src/lib/groups/budget-view.ts`](../src/lib/groups/budget-view.ts). What differs:
+
+- **One budget per month.** The dialog edits the month being viewed and includes
+  **Copy previous month**, which replaces every row in the draft and saves nothing
+  until Save.
+- **Sections are parent categories.** Group categories have no Fixed/Flexible setting.
+  A parent's own amount is its `(general)` row; parents without children share
+  **Other categories**. Sections with nothing planned or spent start collapsed.
+- **Rows add up to the month's spending.** Uncategorized spending gets its own row, and
+  an archived category stays listed while the month has money in it.
+- **No Income tab.** Group budgets do not store expected income.
+- **No budget yet** shows a **Set a budget** prompt. Only sections with
+  spending are listed then, without meters or "over" amounts.
+- **Archived groups** have no edit action.
+
+Selecting a row opens the group's Transactions filtered to that category and month.
 
 ## Income sources
 

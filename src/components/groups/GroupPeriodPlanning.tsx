@@ -12,21 +12,23 @@ export function GroupPeriodPlanning({
   tab,
   run,
   busy,
+  onOpenCategory,
 }: {
   data: GroupSnapshot;
   month: string;
   tab: "budget" | "goals" | "bills";
   run: (operation: GroupOperation) => Promise<unknown>;
   busy: boolean;
+  onOpenCategory: (categoryId: string) => void;
 }) {
   if (tab === "budget")
     return (
       <GroupBudget
-        key={`${month}:${JSON.stringify(data.budget)}`}
         data={data}
         month={month}
         run={run}
         busy={busy}
+        onOpenCategory={onOpenCategory}
       />
     );
   return <GroupFeatures data={data} month={month} tab={tab} run={run} />;

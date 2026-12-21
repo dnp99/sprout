@@ -35,19 +35,30 @@ const data = (archivedAt: string | null = null) =>
 let root: Root;
 let host: HTMLElement;
 const run = vi.fn(async () => {});
+const onOpenCategory = vi.fn();
 const render = (snapshot: GroupSnapshot) =>
   act(() =>
     root.render(
       createElement(
         NextIntlClientProvider,
         { locale: "en-CA", messages, timeZone: "UTC" } as never,
-        createElement(GroupBudget, { data: snapshot, month: "2026-12", run, busy: false }),
+        createElement(GroupBudget, {
+          data: snapshot,
+          month: "2026-12",
+          run,
+          busy: false,
+          onOpenCategory,
+        }),
       ),
     ),
   );
 const button = (text: string) =>
-  [...host.querySelectorAll("button")].find((b) => b.textContent === text);
-const field = (label: string) => host.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+  [...document.querySelectorAll("button")].find((b) => b.textContent === text);
+const openEditor = () =>
+  act(() => document.querySelector<HTMLButtonElement>('[aria-label="Edit budget"]')!.click());
+const dialog = () => document.querySelector('[role="dialog"]');
+const field = (label: string) =>
+  document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
 function type(label: string, value: string) {
   const input = field(label);
   act(() => {
@@ -70,39 +81,68 @@ afterEach(() => {
 
 it("saves typed amounts for the month and accepts an explicit zero", async () => {
   render(data());
-  expect(host.textContent).toContain("$25 spent");
-  expect(host.textContent).not.toContain("Old");
+  openEditor();
+  expect(dialog()!.textContent).toContain("$25 spent");
+  expect(dialog()!.textContent).not.toContain("Old");
   type("Budget amount for Food / Groceries", "0");
   type("Budget amount for Food (general)", "250");
-  await act(async () => button("Save")!.click());
+  await act(async () => button("Save changes")!.click());
   expect(run).toHaveBeenCalledWith({
     type: "budget",
     month: "2026-12",
     poolCents: 100000,
     allocations: { food: 25000, groceries: 0 },
   });
+  expect(dialog()).toBeNull();
 });
 
 it("blocks saving more than the monthly budget", () => {
   render(data());
+  openEditor();
   type("Budget amount for Food / Groceries", "1,500");
-  expect(button("Save")!.disabled).toBe(true);
-  expect(host.textContent).toContain("$500 over");
+  expect(button("Save changes")!.disabled).toBe(true);
+  expect(dialog()!.textContent).toContain("$500 over");
 });
 
 it("clears rows the copied month left empty", async () => {
   groupFetch.mockResolvedValue({ budget: { poolCents: 50000, allocations: { food: 10000 } } });
   render(data());
+  openEditor();
   await act(async () => button("Copy previous month")!.click());
   expect(field("Budget amount for Food (general)").value).toBe("100");
   expect(field("Budget amount for Food / Groceries").value).toBe("");
 });
 
+it("asks before dropping unsaved amounts", () => {
+  render(data());
+  openEditor();
+  type("Budget amount for Food / Groceries", "10");
+  act(() => document.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click());
+  expect(document.body.textContent).toContain(messages.budget.discardTitle);
+  act(() => button(messages.budget.keepEditing)!.click());
+  expect(field("Budget amount for Food / Groceries").value).toBe("10");
+});
+
+it("tracks planned, spent and left, and opens a category", () => {
+  render(data());
+  expect(host.textContent).toContain("$600 budget · $25 spent");
+  expect(host.textContent).toContain("$575 left");
+  act(() =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent!.includes("Groceries"))!.click(),
+  );
+  expect(onOpenCategory).toHaveBeenCalledWith("groceries");
+});
+
+it("prompts for a budget but still lists spending", () => {
+  render({ ...data(), budget: { poolCents: 0, allocations: {}, exists: false } });
+  expect(host.textContent).toContain("$25 spent");
+  expect(host.textContent).not.toContain("over");
+  act(() => button("Set a budget")!.click());
+  expect(dialog()).not.toBeNull();
+});
+
 it("keeps an archived group readable but not editable", () => {
   render(data("2026-12-01"));
-  expect(button("Save")).toBeUndefined();
-  expect(field("Budget amount for Food / Groceries").disabled).toBe(true);
-  const toggle = host.querySelector<HTMLButtonElement>("[aria-expanded]")!;
-  act(() => toggle.click());
-  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(host.textContent).toContain("Groceries");
+  expect(host.querySelector('[aria-label="Edit budget"]')).toBeNull();
 });

@@ -45,7 +45,7 @@ turn them into shared features:
 | Group navigation | Group picker, manage groups, settlement |
 | Group transaction editor | Payer, shared funds, member splits, linked refunds, audit reason, void |
 | Group transaction tools | Copy to another group, change date, version-aware selection and review |
-| Group Budget | Monthly pool, allocations, copy previous month |
+| Group Budget | One budget per month, sections by parent category, copy previous month |
 | Group Settings | Membership, permissions, archive/leave, category organization and split rules |
 | Group import | Destination, payer and member-balance defaults |
 | Personal tools | Voice capture, income sources, budget exclusion, saved views and personal account integrations |
