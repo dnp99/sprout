@@ -488,8 +488,9 @@ without increasing the label-to-amount spacing. Desktop no longer renders that p
 Budget creation controls share `BudgetAddAction`: a visible primary-soft surface,
 primary border/text, a single Plus icon and a 44px minimum target. This secondary
 style preserves Save as the strongest action across all appearances and modes.
-Edit budget places Add income source below its income list and Add expense
-category below its expense list. Mobile Budget also offers Add expense category
+Inside Edit budget the same actions are compact text buttons in each section
+heading, so they do not push the amounts apart (see
+[Budget tracking](budget-tracking.md#editing)). Mobile Budget also offers Add expense category
 directly below expense categories and Add income source below the Income list;
 these open the existing forms. Desktop's Budget toolbar uses the same treatment.
 
