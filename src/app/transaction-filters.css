@@ -48,7 +48,7 @@
   border-top: 1px solid var(--border);
 }
 .transaction-filter-dialog :is(button, input):focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 .transaction-filter-dialog input {

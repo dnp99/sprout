@@ -116,8 +116,12 @@ export function EditTransactionForm({
   // Reimbursements are individual repayments, never a merchant-wide category rule.
   const offerApply = kind === "expense" && categoryChanged && similarCount > 0;
 
+  // A group share's amount, date and type mirror the group record (plan 036).
+  const groupLink = txn.groupLink;
   async function save() {
-    const magnitude = parseMoneyInput(amount, locale) ?? 0;
+    const magnitude = groupLink
+      ? Math.abs(txn.amountCents)
+      : (parseMoneyInput(amount, locale) ?? 0);
     if (!merchant.trim()) return setError(t("merchantRequired"));
     if (!(magnitude > 0)) return setError(t("amountGt0"));
 
@@ -126,14 +130,14 @@ export function EditTransactionForm({
     try {
       await updateTransaction(txn.id, {
         merchant: merchant.trim(),
-        amountCents: kind === "expense" ? -magnitude : magnitude,
+        amountCents: groupLink ? txn.amountCents : kind === "expense" ? -magnitude : magnitude,
         categoryId: kind === "income" ? null : categoryId || null,
         incomeSourceId: kind === "income" ? incomeSourceId || null : null,
         businessId: businessId || null,
         kind,
         note: note.trim() || null,
         excludeFromBudget,
-        occurredAt: date || undefined,
+        occurredAt: groupLink ? undefined : date || undefined,
         applyToMerchant: offerApply && applyToMerchant,
       });
       showToast(tTxns("transactionSaved"));
@@ -170,7 +174,7 @@ export function EditTransactionForm({
     >
       <span
         className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border-2 ${
-          applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-muted bg-card"
+          applyToMerchant ? "border-primary bg-primary text-onprimary" : "border-control bg-card"
         }`}
       >
         {applyToMerchant ? "✓" : ""}
@@ -232,7 +236,7 @@ export function EditTransactionForm({
       </span>
     </button>
   );
-  const magnitude = parseMoneyInput(amount, locale) ?? 0;
+  const magnitude = groupLink ? Math.abs(txn.amountCents) : (parseMoneyInput(amount, locale) ?? 0);
   const changeAmount = (cents: number) => setAmount(formatBudgetInput(cents, locale));
   return (
     <TransactionEntryForm
@@ -290,16 +294,12 @@ export function EditTransactionForm({
         ]}
         onModeChange={(value) => setKind(value as TxnKind)}
         afterFields={<RecordedTime value={txn.createdAt} />}
-        notice={
-          txn.groupLink && (
+        lockedValues={
+          groupLink && (
             <GroupLinkPanel
-              transactionId={txn.id}
-              link={txn.groupLink}
-              handEdited={
-                magnitude !== Math.abs(txn.amountCents) ||
-                date !== occurredAtInputValue(txn.occurredAt)
-              }
-              onResynced={onDone}
+              link={groupLink}
+              amountCents={txn.amountCents}
+              occurredAt={txn.occurredAt}
             />
           )
         }

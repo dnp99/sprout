@@ -16,7 +16,7 @@
   opacity: 0.5;
 }
 .date-picker-trigger:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 .date-picker-value {
@@ -165,7 +165,7 @@
   cursor: default;
 }
 .date-picker-day:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 1px;
 }
 .date-picker-popover[data-sheet] .date-picker-day {

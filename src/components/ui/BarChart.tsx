@@ -92,7 +92,7 @@ export function BarChart({
                   onClick={() => (onSelect ? onSelect(i) : setActive((h) => (h === i ? null : i)))}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive((h) => (h === i ? null : h))}
-                  className="relative block h-full w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  className="relative block h-full w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   style={{ opacity: dim, cursor: interactive ? "pointer" : "default" }}
                 >
                   {hasGhost && (

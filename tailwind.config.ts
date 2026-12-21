@@ -49,7 +49,13 @@ const config: Config = {
       // Cozy uses a pale primary fill with darker ink and outlines so links,
       // focus borders and buttons stay legible on cream surfaces.
       textColor: { primary: "var(--primary-ink)" },
-      borderColor: { primary: "var(--primary-outline)" },
+      borderColor: {
+        primary: "var(--primary-outline)",
+        control: "var(--control-border, var(--muted))", // empty checkbox / input edge
+      },
+      // Focus indicators follow the outline ink, never a pale primary fill.
+      outlineColor: { primary: "var(--focus-ring, var(--primary-outline))" },
+      ringColor: { primary: "var(--focus-ring, var(--primary-outline))" },
       fontFamily: {
         // Geist across the whole app (display + body), per the design.
         display: ["var(--font-geist)", "system-ui", "sans-serif"],

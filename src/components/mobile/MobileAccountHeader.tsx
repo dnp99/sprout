@@ -24,7 +24,7 @@ export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const groups = useTranslations("groups");
   const goMobile = useStore((s) => s.goMobile);
   const title = titles[screen];
-  const switcher = <ContextSwitch inlineHeader={Boolean(title)} />;
+  const switcher = <ContextSwitch />;
   return (
     <AccountHeader
       identityTitle={title ? t(title) : undefined}

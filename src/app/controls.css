@@ -12,7 +12,7 @@
   opacity: 0.5;
 }
 .themed-select-trigger:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 .themed-select-popover {
@@ -144,7 +144,7 @@
 }
 .calendar-day:focus-visible,
 .calendar-arrow:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 .calendar-agenda {
@@ -238,6 +238,24 @@
   background: color-mix(in srgb, var(--primary) var(--record-stripe-even, 12%), var(--card));
 }
 
+/* Row states are shared by every palette. Vibrant supplies neutral fills; the
+   others fall back to their own tints. The ledger attribute outranks the
+   stripes above. Recent-edit highlights keep their own fill, and hover stays
+   mouse-only so touch rows never look pressed. */
+@media (hover: hover) {
+  [data-ledger-context] .record-list > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):hover {
+    background: var(--row-hover, var(--muted-bg));
+  }
+}
+[data-ledger-context] .record-list > .record-row:is([aria-pressed="true"], [data-selected="true"]) {
+  background: var(--selection-fill, var(--primary-soft));
+}
+/* Consumed on the text itself: remapping --muted to a fallback of --muted
+   would be a cycle and invalidate the colour. */
+[data-ledger-context] .record-list > .record-row:is([aria-pressed="true"], [data-selected="true"]) .text-muted {
+  color: var(--secondary-muted, var(--muted));
+}
+
 /* The calendar header action matches the selected date/history segment rather
    than the solid primary action. Shared variables preserve all context palettes. */
 .calendar-record-action {
@@ -284,7 +302,7 @@
 }
 .calendar-record-action:focus-visible,
 .record-floating-action:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 5px;
 }
 
@@ -370,19 +388,19 @@
 /* Artwork ochre distinguishes calendar navigation from forest ledger actions.
    Its dedicated dark ink stays readable in either appearance mode. */
 [data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) {
-  --calendar-control-track: color-mix(in srgb, var(--calendar-accent) 14%, var(--card));
-  --calendar-control-selected: color-mix(in srgb, var(--calendar-accent) 24%, var(--card));
-  --calendar-circle-fill: var(--calendar-accent);
+  --calendar-control-track: color-mix(in srgb, var(--calendar-accent, var(--primary)) 14%, var(--card));
+  --calendar-control-selected: color-mix(in srgb, var(--calendar-accent, var(--primary)) 24%, var(--card));
+  --calendar-circle-fill: var(--calendar-accent, var(--primary));
 }
 [data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow {
   background: var(--calendar-control-track);
   color: var(--fg);
 }
 [data-visual-theme="elegant"] .everyday-calendar .calendar-day[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--calendar-accent) 14%, var(--card));
+  background: color-mix(in srgb, var(--calendar-accent, var(--primary)) 14%, var(--card));
 }
 [data-visual-theme="elegant"] .everyday-calendar .calendar-day:is([aria-pressed="true"], [aria-current="date"]) .calendar-day-number {
-  color: var(--calendar-accent-ink);
+  color: var(--calendar-accent-ink, var(--add-fg));
 }
 [data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow:not(:disabled):hover {
   background: var(--calendar-control-selected);
@@ -397,8 +415,8 @@
   border-color: color-mix(in srgb, var(--primary-outline) 75%, var(--card));
 }
 .transaction-entry-field:focus-visible {
-  border-color: var(--primary-outline);
-  outline: 2px solid var(--primary-outline);
+  border-color: var(--focus-ring, var(--primary-outline));
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 .transaction-entry-field:disabled {

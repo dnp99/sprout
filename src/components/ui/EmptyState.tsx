@@ -20,7 +20,7 @@ export function EmptyState({
       <span className="text-4xl">
         <EntitySymbol emoji={emoji} />
       </span>
-      <div className="mt-3 text-[15px] font-extrabold text-ink">{title}</div>
+      <div className="mt-3 text-[15px] font-semibold text-ink">{title}</div>
       {subtitle && (
         <div className="mt-1.5 max-w-[260px] text-[12.5px] font-semibold leading-relaxed text-muted">
           {subtitle}

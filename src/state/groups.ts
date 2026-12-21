@@ -9,6 +9,8 @@ export type GroupWriteTarget = Pick<GroupListItem, "id" | "revision">;
 export interface GroupState {
   groupMonths: Record<string, string>;
   groupList: GroupListItem[];
+  /** The list has loaded once this session, so empty means "no groups". */
+  groupListReady: boolean;
   groupData: GroupSnapshot | null;
   groupLoading: boolean;
   groupError: string | null;
@@ -66,6 +68,7 @@ export function groupSlice(
   return {
     groupMonths: {},
     groupList: [],
+    groupListReady: false,
     groupData: null,
     groupLoading: false,
     groupError: null,
@@ -81,6 +84,7 @@ export function groupSlice(
         groupError: null,
         groupLoading: false,
         groupList: [],
+        groupListReady: false,
         groupMonths: {},
       });
     },
@@ -94,7 +98,7 @@ export function groupSlice(
         try {
           const data = await groupFetch<{ groups: GroupListItem[] }>("/api/groups");
           if (seq === listGeneration && get().user.id === user && get().flowStep === "done")
-            set({ groupList: data.groups });
+            set({ groupList: data.groups, groupListReady: true });
         } catch (error) {
           if (
             seq === listGeneration &&

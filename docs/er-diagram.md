@@ -380,7 +380,7 @@ erDiagram
     uuid group_entry_id FK "set null; unique with user_id"
     text origin "mine | others"
     jsonb share_basis "totalCents, shareCents, refundShareCents, weight, source"
-    timestamptz detached_at "set by a hand edit; stops sync"
+    timestamptz detached_at "retired hand-edit marker; cleared by re-sync"
   }
   group_category_personal_maps {
     uuid user_id PK

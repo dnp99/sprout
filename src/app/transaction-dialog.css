@@ -7,7 +7,7 @@
   outline: none;
 }
 .transaction-dialog button:focus-visible {
-  outline: 2px solid var(--primary-outline);
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }
 /* The desktop menu sits over a dialog with the same card fill. Give it its

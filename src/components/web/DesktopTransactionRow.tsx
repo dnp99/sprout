@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineCategoryPicker } from "@/components/shared/InlineCategoryPicker";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { TxnTags } from "@/components/ui/TxnTags";
+import { GroupShareTag, TxnSymbol } from "@/components/ui/GroupShareMarks";
 import { TransactionRowActions } from "./TransactionRowActions";
 import { formatMoney } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
@@ -83,11 +84,14 @@ export function DesktopTransactionRow({
             agenda rows and the filter rail. Icon tiles render as bare tinted
             lucide marks (no filled background) per the shared design language. */}
         <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-[18px]">
-          <EntitySymbol emoji={txn.emoji} />
+          <TxnSymbol txn={txn}>
+            <EntitySymbol emoji={txn.emoji} />
+          </TxnSymbol>
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[13.5px] font-semibold">
-            {recordName(txn.merchant)}
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[13.5px] font-semibold">{recordName(txn.merchant)}</span>
+            <GroupShareTag txn={txn} />
           </span>
           {txn.note && (
             <span className="block truncate text-[11px] font-normal text-muted" title={txn.note}>

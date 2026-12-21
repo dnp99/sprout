@@ -10,6 +10,7 @@ import { formatMoney, spentPercent } from "@/lib/format";
 import type { Category, Transaction } from "@/lib/types";
 import { ProgressBar } from "./ProgressBar";
 import { TxnTags } from "./TxnTags";
+import { GroupShareTag, TxnSymbol } from "./GroupShareMarks";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
 import { transactionLabel } from "@/lib/transactions/label";
@@ -54,11 +55,14 @@ export function TransactionCard({
         </span>
       )}
       <span className="transaction-row-icon shrink-0 text-xl leading-none">
-        <EntitySymbol emoji={txn.emoji} />
+        <TxnSymbol txn={txn}>
+          <EntitySymbol emoji={txn.emoji} />
+        </TxnSymbol>
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</span>
+          <GroupShareTag txn={txn} />
         </div>
         <RecordSummary
           category={transactionLabel(txn, t("unassignedIncome"))}
@@ -105,7 +109,7 @@ export function TransactionCard({
       onClick={selectable ? onToggle : onClick}
       aria-pressed={selectable ? selected : undefined}
       title={onClick && !selectable ? t("clickToEdit") : undefined}
-      className={`record-row cozy-transaction-row flex items-center gap-3 rounded-pill px-[15px] py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/60 ${
+      className={`record-row cozy-transaction-row flex items-center gap-3 rounded-pill px-[15px] py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${
         selected ? "bg-primary-soft" : "bg-card"
       }`}
     >

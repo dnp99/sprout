@@ -104,8 +104,10 @@ these are Sprout adaptations because the inspected Together reference is light.
 Vibrant keeps its neutral panels, hairline borders and terracotta actions while
 using restrained ledger colors: Personal has a eucalyptus rail (`#e8efeb`),
 Group a warm orange rail (`#f2e6dc`). Dark companions are `#19241f` and `#30231c`.
-Both visual themes define `--sidebar` (Personal) and `--sidebar-group` (Group);
-the group shell overrides only `--sidebar` using the shared context selector.
+Every palette defines `--sidebar` for Personal. Cozy also defines
+`--group-sidebar`, and its Group shell maps `--sidebar` from it (see
+[Group ledger tokens](design-system.md#group-ledger-tokens)); other palettes keep
+one rail colour for both ledgers.
 Switching contexts never changes the saved visual theme. Header and canvas
 remain neutral in Vibrant. Cozy retains the brighter Together palette.
 

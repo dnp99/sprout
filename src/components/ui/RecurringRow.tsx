@@ -33,13 +33,13 @@ export function RecurringRow({
         <EntitySymbol emoji={item.emoji} />
       </span>
       <div className="flex-1">
-        <div className="text-sm font-extrabold text-ink">{item.name}</div>
-        <div className="text-[11px] font-bold text-muted">
+        <div className="text-sm font-bold text-ink">{item.name}</div>
+        <div className="text-[11px] font-semibold text-muted">
           {active ? frequencyLabel(item) : t("paused")}
         </div>
       </div>
       <span
-        className={`text-sm font-extrabold tabular-nums ${item.isIncome ? "text-[#4f7a3a]" : "text-ink"}`}
+        className={`text-sm font-bold tabular-nums ${item.isIncome ? "text-green" : "text-ink"}`}
       >
         {fmt.money(item.amountCents, { signed: true })}
       </span>
@@ -49,7 +49,7 @@ export function RecurringRow({
   return (
     <div
       className={`flex items-center gap-3 ${
-        divider ? "border-b border-[#f7efe3] py-3 last:border-0" : "rounded-2xl bg-card px-4 py-3"
+        divider ? "border-b border-edge py-3 last:border-0" : "rounded-2xl bg-card px-4 py-3"
       }`}
       style={{ opacity: active ? 1 : 0.5 }}
     >

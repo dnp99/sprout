@@ -17,7 +17,9 @@ Supporting panels use sage, mint, peach, butter and blue-green. Group uses the
 warm family, Personal the green family. Light phone controls retain the prior
 sage highlight and quiet peach Group canvas; dark tokens match desktop.
 
-`src/app/cozy-palette.css` contains restored palette/context tokens.
+`src/app/cozy-palette.css` contains restored palette/context tokens. Group
+colours are named `--group-*` tokens that the Group context rules map onto the
+shared roles; see [Group ledger tokens](design-system.md#group-ledger-tokens).
 `src/app/cozy-colors.css` restores color-only surface mappings. Both load after
 shared styles. Neither restores historical layout or interaction rules.
 The shared Cozy/Elegant styles retain current typography, spacing, geometry,

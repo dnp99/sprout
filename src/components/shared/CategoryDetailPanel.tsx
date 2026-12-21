@@ -1,6 +1,7 @@
 "use client";
 
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { GroupShareTag, TxnSymbol } from "@/components/ui/GroupShareMarks";
 
 import { ChevronLeft } from "lucide-react";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -101,11 +102,14 @@ export function CategoryDetailPanel({
                   }`}
                 >
                   <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[9px] bg-track text-[15px] leading-none">
-                    <EntitySymbol emoji={txn.emoji} />
+                    <TxnSymbol txn={txn}>
+                      <EntitySymbol emoji={txn.emoji} />
+                    </TxnSymbol>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12.5px] font-semibold text-ink">
-                      {recordName(txn.merchant)}
+                    <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                      <span className="truncate">{recordName(txn.merchant)}</span>
+                      <GroupShareTag txn={txn} />
                     </div>
                     <div className="text-[10.5px] font-medium text-muted">
                       {fmt.txnDate(txn.occurredAt)}
