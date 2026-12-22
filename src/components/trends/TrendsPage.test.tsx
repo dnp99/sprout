@@ -16,6 +16,7 @@ const row = (id: string, day: string, amountCents: number, extra = {}) =>
   ({
     id,
     merchant: "Maple Market",
+    emoji: "🛒",
     categoryId: "food",
     categoryName: "Groceries",
     amountCents,
@@ -110,6 +111,27 @@ it("opens the records behind a category and behind the net figure", () => {
   render();
   click("Net");
   expect(dialog()!.textContent).toContain("+$600");
+});
+
+it("lists frequent spots for the period, one per place, and leaves them off income", () => {
+  const visits = [
+    row("a", "2026-10-05", -1000, { merchant: "Harbour Cafe" }),
+    row("b", "2026-10-09", -1400, { merchant: "HarbourCafe #4" }),
+    row("c", "2026-09-09", -900, { merchant: "Harbour Cafe" }),
+  ];
+  render({ transactions: [...transactions, ...visits] });
+  const card = host.querySelector('[aria-label="Frequent spots"]')!;
+  expect([...card.querySelectorAll("li")].map((node) => node.textContent)).toEqual([
+    expect.stringContaining("HarbourCafe #4$242 visits · about $12 each · last on Oct 9"),
+  ]);
+  act(() => card.querySelector("button")!.click());
+  expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
+  act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  // The Places list joins the same spellings.
+  click("Places");
+  expect(button("HarbourCafe #4").textContent).toContain("2 transactions");
+  render({ side: "income" });
+  expect(host.querySelector('[aria-label="Frequent spots"]')).toBeNull();
 });
 
 it("reads both months at a chosen day from one keyboard stop", () => {

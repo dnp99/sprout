@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
 import { groupTrendSource } from "@/lib/groups/trend-source";
-import { topRecurringMerchants } from "@/lib/trends";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
@@ -48,10 +47,6 @@ export function GroupOverview({
     () =>
       groupTrendSource(data, { sharedFunds: g("sharedFunds"), uncategorized: g("uncategorized") }),
     [data, g],
-  );
-  const merchants = useMemo(
-    () => topRecurringMerchants(source.transactions, 3),
-    [source.transactions],
   );
   const { spendingCents, incomeCents } = data.summary;
   // The snapshot owns this month's totals; history is used only for last month's.
@@ -144,7 +139,12 @@ export function GroupOverview({
         />
       }
       merchants={
-        <FrequentSpots rows={merchants} loading={loading || source.loading} onOpen={onViewAll} />
+        <FrequentSpots
+          transactions={source.transactions}
+          loading={loading || source.loading}
+          onSeeAll={onExplore}
+          groupLedger
+        />
       }
       insights={
         <SpendingPreview

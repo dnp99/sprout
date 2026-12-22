@@ -7,6 +7,7 @@ import {
   UNCATEGORIZED,
   type SpendingRecord,
 } from "./overview-insights";
+import { placeKey } from "./places";
 import { periodMonthKeys, reportTransactionsForMonths, type TrendPeriod } from "./reports";
 import { expenseContributionCents } from "./transactions/reimbursement";
 import { shiftMonthKey } from "./trends";
@@ -243,7 +244,7 @@ export function trendsRowKey(
   grouping: TrendsGrouping,
   { categories, recurring }: TrendsGroupingContext,
 ): string {
-  if (grouping === "merchant") return row.merchant.trim() || row.categoryName;
+  if (grouping === "merchant") return placeKey(row);
   if (grouping === "payer") return row.payerId ?? SHARED_PAYER;
   if (grouping === "type") {
     const budgetGroup = categories.find((category) => category.id === row.categoryId)?.budgetGroup;

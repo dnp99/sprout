@@ -21,7 +21,10 @@ went. There are no separate Cash flow and Spending modes.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
-   View all reveals the rest.
+   View all reveals the rest. Places join different spellings of one merchant
+   and show how many transactions they had.
+5. **Frequent spots:** up to ten places for the same period and filters, on the
+   Spending side only. See [below](#frequent-spots).
 
 The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it
@@ -58,6 +61,19 @@ change, rather than calling everything an increase.
 lapses when another month is opened.
 
 The page shows only what is recorded; it makes no month-end estimate.
+
+## Frequent spots
+
+The card uses the same rules as [Home's short list](overview-dashboard.md)
+([`places.ts`](../src/lib/places.ts)): two or more days with a purchase, one place
+per merchant however it is spelled, and no recurring bills, refunds or
+future-dated records. Because of those exclusions a place's total here can be
+lower than in the Places list, which covers every record.
+
+Home counts the last 30 days while Trends counts the chosen period, so their
+figures can differ. Home's **See all** opens Trends on Spending and scrolls to this
+card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). On desktop
+the card sits under the main card; on phones it follows Where it went.
 
 ## Dates
 

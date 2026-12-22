@@ -33,7 +33,7 @@ Merchants are compared by `merchantKey()` in
 [`normalize.ts`](../src/lib/import/normalize.ts): capitals, spaces, punctuation,
 store numbers and Latin accents are ignored, so "Farm Boy", "farmboy" and
 "FarmBoy #12" are one merchant. The whole name must still match. Rules, learning,
-"apply to other transactions", Recent merchants and Frequent spots all use it.
+"apply to other transactions", Recent merchants, Frequent spots and the Places list in Trends all use it.
 
 It is only for comparing. Transactions keep the name as typed, and a rule's
 `pattern` keeps its spaces (`normalizeMerchant()`), so older rules need no

@@ -1,4 +1,5 @@
 import { matchesBusiness } from "./businesses/activity";
+import { merchantSearch } from "./merchant-search";
 import { compareRecordOrder } from "./record-order";
 import { formatMoney } from "./format";
 import { monthKeyOf } from "./trends";
@@ -88,6 +89,7 @@ export function filterTransactions(
   }: FilterOptions,
 ): Transaction[] {
   const q = query.toLowerCase().trim();
+  const inMerchant = merchantSearch(q);
   return transactions.filter((t) => {
     if (!matchesBusiness(t, businessId)) return false;
     const date = t.occurredAt.slice(0, 10); // YYYY-MM-DD
@@ -97,8 +99,7 @@ export function filterTransactions(
     const magnitude = Math.abs(t.amountCents);
     if (amountMin != null && magnitude < amountMin) return false;
     if (amountMax != null && magnitude > amountMax) return false;
-    if (q && !(t.merchant.toLowerCase().includes(q) || t.categoryName.toLowerCase().includes(q)))
-      return false;
+    if (q && !(inMerchant(t.merchant) || t.categoryName.toLowerCase().includes(q))) return false;
     // A reimbursement is positive cash returned for a prior expense. It needs
     // its own view rather than appearing as either earned income or spending.
     if (type === "expense" && (t.isIncome || isReimbursement(t))) return false;

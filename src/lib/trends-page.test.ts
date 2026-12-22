@@ -219,8 +219,8 @@ describe("trendsRows", () => {
       trendsRows(page, grouping, { ...context, categories }).map((r) => [r.key, r.cents, r.count]);
     // A record without a place is listed under its category, never as a blank row.
     expect(keys("merchant")).toEqual([
-      ["Maple Market", 6500, 2],
-      ["Housing", 2000, 1],
+      ["MAPLEMARKET", 6500, 2],
+      ["HOUSING", 2000, 1],
     ]);
     expect(keys("payer")).toEqual([
       ["alex", 6500, 2],

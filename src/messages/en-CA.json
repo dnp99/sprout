@@ -4,7 +4,7 @@
     "empty": "No matching icons."
   },
   "groupTrends": {
-    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
     "showLess": "Show less",
     "viewAll": "View all ({count})",
     "activeFilters": "{count} active filters"
@@ -254,8 +254,9 @@
     "frequentSpots": "Frequent spots",
     "frequentSpot": "Frequent spot",
     "last30": "Last 30 days",
-    "emptyFrequent": "Merchants you visit often will appear here as you add transactions.",
-    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "emptyFrequent": "Places you visit more than once will appear here.",
+    "spotDetail": "<n>{count, plural, one {# visit} other {# visits}}</n> · <n>about {amount} each</n> · <n>last on {date}</n>",
+    "seeAllSpots": "See all",
     "categoryPeriod": "Category spending month",
     "categoryEmptyMonth": "No category spending this month.",
     "categoryUncategorized": "Uncategorized",

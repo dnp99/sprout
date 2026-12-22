@@ -4,7 +4,7 @@
     "empty": "Aucune icône trouvée."
   },
   "groupTrends": {
-    "visits": "{count, plural, one {# visite} other {# visites}}",
+    "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
     "showLess": "Voir moins",
     "viewAll": "Tout voir ({count})",
     "activeFilters": "{count} filtres actifs"
@@ -254,8 +254,9 @@
     "frequentSpots": "Habitudes fréquentes",
     "frequentSpot": "Habitude fréquente",
     "last30": "30 derniers jours",
-    "emptyFrequent": "Les commerçants que vous fréquentez souvent apparaîtront ici à mesure que vous ajoutez des transactions.",
-    "visits": "{count, plural, one {# visite} other {# visites}}",
+    "emptyFrequent": "Les endroits que vous visitez plus d’une fois apparaîtront ici.",
+    "spotDetail": "<n>{count, plural, one {# visite} other {# visites}}</n> · <n>environ {amount} chacune</n> · <n>dernière le {date}</n>",
+    "seeAllSpots": "Tout voir",
     "categoryPeriod": "Mois des dépenses par catégorie",
     "categoryEmptyMonth": "Aucune dépense par catégorie ce mois-ci.",
     "categoryUncategorized": "Sans catégorie",

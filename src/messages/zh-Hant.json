@@ -4,7 +4,7 @@
     "empty": "找不到相符的圖示。"
   },
   "groupTrends": {
-    "visits": "{count} 次",
+    "transactionCount": "{count} 筆交易",
     "showLess": "收起",
     "viewAll": "查看全部（{count}）",
     "activeFilters": "{count} 個篩選條件"
@@ -254,8 +254,9 @@
     "frequentSpots": "常去商戶",
     "frequentSpot": "常去商戶",
     "last30": "最近 30 天",
-    "emptyFrequent": "隨著您新增交易，常去的商戶會顯示在這裡。",
-    "visits": "{count} 次",
+    "emptyFrequent": "去過不止一次的商戶會顯示在這裡。",
+    "spotDetail": "<n>{count} 次</n> · <n>每次約 {amount}</n> · <n>最近 {date}</n>",
+    "seeAllSpots": "查看全部",
     "categoryPeriod": "分類支出月份",
     "categoryEmptyMonth": "本月暫無分類支出。",
     "categoryUncategorized": "未分類",

@@ -1,3 +1,4 @@
+import { merchantSearch } from "@/lib/merchant-search";
 import { compareRecordOrder } from "@/lib/record-order";
 import type { GroupEntry } from "./dto";
 import { GroupError, id, date, MAX_CENTS } from "./validation";
@@ -141,6 +142,7 @@ export function searchLedger(
   labels: GroupLedgerLabels = {},
 ) {
   const query = filters.query?.trim().toLowerCase() ?? "";
+  const inMerchant = merchantSearch(query);
   const selectedCategories = new Set(groupCategoryIds(filters));
   const categories = new Map(
     [...(labels.categories ?? []), ...(labels.incomeSources ?? [])].map((row) => [
@@ -176,9 +178,8 @@ export function searchLedger(
         (filters.amountMin === undefined || Math.abs(entry.amountCents) >= filters.amountMin) &&
         (filters.amountMax === undefined || Math.abs(entry.amountCents) <= filters.amountMax) &&
         (!query ||
-          `${entry.merchant}\n${entry.note}\n${classification(entry)}`
-            .toLowerCase()
-            .includes(query))
+          inMerchant(entry.merchant) ||
+          `${entry.note}\n${classification(entry)}`.toLowerCase().includes(query))
       );
     })
     .sort((a, b) => {
