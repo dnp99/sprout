@@ -7,6 +7,7 @@
     margin-inline: var(--mobile-page-gutter);
     /* Keep the gap inside the measured nav so the pager and Add clear the pill. */
     padding-block: 4px calc(14px + env(safe-area-inset-bottom));
+    transition: padding-top 180ms ease-out;
     /* The whole bar takes touches and is never a scroll container. A
        pointer-events:none / overflow-x:auto wrapper over the page scroller let
        iOS hand the first tap to the scroller (stopping its momentum) instead
@@ -38,6 +39,7 @@
     padding: 4px 8px;
     border-radius: 999px;
     font-weight: 500;
+    transition: min-height 180ms ease-out, gap 180ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
   /* Active tab mirrors the desktop rail: a soft tinted pill with the accent
      ink on the glyph + label, rather than a heavy filled capsule. The fill and
@@ -55,6 +57,28 @@
     line-height: 1.25;
     font-weight: inherit;
     overflow-wrap: break-word;
+    max-height: 4em;
+    overflow: hidden;
+    transition: max-height 180ms ease-out, opacity 120ms ease-out;
+  }
+  /* Scrolling down leaves the icons only. The pill gets shorter inside an
+     unchanged outer height, so the pager, Add button and end-of-page clearance
+     that use the measured height never move. Tabs keep their width and a 44px
+     target, so a tap lands on the same tab in either state. */
+  .mobile-bottom-nav[data-compact="true"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--mobile-nav-height);
+    padding-top: 10px;
+  }
+  .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab {
+    min-height: 44px;
+    gap: 0;
+  }
+  .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab .choice-label {
+    max-height: 0;
+    opacity: 0;
   }
 
   /* Account initials need their own silhouette against the tinted Group header. */
@@ -103,5 +127,13 @@
   :root[data-visual-theme] .mobile-app-frame .calendar-add.record-floating-action {
     background: var(--primary);
     color: var(--add-fg);
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .mobile-bottom-nav,
+  .mobile-bottom-nav .mobile-ledger-tab,
+  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
+    transition: none;
   }
 }

@@ -31,3 +31,48 @@ it("orders the everyday pages, keeps Goals inside Budget, and leaves Settings ou
   act(() => root.render(<LedgerMobileTabs active="settings" onSelect={select} />));
   expect(container.querySelector("[aria-current]")).toBeNull();
 });
+it("keeps every tab but drops the labels while scrolling down", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  container = document.createElement("div");
+  container.dataset.ledgerContext = "personal";
+  const scroller = document.createElement("div");
+  scroller.dataset.mobileScroll = "";
+  Object.defineProperties(scroller, {
+    scrollHeight: { value: 2000 },
+    clientHeight: { value: 600 },
+  });
+  const host = document.createElement("div");
+  container.append(scroller, host);
+  document.body.append(container);
+  root = createRoot(host);
+  const show = (active: string) =>
+    act(() => root.render(<LedgerMobileTabs active={active} onSelect={vi.fn()} />));
+  const scroll = (top: number) =>
+    act(() => {
+      scroller.scrollTop = top;
+      scroller.dispatchEvent(new Event("scroll"));
+    });
+  const compact = () => host.querySelector("nav")!.dataset.compact;
+  show("home");
+  expect(compact()).toBe("false");
+  scroll(300);
+  expect(compact()).toBe("true");
+  expect(host.querySelectorAll("button[aria-label]")).toHaveLength(4);
+  scroll(200);
+  expect(compact()).toBe("false");
+  scroll(400);
+  scroll(1400);
+  expect(compact()).toBe("false");
+  scroll(900);
+  scroll(1000);
+  expect(compact()).toBe("true");
+  show("trends");
+  expect(compact()).toBe("false");
+});

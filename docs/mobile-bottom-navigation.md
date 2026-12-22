@@ -32,6 +32,17 @@ can clear the overlay. Add, pagination and sticky review actions also use the
 measurement to stay above the pill. The workspace hides the pill and drops its
 scroll clearance when the on-screen keyboard is open.
 
+## Icons only while scrolling down
+
+While a page scrolls down, the bar stays in place but drops its labels and gets
+shorter. The labels return on scrolling up, at the top or end of the page, on
+opening another tab, and when a tab receives keyboard focus. `useScrollingDown`
+drives both this and the floating Add button, so they change together; the
+difference is that Add leaves and the bar never does. Tabs keep their position,
+width, 44px target and accessible name. The bar's outer height stays the same,
+so the pager and the space reserved at the end of the page don't jump.
+Reduced-motion settings remove the animation.
+
 ## Tap reliability and performance (installed app)
 
 Keep the floating bar simple so the first tap always switches tabs:

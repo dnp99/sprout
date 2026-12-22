@@ -1,40 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
-
-const TOP = 24;
-/** Ignore finger jitter and iOS rubber-banding. */
-const STEP = 8;
-
-/** On phones the button steps aside while scrolling down, so it doesn't sit on
- * amounts and row menus. Scrolling up, reaching either end or focusing it brings
- * it back. CSS limits the effect to the phone shell. */
-function useHiddenOnScroll() {
-  const marker = useRef<HTMLDivElement>(null);
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    const scroller = marker.current?.closest<HTMLElement>("[data-mobile-scroll]");
-    if (!scroller) return;
-    let last = scroller.scrollTop;
-    const update = () => {
-      const top = scroller.scrollTop;
-      const end = scroller.scrollHeight - scroller.clientHeight - top <= TOP;
-      if (top <= TOP || end) setHidden(false);
-      else if (Math.abs(top - last) < STEP) return;
-      else setHidden(top > last);
-      last = top;
-    };
-    scroller.addEventListener("scroll", update, { passive: true });
-    return () => scroller.removeEventListener("scroll", update);
-  }, []);
-  return { marker, hidden, show: () => setHidden(false) };
-}
+import { useScrollingDown } from "@/hooks/useScrollingDown";
 
 /** The floating action remains reachable even at the top. It opens
- * the existing ledger composer and retains the palette's calendar button shape. */
+ * the existing ledger composer and retains the palette's calendar button shape.
+ * On phones it steps aside while scrolling down, so it doesn't sit on amounts and
+ * row menus; scrolling up, either end or focus brings it back. */
 export function ScrollRecordAction({
   onClick,
   disabled = false,
@@ -44,7 +18,7 @@ export function ScrollRecordAction({
 }) {
   const t = useTranslations("nav");
   const dockRef = useMobileNavHeight("--mobile-record-action-height");
-  const { marker, hidden, show } = useHiddenOnScroll();
+  const { marker, down: hidden, reset: show } = useScrollingDown<HTMLDivElement>();
   return (
     <>
       <div ref={marker} hidden />
