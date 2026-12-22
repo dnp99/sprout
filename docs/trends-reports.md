@@ -55,8 +55,7 @@ change, rather than calling everything an increase.
 **Count up to** (Month only) reports the month as it stood on a chosen day. It
 lapses when another month is opened.
 
-The month-end estimate is a straight line from spending so far. It never falls
-below what is already recorded for the rest of the month.
+The page shows only what is recorded; it makes no month-end estimate.
 
 ## Dates
 
@@ -78,7 +77,7 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 | Area | Files |
 | --- | --- |
-| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the estimate and CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
 | Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
 | Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
 | Wording | `trendsPage` in all four message catalogs |

@@ -827,6 +827,7 @@
     }
   },
   "txns": {
+    "upcomingCount": "之後（{count}）",
     "monthCount": "{month}：{count} 筆交易",
     "hiddenSelected": "篩選隱藏了 {count} 筆",
     "mobileActions": "操作",
@@ -1820,7 +1821,6 @@
     "chartReadoutCompareOnly": "{date}：比較期間 {compare}",
     "openMonth": "查看 {month}，{amount}",
     "futureAmount": "包含今天之後的 {amount}。",
-    "paceEstimate": "按目前速度，月底約為 {amount}。",
     "previousPeriod": "上一期間",
     "nextPeriod": "下一期間",
     "change": "變化"

@@ -103,7 +103,7 @@ export function MiniBudget() {
 }
 
 /** Mini "Trends" screen: monthly spending vs. a budget reference line, with the
- *  current month highlighted and a pace figure — a real spending-trend widget. */
+ *  current month highlighted and its running total — a real spending-trend widget. */
 export function MiniTrends() {
   const bars: [string, number][] = [
     ["F", 40],
@@ -121,7 +121,7 @@ export function MiniTrends() {
           Spending trend
         </span>
         <span className="text-[8px] font-medium text-muted">
-          on pace for <span className="font-bold text-ink tabular-nums">$2,140</span>
+          <span className="font-bold text-ink tabular-nums">$2,140</span> so far
         </span>
       </div>
       <div className="relative flex flex-1 items-end gap-1.5">

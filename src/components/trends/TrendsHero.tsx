@@ -94,10 +94,9 @@ export function TrendsHero({
       ) : (
         <TrendsMonthBars points={page.months ?? []} onOpenMonth={onOpenMonth} />
       )}
-      {(page.pace || page.future.count > 0) && (
+      {page.future.count > 0 && (
         <p className="mt-2 text-meta text-muted">
-          {page.future.count > 0 && t("futureAmount", { amount: fmt.money(page.future.cents) })}{" "}
-          {page.pace && t("paceEstimate", { amount: fmt.money(page.pace.projectedExpenseCents) })}
+          {t("futureAmount", { amount: fmt.money(page.future.cents) })}
         </p>
       )}
     </section>

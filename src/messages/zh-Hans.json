@@ -827,6 +827,7 @@
     }
   },
   "txns": {
+    "upcomingCount": "之后（{count}）",
     "monthCount": "{month}：{count} 笔交易",
     "hiddenSelected": "筛选隐藏了 {count} 笔",
     "mobileActions": "操作",
@@ -1820,7 +1821,6 @@
     "chartReadoutCompareOnly": "{date}：对比期间 {compare}",
     "openMonth": "查看 {month}，{amount}",
     "futureAmount": "包含今天之后的 {amount}。",
-    "paceEstimate": "按目前速度，月底约为 {amount}。",
     "previousPeriod": "上一期间",
     "nextPeriod": "下一期间",
     "change": "变化"
