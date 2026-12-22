@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 
 /** The auth gate: sign up or log in. Post-signup setup (budget, goal, etc.) now
  *  happens in-app via Home activation, not here — see plans/007. The layout frame
- *  is provided by the caller (full-screen on mobile, split-screen on web). */
+ *  is provided by `AuthGate`. */
 export function AuthFlow() {
   const t = useTranslations("auth");
   const { flowStep, set, login, signup } = useStore(
@@ -44,7 +44,7 @@ export function AuthFlow() {
   const emailError =
     touched.email && email.trim().length > 0 && !emailValid ? t("emailInvalid") : "";
   const passwordError =
-    touched.password && !passwordLongEnough ? `At least ${MIN_PASSWORD} characters.` : "";
+    touched.password && !passwordLongEnough ? t("passwordTooShort", { count: MIN_PASSWORD }) : "";
   const confirmError =
     touched.confirm && confirm.length > 0 && !passwordsMatch ? t("passwordsMismatch") : "";
 
@@ -68,7 +68,6 @@ export function AuthFlow() {
   if (flowStep === "login") {
     return (
       <AuthCard
-        eyebrow={t("welcomeBack")}
         title={t("logIn")}
         subtitle={t("logInSub")}
         footer={
@@ -98,7 +97,7 @@ export function AuthFlow() {
           />
           <Link
             href="/forgot-password"
-            className="mt-3 self-end text-[12.5px] font-semibold text-primary hover:text-primary-dark"
+            className="mt-1 flex min-h-11 items-center self-end text-[13px] font-semibold text-primary hover:text-primary-dark"
           >
             {t("forgotPassword")}
           </Link>
@@ -114,7 +113,6 @@ export function AuthFlow() {
   // signup (default)
   return (
     <AuthCard
-      eyebrow={t("startHere")}
       title={t("createAccount")}
       subtitle={t("createAccountSub")}
       footer={
@@ -163,11 +161,11 @@ export function AuthFlow() {
 
 function Heading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="mt-3">
-      <h1 className="text-[clamp(1.65rem,6vw,2rem)] font-bold leading-[1.1] tracking-tight text-ink">
+    <div>
+      <h1 className="text-balance text-[32px] font-bold leading-[1.1] tracking-tight text-ink">
         {title}
       </h1>
-      <div className="mt-1.5 text-[13px] font-medium leading-relaxed text-muted">{subtitle}</div>
+      <div className="mt-2 text-[15px] leading-relaxed text-muted">{subtitle}</div>
     </div>
   );
 }
@@ -251,7 +249,7 @@ function Credentials({
 
 /** Base input classes; borders use the shared danger role on error to flag the field inline. */
 function inputClass(invalid: boolean) {
-  return `w-full rounded-[18px] border bg-card px-4 py-3.5 text-control font-normal text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+  return `w-full rounded-[14px] border bg-card px-4 py-3.5 text-control font-normal text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
     invalid ? "border-danger" : "border-edge"
   }`;
 }
@@ -345,31 +343,27 @@ function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="mt-[18px] w-full rounded-[18px] bg-primary py-4 text-center text-[15px] font-semibold text-onprimary transition disabled:opacity-50"
+      className="mt-5 min-h-12 w-full rounded-[14px] bg-primary py-3.5 text-center text-[15px] font-semibold text-onprimary transition disabled:opacity-50"
     >
       {children}
     </button>
   );
 }
 
+/** The form sits straight on the page; the preview beside it is the only panel. */
 function AuthCard({
-  eyebrow,
   title,
   subtitle,
   children,
   footer,
 }: {
-  eyebrow: string;
   title: string;
   subtitle: string;
   children: React.ReactNode;
   footer: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[24px] border border-edge bg-card p-5 shadow-sm sm:p-7">
-      <div className="text-[10.5px] font-semibold uppercase tracking-[.16em] text-subtle">
-        {eyebrow}
-      </div>
+    <div>
       <Heading title={title} subtitle={subtitle} />
       <div className="mt-6">
         <GoogleSignIn />
@@ -393,9 +387,9 @@ function SwitchLink({
     <button
       type="button"
       onClick={onClick}
-      className="mt-4 w-full text-center text-[13px] font-bold text-muted"
+      className="mt-3 min-h-11 w-full text-center text-[14px] font-medium text-muted"
     >
-      {prompt} <span className="text-primary">{action}</span>
+      {prompt} <span className="font-semibold text-primary">{action}</span>
     </button>
   );
 }
