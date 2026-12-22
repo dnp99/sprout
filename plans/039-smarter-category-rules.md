@@ -1,6 +1,6 @@
 # 039 — Smarter category rules
 
-**Status:** steps 1 to 3 built · **Created:** 2026-12-22
+**Status:** steps 1 to 3 released, step 4 built · **Created:** 2026-12-22
 
 ## Problem
 
@@ -92,7 +92,10 @@ refunds, saved splits, activity log). Archived groups stay view-only.
    instead of deleting them). They answer only where there is no rule and no
    categorized expense, and are never listed, only found by search. Someone with
    hundreds loses nothing and has nothing to clean up.
-4. **Optional: match longer names**, in both ledgers. A per-rule "Also match
+4. **Fill the category while adding a transaction**, in both ledgers, on phone and
+   desktop. Same order without AI, mixed merchants left blank, never over a
+   category the person picked. Merchant moves before Category on desktop.
+5. **Optional: match longer names**, in both ledgers. A per-rule "Also match
    longer names" choice, off for existing rules; the longest match wins. Needs a
    migration.
 
@@ -121,12 +124,9 @@ AI is asked again if it returns.
 ## Not included
 
 - Rules by amount, date or note.
-- Filling the category while typing a transaction. Phones already suggest the
-  last category used for a merchant; a follow-up could use `merchantCategorizer()`
-  on phone and desktop in both ledgers. It would not call AI. Agreed as the next step; not built yet.
 
 ## Decisions to confirm
 
 1. Decided: keep the old automatic rows as a fallback (step 3).
-2. Whether to build step 4. Recommended: wait and see if people still ask once
+2. Whether to build step 5. Recommended: wait and see if people still ask once
    steps 1 and 2 are live.

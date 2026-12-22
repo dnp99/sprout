@@ -25,6 +25,7 @@ to 4. Everything that categorizes automatically calls it:
 | Import review      | `import/run.ts`                | `groups/import-review.ts`                         |
 | Categorize with AI | `transactions/backlog.ts`      | `groups/ai-categorize.ts`                         |
 | New records        | `ingest/resolve.ts` (captures) | `groups/entries.ts` (expenses without a category) |
+| Add form (no AI)   | `hooks/useCategoryLookup.ts`   | `hooks/useCategoryLookup.ts`                      |
 
 ## What counts as history
 

@@ -7,6 +7,7 @@ import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { SelectionOption as SegOption } from "@/components/ui/SegmentedControl";
 import { useDesktop } from "@/hooks/useDesktop";
+import type { CategoryLookup } from "@/hooks/useCategoryLookup";
 import { useMerchantCategory } from "@/hooks/useMerchantCategory";
 import { revealTransactionField } from "@/hooks/useTransactionFieldVisibility";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
@@ -117,8 +118,8 @@ export function TransactionEntryFields({
   frequentCategories?: TransactionCategoryOption[];
   /** Recently entered merchant names shown as quick-pick chips under merchant. */
   recentMerchants?: string[];
-  /** Phones, new records only: the category a merchant had last time. */
-  categoryForMerchant?: (merchant: string) => string | undefined;
+  /** New spending only: the category a merchant is known by. */
+  categoryForMerchant?: CategoryLookup;
 }) {
   const id = useId();
   const t = useTranslations("addFlow");
@@ -130,7 +131,7 @@ export function TransactionEntryFields({
   const receipt = useReceiptScanFields(mobile);
   const { scan, scanPending, scanField, clearScanStatus } = receipt;
   const autoCategory = useMerchantCategory({
-    lookup: mobile ? categoryForMerchant : undefined,
+    lookup: categoryForMerchant,
     merchant,
     categoryId,
     onChange: onCategoryChange,
@@ -227,7 +228,6 @@ export function TransactionEntryFields({
     ) : null;
   const categoryField = (
     <div
-      key="category"
       ref={categoryRef}
       onBlurCapture={(event) => {
         const next = event.relatedTarget as HTMLElement | null;
@@ -258,9 +258,12 @@ export function TransactionEntryFields({
           {requiredText("categoryRequired")}
         </p>
       )}
-      {autoCategory.filledFrom && (
+      {autoCategory.filled && (
         <p role="status" className="mt-1.5 text-meta text-muted">
-          {entry("categoryFromMerchant", { name: autoCategory.filledFrom })}
+          {entry(
+            autoCategory.filled.source === "rule" ? "categoryFromRule" : "categoryFromHistory",
+            { name: autoCategory.filled.merchant },
+          )}
         </p>
       )}
       {/* On phones the shortcuts have done their job once a category is set. */}
@@ -289,7 +292,7 @@ export function TransactionEntryFields({
     </div>
   );
   const merchantField = (
-    <div key="merchant">
+    <div>
       {compactLayout || lockedValues ? (
         <label htmlFor={`${id}-merchant`} className="text-[12px] font-semibold text-muted">
           {entry("merchant")}
@@ -387,9 +390,9 @@ export function TransactionEntryFields({
         />
       )}
       {modeControl}
-      {/* A known place fills its category on phones, so there it comes first.
-          Keyed, so crossing the breakpoint moves the fields without losing focus. */}
-      {mobile ? [merchantField, categoryField] : [categoryField, merchantField]}
+      {/* A known merchant fills its category, so it comes first. */}
+      {merchantField}
+      {categoryField}
       {notice}
       {(!lockedValues || showCompanion) && (
         <div

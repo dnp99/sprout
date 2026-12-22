@@ -45,20 +45,6 @@ export function recentMerchantNames(
     .map((entry) => entry.name);
 }
 
-/** Category each merchant was last filed under, keyed by lowercased name. */
-export function lastCategoryByMerchant(
-  records: ReadonlyArray<QuickPickRecord>,
-): Map<string, string> {
-  const latest = new Map<string, { id: string; date: string }>();
-  for (const { merchant, categoryId, kind, date } of records) {
-    const key = merchant?.trim().toLowerCase();
-    if (!key || !categoryId || kind === "income") continue;
-    const previous = latest.get(key);
-    if (!previous || date > previous.date) latest.set(key, { id: categoryId, date });
-  }
-  return new Map([...latest].map(([key, value]) => [key, value.id]));
-}
-
 /** A ledger record reduced to what quick-picks need, so Personal transactions
  * and Group entries (which name their date field differently) share one path. */
 export interface QuickPickRecord {
@@ -96,16 +82,8 @@ export function entryQuickPicks({
         .filter((category): category is QuickPickCategory => !!category && !category.archived)
         .map(({ id, name, emoji, parentId }) => ({ id, name, emoji, parentId }))
     : undefined;
-  const byMerchant = withCategories ? lastCategoryByMerchant(records) : undefined;
-  const categoryForMerchant = byMerchant
-    ? (merchant: string) => {
-        const category = byId.get(byMerchant.get(merchant.trim().toLowerCase()) ?? "");
-        return category && !category.archived ? category.id : undefined;
-      }
-    : undefined;
   return {
     frequentCategories,
-    categoryForMerchant,
     recentMerchants: recentMerchantNames(records, 8),
   };
 }

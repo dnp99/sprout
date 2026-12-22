@@ -12,6 +12,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
 import { estimateExpenseSplit, transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
 import { sameCustomSplit } from "@/lib/groups/custom-split";
+import { useGroupCategoryLookup } from "@/hooks/useCategoryLookup";
 import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
@@ -191,11 +192,12 @@ export function EntryForm({
       })),
     [ledger],
   );
-  const { frequentCategories, recentMerchants, categoryForMerchant } = useEntryQuickPicks(
+  const { frequentCategories, recentMerchants } = useEntryQuickPicks(
     records,
     data.categories,
     !(income || kind === "refund"),
   );
+  const categoryForMerchant = useGroupCategoryLookup(data);
   const submitLabel =
     !existing && cents > 0
       ? entry(income ? "saveIncomeAmount" : "saveExpenseAmount", { amount: fmt.money(cents) })
@@ -251,7 +253,7 @@ export function EntryForm({
       <TransactionEntryFields
         frequentCategories={frequentCategories}
         recentMerchants={recentMerchants}
-        categoryForMerchant={existing ? undefined : categoryForMerchant}
+        categoryForMerchant={existing || kind !== "expense" ? undefined : categoryForMerchant}
         amountCents={cents}
         income={income}
         onAmountKey={(key) => {

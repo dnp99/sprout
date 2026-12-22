@@ -1,3 +1,4 @@
+import type { EarlierAnswer, MerchantRule } from "@/lib/rules/history";
 import { localCalendarDate } from "@/lib/calendar";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type {
@@ -78,6 +79,19 @@ export async function fetchTransactions(signal?: AbortSignal): Promise<Transacti
   const res = await fetch("/api/transactions", { cache: "no-store", signal });
   if (!res.ok) throw new ApiResponseError(res.status, `Transactions API error (${res.status})`);
   return (await res.json()).transactions;
+}
+
+export interface SavedCategoryRules {
+  rules: MerchantRule[];
+  /** Answers older versions saved automatically. */
+  earlier: EarlierAnswer[];
+}
+
+/** Personal's categorization rules, for filling a category while adding. */
+export async function fetchCategoryRules(signal?: AbortSignal): Promise<SavedCategoryRules> {
+  const res = await fetch("/api/rules", { cache: "no-store", signal });
+  if (!res.ok) throw new ApiResponseError(res.status, `Rules API error (${res.status})`);
+  return res.json();
 }
 
 export interface NewTransactionInput {

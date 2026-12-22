@@ -21,10 +21,6 @@ Where this section differs from the rest of this page, it wins on phones;
 desktop keeps the layout described elsewhere here.
 
 - The amount leads in large type, with Scan and Calculator as icons beside it.
-- The place comes before the category. On new records, a place used before fills
-  its latest category (`lastCategoryByMerchant`, `useMerchantCategory`). It only
-  fills an empty category or one it filled itself, never one the person chose,
-  and never an archived one. Editing a saved record does not do this.
 - Today and Yesterday always sit beside the date picker. Business moves into
   More details, which starts open on Edit when a business is already set.
 - Frequent categories disappear once a category is chosen.
@@ -35,6 +31,23 @@ desktop keeps the layout described elsewhere here.
 On every screen size, `AmountEntry` also reads digits from keyboards that send
 no usable key events (`typedAmountKeys`). Pastes are still ignored, because
 "42" could mean dollars or cents.
+
+## Category from the merchant
+
+On every screen size Merchant comes before Category, because a known merchant
+fills it in. New Personal expenses and reimbursements and new group expenses do
+this; income, refunds and edits don't.
+
+- The answer follows [category rules](category-rules.md) without the AI step: a
+  rule, then the usual choice, then (Personal) an older automatic answer. A
+  merchant with mixed choices stays blank. `useCategoryLookup.ts` builds it for
+  each ledger and leaves out archived and deleted categories.
+- `useMerchantCategory` only fills an empty category or one it filled itself,
+  never one the person chose. It follows typing, recent merchants and scans.
+- A line under the field says whether a rule or the usual choice filled it.
+- Groups carry their rules in the snapshot. Personal reads `/api/rules` when the
+  form opens: history answers until then, and still does if that request fails.
+- Filling or saving never creates a rule.
 
 ## Type leads, quick-picks and shortcuts
 
