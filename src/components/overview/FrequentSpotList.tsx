@@ -13,17 +13,21 @@ import { recordName } from "@/lib/record-name";
 export function FrequentSpotList({
   spots,
   range,
+  minVisits,
   groupLedger,
 }: {
   spots: FrequentSpot[];
   /** The window in words, repeated on the opened list. */
   range: string;
+  /** Named when nothing qualifies. */
+  minVisits: number;
   groupLedger?: boolean;
 }) {
   const t = useTranslations("overview");
   const fmt = useFormatters();
   const [open, setOpen] = useState<FrequentSpot | null>(null);
-  if (!spots.length) return <p className="py-2 text-body text-muted">{t("emptyFrequent")}</p>;
+  if (!spots.length)
+    return <p className="py-2 text-body text-muted">{t("emptyFrequent", { count: minVisits })}</p>;
   return (
     <>
       <ul className="divide-y divide-edge">

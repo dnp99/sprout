@@ -169,7 +169,12 @@ export function TrendsPage({
             />
           </div>
           {side === "spending" && (
-            <TrendsSpots rows={page.sideRows} range={labels.range} groupLedger={!!payers} />
+            <TrendsSpots
+              rows={page.sideRows}
+              range={labels.range}
+              months={page.keys.length}
+              groupLedger={!!payers}
+            />
           )}
         </div>
       )}

@@ -6,7 +6,7 @@ import { FrequentSpotList } from "@/components/overview/FrequentSpotList";
 import { takeSpotsReveal } from "@/components/overview/spots-reveal";
 import { localCalendarDate } from "@/lib/calendar";
 import type { SpendingRecord } from "@/lib/overview-insights";
-import { frequentSpots } from "@/lib/places";
+import { frequentSpots, minVisitsFor } from "@/lib/places";
 import { scrollPageTo } from "@/lib/scroll-page-to";
 import { trendsCard } from "./trends-ui";
 
@@ -16,17 +16,21 @@ const TRENDS_SPOTS = 10;
 export function TrendsSpots({
   rows,
   range,
+  months,
   groupLedger,
 }: {
   rows: SpendingRecord[];
   range: string;
+  /** Length of the period, which sets how many visits count as frequent. */
+  months: number;
   groupLedger: boolean;
 }) {
   const t = useTranslations("overview");
   const card = useRef<HTMLElement>(null);
+  const minVisits = minVisitsFor(months);
   const spots = useMemo(
-    () => frequentSpots(rows, { to: localCalendarDate(), limit: TRENDS_SPOTS }),
-    [rows],
+    () => frequentSpots(rows, { to: localCalendarDate(), limit: TRENDS_SPOTS, minVisits }),
+    [rows, minVisits],
   );
   useEffect(() => {
     if (!takeSpotsReveal()) return;
@@ -45,8 +49,15 @@ export function TrendsSpots({
       className={`${trendsCard} scroll-mt-20 outline-none`}
     >
       <h2 className="text-body font-semibold text-ink">{t("frequentSpots")}</h2>
-      <p className="mb-1 mt-1 text-meta text-muted">{range}</p>
-      <FrequentSpotList spots={spots} range={range} groupLedger={groupLedger} />
+      <p className="mb-1 mt-1 text-meta text-muted">
+        {range} · {t("minVisits", { count: minVisits })}
+      </p>
+      <FrequentSpotList
+        spots={spots}
+        range={range}
+        minVisits={minVisits}
+        groupLedger={groupLedger}
+      />
     </section>
   );
 }

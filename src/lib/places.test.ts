@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aboutCents, frequentSpots, placeNames, recentWindow } from "./places";
+import { aboutCents, frequentSpots, minVisitsFor, placeNames, recentWindow } from "./places";
 import type { Transaction } from "./types";
 
 let id = 0;
@@ -36,6 +36,13 @@ describe("frequentSpots", () => {
       ["Maple Market", 2, 1000],
     ]);
     expect(names(rows, { ...window, limit: 1 })).toHaveLength(1);
+  });
+
+  it("asks for more visits over a longer period", () => {
+    expect([1, 2, 5, 6, 12].map(minVisitsFor)).toEqual([2, 2, 3, 3, 6]);
+    const rows = [2, 9, 16].map((day) => row("Maple Market", `2026-06-${10 + day}`));
+    expect(frequentSpots(rows, { ...window, minVisits: 3 })).toHaveLength(1);
+    expect(frequentSpots(rows, { ...window, minVisits: 4 })).toEqual([]);
   });
 
   it("counts a day once, however many receipts it has", () => {

@@ -127,6 +127,12 @@ it("lists frequent spots for the period, one per place, and leaves them off inco
   act(() => card.querySelector("button")!.click());
   expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
   act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(card.textContent).toContain("October 2026 · 2+ visits");
+  // The same places need more visits before a longer period calls them frequent.
+  render({ transactions: [...transactions, ...visits], period: "12m" });
+  expect(card.textContent).toContain("6+ visits");
+  expect(card.textContent).toContain("Places you visit 6 or more times will appear here.");
+  render({ transactions: [...transactions, ...visits] });
   // The Places list joins the same spellings.
   click("Places");
   expect(button("HarbourCafe #4").textContent).toContain("2 transactions");

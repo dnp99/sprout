@@ -65,12 +65,22 @@ The page shows only what is recorded; it makes no month-end estimate.
 ## Frequent spots
 
 The card uses the same rules as [Home's short list](overview-dashboard.md)
-([`places.ts`](../src/lib/places.ts)): two or more days with a purchase, one place
+([`places.ts`](../src/lib/places.ts)): a visit is a day with a purchase, one place
 per merchant however it is spelled, and no recurring bills, refunds or
 future-dated records. Because of those exclusions a place's total here can be
 lower than in the Places list, which covers every record.
 
-Home counts the last 30 days while Trends counts the chosen period, so their
+The minimum grows with the period, about one visit every two months and never
+below two (`minVisitsFor`), and the card states it:
+
+| Period | Visits needed |
+| --- | --- |
+| Month | 2 |
+| 6 mo | 3 |
+| 12 mo | 6 |
+| YTD | Half the months shown, rounded up, at least 2 |
+
+Home always needs two visits. It counts the last 30 days while Trends counts the chosen period, so their
 figures can differ. Home's **See all** opens Trends on Spending and scrolls to this
 card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). On desktop
 the card sits under the main card; on phones it follows Where it went.

@@ -6,8 +6,8 @@ import type { Transaction } from "./types";
 /** Frequent spots and the "Places" list in Trends. Both ledgers use this, so a
  * place is one place however its name was typed. Pure; cents throughout. */
 
-/** A place counts as frequent from its second visit. */
-const MIN_VISITS = 2;
+/** A place is never frequent before its second visit. */
+export const MIN_VISITS = 2;
 const RECENT_DAYS = 30;
 
 export interface FrequentSpot<T extends Transaction = Transaction> {
@@ -51,12 +51,23 @@ export function recentWindow(now = new Date()): { from: string; to: string } {
   return { from: shiftCalendarDate(to, -(RECENT_DAYS - 1)), to };
 }
 
-/** Places visited more than once in the window, most visits first. Leaves out
+/** Two visits in a month are a habit; two in a year are not. Longer periods ask
+ * for about one visit every two months. */
+export function minVisitsFor(months: number): number {
+  return Math.max(MIN_VISITS, Math.ceil(months / 2));
+}
+
+/** Places with at least `minVisits` visits in the window, most visits first. Leaves out
  * income, refunds, internal moves and payments linked to a recurring bill: a
  * weekly bill is not somewhere you go. `to` keeps future-dated records out. */
 export function frequentSpots<T extends Transaction>(
   rows: T[],
-  { from = "", to, limit }: { from?: string; to: string; limit: number },
+  {
+    from = "",
+    to,
+    limit,
+    minVisits = MIN_VISITS,
+  }: { from?: string; to: string; limit: number; minVisits?: number },
 ): FrequentSpot<T>[] {
   const byPlace = new Map<string, T[]>();
   for (const row of rows) {
@@ -83,7 +94,7 @@ export function frequentSpots<T extends Transaction>(
         rows: sorted,
       };
     })
-    .filter((spot) => spot.visits >= MIN_VISITS)
+    .filter((spot) => spot.visits >= minVisits)
     .sort((a, b) => b.visits - a.visits || b.cents - a.cents)
     .slice(0, limit);
 }

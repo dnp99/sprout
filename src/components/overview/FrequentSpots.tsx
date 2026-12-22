@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { SkeletonRows } from "@/components/ui/Skeleton";
-import { frequentSpots, recentWindow } from "@/lib/places";
+import { frequentSpots, MIN_VISITS, recentWindow } from "@/lib/places";
 import type { Transaction } from "@/lib/types";
 import { DashboardCard } from "./DashboardCard";
 import { FrequentSpotList } from "./FrequentSpotList";
@@ -51,7 +51,12 @@ export function FrequentSpots({
       {loading ? (
         <SkeletonRows rows={HOME_SPOTS} />
       ) : (
-        <FrequentSpotList spots={spots} range={t("last30")} groupLedger={groupLedger} />
+        <FrequentSpotList
+          spots={spots}
+          range={t("last30")}
+          minVisits={MIN_VISITS}
+          groupLedger={groupLedger}
+        />
       )}
     </DashboardCard>
   );
