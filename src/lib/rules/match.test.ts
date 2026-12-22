@@ -7,7 +7,9 @@ describe("ruleMatches", () => {
     const pattern = normalizeMerchant("Uber Eats");
     expect(ruleMatches("UBER EATS", pattern)).toBe(true);
     expect(ruleMatches("Uber Eats #4821", pattern)).toBe(true); // store number dropped
-    expect(ruleMatches("Ubereats", pattern)).toBe(false); // different token
+    expect(ruleMatches("Ubereats", pattern)).toBe(true); // spacing ignored
+    expect(ruleMatches("Uber", pattern)).toBe(false);
+    expect(ruleMatches("1234", "")).toBe(false);
   });
 });
 

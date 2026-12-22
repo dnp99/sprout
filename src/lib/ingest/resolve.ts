@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories } from "@/db/schema";
 import { categorizeMerchants } from "@/lib/import/ai-categorize";
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantKey } from "@/lib/import/normalize";
 import { merchantCategorizer } from "@/lib/rules/history";
 import { loadPersonalKnowledge } from "@/lib/rules/personal";
 
@@ -20,7 +20,7 @@ export async function resolveMerchantCategory(
   userId: string,
   merchant: string,
 ): Promise<string | null> {
-  if (!normalizeMerchant(merchant)) return null;
+  if (!merchantKey(merchant)) return null;
 
   const { rules, records, earlier } = await loadPersonalKnowledge(userId);
   const known = merchantCategorizer(rules, records, earlier)(merchant);

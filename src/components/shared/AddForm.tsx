@@ -9,6 +9,7 @@ import {
   transactionInputClass,
 } from "./TransactionEntryForm";
 import { localCalendarDate } from "@/lib/calendar";
+import { usePersonalCategoryLookup } from "@/hooks/useCategoryLookup";
 import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { AddMode, Frequency } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -46,15 +47,14 @@ export function AddForm({ onSourceBusyChange }: { onSourceBusyChange?: (busy: bo
     })),
   );
   // Expense/reimbursement quick-picks; income categorizes by source, so it has none.
-  const { frequentCategories, recentMerchants, categoryForMerchant } = usePersonalQuickPicks(
-    state.mode !== "income",
-  );
+  const { frequentCategories, recentMerchants } = usePersonalQuickPicks(state.mode !== "income");
+  const categoryForMerchant = usePersonalCategoryLookup();
   return (
     <TransactionEntryFields
       extrasInDetails
       companionInDetails
       detailsHint={entry("addDetailsHint")}
-      categoryForMerchant={categoryForMerchant}
+      categoryForMerchant={state.mode === "income" ? undefined : categoryForMerchant}
       dateCompanion={
         <TransactionField label={t("business")}>
           <Select

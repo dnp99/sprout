@@ -1,4 +1,4 @@
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantKey, normalizeMerchant } from "@/lib/import/normalize";
 
 /** What a ledger's own transactions say about each merchant. A rule is something
  *  a person decides; everything here is worked out from their records, so it
@@ -12,6 +12,7 @@ export interface HistoryRecord {
 }
 
 export interface LearnedMerchant {
+  /** The merchant's match key (merchantKey). */
   pattern: string;
   /** The merchant as last written, for display. */
   label: string;
@@ -82,7 +83,7 @@ export function groupHistory(
 function recentByPattern(records: readonly HistoryRecord[], limit: number) {
   const recent = new Map<string, HistoryRecord[]>();
   for (const record of records) {
-    const pattern = normalizeMerchant(record.merchant);
+    const pattern = merchantKey(record.merchant);
     if (!pattern) continue;
     const seen = recent.get(pattern);
     if (!seen) recent.set(pattern, [record]);
@@ -115,7 +116,7 @@ export function outdatedRules(
   const recent = recentByPattern(records, OUTDATED_AFTER);
   const outdated = new Map<string, string>();
   for (const rule of rules) {
-    const choices = recent.get(rule.pattern) ?? [];
+    const choices = recent.get(merchantKey(rule.pattern)) ?? [];
     const now = choices[0]?.categoryId;
     if (
       choices.length === OUTDATED_AFTER &&
@@ -144,11 +145,11 @@ export function earlierAnswersInUse(
   rules: readonly MerchantRule[],
   records: readonly HistoryRecord[],
 ): (EarlierAnswer & { categoryId: string })[] {
-  const better = new Set(records.map((record) => normalizeMerchant(record.merchant)));
-  for (const rule of rules) if (rule.categoryId) better.add(rule.pattern);
+  const better = new Set(records.map((record) => merchantKey(record.merchant)));
+  for (const rule of rules) if (rule.categoryId) better.add(merchantKey(rule.pattern));
   return earlier.filter(
     (answer): answer is EarlierAnswer & { categoryId: string } =>
-      !!answer.categoryId && !better.has(answer.pattern),
+      !!answer.categoryId && !better.has(merchantKey(answer.pattern)),
   );
 }
 
@@ -160,15 +161,17 @@ export function merchantCategorizer(
   earlier: readonly EarlierAnswer[] = [],
 ): MerchantCategorizer {
   const byPattern = new Map(rules.map((rule) => [rule.pattern, rule.categoryId]));
+  const byKey = new Map(rules.map((rule) => [merchantKey(rule.pattern), rule.categoryId]));
   const learned = new Map<string, { categoryId: string }>(learnedMerchants(records));
   for (const answer of earlierAnswersInUse(earlier, rules, records))
-    learned.set(answer.pattern, answer);
+    learned.set(merchantKey(answer.pattern), answer);
   return (merchant) => {
-    const pattern = normalizeMerchant(merchant);
-    if (!pattern) return null;
-    const rule = byPattern.get(pattern);
+    const key = merchantKey(merchant);
+    if (!key) return null;
+    // Two older rules can spell one merchant differently; the exact one wins.
+    const rule = byPattern.get(normalizeMerchant(merchant)) ?? byKey.get(key);
     if (rule) return { categoryId: rule, source: "rule" };
-    const usual = learned.get(pattern);
+    const usual = learned.get(key);
     return usual ? { categoryId: usual.categoryId, source: "history" } : null;
   };
 }

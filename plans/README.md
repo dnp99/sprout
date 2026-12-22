@@ -20,10 +20,9 @@ lives in [`../docs/`](../docs/) instead.
 
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
-  Steps 1 to 3 built. Standing doc:
+  Steps 1 to 4 built. Standing doc:
   [`../docs/category-rules.md`](../docs/category-rules.md).
-  **Remaining:** fill the category while adding a transaction (next); decide on
-  longer names (step 4).
+  **Remaining:** decide on longer names (step 5).
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out, account deletion and wrong-password
   limits shipped.

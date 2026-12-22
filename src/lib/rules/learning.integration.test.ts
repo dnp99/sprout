@@ -151,6 +151,30 @@ describe.skipIf(!url)("learning categories from past transactions", () => {
     expect(listed.earlier.map((r) => r.pattern)).toEqual(["MAPLE GYM"]);
   });
 
+  it("keeps one Personal rule per merchant, however it is spelled", async () => {
+    const p = await personal();
+    const first = await upsertManualRule(p.userId, "Farm Boy", p.food);
+    const second = await upsertManualRule(p.userId, "farmboy #3", p.travel);
+    expect(second?.id).toBe(first?.id);
+    const { rules } = await listRules(p.userId);
+    expect(rules).toMatchObject([{ label: "farmboy #3", categoryId: p.travel }]);
+    // A hidden automatic answer under the new spelling doesn't become a second rule.
+    await getDb()
+      .insert(merchantRules)
+      .values({ userId: p.userId, pattern: "FARM BOY", categoryId: p.food, source: "ai" });
+    await upsertManualRule(p.userId, "Farm Boy", p.food);
+    expect(await listRules(p.userId)).toMatchObject({
+      rules: [{ label: "Farm Boy", categoryId: p.food }],
+      earlier: [],
+    });
+    // Two spellings saved before this existed: a new save settles both.
+    await getDb()
+      .insert(merchantRules)
+      .values({ userId: p.userId, pattern: "FARMBOY", categoryId: p.travel, source: "manual" });
+    await upsertManualRule(p.userId, "Farm Boy", p.food);
+    expect((await listRules(p.userId)).rules.map((r) => r.categoryId)).toEqual([p.food, p.food]);
+  });
+
   it("edits Personal rules without overwriting another and applies them on request", async () => {
     const p = await personal();
     const other = await personal();

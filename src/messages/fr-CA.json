@@ -55,7 +55,8 @@
     "yesterday": "Hier",
     "seeMore": "Voir plus",
     "seeLess": "Voir moins",
-    "categoryFromMerchant": "Comme la dernière fois chez {name}",
+    "categoryFromRule": "Selon une règle pour {name}",
+    "categoryFromHistory": "Catégorie habituelle chez {name}",
     "addDetailsHint": "Entreprise, note, répétition"
   },
   "transactionRequirements": {

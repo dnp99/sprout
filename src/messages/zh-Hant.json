@@ -55,7 +55,8 @@
     "yesterday": "昨天",
     "seeMore": "查看更多",
     "seeLess": "收合",
-    "categoryFromMerchant": "與上次在 {name} 相同",
+    "categoryFromRule": "來自 {name} 的規則",
+    "categoryFromHistory": "{name} 的常用類別",
     "addDetailsHint": "業務、備註、重複"
   },
   "transactionRequirements": {

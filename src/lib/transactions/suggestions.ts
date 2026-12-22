@@ -1,3 +1,5 @@
+import { merchantGroupKey } from "@/lib/import/normalize";
+
 /** Quick-pick suggestions for the add/edit transaction form: the categories a
  * person uses most and the merchants they entered most recently. Both are pure
  * so the Personal and Group ledgers derive them the same way from their own
@@ -25,8 +27,8 @@ export function frequentCategoryIds(
     .slice(0, limit);
 }
 
-/** Distinct merchant names, the most recently used first. Names are compared
- * case-insensitively but returned with the spelling of their latest use. */
+/** Distinct merchant names, the most recently used first. Different
+ * spellings of one merchant appear once, as last written. */
 export function recentMerchantNames(
   records: ReadonlyArray<{ merchant?: string | null; date: string }>,
   limit = 3,
@@ -35,7 +37,7 @@ export function recentMerchantNames(
   for (const record of records) {
     const name = record.merchant?.trim();
     if (!name) continue;
-    const key = name.toLowerCase();
+    const key = merchantGroupKey(name);
     const prev = latest.get(key);
     if (!prev || record.date > prev.date) latest.set(key, { name, date: record.date });
   }
@@ -43,20 +45,6 @@ export function recentMerchantNames(
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, limit)
     .map((entry) => entry.name);
-}
-
-/** Category each merchant was last filed under, keyed by lowercased name. */
-export function lastCategoryByMerchant(
-  records: ReadonlyArray<QuickPickRecord>,
-): Map<string, string> {
-  const latest = new Map<string, { id: string; date: string }>();
-  for (const { merchant, categoryId, kind, date } of records) {
-    const key = merchant?.trim().toLowerCase();
-    if (!key || !categoryId || kind === "income") continue;
-    const previous = latest.get(key);
-    if (!previous || date > previous.date) latest.set(key, { id: categoryId, date });
-  }
-  return new Map([...latest].map(([key, value]) => [key, value.id]));
 }
 
 /** A ledger record reduced to what quick-picks need, so Personal transactions
@@ -96,16 +84,8 @@ export function entryQuickPicks({
         .filter((category): category is QuickPickCategory => !!category && !category.archived)
         .map(({ id, name, emoji, parentId }) => ({ id, name, emoji, parentId }))
     : undefined;
-  const byMerchant = withCategories ? lastCategoryByMerchant(records) : undefined;
-  const categoryForMerchant = byMerchant
-    ? (merchant: string) => {
-        const category = byId.get(byMerchant.get(merchant.trim().toLowerCase()) ?? "");
-        return category && !category.archived ? category.id : undefined;
-      }
-    : undefined;
   return {
     frequentCategories,
-    categoryForMerchant,
     recentMerchants: recentMerchantNames(records, 8),
   };
 }

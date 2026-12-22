@@ -1,3 +1,5 @@
+import type { CategoryLookup } from "@/hooks/useCategoryLookup";
+import type { KnownCategory } from "@/lib/rules/history";
 import { useState } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -597,7 +599,7 @@ it.each([false, true])(
   },
 );
 
-it("asks for the place before the category on phones, and the reverse on desktop", () => {
+it("asks for the merchant before the category on phones and desktop", () => {
   for (const desktop of [false, true]) {
     viewport(desktop);
     render(<TransactionEntryFields {...baseFieldProps()} />);
@@ -606,7 +608,7 @@ it("asks for the place before the category on phones, and the reverse on desktop
     const merchantFirst = !!(
       merchant.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING
     );
-    expect(merchantFirst).toBe(!desktop);
+    expect(merchantFirst).toBe(true);
     act(() => root.unmount());
     container.remove();
   }
@@ -630,8 +632,12 @@ it("keeps phone date shortcuts beside a companion and moves an optional one to M
   expect(container.querySelectorAll("[data-companion]")).toHaveLength(1);
 });
 
-describe("category from the place, on phones", () => {
-  const known: Record<string, string> = { "maple market": "food", "city transit": "transport" };
+describe.each([false, true])("category from the merchant (desktop: %s)", (desktop) => {
+  const known: Record<string, KnownCategory> = {
+    "maple market": { categoryId: "food", source: "rule" },
+    "city transit": { categoryId: "transport", source: "history" },
+  };
+  const byHistory: CategoryLookup = (name) => known[name.trim().toLowerCase()];
   const chosen = () =>
     container.querySelector<HTMLSelectElement>('select[aria-label="category"]')!.value;
   const type = (value: string) =>
@@ -644,7 +650,13 @@ describe("category from the place, on phones", () => {
     act(() =>
       [...container.querySelectorAll("button")].find((b) => b.textContent === text)!.click(),
     );
-  function Draft({ initial = "" }: { initial?: string }) {
+  function Draft({
+    initial = "",
+    lookup = byHistory,
+  }: {
+    initial?: string;
+    lookup?: CategoryLookup;
+  }) {
     const [merchant, setMerchant] = useState("");
     const [categoryId, setCategoryId] = useState(initial);
     return (
@@ -661,38 +673,56 @@ describe("category from the place, on phones", () => {
         ]}
         frequentCategories={[{ id: "fun", name: "Fun" }]}
         recentMerchants={["Maple Market"]}
-        categoryForMerchant={(name) => known[name.trim().toLowerCase()]}
+        categoryForMerchant={lookup}
       />
     );
   }
 
-  it("follows the place until the person chooses for themselves", () => {
-    viewport(false);
+  it("follows the merchant until the person chooses for themselves", () => {
+    viewport(desktop);
     render(<Draft />);
     click("Maple Market");
     expect(chosen()).toBe("food");
-    expect(container.textContent).toContain("categoryFromMerchant");
+    expect(container.textContent).toContain("categoryFromRule");
     type("City Transit");
     expect(chosen()).toBe("transport");
+    expect(container.textContent).toContain("categoryFromHistory");
     type("Somewhere new");
     expect(chosen()).toBe("");
-    expect(container.textContent).not.toContain("categoryFromMerchant");
+    expect(container.textContent).not.toContain("categoryFrom");
     click("Fun");
     click("Maple Market");
     expect(chosen()).toBe("fun");
   });
 
-  it("never replaces a category the form opened with, and stays off on desktop", () => {
-    viewport(false);
+  it("never replaces a category the form opened with", () => {
+    viewport(desktop);
     render(<Draft initial="fun" />);
     click("Maple Market");
     expect(chosen()).toBe("fun");
-    act(() => root.unmount());
-    container.remove();
-    viewport(true);
-    render(<Draft />);
-    click("Maple Market");
+  });
+
+  it("applies rules that load after the merchant, except over the person's choice", () => {
+    viewport(desktop);
+    const late: CategoryLookup = () => ({ categoryId: "transport", source: "rule" });
+    render(<Draft lookup={() => undefined} />);
+    type("Maple Market");
     expect(chosen()).toBe("");
+    act(() => root.render(<Draft lookup={late} />));
+    expect(chosen()).toBe("transport");
+    // A rule also replaces what history filled in, but not a picked category.
+    act(() => root.render(<Draft lookup={byHistory} />));
+    expect(chosen()).toBe("food");
+    act(() => {
+      const select = container.querySelector<HTMLSelectElement>('select[aria-label="category"]')!;
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(
+        select,
+        "fun",
+      );
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    act(() => root.render(<Draft lookup={late} />));
+    expect(chosen()).toBe("fun");
   });
 });
 

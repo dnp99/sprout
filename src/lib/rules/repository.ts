@@ -1,8 +1,8 @@
-import { and, eq, inArray, lt, ne } from "drizzle-orm";
+import { and, eq, inArray, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, merchantRules, transactions } from "@/db/schema";
 import { normalizeMerchant } from "@/lib/import/normalize";
-import { rowsToRecategorize } from "./match";
+import { ruleMatches, rowsToRecategorize, rulesForMerchant } from "./match";
 
 /** A rule as shown in Settings. `label` is null on some older rules, where the
  *  client falls back to the pattern; `categoryId` is null once its category was
@@ -51,7 +51,7 @@ export async function listRules(
 
 /** Create (or update) a user's manual rule for a merchant. Manual rules are
  *  authoritative — this upsert intentionally overwrites an existing rule for the
- *  same normalized merchant. Returns the rule's id + pattern, or null if the
+ *  same merchant, however either is spelled. Returns the rule's id + pattern, or null if the
  *  merchant normalizes to nothing (too generic to key on). */
 export async function upsertManualRule(
   userId: string,
@@ -60,18 +60,53 @@ export async function upsertManualRule(
 ): Promise<{ id: string; pattern: string } | null> {
   const pattern = normalizeMerchant(merchant);
   if (!pattern) return null;
-  const db = getDb();
   const label = merchant.trim();
-  const [row] = await db
-    .insert(merchantRules)
-    .values({ userId, pattern, label, categoryId, source: "manual" })
-    .onConflictDoUpdate({
-      target: [merchantRules.userId, merchantRules.pattern],
-      set: { categoryId, label, source: "manual", updatedAt: new Date() },
-    })
-    .returning({ id: merchantRules.id, pattern: merchantRules.pattern });
-  return row ?? null;
+  return getDb().transaction(async (tx) => {
+    const same = rulesForMerchant(await savedRules(tx, userId), merchant);
+    const manual = same.filter((rule) => rule.source === "manual");
+    // A person's own rule before a hidden automatic one, or both would be listed.
+    const current = manual[0] ?? same[0];
+    const hidden = same.find((rule) => rule.pattern === pattern && rule.id !== current.id);
+    if (hidden && hidden.source !== "manual")
+      await tx.delete(merchantRules).where(eq(merchantRules.id, hidden.id));
+    // Rules that spell this merchant another way follow along, so no two disagree.
+    const others = manual.filter((rule) => rule.id !== current?.id).map((rule) => rule.id);
+    if (others.length)
+      await tx
+        .update(merchantRules)
+        .set({ categoryId, updatedAt: new Date() })
+        .where(inArray(merchantRules.id, others));
+    const saved = { pattern, label, categoryId, source: "manual", updatedAt: new Date() };
+    const [row] = current
+      ? await tx
+          .update(merchantRules)
+          .set(saved)
+          .where(eq(merchantRules.id, current.id))
+          .returning({ id: merchantRules.id, pattern: merchantRules.pattern })
+      : await tx
+          .insert(merchantRules)
+          .values({ userId, ...saved })
+          .onConflictDoUpdate({
+            target: [merchantRules.userId, merchantRules.pattern],
+            set: saved,
+          })
+          .returning({ id: merchantRules.id, pattern: merchantRules.pattern });
+    return row ?? null;
+  });
 }
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+const savedRules = (tx: Tx, userId: string) =>
+  tx
+    .select({
+      id: merchantRules.id,
+      pattern: merchantRules.pattern,
+      source: merchantRules.source,
+    })
+    .from(merchantRules)
+    .where(eq(merchantRules.userId, userId))
+    .orderBy(merchantRules.pattern);
 
 export type RuleUpdate =
   { ok: true; pattern: string } | { ok: false; reason: "missing" | "generic" | "taken" };
@@ -87,19 +122,17 @@ export async function updateRule(
   if (pattern === "") return { ok: false, reason: "generic" };
   return getDb().transaction(async (tx) => {
     if (pattern) {
-      const [taken] = await tx
-        .select({ id: merchantRules.id, source: merchantRules.source })
-        .from(merchantRules)
-        .where(
-          and(
-            eq(merchantRules.userId, userId),
-            eq(merchantRules.pattern, pattern),
-            ne(merchantRules.id, id),
-          ),
-        );
-      if (taken?.source === "manual") return { ok: false, reason: "taken" };
+      const saved = await savedRules(tx, userId);
+      const own = saved.find((rule) => rule.id === id);
+      const others = rulesForMerchant(saved, merchant!).filter((rule) => rule.id !== id);
+      // Two older rules may already spell one merchant differently. Each stays
+      // editable, as long as it isn't renamed onto the other.
+      const moved = !own || !ruleMatches(own.pattern, pattern);
+      if (others.some((rule) => rule.source === "manual" && (moved || rule.pattern === pattern)))
+        return { ok: false, reason: "taken" };
       // A hidden automatic row must not block a name the person can't see is used.
-      if (taken) await tx.delete(merchantRules).where(eq(merchantRules.id, taken.id));
+      const hidden = others.find((rule) => rule.pattern === pattern);
+      if (hidden) await tx.delete(merchantRules).where(eq(merchantRules.id, hidden.id));
     }
     const [row] = await tx
       .update(merchantRules)
@@ -127,7 +160,7 @@ export async function deleteRule(userId: string, id: string): Promise<boolean> {
 
 /** Apply a rule to existing transactions: set `categoryId` on every
  *  categorizable transaction (not income, not excluded) whose merchant
- *  normalizes to `pattern`. Returns how many rows changed. */
+ *  matches `pattern`. Returns how many rows changed. */
 export async function applyRuleToExisting(
   userId: string,
   pattern: string,

@@ -3,7 +3,7 @@ import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { NO_BUSINESS } from "@/lib/businesses/activity";
 import { getDb } from "@/db";
 import { businesses, categories, incomeSources, transactions, users } from "@/db/schema";
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantKey } from "@/lib/import/normalize";
 import { upsertManualRule } from "@/lib/rules/repository";
 import type { BudgetSummary, Category, Transaction } from "@/lib/types";
 import type { ExportRow } from "@/lib/export";
@@ -281,7 +281,7 @@ export async function applyCategoryToMerchant(
   merchant: string,
   categoryId: string,
 ): Promise<number> {
-  const pattern = normalizeMerchant(merchant);
+  const pattern = merchantKey(merchant);
   if (!pattern) return 0;
 
   const db = getDb();
@@ -289,7 +289,7 @@ export async function applyCategoryToMerchant(
     .select({ id: transactions.id, merchant: transactions.merchant })
     .from(transactions)
     .where(eq(transactions.userId, userId));
-  const ids = rows.filter((r) => normalizeMerchant(r.merchant) === pattern).map((r) => r.id);
+  const ids = rows.filter((r) => merchantKey(r.merchant) === pattern).map((r) => r.id);
   if (ids.length === 0) return 0;
 
   await db
