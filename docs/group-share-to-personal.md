@@ -124,8 +124,11 @@ to Personal" on that record again does.
 - **Personal ledger:** linked rows are marked two ways (`GroupShareMarks`), on
   phone and desktop rows and in the category detail list: a small "people"
   badge on the category icon's corner (`TxnSymbol`), for spotting them while
-  scrolling, and a tag beside the merchant naming the group and the member's
-  share, e.g. "Maple House · 40%" (`GroupShareTag`). Both use `bg-primary` /
+  scrolling, and the member's share. Desktop rows and the category detail list
+  use a tag beside the merchant, e.g. "Maple House · 40%" (`GroupShareTag`).
+  Phone rows show only "40%" after the category (`GroupShareInline`), so the
+  merchant isn't cut short; members of several groups also see the group's name
+  there, and screen readers always hear it. The badge and tag use `bg-primary` /
   `bg-primary-soft` tokens, so they follow every appearance and mode.
 - **Personal edit form:** for a linked copy, the amount entry, type control and
   date field are replaced by a read-only **From group** panel

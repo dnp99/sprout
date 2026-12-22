@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { TransactionGroupLink } from "@/lib/group-personal/dto";
 import type { Transaction } from "@/lib/types";
+import { useStore } from "@/state/store";
 
 /** "40%" for a share basis weight stored in hundredths of a percent. */
 export function useSharePercent() {
@@ -36,7 +37,31 @@ export function TxnSymbol({ txn, children }: { txn: Transaction; children: React
   );
 }
 
-/** Group name and share, shown beside the merchant on a linked Personal row. */
+/** Phone rows: only the share, so the merchant keeps its width. The group is
+ * named when the member has several and the badge alone can't say which. */
+export function GroupShareInline({ link }: { link: TransactionGroupLink }) {
+  const t = useTranslations("groupPersonal");
+  const percent = useSharePercent();
+  const several = useStore((s) => s.groupList.length > 1);
+  const label = t("shareTag", {
+    group: link.groupName ?? t("formerGroup"),
+    percent: percent(link),
+  });
+  if (several)
+    return (
+      <span data-group-share="" className="inline-block max-w-[8rem] truncate align-bottom">
+        {label}
+      </span>
+    );
+  return (
+    <span data-group-share="" title={label}>
+      <span aria-hidden="true">{percent(link)}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+/** Group name and share, shown beside the merchant on a linked desktop row. */
 export function GroupShareTag({ txn }: { txn: Transaction }) {
   const t = useTranslations("groupPersonal");
   const percent = useSharePercent();
