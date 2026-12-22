@@ -4,9 +4,9 @@ import { Landing } from "@/components/landing/Landing";
 import { getSessionUser } from "@/lib/auth/currentUser";
 
 export const metadata: Metadata = {
-  title: "Sprout — Money that grows with you",
+  title: "Sprout: a budget for you and your household",
   description:
-    "A friendly personal budgeting app. Track spending, set goals, import your bank statement, and log expenses by voice or text with Siri and WhatsApp.",
+    "Type, say, photograph or import what you spend and see what’s left. Keep a personal budget, or share one with your household and settle up. Free, with no bank login.",
 };
 
 /** `/` — public marketing landing for signed-out visitors. Signed-in users are

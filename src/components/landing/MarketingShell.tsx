@@ -1,22 +1,23 @@
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import Link from "next/link";
+import { SIGNUP_HREF } from "@/lib/auth/entry";
 import { AnchorLink } from "./AnchorLink";
 import { Container } from "./ui";
 
 const NAV = [
-  { label: "Features", href: "#features" },
-  { label: "Logging", href: "#logging" },
+  { label: "Adding spending", href: "#add" },
+  { label: "Shared budgets", href: "#groups" },
   { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Questions", href: "#faq" },
 ];
 
 const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Product",
     links: [
-      { label: "Features", href: "#features" },
-      { label: "Smart Import", href: "#features" },
-      { label: "Voice & text logging", href: "#logging" },
+      { label: "Adding spending", href: "#add" },
+      { label: "Shared budgets", href: "#groups" },
+      { label: "Budget, trends and bills", href: "#month" },
       { label: "Pricing", href: "#pricing" },
     ],
   },
@@ -51,7 +52,7 @@ export function MarketingShell({
   mode?: ShellMode;
 }) {
   return (
-    <div className="min-h-[100svh] bg-bg text-ink">
+    <div className="landing-page min-h-[100svh] bg-bg text-ink">
       <MarketingHeader mode={mode} />
       {children}
       <MarketingFooter mode={mode} />
@@ -95,15 +96,15 @@ function MarketingHeader({ mode }: { mode: ShellMode }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/login"
-            className="hidden min-h-11 items-center rounded-[10px] px-3 text-[14px] font-semibold text-muted transition hover:text-ink sm:flex"
+            className="flex min-h-11 items-center rounded-[10px] px-3 text-[14px] font-semibold text-muted transition hover:text-ink"
           >
-            Sign in
+            Log in
           </Link>
           <Link
-            href="/login"
+            href={SIGNUP_HREF}
             className="flex min-h-11 items-center rounded-[10px] bg-primary px-4 text-[14px] font-semibold text-onprimary transition hover:opacity-90"
           >
-            Start free
+            Sign up
           </Link>
         </div>
       </Container>
@@ -113,23 +114,21 @@ function MarketingHeader({ mode }: { mode: ShellMode }) {
 
 function MarketingFooter({ mode }: { mode: ShellMode }) {
   return (
-    <footer className="border-t border-edge bg-card/40">
+    <footer className="border-t border-edge">
       <Container className="py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="max-w-[240px]">
             <span className="flex items-center gap-1.5 text-[17px] font-bold text-primary">
               <EntitySymbol emoji="🌱" /> Sprout
             </span>
             <p className="mt-3 text-[13px] font-medium leading-relaxed text-muted">
-              Warm, private budgeting that keeps up with your real life.
+              Budgeting for you and the people you live with.
             </p>
           </div>
 
           {FOOTER_COLS.map((column) => (
             <div key={column.title}>
-              <div className="text-[11px] font-bold uppercase tracking-[.14em] text-subtle">
-                {column.title}
-              </div>
+              <div className="text-[14px] font-semibold text-ink">{column.title}</div>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
@@ -149,7 +148,7 @@ function MarketingFooter({ mode }: { mode: ShellMode }) {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-edge pt-6 sm:flex-row sm:items-center">
           <span className="text-[12.5px] font-medium text-muted">
-            © 2026 Sprout Money Inc. · Made with care in Toronto
+            © 2026 Sprout Money Inc. Made in Toronto.
           </span>
         </div>
       </Container>

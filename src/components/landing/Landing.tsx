@@ -1,24 +1,23 @@
+import { Faq, Pricing, Privacy } from "./Details";
+import { Hero } from "./Hero";
 import { MarketingShell } from "./MarketingShell";
-import { Faq, HandsFree, Hero, Pricing, Privacy, SmartImport, TheApp } from "./sections";
+import { MonthView } from "./MonthView";
+import { SharedBudget } from "./SharedBudget";
+import { WaysIn } from "./WaysIn";
 
 /**
- * Public marketing landing page shown at `/` to signed-out visitors (signed-in
- * users are redirected to the dashboard server-side - see `app/page.tsx`).
- *
- * A server component built from the "Sprout Landing" design handoff: no client
- * state, just content + `next/link` CTAs into the existing `/login` auth flow.
- * Everything is tokenized, so the handoff's light and dark frames both come for
- * free via the no-FOUC theme class on <html>. Sections live in `sections.tsx`
- * (content) and `mocks.tsx` (app previews); shared primitives in `ui.tsx`.
+ * Public landing page shown at `/` to signed-out visitors (signed-in users are
+ * redirected server-side, see `app/(public)/page.tsx`). A server component; only
+ * the hero's `LedgerDemo` runs in the browser. See docs/landing-page.md.
  */
 export function Landing() {
   return (
     <MarketingShell>
       <main>
         <Hero />
-        <SmartImport />
-        <HandsFree />
-        <TheApp />
+        <WaysIn />
+        <SharedBudget />
+        <MonthView />
         <Privacy />
         <Pricing />
         <Faq />

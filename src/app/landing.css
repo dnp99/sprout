@@ -1,0 +1,37 @@
+/* Public landing page and login panel. The "stage" borrows the app's navigation
+   rail colours, so each visual theme and mode supplies its own backdrop. It uses
+   the tokens directly because `.bg-sidebar` also remaps ink for everything
+   inside it, which would make the white cards on the stage unreadable. */
+.landing-stage {
+  background-color: var(--sidebar);
+  color: var(--rail-ink);
+}
+/* Light Cozy's sage rail is a mid-tone: lift it so small text clears 4.5:1. */
+:root:not(.dark)[data-visual-theme="cozy"] .landing-stage {
+  background-color: color-mix(in srgb, var(--sidebar) 68%, var(--bg));
+}
+.landing-stage-muted { color: var(--sidebar-muted); }
+/* In dark mode some rails sit very close to the canvas; an edge separates them. */
+.dark .landing-stage { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rail-ink) 12%, transparent); }
+
+.landing-page :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: 3px;
+}
+/* On the stage, primary can match the backdrop, so focus follows the stage ink.
+   Controls inside a card there sit on the card, and keep the primary outline. */
+.landing-page .landing-stage :is(a, button):focus-visible { outline-color: var(--rail-ink); }
+.landing-page .landing-stage .bg-card button:focus-visible {
+  outline-color: var(--focus-ring, var(--primary-outline));
+  outline-offset: 1px;
+}
+/* Anchor jumps stop below the sticky 64px header. */
+.landing-page section[id] { scroll-margin-top: 4rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-row-new { animation: landing-row-in 900ms ease-out; }
+  .landing-bar { transition: width 400ms ease-out; }
+}
+@keyframes landing-row-in {
+  from { background-color: color-mix(in srgb, var(--primary) 22%, var(--card)); }
+}

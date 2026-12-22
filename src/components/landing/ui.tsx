@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { SIGNUP_HREF } from "@/lib/auth/entry";
 import { AnchorLink } from "./AnchorLink";
 
-/** Shared primitives for the marketing landing sections. All tokenized, so the
- *  page themes light/dark for free (matches the design handoff's four frames). */
+/** Shared primitives for the marketing pages. All tokenized, so every visual
+ *  theme and mode is covered without forking styles. */
 
 export function Container({
   children,
@@ -15,83 +15,60 @@ export function Container({
   return <div className={`mx-auto max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>;
 }
 
-/** Small uppercase section label in the terracotta accent. */
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[12px] font-bold uppercase tracking-[.14em] text-primary">
-      {children}
-    </span>
-  );
-}
-
-export function SectionHeading({
+/** Section title with an optional plain sentence under it. Left-aligned: the page
+ *  reads down one edge, like a ledger. */
+export function SectionIntro({
+  title,
   children,
   className = "",
 }: {
-  children: React.ReactNode;
+  title: string;
+  children?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <h2
-      className={`text-[28px] font-bold leading-tight tracking-tight sm:text-[34px] ${className}`}
-    >
-      {children}
-    </h2>
+    <div className={`max-w-[600px] ${className}`}>
+      <h2 className="text-balance text-[29px] font-bold leading-[1.12] tracking-tight sm:text-[40px]">
+        {title}
+      </h2>
+      {children && (
+        <p className="mt-4 text-[16px] leading-relaxed text-muted sm:text-[17px]">{children}</p>
+      )}
+    </div>
   );
 }
 
-/** Rounded icon chip used on feature/privacy cards. */
-export function IconTile({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[11px] bg-primary-soft text-primary">
-      <Icon size={18} strokeWidth={2} />
-    </span>
-  );
-}
+const CTA =
+  "inline-flex min-h-12 items-center justify-center rounded-[14px] px-6 text-[15px] font-semibold transition";
 
-/** Primary pill CTA (min 48px tall). `arrow` adds a trailing chevron. */
-export function PrimaryCta({
-  children,
-  className = "",
-  arrow = false,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  arrow?: boolean;
-}) {
+/** Primary action: opens the sign-up form. */
+export function SignupCta({ className = "" }: { className?: string }) {
   return (
     <Link
-      href="/login"
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-primary px-6 text-[15px] font-semibold text-onprimary transition hover:opacity-90 ${className}`}
+      href={SIGNUP_HREF}
+      className={`${CTA} bg-primary text-onprimary hover:opacity-90 ${className}`}
     >
-      {children}
-      {arrow && <ArrowRight size={17} strokeWidth={2.4} />}
+      Create account
     </Link>
   );
 }
 
-/** Outline/ghost CTA. `href` defaults to the auth flow but can anchor-scroll.
- *  In-page `#` hrefs use AnchorLink (no history push — see AnchorLink). */
-export function GhostCta({
+/** Secondary in-page jump (no history push, see AnchorLink). */
+export function JumpCta({
+  href,
   children,
-  href = "/login",
   className = "",
 }: {
+  href: string;
   children: React.ReactNode;
-  href?: string;
   className?: string;
 }) {
-  const cls = `inline-flex min-h-12 items-center justify-center rounded-[14px] border border-edge bg-card px-6 text-[15px] font-semibold text-ink transition hover:border-muted ${className}`;
-  if (href.startsWith("#")) {
-    return (
-      <AnchorLink href={href} className={cls}>
-        {children}
-      </AnchorLink>
-    );
-  }
   return (
-    <Link href={href} className={cls}>
+    <AnchorLink
+      href={href}
+      className={`${CTA} border border-edge bg-card text-ink hover:border-muted ${className}`}
+    >
       {children}
-    </Link>
+    </AnchorLink>
   );
 }
