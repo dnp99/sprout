@@ -4,6 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import { GroupActivityHistory } from "./GroupActivityHistory";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("@/state/store", () => ({
+  useStore: (select: (state: { locale: string }) => unknown) => select({ locale: "en-CA" }),
+}));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 afterEach(() => {
@@ -23,12 +26,16 @@ it("reveals ten older events at a time and stops at the latest hundred", () => {
       actorId: "former",
       action: "entryAdded",
       reason: `event-${i}`,
-      createdAt: "2026-11-01T12:00:00Z",
+      subject: `Place ${i}`,
+      createdAt: `2026-11-0${i < 4 ? 2 : 1}T12:00:00Z`,
     })),
   } as unknown as GroupSnapshot;
-  act(() => root.render(<GroupActivityHistory data={data} locale="en-CA" />));
+  act(() => root.render(<GroupActivityHistory data={data} />));
   const rows = () => container.querySelectorAll("strong").length;
   expect(rows()).toBe(10);
+  // One heading per day, and each event says what it was about.
+  expect(container.querySelectorAll("h3")).toHaveLength(2);
+  expect(container.querySelector("li")!.textContent).toContain("events.entryAdded: Place 0");
   act(() => container.querySelector("button")!.click());
   expect(rows()).toBe(20);
   expect(container.textContent).not.toContain("event-20");

@@ -49,7 +49,7 @@ export async function applyFeatureOperation(
         .update(groupGoals)
         .set({ isRoundupTarget: false })
         .where(and(eq(groupGoals.groupId, groupId), ne(groupGoals.id, row.id)));
-    await activity(tx, groupId, actor.id, "goalSaved", row.id);
+    await activity(tx, groupId, actor.id, "goalSaved", row.id, { after: { name: row.name } });
     return { id: row.id };
   }
   if (op.type === "goalDelete" || op.type === "recurringDelete") {
@@ -57,9 +57,9 @@ export async function applyFeatureOperation(
     const rows = await tx
       .delete(table)
       .where(and(eq(table.groupId, groupId), eq(table.id, op.id)))
-      .returning({ id: table.id });
+      .returning({ name: table.name });
     if (!rows.length) throw new GroupError("Plan unavailable.", 404);
-    await activity(tx, groupId, actor.id, op.type, op.id);
+    await activity(tx, groupId, actor.id, op.type, op.id, { before: { name: rows[0].name } });
     return { id: op.id };
   }
   if (op.type === "recurring") {
@@ -88,7 +88,7 @@ export async function applyFeatureOperation(
           .values({ ...values, groupId })
           .returning();
     if (!row) throw new GroupError("Schedule unavailable.", 404);
-    await activity(tx, groupId, actor.id, "recurringSaved", row.id);
+    await activity(tx, groupId, actor.id, "recurringSaved", row.id, { after: { name: row.name } });
     return { id: row.id };
   }
   if (op.type === "recurringPaid") {

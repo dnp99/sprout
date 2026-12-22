@@ -26,6 +26,8 @@ import { buildDefaultCategories } from "@/lib/categories/default-tree";
 import { groupContext, lockUser, activity, type GroupTx } from "./context";
 import { balances, transfers, monthlySummary } from "./accounting";
 import { ledger } from "./context";
+import { activityView } from "./activity-view";
+import { nextOwner } from "./succession";
 import { GroupError } from "./validation";
 import type { GroupSnapshot, GroupListItem } from "./dto";
 import type { GroupOperation, parseOperation } from "./validation";
@@ -301,14 +303,8 @@ export async function getGroup(
         exists: !!budget,
         allocations: Object.fromEntries(allocations.map((a) => [a.categoryId, a.amountCents])),
       },
-      activity: events.map((e) => ({
-        ...e,
-        reason:
-          e.detail && typeof e.detail === "object" && "reason" in e.detail
-            ? String(e.detail.reason ?? "")
-            : "",
-        createdAt: e.createdAt.toISOString(),
-      })),
+      activity: events.map((e) => activityView(e, members)),
+      nextOwnerId: actor.role === "owner" ? (nextOwner(members, actor.id)?.id ?? null) : null,
       personal: await groupPersonalContext(tx, actor),
       invites: invites.map((i) => ({
         id: i.id,

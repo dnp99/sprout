@@ -15,6 +15,8 @@ export const buttonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-edge bg-card px-3 py-2 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:opacity-50";
 export const primaryClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-semibold text-onprimary disabled:opacity-50";
+/** Remove, leave and delete. Not `buttonClass` plus a red class: its own ink wins. */
+export const dangerClass = `${buttonClass.replace("text-ink", "text-danger").replace("border-edge", "border-danger")}`;
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="grid min-w-0 gap-1.5 text-[12px] font-semibold text-muted">

@@ -12,9 +12,9 @@ Both ledgers offer Categories and Categorization rules in their Ledger group.
 Personal also offers Businesses and Personal capture. Group adds Group details,
 Members & invitations and Activity. Help & app contains Personal learning and
 checklist access and a shared App & updates destination. Installation is shown
-only when the existing PWA controller makes it available. Group Management
-contains archive/reopen, leave, create and join controls, preserving their
-existing permissions, confirmation and busy rules.
+only when the existing PWA controller makes it available. Group "Leave or
+archive" (`#settings-management`) contains archive/reopen, leave, create and join
+controls. See [Group sections](#group-sections).
 
 Account remains accessible from the desktop Account menu and mobile avatar.
 Notifications has one form there. Appearance also contains the existing
@@ -22,6 +22,29 @@ on-device edited-record highlight preference, now using the shared Toggle.
 Log out remains in Account rather than being repeated on ledger pages. Capture
 credentials belong to the user; their records still target Personal. The capture
 section explicitly states that scope and keeps advanced setup in its guide.
+
+## Group sections
+
+[`GroupSettings`](../src/components/groups/GroupSettings.tsx) lists the sections;
+each panel is its own file beside it. Permissions are unchanged and enforced on
+the server ([groups.md](groups.md)).
+
+- **Members are told, not left with a gap.** Where only the owner has a control,
+  `OwnerOnlyNote` names the owner to ask. Group details shows members the name,
+  owner and member count instead of the rename form.
+- **Every change to someone's access is confirmed.** Remove, Make owner, Leave and
+  Archive open a dialog titled with the action. Remove and Leave give the
+  balance. An owner leaving is told who takes over, or that the group will be
+  archived; [`nextOwner`](../src/lib/groups/succession.ts) decides both the
+  message (`nextOwnerId`) and the actual handover.
+- **Members** marks "You" and shows each overall balance. Former members sit in a
+  closed list with Invite back.
+- **Invites** lead with the link; the raw code is behind "Use a code instead" and
+  opens by itself if copying fails. A link disappears once it is used or revoked.
+- **Activity** groups events by the reader's day and names who or what each one
+  was about ([`activityView`](../src/lib/groups/activity-view.ts)). The raw
+  before/after detail no longer leaves the server. Goals and recurring items are
+  named from December 2026 on; events saved before that only say what was done.
 
 ## Navigation and drafts
 
