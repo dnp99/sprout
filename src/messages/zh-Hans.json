@@ -463,13 +463,15 @@
       "nowUse": "你现在使用“{category}”",
       "update": "更新",
       "updateRule": "将 {merchant} 更新为 {category}",
-      "learnedTitle": "从过往交易中学到（{count}）",
+      "learnedTitle": "从过往交易中学到",
       "learnedHint": "没有规则时使用。它会跟随你的选择，无需整理。",
       "makeRule": "设为规则",
       "makeRuleFor": "为 {merchant} 设为规则",
       "searchRules": "搜索商户…",
       "noMatches": "没有匹配的规则。",
-      "errGeneric": "出了点问题，请重试。"
+      "errGeneric": "出了点问题，请重试。",
+      "learnedMore": "仅显示最近的 10 个。搜索可查找其他商户。",
+      "learnedNarrow": "仅显示前 10 个。请输入更多内容以缩小范围。"
     },
     "profile": {
       "name": "姓名",

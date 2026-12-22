@@ -67,8 +67,8 @@ export async function deriveResolvedRows(
   // about the merchant: a rule the person made (2), else their usual choice (3).
   let lookup = known;
   if (!lookup) {
-    const { rules, records } = await loadPersonalKnowledge(userId);
-    lookup = merchantCategorizer(rules, records);
+    const { rules, records, earlier } = await loadPersonalKnowledge(userId);
+    lookup = merchantCategorizer(rules, records, earlier);
   }
   const resolved: DerivedRow[] = rows.map(({ externalId: _externalId, ...row }) => {
     // The file's explicit category is the most specific signal. It must win
@@ -196,7 +196,7 @@ export async function previewImport(
   options: ImportOptions = {},
 ): Promise<ImportPreview> {
   const aiCategorize = options.aiCategorize === true;
-  const { rules, records } = await loadPersonalKnowledge(userId);
+  const { rules, records, earlier } = await loadPersonalKnowledge(userId);
   const signature = previewSignature({
     userId,
     csv: csvText,
@@ -204,7 +204,7 @@ export async function previewImport(
     categoryMap,
     aiCategorize,
     // A correction or a new rule must show the next time this file is reviewed.
-    scope: JSON.stringify([rules, records]),
+    scope: JSON.stringify([rules, records, earlier]),
   });
   const cached = getCachedPreview(signature);
   if (cached) return cached;
@@ -215,7 +215,7 @@ export async function previewImport(
     mapping,
     categoryMap,
     { aiCategorize },
-    merchantCategorizer(rules, records),
+    merchantCategorizer(rules, records, earlier),
   );
   const captures = await loadChannelCaptures(userId);
   const preview: ImportPreview = { rows: buildReviewRows(rows, captures), aiCategorized };

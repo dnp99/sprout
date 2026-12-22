@@ -7,12 +7,12 @@ import {
   upsertManualRule,
 } from "@/lib/rules/repository";
 
-/** List the signed-in user's categorization rules. */
+/** The signed-in user's rules, and the answers older versions saved for them. */
 export async function GET() {
   try {
     const user = await getSessionUser();
     if (!user) return unauthorized();
-    return ok({ rules: await listRules(user.id) });
+    return ok(await listRules(user.id));
   } catch (error) {
     console.error("GET /api/rules failed:", error);
     return serverError();

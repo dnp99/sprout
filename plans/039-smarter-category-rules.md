@@ -1,6 +1,6 @@
 # 039 — Smarter category rules
 
-**Status:** steps 1 and 2 built, not released · **Created:** 2026-12-22
+**Status:** steps 1 to 3 built · **Created:** 2026-12-22
 
 ## Problem
 
@@ -88,8 +88,10 @@ refunds, saved splits, activity log). Archived groups stay view-only.
    `GroupRulesPanel`, each ledger passing its own data and save actions. It has
    the rule list, the learned row, the hint and the review badge, on phone and
    desktop, in four languages.
-3. **Delete Personal's old automatic rows**, one release after step 1 proves
-   itself. Groups have none.
+3. **Keep Personal's old automatic rows as a fallback** (decided 2026-12-22,
+   instead of deleting them). They answer only where there is no rule and no
+   categorized expense, and are never listed, only found by search. Someone with
+   hundreds loses nothing and has nothing to clean up.
 4. **Optional: match longer names**, in both ledgers. A per-rule "Also match
    longer names" choice, off for existing rules; the longest match wins. Needs a
    migration.
@@ -98,8 +100,8 @@ Steps 1 and 2 ship together, so neither ledger is ahead of the other.
 
 ## Existing data
 
-Steps 1 and 2 need no migration and delete nothing. Old `ai` rows are ignored and
-hidden, so reverting the code restores today's behaviour. Rules a person made or
+Steps 1 and 2 need no migration and delete nothing. Old `ai` rows are kept
+(step 3), so reverting the code restores today's behaviour. Rules a person made or
 edited are `manual` already and stay exactly as they are. No transaction changes
 category.
 
@@ -121,11 +123,10 @@ AI is asked again if it returns.
 - Rules by amount, date or note.
 - Filling the category while typing a transaction. Phones already suggest the
   last category used for a merchant; a follow-up could use `merchantCategorizer()`
-  on phone and desktop in both ledgers. It would not call AI. Not agreed yet.
+  on phone and desktop in both ledgers. It would not call AI. Agreed as the next step; not built yet.
 
 ## Decisions to confirm
 
-1. Hide automatic rules now and delete them a release later (recommended), or
-   delete them straight away.
+1. Decided: keep the old automatic rows as a fallback (step 3).
 2. Whether to build step 4. Recommended: wait and see if people still ask once
    steps 1 and 2 are live.

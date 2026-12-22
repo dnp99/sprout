@@ -22,8 +22,8 @@ export async function resolveMerchantCategory(
 ): Promise<string | null> {
   if (!normalizeMerchant(merchant)) return null;
 
-  const { rules, records } = await loadPersonalKnowledge(userId);
-  const known = merchantCategorizer(rules, records)(merchant);
+  const { rules, records, earlier } = await loadPersonalKnowledge(userId);
+  const known = merchantCategorizer(rules, records, earlier)(merchant);
   if (known) return known.categoryId;
 
   // Haiku, mapped to one of the user's own categories.

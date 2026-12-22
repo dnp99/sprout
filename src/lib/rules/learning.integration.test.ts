@@ -101,7 +101,7 @@ describe.skipIf(!url)("learning categories from past transactions", () => {
     ]);
     expect(ai).toHaveBeenCalledTimes(1);
     expect(ai.mock.calls[0][0]).toEqual(["New Place"]);
-    expect(await listRules(p.userId)).toHaveLength(1);
+    expect((await listRules(p.userId)).rules).toHaveLength(1);
   });
 
   it("Personal captures, backlog and imports add no rules and reuse AI's answer", async () => {
@@ -136,6 +136,21 @@ describe.skipIf(!url)("learning categories from past transactions", () => {
     expect(ai).not.toHaveBeenCalled();
   });
 
+  it("keeps using an answer an older version saved, without asking AI or listing it", async () => {
+    const p = await personal();
+    await getDb()
+      .insert(merchantRules)
+      .values({ userId: p.userId, pattern: "MAPLE GYM", categoryId: p.food, source: "ai" });
+    expect(await resolveMerchantCategory(p.userId, "Maple Gym")).toBe(p.food);
+    expect(await review(p.userId, csv("Maple Gym"))).toEqual([["Maple Gym", p.food, "history"]]);
+    await p.spend("Maple Gym", null);
+    expect(await categorizeBacklog(p.userId)).toMatchObject({ resolved: 1, applied: 1 });
+    expect(ai).not.toHaveBeenCalled();
+    const listed = await listRules(p.userId);
+    expect(listed.rules).toEqual([]);
+    expect(listed.earlier.map((r) => r.pattern)).toEqual(["MAPLE GYM"]);
+  });
+
   it("edits Personal rules without overwriting another and applies them on request", async () => {
     const p = await personal();
     const other = await personal();
@@ -157,9 +172,9 @@ describe.skipIf(!url)("learning categories from past transactions", () => {
     expect(await applyRuleToExisting(p.userId, "LAKE TOURS", p.travel)).toBe(1);
     // Choosing "apply to this merchant" on a transaction replaces the rule.
     await applyCategoryToMerchant(p.userId, "Lake Tours", p.food);
-    expect((await listRules(p.userId)).find((r) => r.pattern === "LAKE TOURS")?.categoryId).toBe(
-      p.food,
-    );
+    expect(
+      (await listRules(p.userId)).rules.find((r) => r.pattern === "LAKE TOURS")?.categoryId,
+    ).toBe(p.food);
   });
 
   it("groups learn from their own entries, ask AI only about the rest, and add no rules", async () => {

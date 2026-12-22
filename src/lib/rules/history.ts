@@ -93,7 +93,7 @@ function recentByPattern(records: readonly HistoryRecord[], limit: number) {
 
 /** The category each merchant usually gets: one that at least two thirds of its
  *  last five expenses share. A merchant that sells everything has no usual
- *  category, so it is left out rather than guessed. */
+ *  category, so it is left out rather than guessed. Most recently used first. */
 export function learnedMerchants(records: readonly HistoryRecord[]): Map<string, LearnedMerchant> {
   const learned = new Map<string, LearnedMerchant>();
   for (const [pattern, recent] of recentByPattern(records, RECENT)) {
@@ -130,14 +130,39 @@ export function outdatedRules(
 export type KnownCategory = { categoryId: string; source: "rule" | "history" };
 export type MerchantCategorizer = (merchant: string) => KnownCategory | null;
 
+/** An answer an older version saved automatically, back when every categorized
+ *  merchant became a rule. No new ones are made. */
+export interface EarlierAnswer extends MerchantRule {
+  label?: string | null;
+}
+
+/** The earlier answers still worth using: merchants with no rule and no
+ *  categorized expense. Any choice since then, even a mixed one, is better
+ *  evidence than an old automatic answer. */
+export function earlierAnswersInUse(
+  earlier: readonly EarlierAnswer[],
+  rules: readonly MerchantRule[],
+  records: readonly HistoryRecord[],
+): (EarlierAnswer & { categoryId: string })[] {
+  const better = new Set(records.map((record) => normalizeMerchant(record.merchant)));
+  for (const rule of rules) if (rule.categoryId) better.add(rule.pattern);
+  return earlier.filter(
+    (answer): answer is EarlierAnswer & { categoryId: string } =>
+      !!answer.categoryId && !better.has(answer.pattern),
+  );
+}
+
 /** The one order every automatic path follows before asking AI: a rule someone
- *  made, then what they usually choose. */
+ *  made, then what they usually choose, then an earlier automatic answer. */
 export function merchantCategorizer(
   rules: readonly MerchantRule[],
   records: readonly HistoryRecord[],
+  earlier: readonly EarlierAnswer[] = [],
 ): MerchantCategorizer {
   const byPattern = new Map(rules.map((rule) => [rule.pattern, rule.categoryId]));
-  const learned = learnedMerchants(records);
+  const learned = new Map<string, { categoryId: string }>(learnedMerchants(records));
+  for (const answer of earlierAnswersInUse(earlier, rules, records))
+    learned.set(answer.pattern, answer);
   return (merchant) => {
     const pattern = normalizeMerchant(merchant);
     if (!pattern) return null;

@@ -5,10 +5,14 @@ import { useTranslations } from "next-intl";
 import { SearchDialog } from "@/components/shared/SearchDialog";
 import { IconAction } from "@/components/ui/IconAction";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
-import { learnedMerchants, outdatedRules } from "@/lib/rules/history";
+import { earlierAnswersInUse, learnedMerchants, outdatedRules } from "@/lib/rules/history";
 import { MerchantRow } from "./MerchantRow";
 import { RuleForm } from "./RuleForm";
 import { ruleName, type CategoryRulesProps, type RuleDraft } from "./types";
+
+/** Enough to recognize how it works; search reaches the rest, however many. */
+const LEARNED_SHOWN = 10;
+const NONE: never[] = [];
 
 const textButton =
   "min-h-11 flex-none rounded-[10px] px-3 text-[12.5px] font-semibold text-primary transition hover:bg-primary-soft disabled:opacity-50";
@@ -22,6 +26,7 @@ export function CategoryRules({
   categories,
   rules,
   history,
+  earlier = NONE,
   expenses,
   onSave,
   onDelete,
@@ -41,10 +46,17 @@ export function CategoryRules({
   const outdated = useMemo(() => outdatedRules(rules, history), [rules, history]);
   const learned = useMemo(() => {
     const ruled = new Set(rules.map((rule) => rule.pattern));
-    return [...learnedMerchants(history).values()]
-      .filter((item) => !ruled.has(item.pattern) && categoryById.has(item.categoryId))
-      .sort((a, b) => a.label.localeCompare(b.label));
+    return [...learnedMerchants(history).values()].filter(
+      (item) => !ruled.has(item.pattern) && categoryById.has(item.categoryId),
+    );
   }, [rules, history, categoryById]);
+  const older = useMemo(
+    () =>
+      earlierAnswersInUse(earlier, rules, history)
+        .filter((item) => categoryById.has(item.categoryId))
+        .map((item) => ({ ...item, label: ruleName(item) })),
+    [earlier, rules, history, categoryById],
+  );
 
   const needle = query.trim().toLowerCase();
   const matches = (name: string, categoryId: string | null) =>
@@ -55,7 +67,11 @@ export function CategoryRules({
       ?.label.toLowerCase()
       .includes(needle);
   const shownRules = rules.filter((rule) => matches(ruleName(rule), rule.categoryId));
-  const shownLearned = learned.filter((item) => matches(item.label, item.categoryId));
+  // Older answers can run to hundreds, so they only appear when looked for.
+  const foundLearned = needle
+    ? [...learned, ...older].filter((item) => matches(item.label, item.categoryId))
+    : learned;
+  const shownLearned = foundLearned.slice(0, LEARNED_SHOWN);
 
   async function perform(work: () => Promise<string>): Promise<boolean> {
     setStatus("");
@@ -118,7 +134,7 @@ export function CategoryRules({
           </p>
         ) : (
           <>
-            {rules.length + learned.length > 0 && (
+            {rules.length + learned.length + older.length > 0 && (
               <SearchDialog query={query} onQueryChange={setQuery} placeholder={t("searchRules")} />
             )}
             <h3 className="mt-3 text-label font-semibold text-muted">
@@ -204,7 +220,7 @@ export function CategoryRules({
               >
                 <summary className={summary}>
                   <ChevronRight size={14} className={chevron} aria-hidden="true" />
-                  {t("learnedTitle", { count: shownLearned.length })}
+                  {t("learnedTitle")}
                 </summary>
                 <p className="text-body text-muted">{t("learnedHint")}</p>
                 <ul>
@@ -233,6 +249,11 @@ export function CategoryRules({
                     />
                   ))}
                 </ul>
+                {foundLearned.length > LEARNED_SHOWN && (
+                  <p className="border-t border-edge pt-3 text-body text-muted">
+                    {t(needle ? "learnedNarrow" : "learnedMore")}
+                  </p>
+                )}
               </details>
             )}
           </>

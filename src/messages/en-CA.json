@@ -463,13 +463,15 @@
       "nowUse": "You now use {category}",
       "update": "Update",
       "updateRule": "Update {merchant} to {category}",
-      "learnedTitle": "Learned from past transactions ({count})",
+      "learnedTitle": "Learned from past transactions",
       "learnedHint": "Used when there’s no rule. This follows your choices, so there’s nothing to keep tidy.",
       "makeRule": "Make a rule",
       "makeRuleFor": "Make a rule for {merchant}",
       "searchRules": "Search merchants…",
       "noMatches": "No rules match your search.",
-      "errGeneric": "Something went wrong. Please try again."
+      "errGeneric": "Something went wrong. Please try again.",
+      "learnedMore": "Showing the 10 most recent. Search to find others.",
+      "learnedNarrow": "Showing the first 10. Type more to narrow it down."
     },
     "profile": {
       "name": "Name",

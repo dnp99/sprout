@@ -1,20 +1,32 @@
 import { and, eq, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 import { getDb } from "../../db";
 import { merchantRules, transactions } from "../../db/schema";
-import { personalHistory, type HistoryRecord, type MerchantRule } from "./history";
+import {
+  personalHistory,
+  type EarlierAnswer,
+  type HistoryRecord,
+  type MerchantRule,
+} from "./history";
 
-/** What Personal knows about merchants: the rules this person made and their own
- *  categorized expenses. Rules saved automatically by older versions (`ai`) are
- *  ignored, because they keep an answer the person may since have corrected. */
-export async function loadPersonalKnowledge(
-  userId: string,
-): Promise<{ rules: MerchantRule[]; records: HistoryRecord[] }> {
+/** What Personal knows about merchants: the rules this person made, their own
+ *  categorized expenses, and the answers older versions saved automatically
+ *  (`ai`), which only count where the first two say nothing. */
+export async function loadPersonalKnowledge(userId: string): Promise<{
+  rules: MerchantRule[];
+  records: HistoryRecord[];
+  earlier: EarlierAnswer[];
+}> {
   const db = getDb();
-  const [rules, rows] = await Promise.all([
+  const [saved, rows] = await Promise.all([
     db
-      .select({ pattern: merchantRules.pattern, categoryId: merchantRules.categoryId })
+      .select({
+        pattern: merchantRules.pattern,
+        categoryId: merchantRules.categoryId,
+        source: merchantRules.source,
+      })
       .from(merchantRules)
-      .where(and(eq(merchantRules.userId, userId), eq(merchantRules.source, "manual"))),
+      .where(eq(merchantRules.userId, userId))
+      .orderBy(merchantRules.pattern),
     db
       .select({
         merchant: transactions.merchant,
@@ -36,7 +48,8 @@ export async function loadPersonalKnowledge(
       ),
   ]);
   return {
-    rules,
+    rules: saved.filter((rule) => rule.source === "manual"),
+    earlier: saved.filter((rule) => rule.source !== "manual"),
     records: personalHistory(
       rows.map((row) => ({
         ...row,

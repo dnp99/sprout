@@ -8,6 +8,12 @@ import { useStore } from "@/state/store";
 import { CategoryRules } from "./rules/CategoryRules";
 import type { RuleDraft, RuleItem } from "./rules/types";
 
+interface Saved {
+  rules: RuleItem[];
+  /** Answers older versions saved automatically. */
+  earlier: RuleItem[];
+}
+
 /** Personal's side of the shared rules screen: private rules over `/api/rules`. */
 export function RulesPanel() {
   const t = useTranslations("settingsPage.rulesPanel");
@@ -18,7 +24,7 @@ export function RulesPanel() {
       refresh: s.refresh,
     })),
   );
-  const [rules, setRules] = useState<RuleItem[]>([]);
+  const [saved, setSaved] = useState<Saved>({ rules: [], earlier: [] });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -36,14 +42,11 @@ export function RulesPanel() {
     },
     [t],
   );
-  const fetchRules = useCallback(
-    async () => (await request("/api/rules")).rules as RuleItem[],
-    [request],
-  );
+  const fetchRules = useCallback(async () => (await request("/api/rules")) as Saved, [request]);
   useEffect(() => {
     let active = true;
     fetchRules()
-      .then((loaded) => active && setRules(loaded))
+      .then((loaded) => active && setSaved(loaded))
       .catch((cause: Error) => active && setLoadError(cause.message))
       .finally(() => active && setLoading(false));
     return () => {
@@ -58,7 +61,7 @@ export function RulesPanel() {
       draft,
     );
     const [loaded] = await Promise.all([fetchRules(), applied > 0 ? refresh() : undefined]);
-    setRules(loaded);
+    setSaved(loaded);
     return applied as number;
   }
 
@@ -80,14 +83,15 @@ export function RulesPanel() {
       )}
       <CategoryRules
         categories={options}
-        rules={rules}
+        rules={saved.rules}
+        earlier={saved.earlier}
         history={history}
         expenses={expenses}
         loading={loading}
         onSave={save}
         onDelete={async (id) => {
           await request(`/api/rules/${id}`, "DELETE");
-          setRules(await fetchRules());
+          setSaved(await fetchRules());
         }}
       />
     </div>

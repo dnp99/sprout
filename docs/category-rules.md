@@ -11,13 +11,14 @@ Automatic categorization stops at the first step with an answer:
 1. The category in the imported file, directly or through a preset's map.
 2. A rule someone made for the merchant.
 3. What the ledger usually chooses for that merchant.
-4. AI, offered only that ledger's active categories.
+4. Personal only: an [older automatic answer](#older-automatic-rules).
+5. AI, offered only that ledger's active categories.
 
 No step creates a rule. An AI answer is saved on the transaction, which makes it
 history for next time. A category picked by hand always stands.
 
 `merchantCategorizer()` in [`history.ts`](../src/lib/rules/history.ts) is steps 2
-and 3. Everything that categorizes automatically calls it:
+to 4. Everything that categorizes automatically calls it:
 
 |                    | Personal                       | Group                                             |
 | ------------------ | ------------------------------ | ------------------------------------------------- |
@@ -55,7 +56,9 @@ screen. `RulesPanel` and `GroupRulesPanel` only supply data and save actions.
 - **You now use …** appears when the last three choices for a merchant agree with
   each other but not with its rule. Update changes the rule only.
 - **Learned from past transactions** is closed by default and read-only, apart
-  from Make a rule. It is worked out on screen and never stored.
+  from Make a rule. It shows the 10 most recently used merchants and search finds
+  the rest, so the page stays short however many there are. It is worked out on
+  screen and never stored.
 
 Every active group member can manage the group's rules. Archived groups show them
 without controls that change anything.
@@ -69,6 +72,13 @@ have no tooltips. A category changed by hand loses its mark.
 ## Older automatic rules
 
 Personal used to save a `merchant_rules` row with `source = 'ai'` for every
-merchant it categorized. Those rows are now neither read, shown nor written; only
-`manual` rows are. They are kept for one release so the change can be reverted,
-then deleted (see [plan 039](../plans/039-smarter-category-rules.md)).
+merchant it categorized, so some people have hundreds. No new ones are written,
+and nobody has to clean up the old ones:
+
+- They still answer for a merchant that has no rule and no categorized expense,
+  so nothing already learned is lost. Any choice made since, even a mixed one,
+  replaces them (`earlierAnswersInUse()`).
+- Settings never lists them. One appears under Learned only when it is searched
+  for, so a surprising category can be explained and turned into a rule.
+
+Groups never had automatic rules.

@@ -463,13 +463,15 @@
       "nowUse": "Vous utilisez maintenant {category}",
       "update": "Mettre à jour",
       "updateRule": "Mettre à jour {merchant} vers {category}",
-      "learnedTitle": "Appris des transactions passées ({count})",
+      "learnedTitle": "Appris des transactions passées",
       "learnedHint": "Utilisé en l’absence de règle. Cette liste suit vos choix; il n’y a rien à entretenir.",
       "makeRule": "Créer une règle",
       "makeRuleFor": "Créer une règle pour {merchant}",
       "searchRules": "Rechercher des marchands…",
       "noMatches": "Aucune règle ne correspond à votre recherche.",
-      "errGeneric": "Une erreur s’est produite. Veuillez réessayer."
+      "errGeneric": "Une erreur s’est produite. Veuillez réessayer.",
+      "learnedMore": "Voici les 10 plus récents. Utilisez la recherche pour trouver les autres.",
+      "learnedNarrow": "Voici les 10 premiers. Précisez votre recherche."
     },
     "profile": {
       "name": "Nom",

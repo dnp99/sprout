@@ -82,8 +82,8 @@ export async function categorizeBacklog(userId: string): Promise<BacklogResult> 
   if (displayByPattern.size === 0) return { patterns: 0, resolved: 0, applied: 0 };
 
   // Rules and history first (free); AI only for the remainder.
-  const { rules, records } = await loadPersonalKnowledge(userId);
-  const known = merchantCategorizer(rules, records);
+  const { rules, records, earlier } = await loadPersonalKnowledge(userId);
+  const known = merchantCategorizer(rules, records, earlier);
   const idByPattern = new Map<string, string>();
   const needAi: string[] = [];
   for (const [pattern] of displayByPattern) {

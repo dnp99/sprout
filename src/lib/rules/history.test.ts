@@ -125,4 +125,21 @@ describe("merchantCategorizer", () => {
     expect(known("Brand New")).toBeNull();
     expect(known("1234")).toBeNull();
   });
+
+  it("falls back to an earlier automatic answer only where nothing newer exists", () => {
+    const earlier = ["MAPLE GYM", "MAPLE MARKET", "HARBOUR AIR", "EVERYTHING STORE"].map(
+      (pattern) => ({ pattern, categoryId: "old" }),
+    );
+    const lookup = merchantCategorizer(
+      [{ pattern: "MAPLE MARKET", categoryId: "food" }],
+      [...choices("Harbour Air", "travel"), ...choices("Everything Store", "home", "gifts")],
+      [...earlier, { pattern: "NO CATEGORY", categoryId: null }],
+    );
+    expect(lookup("Maple Gym #3")).toEqual({ categoryId: "old", source: "history" });
+    expect(lookup("Maple Market")?.categoryId).toBe("food");
+    expect(lookup("Harbour Air")?.categoryId).toBe("travel");
+    // Mixed choices still beat a stale guess, so this one goes to AI.
+    expect(lookup("Everything Store")).toBeNull();
+    expect(lookup("No Category")).toBeNull();
+  });
 });

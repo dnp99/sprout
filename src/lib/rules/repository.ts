@@ -25,19 +25,28 @@ export async function categoryBelongsToUser(userId: string, categoryId: string):
   return Boolean(row);
 }
 
-/** List the rules a person made, alphabetically. Rows saved automatically by
- *  older versions (`ai`) are no longer used, so they aren't shown either. */
-export async function listRules(userId: string): Promise<RuleView[]> {
+/** A person's rules, alphabetically, apart from the answers older versions saved
+ *  automatically (`ai`). Those can number in the hundreds, so Settings only shows
+ *  one when it is searched for. */
+export async function listRules(
+  userId: string,
+): Promise<{ rules: RuleView[]; earlier: RuleView[] }> {
   const rows = await getDb()
     .select({
       id: merchantRules.id,
       pattern: merchantRules.pattern,
       label: merchantRules.label,
       categoryId: merchantRules.categoryId,
+      source: merchantRules.source,
     })
     .from(merchantRules)
-    .where(and(eq(merchantRules.userId, userId), eq(merchantRules.source, "manual")));
-  return rows.sort((a, b) => (a.label ?? a.pattern).localeCompare(b.label ?? b.pattern));
+    .where(eq(merchantRules.userId, userId));
+  rows.sort((a, b) => (a.label ?? a.pattern).localeCompare(b.label ?? b.pattern));
+  const view = (manual: boolean) =>
+    rows
+      .filter((row) => (row.source === "manual") === manual)
+      .map(({ source: _source, ...rule }) => rule);
+  return { rules: view(true), earlier: view(false) };
 }
 
 /** Create (or update) a user's manual rule for a merchant. Manual rules are

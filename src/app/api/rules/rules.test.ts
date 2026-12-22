@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/auth/currentUser", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/rules/repository", () => ({
   categoryBelongsToUser: vi.fn(async () => true),
-  listRules: vi.fn(async () => [{ id: "r1", label: "Uber", pattern: "UBER" }]),
+  listRules: vi.fn(async () => ({
+    rules: [{ id: "r1", label: "Uber", pattern: "UBER" }],
+    earlier: [],
+  })),
   upsertManualRule: vi.fn(async () => ({ id: "r1", pattern: "UBER" })),
   updateRule: vi.fn(async () => ({ ok: true, pattern: "UBER" })),
   deleteRule: vi.fn(async () => true),

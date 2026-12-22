@@ -93,7 +93,7 @@ it("lists what was learned, without merchants that have a rule, and turns one in
   );
   const learned = [...container.querySelectorAll("details")].at(-1)!;
   expect(learned.open).toBe(false);
-  expect(learned.textContent).toContain("learnedTitle:1");
+  expect(learned.textContent).toContain("learnedTitle");
   expect(learned.textContent).not.toContain("Maple Market");
   await act(async () => button("makeRuleFor:Harbour Air").click());
   expect(run).toHaveBeenCalledWith({

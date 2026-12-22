@@ -48,7 +48,9 @@ it("loads rules once, saves a learned one and shows the reloaded list", async ()
   const fetcher = vi.fn(async (_url: unknown, init?: RequestInit) => {
     if (init?.method === "POST")
       rules.push({ id: "r", pattern: "MAPLE MARKET", label: "Maple Market", categoryId: "food" });
-    return Response.json(init?.method === "POST" ? { id: "r", applied: 0 } : { rules: [...rules] });
+    return Response.json(
+      init?.method === "POST" ? { id: "r", applied: 0 } : { rules: [...rules], earlier: [] },
+    );
   });
   await render(fetcher as unknown as typeof fetch);
   expect(fetcher).toHaveBeenCalledTimes(1);
@@ -64,6 +66,40 @@ it("loads rules once, saves a learned one and shows the reloaded list", async ()
   });
   expect(container.textContent).toContain("yourRules:1");
   expect(refresh).not.toHaveBeenCalled();
+});
+
+it("lists 10 learned merchants at most, and finds older answers only by searching", async () => {
+  const names = "ABCDEFGHIJKL".split("").map((letter) => `Shop ${letter}`);
+  const before = state.transactions;
+  state.transactions = names.map((merchant) => ({ ...before[0], merchant }));
+  const earlier = Array.from({ length: 500 }, (_, i) => ({
+    id: `${i}`,
+    pattern: i === 0 ? "MAPLE GYM" : `OLD ${"X".repeat(i)}`,
+    label: null,
+    categoryId: "food",
+  }));
+  await render((async () => Response.json({ rules: [], earlier })) as unknown as typeof fetch);
+  state.transactions = before;
+  const make = () =>
+    [...container.querySelectorAll('[aria-label^="makeRuleFor:"]')].map((b) =>
+      b.getAttribute("aria-label")!.slice("makeRuleFor:".length),
+    );
+  expect(make()).toEqual(names.slice(0, 10));
+  expect(container.textContent).toContain("learnedMore");
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const type = (value: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        search,
+        value,
+      );
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  type("gym");
+  expect(make()).toEqual(["Maple Gym"]);
+  type("old");
+  expect(make()).toHaveLength(10);
+  expect(container.textContent).toContain("learnedNarrow");
 });
 
 it("says when rules could not be loaded", async () => {
