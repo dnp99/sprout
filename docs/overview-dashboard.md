@@ -1,8 +1,10 @@
 # Overview dashboard
 
 Personal and Group Overview use `OverviewDashboard`. The budget card comes first on
-every screen. Below it, wide layouts place Calendar, **Where it went** and Frequent
-spots in the left column, with Recent transactions on the right.
+every screen. Wide layouts put Frequent spots to its right, then Calendar and
+**Where it went** in the left column with Recent transactions on the right. When no
+place qualifies, the budget takes the full width and the Frequent spots card, which
+says why it is empty, goes last in the left column.
 Narrow layouts run Calendar, Recent transactions, Where it went, Frequent spots
 and contextual actions. Recent stays next to the calendar because choosing a day
 changes it. The DOM follows the same order for keyboard
@@ -174,10 +176,12 @@ state.
 
 ## Responsive presentation and verification
 
-`OverviewCardLayout` observes available content width (including sidebar and
-mobile max-width constraints). At 856px or more it renders two flex stacks with
-16px gaps in a `1.5fr / 1fr` split — the left stack (Calendar, Where it went,
-Frequent spots) is wider than the right (Recent) because it carries the
+`OverviewDashboard` observes available content width (including sidebar and
+mobile max-width constraints). At 856px or more `OverviewCardLayout` renders two
+flex stacks with 16px gaps in a `1.5fr / 1fr` split. The top row (budget, Frequent
+spots) uses the same split so its edges line up, and its two cards share a height.
+The budget stays mounted when the columns change. The left stack (Calendar, Where
+it went) is wider than the right (Recent) because it carries the
 seven-column calendar — while still giving the calendar at least 420px. Below that width it
 renders one stack in the actual mobile reading order. Exactly one copy of every
 card is mounted; no CSS-only reading-order changes or duplicate interactive

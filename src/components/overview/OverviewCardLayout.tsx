@@ -1,33 +1,22 @@
-"use client";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /** Mobile order is DOM order, not CSS-only ordering. The calendar controller
  * lives above this composition; only its presentational cards move between
- * stacks. Width comes from the content area, including sidebar/max-width limits. */
+ * stacks. OverviewDashboard measures the content area and decides the columns. */
 export function OverviewCardLayout({
+  columns,
   calendar,
   recent,
   merchants,
   insights,
 }: {
+  columns: boolean;
   calendar: ReactNode;
   recent: ReactNode;
+  /** Null while Frequent spots sits beside the budget. */
   merchants: ReactNode;
   insights: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(false);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    // A calendar needs 420px; switching by viewport alone squeezes it beside
-    // the persistent sidebar or inside the tablet's centered phone shell.
-    const measure = () => setColumns(element.getBoundingClientRect().width >= 856);
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(element);
-    return () => observer?.disconnect();
-  }, []);
   const slots = {
     calendar: (
       <div key="calendar" data-dashboard-slot="calendar">
@@ -39,7 +28,7 @@ export function OverviewCardLayout({
         {recent}
       </div>
     ),
-    merchants: (
+    merchants: merchants && (
       <div key="merchants" data-dashboard-slot="merchants">
         {merchants}
       </div>
@@ -51,7 +40,7 @@ export function OverviewCardLayout({
     ),
   };
   return (
-    <div ref={ref} className="dashboard-layout" data-dashboard-columns={columns ? 2 : 1}>
+    <div className="dashboard-layout" data-dashboard-columns={columns ? 2 : 1}>
       {columns ? (
         <>
           <div className="dashboard-column">

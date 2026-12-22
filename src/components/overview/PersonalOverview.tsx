@@ -15,7 +15,7 @@ import { IconAction } from "@/components/ui/IconAction";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { BudgetOverview } from "./BudgetOverview";
 import { BudgetSpendingChart } from "./BudgetSpendingChart";
-import { FrequentSpots } from "./FrequentSpots";
+import { FrequentSpots, useHomeSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
 
 /** Responsive shells share Overview period ownership. It reports what
@@ -56,6 +56,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     [summary, s.transactions, month],
   );
   const hasBudget = summary.budgetCents > 0;
+  const spots = useHomeSpots(s.transactions);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
   const transactions = () => (mobile ? s.goMobile("history") : s.set({ webView: "transactions" }));
@@ -111,9 +112,10 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           }
         />
       }
+      merchantsEmpty={!s.loading && !spots.length}
       merchants={
         <FrequentSpots
-          transactions={s.transactions}
+          spots={spots}
           loading={s.loading}
           onSeeAll={() => {
             // Trends remembers its side, and places belong to spending.

@@ -4,8 +4,8 @@ Overview follows the [shared snapshot dashboard](overview-dashboard.md): the bud
 first, independent calendar/recent cards, frequent merchants, and a short category
 preview linking to Trends. This supersedes earlier calendar-first
 ordering and large ring/full-analysis Overview compositions across both ledgers.
-Its independent desktop columns stack Calendar/Where it went/Frequent spots on the
-left and Recent transactions on the right, preserving the single-column mobile
+On desktop Frequent spots sits beside the budget; independent columns below stack
+Calendar/Where it went on the left and Recent transactions on the right, preserving the single-column mobile
 DOM order and one shared calendar controller.
 
 Overview's [calendar spending labels](calendar-spending.md) use 14px dates,
