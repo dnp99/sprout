@@ -49,7 +49,8 @@ including each light/dark variant. No accounting, API or permission rules change
   Headings are a `--primary-soft` band (Vibrant sets a bluer `--day-heading-bg`,
   because its soft primary is nearly white) with the day in `text-primary-dark` and the
   total in ink: in light themes the primary ink alone is too close to body text
-  to stand out.
+  to stand out. A closed Upcoming row has no band, so it doesn't merge with the
+  day beneath it.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
 - Existing row/detail/menu components remain in use. Transactions rows have a

@@ -47,7 +47,7 @@ export function LedgerDayHeading({ heading, days }: { heading: DayHeading; days:
   const row = "flex items-baseline justify-between gap-3";
   if (day === UPCOMING && days.toggleUpcoming)
     return (
-      <h2 className={className} data-collapsible="">
+      <h2 className={className} data-collapsible={days.upcomingOpen ? "open" : "closed"}>
         <button
           type="button"
           aria-expanded={days.upcomingOpen}

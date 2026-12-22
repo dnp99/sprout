@@ -153,8 +153,8 @@
   }
 }
 
-/* Collapsed Upcoming sits directly on the next day; some themes have no visible
-   border, so a card-coloured line keeps the two bands apart at every width. */
-:root .record-list > .record-day-heading + .record-day-heading {
-  border-top: 1px solid var(--card);
+/* Closed, Upcoming is a plain row: banded, it would merge with the day below it
+   and look like that day's own heading. It takes the band once it heads records. */
+:root .record-list > .record-day-heading[data-collapsible="closed"] {
+  background: var(--card);
 }
