@@ -128,7 +128,10 @@ to Personal" on that record again does.
   use a tag beside the merchant, e.g. "Maple House · 40%" (`GroupShareTag`).
   Phone rows show only "40%" after the category (`GroupShareInline`), so the
   merchant isn't cut short; members of several groups also see the group's name
-  there, and screen readers always hear it. The badge and tag use `bg-primary` /
+  there, and screen readers always hear it. The badge is a filled disc with a
+  card-coloured ring, so it never blends into the category icon; `.group-share-badge`
+  exempts it from the rule that strips fills behind lone icons
+  (`cozy-workspaces.css`). The badge and tag use `bg-primary` /
   `bg-primary-soft` tokens, so they follow every appearance and mode.
 - **Personal edit form:** for a linked copy, the amount entry, type control and
   date field are replaced by a read-only **From group** panel

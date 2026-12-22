@@ -38,7 +38,8 @@ including each light/dark variant. No accounting, API or permission rules change
   [Desktop density](desktop-transaction-density.md)). `LedgerDayHeading` states the day and what was spent
   on it (or the income, on a day with nothing else), and rows drop their own date.
   Every record dated after today sits under one **Upcoming (1)** row, collapsed
-  until tapped (`useLedgerDays`); opened, each keeps its date. It stays open while
+  until tapped (`useLedgerDays`); opened, each keeps its
+  date, in the merchant's ink (`RecordSummary`, both ledgers). It stays open while
   selecting, so Select all never picks unseen records, and when the list holds
   nothing else. Upcoming spending still counts in the totals row, which is why
   that can exceed the latest point on the Trends chart. The figures come from

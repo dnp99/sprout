@@ -12,7 +12,7 @@ Create a **Web application** OAuth client in Google Cloud / Google Auth Platform
 Configure branding, audience and test users while the consent screen is in
 Testing. Add this exact authorized redirect URI:
 
-- Production: `https://sprout-money.ca/api/auth/google/callback`
+- Production: `https://www.sprout-money.ca/api/auth/google/callback`
 - Local development: `http://localhost:3000/api/auth/google/callback`
 
 Use separate clients for local and production. `127.0.0.1` and `localhost` are
@@ -36,7 +36,9 @@ Callbacks consume this cookie before exchanging the authorization code. The
 Google library validates the ID token signature, issuer, audience and expiry;
 Sprout additionally requires verified email, a subject and the expected nonce.
 Redirect destinations come only from the configured origin; there is no caller
-return URL. Errors are generic and tokens/provider payloads are never logged.
+return URL. Sign-in started on another address of the same deployment (the default
+`*.vercel.app` one) first moves to the configured origin, because the flow cookie
+belongs to the host that sets it and Google always returns to the configured one. Errors are generic and tokens/provider payloads are never logged.
 
 `users.google_subject` uniquely identifies the Google account. A matching subject
 signs into its existing Sprout account, regardless of a changed Google email.
