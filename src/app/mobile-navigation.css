@@ -7,7 +7,7 @@
     margin-inline: var(--mobile-page-gutter);
     /* Keep the gap inside the measured nav so the pager and Add clear the pill. */
     padding-block: 4px calc(14px + env(safe-area-inset-bottom));
-    transition: padding-top 180ms ease-out;
+    transition: padding-top 180ms ease-out, margin 180ms ease-out;
     /* The whole bar takes touches and is never a scroll container. A
        pointer-events:none / overflow-x:auto wrapper over the page scroller let
        iOS hand the first tap to the scroller (stopping its momentum) instead
@@ -57,28 +57,33 @@
     line-height: 1.25;
     font-weight: inherit;
     overflow-wrap: break-word;
+    max-width: 12em;
     max-height: 4em;
     overflow: hidden;
-    transition: max-height 180ms ease-out, opacity 120ms ease-out;
+    /* Height waits for width on the way back, so a label never wraps mid-way. */
+    transition: max-width 180ms ease-out, max-height 90ms ease-out 90ms, opacity 180ms ease-out;
   }
-  /* Scrolling down leaves the icons only. The pill gets shorter inside an
-     unchanged outer height, so the pager, Add button and end-of-page clearance
-     that use the measured height never move. Tabs keep their width and a 44px
-     target, so a tap lands on the same tab in either state. */
+  /* Scrolling down leaves the icons only, in a narrower centred pill. The outer
+     height stays the same, so the pager, Add button and end-of-page clearance
+     that use the measured height never move. The bar itself narrows (not just
+     the pill) so records beside it stay tappable; targets stay above 44px. */
   .mobile-bottom-nav[data-compact="true"] {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     min-height: var(--mobile-nav-height);
     padding-top: 10px;
+    margin-inline: calc(50% - 124px - env(safe-area-inset-left)) calc(50% - 124px - env(safe-area-inset-right));
   }
   .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab {
     min-height: 44px;
     gap: 0;
   }
   .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab .choice-label {
+    max-width: 0;
     max-height: 0;
     opacity: 0;
+    transition: max-width 180ms ease-out, max-height 120ms ease-out, opacity 90ms ease-out;
   }
 
   /* Account initials need their own silhouette against the tinted Group header. */
