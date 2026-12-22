@@ -8,6 +8,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { cashFlowCsv, cashFlowCsvFilename, monthlyCashFlow } from "@/lib/cash-flow";
 import { downloadTextFile } from "@/lib/download";
 import { ALL_CATEGORIES, type SpendingPayer, type SpendingRecord } from "@/lib/overview-insights";
+import { placeNames } from "@/lib/places";
 import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
 import { periodMonthKeys } from "@/lib/reports";
@@ -27,6 +28,7 @@ import { TrendsBreakdown } from "./TrendsBreakdown";
 import { TrendsFigures, type TrendsFigure } from "./TrendsFigures";
 import { TrendsFilterDialog } from "./TrendsFilterDialog";
 import { TrendsHero } from "./TrendsHero";
+import { TrendsSpots } from "./TrendsSpots";
 import { TrendsToolbar, type TrendsScope } from "./TrendsToolbar";
 import { useTrendsLabels } from "./useTrendsLabels";
 
@@ -82,11 +84,16 @@ export function TrendsPage({
     [page, grouping, categories, recurring],
   );
   const labels = useTrendsLabels(page);
+  // Comparison records too: a place can be listed only for what it dropped.
+  const places = useMemo(
+    () => placeNames([...page.sideRows, ...page.compareToDate.flat()]),
+    [page],
+  );
 
   const nameOf = (key: string, by = grouping) => {
     if (by === "type") return t(key === "fixed" ? "fixed" : "flexible");
     if (by === "payer") return payers?.find((row) => row.id === key)?.name ?? key;
-    if (key) return by === "merchant" ? recordName(key, fmt.locale) : key;
+    if (key) return by === "merchant" ? recordName(places.get(key) ?? key, fmt.locale) : key;
     return side === "income" ? trends("unassignedIncome") : overview("categoryUncategorized");
   };
   const groupings: { value: TrendsGrouping; label: string }[] = [
@@ -128,7 +135,7 @@ export function TrendsPage({
       {loading ? (
         <SkeletonRows rows={6} />
       ) : (
-        <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-4">
+        <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-4">
           <div className="grid min-w-0 gap-3 lg:gap-4">
             <TrendsHero
               page={page}
@@ -147,17 +154,28 @@ export function TrendsPage({
               />
             )}
           </div>
-          <TrendsBreakdown
-            // A long list folds again when the report underneath it changes.
-            key={`${period}:${month}:${side}:${grouping}`}
-            side={side}
-            rows={rows}
-            grouping={grouping}
-            groupings={groupings}
-            onGroupingChange={setGrouping}
-            nameOf={nameOf}
-            onOpen={(key) => setSelection({ grouping, key })}
-          />
+          {/* Phones list it before Frequent spots; desktop gives it the second column. */}
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <TrendsBreakdown
+              // A long list folds again when the report underneath it changes.
+              key={`${period}:${month}:${side}:${grouping}`}
+              side={side}
+              rows={rows}
+              grouping={grouping}
+              groupings={groupings}
+              onGroupingChange={setGrouping}
+              nameOf={nameOf}
+              onOpen={(key) => setSelection({ grouping, key })}
+            />
+          </div>
+          {side === "spending" && (
+            <TrendsSpots
+              rows={page.sideRows}
+              range={labels.range}
+              months={page.keys.length}
+              groupLedger={!!payers}
+            />
+          )}
         </div>
       )}
       {filtersOpen && (

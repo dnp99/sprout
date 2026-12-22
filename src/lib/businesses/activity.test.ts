@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Transaction } from "@/lib/types";
 import { filterTransactions } from "@/lib/search";
-import { businessActivity, NO_BUSINESS } from "./activity";
+import { businessActivity, businessMonthActivity, NO_BUSINESS } from "./activity";
 const row = (id: string, amountCents: number, patch: Partial<Transaction> = {}): Transaction =>
   ({
     id,
@@ -56,4 +56,22 @@ it("keeps integer-cent cash totals, reduces expenses for reimbursements, and ign
   expect(
     businessActivity([row("Returned", 501, { kind: "reimbursement", isIncome: false })]),
   ).toEqual({ incomeCents: 0, expenseCents: -501, netCents: 501 });
+});
+
+it("totals each business for one month, leaving out ones with nothing that counts", () => {
+  const on = (day: string) => ({ occurredAt: `${day}T12:00:00` });
+  const totals = businessMonthActivity(
+    [
+      row("Sale", 10000, on("2026-11-10")),
+      row("Rent", -4000, on("2026-11-20")),
+      row("Returned", 1000, { kind: "reimbursement", isIncome: false, ...on("2026-11-21") }),
+      row("Earlier", -900, on("2026-10-15")),
+      row("Skipped", -500, { businessId: "quiet", excludeFromBudget: true, ...on("2026-11-10") }),
+      row("Untagged", -500, { businessId: null, ...on("2026-11-10") }),
+    ],
+    "2026-11",
+  );
+  expect([...totals]).toEqual([
+    ["maple", { incomeCents: 10000, expenseCents: 3000, netCents: 7000 }],
+  ]);
 });

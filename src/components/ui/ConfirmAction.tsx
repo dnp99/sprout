@@ -11,9 +11,14 @@ export function ConfirmAction({
   onClick,
   children,
   portalContainer,
+  message,
+  confirmLabel,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   href?: string;
+  /** What the action does, when repeating its label isn't enough. The label becomes the title. */
+  message?: string;
+  confirmLabel?: string;
   portalContainer?: (trigger: HTMLButtonElement) => HTMLElement | null;
 }) {
   const t = useTranslations("destructiveAction");
@@ -58,9 +63,9 @@ export function ConfirmAction({
             onClick={(event) => event.stopPropagation()}
           >
             <ConfirmDialog
-              title={t("title")}
-              message={t("message", { action: label })}
-              confirmLabel={t("confirm")}
+              title={message ? label : t("title")}
+              message={message ?? t("message", { action: label })}
+              confirmLabel={confirmLabel ?? t("confirm")}
               cancelLabel={t("cancel")}
               onCancel={() => setPending(null)}
               onConfirm={() => {

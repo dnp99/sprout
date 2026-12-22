@@ -14,7 +14,6 @@ import {
   spendChangePercent,
   toTrendPoints,
   topMovers,
-  topRecurringMerchants,
   trendTooltips,
 } from "./trends";
 import type { Transaction } from "./types";
@@ -233,108 +232,6 @@ describe("categoryBreakdown", () => {
     ]);
     // Income and excluded transfers are not spending.
     expect(b.some((c) => c.name === "Income" || c.name === "Transfer")).toBe(false);
-  });
-});
-
-describe("topRecurringMerchants — rolling habit detection", () => {
-  it("surfaces frequently-visited merchants by visit count, filtering one-offs", () => {
-    const rows = [
-      // Uber Eats — 4 visits spanning ~24 days → strongest habit.
-      txn({ merchant: "Uber Eats", emoji: "🍔", amountCents: -2000, occurredAt: iso(2026, 5, 5) }),
-      txn({ merchant: "Uber Eats", emoji: "🍔", amountCents: -2500, occurredAt: iso(2026, 5, 15) }),
-      txn({ merchant: "Uber Eats", emoji: "🍔", amountCents: -1800, occurredAt: iso(2026, 5, 22) }),
-      txn({ merchant: "Uber Eats", emoji: "🍔", amountCents: -3000, occurredAt: iso(2026, 5, 29) }),
-      // Blue Bottle — 3 visits spanning ~18 days → habit.
-      txn({
-        merchant: "Blue Bottle",
-        emoji: "☕",
-        amountCents: -600,
-        occurredAt: iso(2026, 5, 10),
-      }),
-      txn({
-        merchant: "Blue Bottle",
-        emoji: "☕",
-        amountCents: -600,
-        occurredAt: iso(2026, 5, 20),
-      }),
-      txn({
-        merchant: "Blue Bottle",
-        emoji: "☕",
-        amountCents: -600,
-        occurredAt: iso(2026, 5, 28),
-      }),
-      // Two visits → not a habit (visits < 3).
-      txn({ merchant: "Late Bar", amountCents: -4000, occurredAt: iso(2026, 5, 12) }),
-      txn({ merchant: "Late Bar", amountCents: -4000, occurredAt: iso(2026, 5, 13) }),
-      // One-off splurge → not a habit (visits < 3).
-      txn({ merchant: "Best Buy", amountCents: -80000, occurredAt: iso(2026, 5, 18) }),
-      // Old habit entirely before the 30-day window → excluded.
-      txn({ merchant: "Gym", amountCents: -1000, occurredAt: iso(2026, 3, 5) }),
-      txn({ merchant: "Gym", amountCents: -1000, occurredAt: iso(2026, 3, 15) }),
-      txn({ merchant: "Gym", amountCents: -1000, occurredAt: iso(2026, 3, 25) }),
-      // Income + internal move ignored.
-      txn({ merchant: "Pay", amountCents: 500000, isIncome: true, occurredAt: iso(2026, 5, 20) }),
-      txn({
-        merchant: "Transfer",
-        amountCents: -100000,
-        excludeFromBudget: true,
-        occurredAt: iso(2026, 5, 21),
-      }),
-    ];
-    const habits = topRecurringMerchants(rows, 5, new Date(2026, 5, 30));
-    expect(habits.map((m) => [m.name, m.count, m.cents])).toEqual([
-      ["Uber Eats", 4, 9300],
-      ["Blue Bottle", 3, 1800],
-    ]);
-  });
-
-  it("counts different spellings of one place together", () => {
-    const rows = [
-      txn({ merchant: "Maple Market", amountCents: -500, occurredAt: iso(2026, 5, 10) }),
-      txn({ merchant: "MapleMarket #12", amountCents: -700, occurredAt: iso(2026, 5, 12) }),
-      txn({ merchant: "Maple market", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
-      txn({ merchant: "Maple Cafe", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
-    ];
-    // Shown under the latest spelling; three close visits are enough.
-    expect(topRecurringMerchants(rows, 5, NOW)).toEqual([
-      { name: "Maple market", emoji: "🧾", cents: 1500, count: 3 },
-    ]);
-  });
-
-  it("respects the limit", () => {
-    const rows = ["A", "B", "C"].flatMap((name) =>
-      [1, 10, 20].map((d) =>
-        txn({ merchant: name, amountCents: -1000, occurredAt: iso(2026, 5, d) }),
-      ),
-    );
-    expect(topRecurringMerchants(rows, 2, new Date(2026, 5, 30))).toHaveLength(2);
-  });
-});
-
-it("does not resurrect old habits when the last 30 days have no transactions", () => {
-  const rows = [1, 10, 20].map((day) =>
-    txn({ merchant: "Maple Cafe", occurredAt: iso(2026, 8, day) }),
-  );
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date(2026, 10, 12));
-  try {
-    expect(topRecurringMerchants(rows, 3)).toEqual([]);
-  } finally {
-    vi.useRealTimers();
-  }
-});
-it("uses exactly 30 ledger dates including today and excludes future/invalid entries", () => {
-  const rows = [13, 14, 21, 28].map((day) =>
-    txn({ merchant: "Maple Cafe", amountCents: -100, occurredAt: iso(2026, 9, day) }),
-  );
-  rows.push(
-    txn({ merchant: "Maple Cafe", amountCents: -100, occurredAt: iso(2026, 10, 12) }),
-    txn({ merchant: "Maple Cafe", amountCents: -100, occurredAt: iso(2026, 10, 13) }),
-    txn({ merchant: "Maple Cafe", amountCents: -100, occurredAt: "invalid" }),
-  );
-  expect(topRecurringMerchants(rows, 3, new Date(2026, 10, 12))[0]).toMatchObject({
-    count: 4,
-    cents: 400,
   });
 });
 

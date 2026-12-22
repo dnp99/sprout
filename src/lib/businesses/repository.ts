@@ -1,6 +1,6 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { businesses } from "@/db/schema";
+import { businesses, transactions } from "@/db/schema";
 import type { Business } from "@/lib/types";
 import type { BusinessInput } from "./validation";
 
@@ -13,13 +13,22 @@ const toBusiness = (row: typeof businesses.$inferSelect): Business => ({
 });
 
 export async function listBusinesses(userId: string): Promise<Business[]> {
-  return (
-    await getDb()
-      .select()
-      .from(businesses)
-      .where(eq(businesses.userId, userId))
-      .orderBy(asc(businesses.sortOrder))
-  ).map(toBusiness);
+  const rows = await getDb()
+    .select({ business: businesses, transactionCount: count(transactions.id) })
+    .from(businesses)
+    .leftJoin(
+      transactions,
+      and(eq(transactions.businessId, businesses.id), eq(transactions.userId, userId)),
+    )
+    .where(eq(businesses.userId, userId))
+    .groupBy(businesses.id)
+    // Every business is created with the same sort order, so age keeps rows in
+    // place when one is edited.
+    .orderBy(asc(businesses.sortOrder), asc(businesses.createdAt), asc(businesses.id));
+  return rows.map(({ business, transactionCount }) => ({
+    ...toBusiness(business),
+    transactionCount,
+  }));
 }
 
 export async function createBusiness(userId: string, input: BusinessInput): Promise<Business> {

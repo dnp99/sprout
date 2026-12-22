@@ -27,6 +27,9 @@ async function click(label: string) {
   await act(async () => button.click());
 }
 it("copies the raw code separately from the shareable URL and confirms each", async () => {
+  // The link comes first; the raw code waits behind its own control.
+  expect(container.querySelector("input")).toBeNull();
+  await click("useCode");
   await click("copyCode");
   expect(clipboard.writeText).toHaveBeenLastCalledWith(token);
   expect(container.querySelector('[role="status"]')?.textContent).toBe("codeCopied");
@@ -57,6 +60,8 @@ it("treats cancellation as neutral and surfaces clipboard failures", async () =>
   expect(container.querySelector('[role="alert"]')).toBeNull();
   expect(clipboard.writeText).not.toHaveBeenCalled();
   clipboard.writeText.mockRejectedValueOnce(new Error("Denied"));
-  await click("copyCode");
+  await click("copyLink");
+  // The message says to copy the code by hand, so it has to be visible.
+  expect(container.querySelector("input")!.value).toBe(token);
   expect(container.querySelector('[role="alert"]')?.textContent).toBe("copyFailed");
 });

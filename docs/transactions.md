@@ -9,6 +9,9 @@ without adding an explicit date range. Mobile starts in the selected month.
 - When browsing a month, every transaction-type filter shares the header month.
 - Merchant and category search honors the selected scope and any applied dates.
   With **All dates**, it searches the full history currently loaded.
+- Merchant search ignores spaces, punctuation and accents in both ledgers
+  ([`merchant-search.ts`](../src/lib/merchant-search.ts)): "farmboy" finds "Farm
+  Boy". This needs at least three letters or digits, and typed numbers still count.
 - Active text-search results show month, day, and year on both web and mobile;
   ordinary month-scoped transaction rows keep the shorter relative date.
 - An all-date desktop search labels the month selector `Searching all dates`.

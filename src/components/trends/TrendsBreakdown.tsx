@@ -74,7 +74,7 @@ export function TrendsBreakdown({
               <span className="mt-0.5 flex items-baseline justify-between gap-3 text-meta tabular-nums text-muted">
                 <span>
                   {grouping === "merchant"
-                    ? group("visits", { count: row.count })
+                    ? group("transactionCount", { count: row.count })
                     : `${Math.round(row.pct)}%`}
                 </span>
                 {row.deltaCents !== null && (

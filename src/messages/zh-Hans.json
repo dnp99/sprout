@@ -4,7 +4,7 @@
     "empty": "未找到匹配的图标。"
   },
   "groupTrends": {
-    "visits": "{count} 次",
+    "transactionCount": "{count} 笔交易",
     "showLess": "收起",
     "viewAll": "查看全部（{count}）",
     "activeFilters": "{count} 个筛选条件"
@@ -254,8 +254,10 @@
     "frequentSpots": "常去商户",
     "frequentSpot": "常去商户",
     "last30": "最近 30 天",
-    "emptyFrequent": "随着您添加交易，常去的商户会显示在这里。",
-    "visits": "{count} 次",
+    "emptyFrequent": "去过至少 {count} 次的商户会显示在这里。",
+    "spotDetail": "<n>{count} 次</n> · <n>每次约 {amount}</n> · <n>最近 {date}</n>",
+    "seeAllSpots": "查看全部",
+    "minVisits": "至少 {count} 次",
     "categoryPeriod": "分类支出月份",
     "categoryEmptyMonth": "本月暂无分类支出。",
     "categoryUncategorized": "未分类",
@@ -393,14 +395,19 @@
     "businesses": {
       "title": "业务",
       "intro": "为收入和支出标记业务，以查看各项业务活动，同时保留个人预算分类。",
-      "empty": "暂无业务。添加一个，为业务活动添加标记。",
+      "empty": "暂无业务。添加一个，即可单独查看其收入和支出。",
       "placeholder": "例如：设计工作室",
-      "emoji": "业务图标",
-      "color": "业务颜色",
-      "add": "添加",
-      "rename": "重命名{name}",
+      "add": "添加业务",
       "delete": "删除{name}",
-      "error": "无法更新业务，请重试。"
+      "error": "无法更新业务，请重试。",
+      "edit": "编辑{name}",
+      "save": "保存",
+      "cancel": "取消",
+      "open": "查看交易",
+      "month": "本月：<n>收入 {income}</n> · <n>支出 {spent}</n> · <n>净额 {net}</n>",
+      "monthEmpty": "本月无活动",
+      "deleteConfirm": "删除",
+      "deleteMessage": "{count, plural, =0 {没有交易使用此业务。} other {有 # 笔交易使用此业务。交易会保留，只会移除业务标记。}}"
     },
     "security": "安全",
     "securityDesc": "双重验证与密码更改。",
@@ -1277,14 +1284,11 @@
     "members": "成员",
     "remove": "移除",
     "transfer": "设为群主",
-    "transferConfirm": "将群主身份转移给{name}？你将成为普通成员。",
-    "removeConfirm": "{name}的余额为 {balance}。退出或移除成员会撤销访问权限，但保留历史和债务。继续？",
     "reactivate": "重新邀请",
     "invite": "邀请成员",
     "inviteHint": "仅可使用一次 · 7 天后过期。请私下分享；加入后可查看群组已有历史。",
     "copyLink": "复制邀请链接",
     "copyFailed": "无法复制，请选中代码手动复制。",
-    "expires": "过期时间",
     "revoke": "撤销",
     "categories": "群组分类",
     "restore": "恢复",
@@ -1328,7 +1332,10 @@
       "goalDelete": "删除了目标",
       "recurringSaved": "保存了定期项目",
       "recurringDelete": "删除了定期项目",
-      "roundupSwept": "归集了零钱"
+      "roundupSwept": "归集了零钱",
+      "archived": "归档了群组",
+      "reopened": "重新开启了群组",
+      "renamed": "重命名了群组"
     },
     "splitDefaults": "默认支出分摊",
     "defaultsHint": "更改仅适用于新支出，已有份额保持不变。",
@@ -1477,7 +1484,6 @@
     "categoryRecordsMove": "随分类移动",
     "categoryRecordsUncategorize": "设为未分类",
     "categoryMergeHint": "被合并分类及其交易会移入目标分类。",
-    "groupManagement": "群组管理",
     "groupManagementHint": "归档后群组变为只读。退出会移除你的访问权限，已有记录将保留。",
     "splitView": "分摊支出",
     "paymentsView": "还款",
@@ -1706,7 +1712,8 @@
     "accountMenu": "账户与设置",
     "yourAccount": "你的账户",
     "personalSettings": "个人设置",
-    "groupSettings": "群组设置"
+    "groupSettings": "群组设置",
+    "managementPanel": "退出或归档"
   },
   "dashboard": {
     "income": "收入",
@@ -1839,5 +1846,28 @@
     "previousPeriod": "上一期间",
     "nextPeriod": "下一期间",
     "change": "变化"
+  },
+  "groupSettings": {
+    "you": "你",
+    "settled": "已结清",
+    "formerMembers": "前成员（{count}）",
+    "noOwner": "此群组已没有群主，因此无法更改。",
+    "removeTitle": "移除 {name}？",
+    "removeMessage": "对方会立即失去访问权限。其记录和欠款都会保留。余额：{balance}。",
+    "transferTitle": "将 {name} 设为群主？",
+    "transferMessage": "你将成为普通成员，只有 {name} 可以改回来。",
+    "leaveTitle": "退出 {name}？",
+    "leaveMessage": "你会立即失去访问权限。你的记录和欠款都会保留。余额：{balance}。",
+    "leaveOwner": "{name} 将成为群主。",
+    "leaveLast": "群组中只有你一人，因此群组会被归档，之后无人可以打开。",
+    "inviteExpires": "邀请链接 · {date} 到期",
+    "inviteOnlyFor": "此链接仅适用于 {name}。",
+    "useCode": "改用邀请码",
+    "otherGroups": "创建或加入其他群组",
+    "ownerOnly": {
+      "rename": "只有群主 {name} 可以重命名群组。",
+      "members": "只有群主 {name} 可以邀请或移除成员。",
+      "archive": "只有群主 {name} 可以归档群组。你可以随时退出。"
+    }
   }
 }

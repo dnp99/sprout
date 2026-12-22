@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
-import { topRecurringMerchants } from "@/lib/trends";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { personalOverviewSummary } from "@/lib/personal-overview";
 import { groupToday } from "@/lib/groups/navigation";
@@ -57,7 +56,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     [summary, s.transactions, month],
   );
   const hasBudget = summary.budgetCents > 0;
-  const merchants = useMemo(() => topRecurringMerchants(s.transactions, 3), [s.transactions]);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
   const transactions = () => (mobile ? s.goMobile("history") : s.set({ webView: "transactions" }));
@@ -113,7 +111,17 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           }
         />
       }
-      merchants={<FrequentSpots rows={merchants} loading={s.loading} onOpen={transactions} />}
+      merchants={
+        <FrequentSpots
+          transactions={s.transactions}
+          loading={s.loading}
+          onSeeAll={() => {
+            // Trends remembers its side, and places belong to spending.
+            s.set({ trendSide: "spending" });
+            explore();
+          }}
+        />
+      }
       insights={
         <SpendingPreview
           transactions={s.transactions}

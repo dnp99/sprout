@@ -1,3 +1,4 @@
+import { nextOwner } from "./succession";
 import { applyGroupRule } from "./merchant-rules";
 import { applyFeatureOperation } from "./features";
 import { applySplitOperation } from "./split-operations";
@@ -115,11 +116,7 @@ export async function applyOperation(
   if (op.type === "leave") {
     // Historical entries reference stable membership IDs; leaving changes access only.
     if (actor.role === "owner") {
-      const successor = members
-        .filter((m) => m.id !== actor.id && m.status === "active" && m.userId)
-        .sort(
-          (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
-        )[0];
+      const successor = nextOwner(members, actor.id);
       await tx
         .update(groupMembers)
         .set({ role: "member", updatedAt: new Date() })

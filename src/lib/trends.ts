@@ -1,4 +1,3 @@
-import { merchantGroupKey } from "@/lib/import/normalize";
 import { ledgerNow, localCalendarDate, shiftCalendarDate } from "./calendar";
 import { formatMoney } from "./format";
 import { expenseContributionCents, isReimbursement } from "./transactions/reimbursement";
@@ -143,87 +142,6 @@ export function monthTotals(
     else spentCents += expenseContributionCents(t);
   }
   return { spentCents, incomeCents };
-}
-
-export interface MerchantSpend {
-  name: string;
-  emoji: string;
-  /** Total spent at this merchant within the window. */
-  cents: number;
-  /** Number of visits (transactions) within the window. */
-  count: number;
-}
-
-/** Rolling window we look back over for a spending habit. */
-const HABIT_WINDOW_DAYS = 30;
-/** A merchant is a "habit" only once you've been this many times. */
-const HABIT_MIN_VISITS = 3;
-
-interface MerchantAccum {
-  name: string;
-  emoji: string;
-  cents: number;
-  count: number;
-  lastMs: number;
-}
-
-/** Merchants you've visited *repeatedly* in the last {@link HABIT_WINDOW_DAYS}
- *  days — the "you go to X a lot" nudge. Ranked by visit count (not spend), and
- *  a merchant only qualifies at {@link HABIT_MIN_VISITS} visits, so an occasional
- *  splurge is filtered out. Different spellings of one place count together (see
- *  merchantKey), shown under the latest. Today and the preceding 29 ledger
- *  dates make up the window; stale and future-dated activity must not appear as
- *  recent habits. Pass `now` explicitly for deterministic tests. Internal moves +
- *  income excluded. */
-export function topRecurringMerchants(
-  transactions: Transaction[],
-  limit = 5,
-  now = new Date(),
-): MerchantSpend[] {
-  const spend = transactions.filter(
-    (t) => !t.excludeFromBudget && !t.isIncome && !isReimbursement(t),
-  );
-  if (spend.length === 0) return [];
-
-  // Use ledger dates rather than elapsed hours so DST and date-only Group
-  // entries share the same inclusive 30-day window as Personal entries.
-  const today = localCalendarDate(now);
-  const windowStart = shiftCalendarDate(today, -(HABIT_WINDOW_DAYS - 1));
-
-  const byName = new Map<string, MerchantAccum>();
-  for (const t of spend) {
-    const ms = new Date(t.occurredAt).getTime();
-    const date = t.occurredAt.slice(0, 10);
-    if (!isFinite(ms) || date < windowStart || date > today) continue;
-    const key = merchantGroupKey(t.merchant);
-    const existing = byName.get(key);
-    if (existing) {
-      existing.cents += expenseContributionCents(t);
-      existing.count += 1;
-      if (ms >= existing.lastMs) {
-        existing.lastMs = ms;
-        existing.name = t.merchant;
-        existing.emoji = t.emoji;
-      }
-    } else {
-      byName.set(key, {
-        name: t.merchant,
-        emoji: t.emoji,
-        cents: expenseContributionCents(t),
-        count: 1,
-        lastMs: ms,
-      });
-    }
-  }
-
-  return (
-    [...byName.values()]
-      .map(({ name, emoji, cents, count }) => ({ name, emoji, cents, count }))
-      .filter((m) => m.count >= HABIT_MIN_VISITS)
-      // Most-frequent first; ties broken by higher spend.
-      .sort((a, b) => b.count - a.count || b.cents - a.cents)
-      .slice(0, limit)
-  );
 }
 
 /** Per-category expense spend for one month, keyed by `categoryId` (null for

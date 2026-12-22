@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { EmojiIconPickerButton } from "./EmojiIconPicker";
 import { Field, inputClass } from "@/components/groups/ui";
 
-/** Personal and group editors share identity controls while keeping ledger data independent. */
+/** Category editors in both ledgers and Personal businesses share identity controls while keeping ledger data independent. */
 export function CategoryIdentityFields({
   name,
   emoji,
@@ -13,6 +13,8 @@ export function CategoryIdentityFields({
   onEmoji,
   onColor,
   disabled,
+  placeholder,
+  autoFocus,
 }: {
   name: string;
   emoji: string;
@@ -21,6 +23,9 @@ export function CategoryIdentityFields({
   onEmoji: (value: string) => void;
   onColor: (value: string) => void;
   disabled?: boolean;
+  placeholder?: string;
+  /** For forms opened in place, where no dialog moves focus into them. */
+  autoFocus?: boolean;
 }) {
   const t = useTranslations("groups");
   return (
@@ -28,6 +33,8 @@ export function CategoryIdentityFields({
       <Field label={t("name")}>
         <input
           required
+          autoFocus={autoFocus}
+          placeholder={placeholder}
           maxLength={CATEGORY_NAME_MAX_LENGTH}
           value={name}
           onChange={(e) => onName(e.target.value)}

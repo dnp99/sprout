@@ -110,14 +110,26 @@ skeleton/dash states, rather than showing stale summary values as a new month.
 Existing shell error handling and authorization remain in force. There are no
 new requests, financial definitions, migrations, or combined ledger stores.
 
-Frequent spots reuses `topRecurringMerchants` with three rows. Its rolling
-30-day window includes today and the preceding 29 ledger dates, independently of
-the Overview month. Old data cannot anchor the window backwards, and future-dated
-records are excluded. A place appears after three visits. Different spellings
-("Farmboy", "Farm boy #12") count as one place through
-[`merchantKey()`](category-rules.md#what-counts-as-history), shown under the latest
-spelling; stored names are unchanged. `groupTrendSource` supplies the complete non-voided
-Group history; missing complete history shows loading, never a paginated total.
+Frequent spots ([`places.ts`](../src/lib/places.ts)) lists the three places visited
+most in a rolling 30-day window: today and the preceding 29 ledger dates,
+independently of the Overview month. Old data cannot anchor the window backwards,
+and future-dated records are excluded.
+
+- A place appears from its **second visit**. A visit is a day with a purchase, so
+  two receipts from one trip count once.
+- Income, refunds, excluded moves and payments linked to a recurring bill are left
+  out. A regular payment that is not set up as recurring still counts.
+- Different spellings ("Farmboy", "Farm boy #12") are one place through
+  [`merchantKey()`](category-rules.md#what-counts-as-history), shown under the
+  latest spelling; stored names are unchanged.
+- Each row shows the total, visits, average per visit and last visit. All are past
+  amounts. The average is rounded to whole dollars from $10 up.
+- A row opens the exact records it counts. It does not filter Transactions by text,
+  which would also catch other places and categories with the same word.
+- **See all** opens Trends at its [Frequent spots card](trends-reports.md#frequent-spots).
+
+`groupTrendSource` supplies the complete non-voided Group history; missing complete
+history shows loading, never a paginated total.
 
 `SpendingPreview` reuses `buildOverviewInsights` and its refund/comparison engine
 with an explicit month-end cutoff. It covers the full labeled month, including

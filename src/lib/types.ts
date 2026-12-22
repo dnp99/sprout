@@ -48,6 +48,8 @@ export interface Business {
   emoji: string;
   color: string;
   sortOrder: number;
+  /** Every transaction with this label, of any date. Listed businesses only. */
+  transactionCount?: number;
 }
 
 export interface Transaction {

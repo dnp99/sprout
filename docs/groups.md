@@ -111,7 +111,9 @@ add records and may edit any shared record after a client confirmation. Edited
 records are highlighted for three days using the server update timestamp. All active members may void any shared record with an audit reason and manage
 categories, merchant categorization rules, budgets and split defaults. Only the
 current owner manages invitations, membership, group naming, archival and
-ownership transfer. Any member may leave; owner departure retains the existing
+ownership transfer. Settings tells other members this and names the owner, and
+asks before removing someone or transferring ownership
+([settings-layout.md](settings-layout.md#group-sections)). Any member may leave; owner departure retains the existing
 succession rules. Voided entries keep history.
 
 Invitations contain 24 random bytes encoded as 48 hex characters, expire after
@@ -121,8 +123,8 @@ database. There are at most 100 active members, 100 categories per group, and
 50 groups owned by an account. No invitation secrets go into activity or
 idempotency receipts. After generating an invite, Send invite link opens the
 native device share chooser where supported; otherwise it copies the link for
-pasting into a message. Separate Copy invite code and Copy invite link actions
-show success/failure feedback. The read-only code can also be selected manually.
+pasting into a message. Copy invite link sits beside it; the raw code and Copy
+invite code are behind Use a code instead. Each shows success/failure feedback. The read-only code can also be selected manually.
 Cancelling the native chooser does not report an error or silently copy a secret.
 Codes remain local to this one-time response; sharing never creates a new invite.
 
@@ -138,7 +140,8 @@ Leaving/removal revokes access immediately while preserving historical shares
 and debts. A removed/left member needs a specifically targeted reactivation
 invite; an old general code cannot restore them. When an owner leaves, ownership transfers to the earliest-created remaining
 active membership (ID breaks timestamp ties). If no eligible member remains,
-the group is archived. Historical entries, shares and repayments are retained. Archival freezes financial writes, allowing reads/exports,
+the group is archived. The leave confirmation names that person, or says the group
+will be archived. Historical entries, shares and repayments are retained. Archival freezes financial writes, allowing reads/exports,
 owner transfer, and owner reopening. There is no automatic 72-hour deletion.
 
 Account deletion locks the account and its groups, blocks an active owner until

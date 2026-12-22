@@ -4,7 +4,7 @@
     "empty": "No matching icons."
   },
   "groupTrends": {
-    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
     "showLess": "Show less",
     "viewAll": "View all ({count})",
     "activeFilters": "{count} active filters"
@@ -254,8 +254,10 @@
     "frequentSpots": "Frequent spots",
     "frequentSpot": "Frequent spot",
     "last30": "Last 30 days",
-    "emptyFrequent": "Merchants you visit often will appear here as you add transactions.",
-    "visits": "{count, plural, one {# visit} other {# visits}}",
+    "emptyFrequent": "Places you visit {count} or more times will appear here.",
+    "spotDetail": "<n>{count, plural, one {# visit} other {# visits}}</n> · <n>about {amount} each</n> · <n>last on {date}</n>",
+    "seeAllSpots": "See all",
+    "minVisits": "{count}+ visits",
     "categoryPeriod": "Category spending month",
     "categoryEmptyMonth": "No category spending this month.",
     "categoryUncategorized": "Uncategorized",
@@ -393,14 +395,19 @@
     "businesses": {
       "title": "Businesses",
       "intro": "Tag income and expenses to see activity for each business without changing your personal budget categories.",
-      "empty": "No businesses yet. Add one to label business activity.",
+      "empty": "No businesses yet. Add one to see a side business's income and spending on its own.",
       "placeholder": "e.g. Design studio",
-      "emoji": "Business icon",
-      "color": "Business color",
-      "add": "Add",
-      "rename": "Rename {name}",
+      "add": "Add business",
       "delete": "Delete {name}",
-      "error": "Couldn't update businesses. Try again."
+      "error": "Couldn't update businesses. Try again.",
+      "edit": "Edit {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "open": "View transactions",
+      "month": "This month: <n>{income} in</n> · <n>{spent} out</n> · <n>{net} net</n>",
+      "monthEmpty": "No activity this month",
+      "deleteConfirm": "Delete",
+      "deleteMessage": "{count, plural, =0 {No transactions use this business.} one {# transaction uses this business. It stays and only loses the label.} other {# transactions use this business. They stay and only lose the label.}}"
     },
     "security": "Security",
     "securityDesc": "Two-factor auth and password changes.",
@@ -1277,14 +1284,11 @@
     "members": "Members",
     "remove": "Remove",
     "transfer": "Make owner",
-    "transferConfirm": "Transfer ownership to {name}? You will become a regular member.",
-    "removeConfirm": "{name} has a balance of {balance}. Leaving or removing membership revokes access but preserves history and debts. Continue?",
     "reactivate": "Invite back",
     "invite": "Invite member",
     "inviteHint": "Single use · Expires in 7 days. Share privately; joining reveals the group’s existing history.",
     "copyLink": "Copy invite link",
     "copyFailed": "Could not copy. Select and copy the code instead.",
-    "expires": "Expires",
     "revoke": "Revoke",
     "categories": "Group categories",
     "restore": "Restore",
@@ -1328,7 +1332,10 @@
       "goalDelete": "Deleted goal",
       "recurringSaved": "Saved recurring item",
       "recurringDelete": "Deleted recurring item",
-      "roundupSwept": "Collected round-ups"
+      "roundupSwept": "Collected round-ups",
+      "archived": "Archived group",
+      "reopened": "Reopened group",
+      "renamed": "Renamed group"
     },
     "splitDefaults": "Default expense split",
     "defaultsHint": "Changes apply to new expenses only. Existing shares stay unchanged.",
@@ -1477,7 +1484,6 @@
     "categoryRecordsMove": "Move with the category",
     "categoryRecordsUncategorize": "Make uncategorized",
     "categoryMergeHint": "Merged categories and their transactions move into the destination.",
-    "groupManagement": "Group management",
     "groupManagementHint": "Archiving makes the group read-only. Leaving removes your access; existing records are kept.",
     "splitView": "Split expenses",
     "paymentsView": "Payments",
@@ -1706,7 +1712,8 @@
     "accountMenu": "Account and settings",
     "yourAccount": "Your account",
     "personalSettings": "Personal settings",
-    "groupSettings": "Group settings"
+    "groupSettings": "Group settings",
+    "managementPanel": "Leave or archive"
   },
   "dashboard": {
     "income": "Income",
@@ -1839,5 +1846,28 @@
     "previousPeriod": "Previous period",
     "nextPeriod": "Next period",
     "change": "change"
+  },
+  "groupSettings": {
+    "you": "You",
+    "settled": "Settled up",
+    "formerMembers": "Former members ({count})",
+    "noOwner": "This group no longer has an owner, so nobody can change this.",
+    "removeTitle": "Remove {name}?",
+    "removeMessage": "They lose access right away. Their records and any money owed stay. Balance: {balance}.",
+    "transferTitle": "Make {name} the owner?",
+    "transferMessage": "You’ll become a regular member, and only {name} can change it back.",
+    "leaveTitle": "Leave {name}?",
+    "leaveMessage": "You lose access right away. Your records and any money owed stay. Balance: {balance}.",
+    "leaveOwner": "{name} becomes the owner.",
+    "leaveLast": "You’re the only one here, so the group will be archived and nobody will be able to open it.",
+    "inviteExpires": "Invite link · expires {date}",
+    "inviteOnlyFor": "This link only works for {name}.",
+    "useCode": "Use a code instead",
+    "otherGroups": "Create or join another group",
+    "ownerOnly": {
+      "rename": "Only the owner, {name}, can rename the group.",
+      "members": "Only the owner, {name}, can invite or remove people.",
+      "archive": "Only the owner, {name}, can archive the group. You can leave at any time."
+    }
   }
 }

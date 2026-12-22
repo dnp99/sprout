@@ -131,10 +131,14 @@ export interface GroupSnapshot {
     id: string;
     actorId: string | null;
     action: string;
+    /** Who or what it was about; empty when the event did not record it. */
+    subject?: string;
     reason: string;
     createdAt: string;
   }[];
   invites: { id: string; expiresAt: string; used: boolean; revoked: boolean }[];
+  /** Who takes over if the requesting owner leaves; null when nobody can. */
+  nextOwnerId?: string | null;
   /** Requester-only Personal share context (plan 036); never other members'. */
   personal?: GroupPersonalContext;
 }
