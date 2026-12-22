@@ -87,6 +87,7 @@ export function GroupTransactionRow({
   onRefund,
   recentlyEdited,
   selectionDisabled = false,
+  showDate = true,
 }: {
   entry: GroupEntry;
   data: GroupSnapshot;
@@ -100,6 +101,8 @@ export function GroupTransactionRow({
   onRefund: () => void;
   recentlyEdited: boolean;
   selectionDisabled?: boolean;
+  /** Phone rows under a day heading leave the date to it. */
+  showDate?: boolean;
 }) {
   const t = useTranslations("groups"),
     personalText = useTranslations("groupPersonal"),
@@ -232,7 +235,7 @@ export function GroupTransactionRow({
           {merchant}
           <RecordSummary
             category={category?.name ?? categoryName}
-            date={fmt.txnDate(`${entry.occurredOn}T12:00:00Z`)}
+            date={showDate ? fmt.txnDate(`${entry.occurredOn}T12:00:00Z`) : undefined}
             highlightDate
           />
           <span className="flex min-w-0 items-center gap-1.5 text-meta text-muted">

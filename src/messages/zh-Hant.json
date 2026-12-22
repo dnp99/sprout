@@ -827,6 +827,7 @@
     }
   },
   "txns": {
+    "upcomingCount": "之後（{count}）",
     "monthCount": "{month}：{count} 筆交易",
     "hiddenSelected": "篩選隱藏了 {count} 筆",
     "mobileActions": "操作",
@@ -1801,7 +1802,9 @@
     "groupSources": "來源",
     "groupPayers": "付款人",
     "groupReceived": "收款人",
-    "groupTypes": "類型",
+    "groupTypes": "固定 / 彈性",
+    "noIncomeRecorded": "未記錄收入",
+    "addIncome": "新增收入",
     "fixed": "固定",
     "flexible": "彈性",
     "noChangeShort": "持平",
@@ -1820,7 +1823,6 @@
     "chartReadoutCompareOnly": "{date}：比較期間 {compare}",
     "openMonth": "查看 {month}，{amount}",
     "futureAmount": "包含今天之後的 {amount}。",
-    "paceEstimate": "按目前速度，月底約為 {amount}。",
     "previousPeriod": "上一期間",
     "nextPeriod": "下一期間",
     "change": "變化"

@@ -364,3 +364,62 @@ it("keeps rail disclosure across months while resetting reviewed bulk entries", 
   );
   expect(onFiltersChange).toHaveBeenLastCalledWith({ query: "Market", category: undefined });
 });
+
+it("groups rows by day in date order only; the desktop table keeps its date column", () => {
+  const headings = () =>
+    [...container.querySelectorAll(".record-day-heading")].map((h) => h.firstChild!.textContent);
+  const { render } = start(fixture(60));
+  expect(headings()).toEqual(["2026-10-01"]);
+  expect(container.querySelector(".record-row")!.textContent).not.toContain("2026-10-01");
+  render(fixture(60), { sort: "amount" });
+  expect(headings()).toEqual([]);
+  expect(container.querySelector(".record-row")!.textContent).toContain("2026-10-01");
+  capture.desktop = true;
+  render(fixture(60), {});
+  expect(headings()).toEqual(["2026-10-01"]);
+  expect(container.querySelector(".record-row")!.textContent).toContain("2026-10-01");
+});
+
+it("collapses future rows under Upcoming until opened, and while selecting shows them", () => {
+  const data = fixture(3);
+  data.reportEntries![0].occurredOn = "2099-10-02";
+  data.reportEntries![1].occurredOn = "2099-10-01";
+  start(data, { scope: "all" });
+  const records = () => container.querySelectorAll(".record-row").length;
+  const toggle = () =>
+    container.querySelector<HTMLButtonElement>(".record-day-heading button[aria-expanded]");
+  expect(records()).toBe(1);
+  expect(toggle()!.textContent).toContain("upcomingCount");
+  expect(toggle()!.getAttribute("aria-expanded")).toBe("false");
+  act(() => toggle()!.click());
+  expect(records()).toBe(3);
+  expect(container.querySelector(".record-row")!.textContent).toContain("2099-10-02");
+  act(() => toggle()!.click());
+  expect(records()).toBe(1);
+  // Select all must never pick records that can't be seen.
+  click("select");
+  expect(records()).toBe(3);
+  expect(toggle()).toBeNull();
+});
+
+it("keeps Upcoming open when there is nothing else to show", () => {
+  const data = fixture(1);
+  data.reportEntries![0].occurredOn = "2099-10-02";
+  start(data, { scope: "all" });
+  expect(container.querySelectorAll(".record-row")).toHaveLength(1);
+});
+
+it("opens Upcoming on desktop once it holds a selected record", () => {
+  capture.desktop = true;
+  const data = fixture(3);
+  data.reportEntries![0].occurredOn = "2099-10-02";
+  start(data, { scope: "all" });
+  const boxes = () => container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+  expect(container.querySelectorAll(".record-row")).toHaveLength(2);
+  act(() => boxes()[1].click());
+  expect(capture.selection).toHaveLength(1);
+  expect(container.querySelectorAll(".record-row")).toHaveLength(2);
+  click("bulkSelectMatches");
+  expect(capture.selection).toHaveLength(3);
+  expect(container.querySelectorAll(".record-row")).toHaveLength(3);
+});

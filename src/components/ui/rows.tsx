@@ -10,7 +10,7 @@ import { formatMoney, spentPercent } from "@/lib/format";
 import type { Category, Transaction } from "@/lib/types";
 import { ProgressBar } from "./ProgressBar";
 import { TxnTags } from "./TxnTags";
-import { GroupShareTag, TxnSymbol } from "./GroupShareMarks";
+import { GroupShareInline, TxnSymbol } from "./GroupShareMarks";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
 import { transactionLabel } from "@/lib/transactions/label";
@@ -60,13 +60,11 @@ export function TransactionCard({
         </TxnSymbol>
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</span>
-          <GroupShareTag txn={txn} />
-        </div>
+        <div className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</div>
         <RecordSummary
           category={transactionLabel(txn, t("unassignedIncome"))}
           note={txn.note}
+          share={txn.groupLink && <GroupShareInline link={txn.groupLink} />}
           date={
             showDate
               ? showDateYear

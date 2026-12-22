@@ -1,6 +1,10 @@
 "use client";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
 import { useEffect, useRef, useState } from "react";
+import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
+import { useLedgerDays } from "@/hooks/useLedgerDays";
+import { groupDayRow } from "@/lib/groups/day-row";
+import { dayRowTotals } from "@/lib/transactions/day-groups";
 import { TransactionPagination } from "@/components/shared/TransactionPagination";
 import {
   MobileTransactionTotals,
@@ -160,12 +164,12 @@ export function GroupTransactions({
     if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   const totalCents = matches.reduce((sum, entry) => sum + entry.amountCents, 0);
-  const spentCents = -matches
-    .filter((entry) => entry.kind === "expense" || entry.kind === "refund")
-    .reduce((sum, entry) => sum + entry.amountCents, 0);
-  const incomeCents = matches
-    .filter((entry) => entry.kind === "income")
-    .reduce((sum, entry) => sum + entry.amountCents, 0);
+  const dayRows = matches.map(groupDayRow);
+  const days = useLedgerDays(displayed.map(groupDayRow), dayRows, {
+    byDate: (filters.sort ?? "date") === "date",
+    selecting,
+    isSelected: (id) => id in selection,
+  });
   const busy = bulkBusy || loading;
   const filterProps = { data, filters, disabled: bulkBusy, onChange: changeFilters };
   const detail = source.find((entry) => entry.id === detailId);
@@ -319,7 +323,7 @@ export function GroupTransactions({
           <MobileSelectionBar
             summary={
               <>
-                <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
+                <MobileTransactionTotals {...dayRowTotals(dayRows)} />
                 <MobileTransactionCount count={count} total={monthlyCount} />
               </>
             }
@@ -381,29 +385,33 @@ export function GroupTransactions({
                 aria-busy={loading}
               >
                 {displayed.map((entry) => (
-                  <GroupTransactionRow
-                    key={entry.id}
-                    entry={entry}
-                    data={data}
-                    desktop={desktop}
-                    selected={entry.id in selection}
-                    selecting={selecting}
-                    selectionDisabled={
-                      selected.length >= MAX_GROUP_BULK && !(entry.id in selection)
-                    }
-                    disabled={busy}
-                    onToggle={() => toggle(entry)}
-                    onOpen={() => setDetailId(entry.id)}
-                    onEdit={() => onEdit(entry)}
-                    onRefund={() => onRefund(entry)}
-                    recentlyEdited={
-                      !!editedHighlight &&
-                      entry.version > 0 &&
-                      !!entry.updatedAt &&
-                      now >= Date.parse(entry.updatedAt) &&
-                      now - Date.parse(entry.updatedAt) < 3 * 24 * 60 * 60 * 1000
-                    }
-                  />
+                  <LedgerDayItem key={entry.id} id={entry.id} date={entry.occurredOn} days={days}>
+                    {(showDate) => (
+                      <GroupTransactionRow
+                        entry={entry}
+                        data={data}
+                        desktop={desktop}
+                        showDate={showDate}
+                        selected={entry.id in selection}
+                        selecting={selecting}
+                        selectionDisabled={
+                          selected.length >= MAX_GROUP_BULK && !(entry.id in selection)
+                        }
+                        disabled={busy}
+                        onToggle={() => toggle(entry)}
+                        onOpen={() => setDetailId(entry.id)}
+                        onEdit={() => onEdit(entry)}
+                        onRefund={() => onRefund(entry)}
+                        recentlyEdited={
+                          !!editedHighlight &&
+                          entry.version > 0 &&
+                          !!entry.updatedAt &&
+                          now >= Date.parse(entry.updatedAt) &&
+                          now - Date.parse(entry.updatedAt) < 3 * 24 * 60 * 60 * 1000
+                        }
+                      />
+                    )}
+                  </LedgerDayItem>
                 ))}
                 {!displayed.length && !loading && (
                   <div className="p-6 text-center text-body text-muted">

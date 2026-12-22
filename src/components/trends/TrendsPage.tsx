@@ -46,6 +46,7 @@ export function TrendsPage({
   onSideChange,
   loading = false,
   groupFigures,
+  onAddIncome,
 }: TrendsScope & {
   transactions: SpendingRecord[];
   categories: Category[];
@@ -58,6 +59,8 @@ export function TrendsPage({
   loading?: boolean;
   /** Groups show the viewer's own share and payments in place of net and saved. */
   groupFigures?: TrendsFigure[];
+  /** Personal only: starts an income entry when the period has none. */
+  onAddIncome?: () => void;
 }) {
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
@@ -138,6 +141,7 @@ export function TrendsPage({
               <TrendsFigures
                 page={page}
                 groupFigures={groupFigures}
+                onAddIncome={onAddIncome}
                 onOpenOther={() => setSelection("other")}
                 onOpenNet={() => setSelection("net")}
               />

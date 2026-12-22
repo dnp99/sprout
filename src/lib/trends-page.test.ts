@@ -87,8 +87,6 @@ describe("headline", () => {
     expect(page.totalCents).toBe(75000);
     expect(page.future).toEqual({ count: 1, cents: 70000 });
     expect(page.comparison.deltaCents).toBe(0);
-    // The estimate can't be lower than what is already recorded.
-    expect(page.pace?.projectedExpenseCents).toBe(75000);
   });
 });
 
@@ -174,7 +172,7 @@ describe("filters", () => {
 
   it("counts up to a chosen day, and ignores a day from another month", () => {
     const page = filtered({ throughDate: "2026-12-06" });
-    expect(page).toMatchObject({ totalCents: 3000, live: false, pace: null });
+    expect(page).toMatchObject({ totalCents: 3000, live: false });
     expect(page.comparison.cutoffDay).toBe(6);
     expect(filtered({ throughDate: "2026-11-06" }).totalCents).toBe(7000);
   });

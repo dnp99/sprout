@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ledgerNow } from "./calendar";
-import { projectMonthPace } from "./cash-flow";
 import { currentMonthKey, monthlyTrend } from "./trends";
 import { buildTrendsPage } from "./trends-page";
 import type { Transaction } from "./types";
@@ -25,8 +24,6 @@ it("keeps reports in the local month on its last evening", () => {
       .map((m) => m.key)
       .pop(),
   ).toBe("2026-12");
-  // December is complete on its last day, so there is nothing left to project.
-  expect(projectMonthPace({ key: "2027-01", expenseCents: 100 }, ledgerNow())).toBeNull();
 });
 
 it("still counts tomorrow's records as future", () => {

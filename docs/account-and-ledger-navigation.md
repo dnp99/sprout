@@ -117,9 +117,11 @@ safe areas. They use the existing active-ledger composer and disabled rules.
 
 On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
-moving keyboard focus to it brings it back (`useHiddenOnScroll` in
-`ScrollRecordAction.tsx`). It stays in the tab order, and reduced-motion settings
-remove the fade.
+moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`,
+shared with the bottom bar, which drops its labels at the same moment). It stays in the tab order, and reduced-motion settings
+remove the fade. On phone Transactions the rows also fade out beneath the resting
+button (`.record-action-fade`), so no visible row menu is half covered; that fade
+leaves with the button.
 
 This supersedes the earlier scroll-triggered floating-action behavior and the
 older Settings → Appearance navigation described in earlier design notes.

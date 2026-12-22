@@ -86,6 +86,19 @@ it("leads with the total and its change, in words", () => {
   );
 });
 
+it("offers to add income instead of showing a loss when none is recorded", () => {
+  const onAddIncome = vi.fn();
+  render({ month: "2026-09", onAddIncome });
+  const figures = host.querySelector("[data-trends-figures]")!;
+  expect(figures.textContent).toBe("Income$0No income recordedAdd income");
+  expect(figures.querySelector(".text-danger")).toBeNull();
+  click("Add income");
+  expect(onAddIncome).toHaveBeenCalledOnce();
+  // Groups keep their own figures.
+  render({ month: "2026-09", groupFigures: [{ label: "Your share", value: "$150" }] });
+  expect(figures.textContent).toBe("Income$0Your share$150");
+});
+
 it("opens the records behind a category and behind the net figure", () => {
   render();
   click("Groceries");
@@ -143,7 +156,7 @@ it("shows where income came from, without the spending-only list", () => {
   expect(host.textContent).toContain("Where it came from");
   expect(button("Salary").textContent).toContain("$800");
   expect([...host.querySelectorAll("button")].map((node) => node.textContent)).not.toContain(
-    "Type",
+    "Fixed / Flexible",
   );
 });
 

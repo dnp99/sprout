@@ -827,6 +827,7 @@
     }
   },
   "txns": {
+    "upcomingCount": "À venir ({count})",
     "monthCount": "{month} : {count} opérations",
     "hiddenSelected": "{count} masquées par les filtres",
     "mobileActions": "Actions",
@@ -1801,7 +1802,9 @@
     "groupSources": "Sources",
     "groupPayers": "Payé par",
     "groupReceived": "Reçu par",
-    "groupTypes": "Type",
+    "groupTypes": "Fixe / Flexible",
+    "noIncomeRecorded": "Aucun revenu enregistré",
+    "addIncome": "Ajouter un revenu",
     "fixed": "Fixe",
     "flexible": "Flexible",
     "noChangeShort": "Égal",
@@ -1820,7 +1823,6 @@
     "chartReadoutCompareOnly": "{date} : {compare} pour la période précédente",
     "openMonth": "Ouvrir {month}, {amount}",
     "futureAmount": "Comprend {amount} à une date future.",
-    "paceEstimate": "À ce rythme, environ {amount} à la fin du mois.",
     "previousPeriod": "Période précédente",
     "nextPeriod": "Période suivante",
     "change": "variation"

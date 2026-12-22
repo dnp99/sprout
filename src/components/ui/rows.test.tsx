@@ -3,12 +3,17 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { TransactionCard } from "./rows";
 import type { Transaction } from "@/lib/types";
+const state = vi.hoisted(() => ({ groups: [{ id: "maple" }] }));
 vi.mock("@/state/store", () => ({
-  useStore: (select: (s: unknown) => unknown) => select({ locale: "en-CA" }),
+  useStore: (select: (s: unknown) => unknown) =>
+    select({ locale: "en-CA", groupList: state.groups }),
 }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { group: string; percent: string }) =>
+    key === "shareTag" ? `${values!.group} · ${values!.percent}` : key,
+}));
 vi.mock("@/i18n/useFormatters", () => ({
-  useFormatters: () => ({ money: () => "$12.34", txnDate: () => "Today" }),
+  useFormatters: () => ({ locale: "en-CA", money: () => "$12.34", txnDate: () => "Today" }),
 }));
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 afterEach(() => {
@@ -63,4 +68,29 @@ it("keeps the row and trailing action as separate buttons", () => {
   expect(container.textContent).not.toContain("Actions");
   act(() => container.querySelector("button")!.click());
   expect(toggle).toHaveBeenCalledOnce();
+});
+
+it("shows only the share of a group expense, naming the group when there are several", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const txn = {
+    id: "row",
+    merchant: "Maple Market",
+    amountCents: -1234,
+    categoryName: "Groceries",
+    emoji: "🛒",
+    occurredAt: "2026-11-03T12:00:00Z",
+    groupLink: { groupName: "Maple House", basis: { weight: 6000 } },
+  } as Transaction;
+  const share = () => container.querySelector("[data-group-share]")!;
+  act(() => root.render(<TransactionCard key="one" txn={txn} />));
+  expect(share().querySelector("[aria-hidden]")!.textContent).toBe("60%");
+  // Screen readers still hear which group it is.
+  expect(share().querySelector(".sr-only")!.textContent).toBe("Maple House · 60%");
+  state.groups = [{ id: "maple" }, { id: "cedar" }];
+  act(() => root.render(<TransactionCard key="two" txn={txn} />));
+  expect(share().textContent).toBe("Maple House · 60%");
+  expect(share().querySelector(".sr-only")).toBeNull();
 });

@@ -6,10 +6,7 @@ import { useBusinessLedger } from "@/hooks/useBusinessLedger";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
 
-import {
-  DesktopTransactionRow,
-  TRANSACTION_ROW_HEIGHT as ROW_HEIGHT,
-} from "@/components/web/DesktopTransactionRow";
+import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
 import { TransactionColumns } from "@/components/web/TransactionColumns";
 import { TransactionTools } from "@/components/shared/TransactionTools";
 import { TransactionTotals } from "@/components/web/TransactionTotals";
@@ -18,7 +15,7 @@ import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRightLeft, Plus, Search } from "lucide-react";
 import { DesktopEmpty } from "@/components/web/DesktopEmpty";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
@@ -35,14 +32,9 @@ import {
   UNASSIGNED_INCOME_SOURCE,
 } from "@/lib/search";
 import { resolveViewMonth } from "@/lib/trends";
-import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
-
-const VIEWPORT_H = 560;
-const OVERSCAN = 6;
-const VIRTUALIZE_THRESHOLD = 100;
 
 export function Transactions() {
   const nav = useTranslations("nav");
@@ -188,54 +180,10 @@ export function Transactions() {
     setSelected(new Set());
   };
 
-  // Windowed rendering for large result sets. Reset the scroll to the top
-  // whenever the result set changes so you're not stranded mid-list in a shorter
-  // one — done imperatively (the resulting scroll event updates scrollTop).
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [scrollTop, setScrollTop] = useState(0);
-  useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [
-    webTxnType,
-    txnQuickType,
-    webDateFrom,
-    webDateTo,
-    txnAmountMin,
-    txnAmountMax,
-    txnCategory,
-    incomeSourceId,
-    txnCategoryIds,
-    txnQuery,
-    webSortKey,
-    webSortDir,
-    monthKey,
-  ]);
-
-  const virtualize = rows.length > VIRTUALIZE_THRESHOLD;
-  // Clamp in case state lags a shrinking list for a frame.
-  const clampedTop = Math.min(scrollTop, Math.max(0, rows.length * ROW_HEIGHT - VIEWPORT_H));
-  const start = virtualize ? Math.max(0, Math.floor(clampedTop / ROW_HEIGHT) - OVERSCAN) : 0;
-  const end = virtualize
-    ? Math.min(rows.length, Math.ceil((clampedTop + VIEWPORT_H) / ROW_HEIGHT) + OVERSCAN)
-    : rows.length;
-  const visibleRows = rows.slice(start, end);
   const selectedTransactions = transactions.filter((transaction) => selected.has(transaction.id));
 
   const t = useTranslations("txns");
   const searchingAllDates = !transactionMonthKey && !dateFrom && !dateTo;
-  const selectionMode = selected.size > 0;
-  const renderRow = (txn: Transaction, index: number) => (
-    <DesktopTransactionRow
-      key={txn.id}
-      txn={txn}
-      stripeIndex={start + index}
-      isSelected={selected.has(txn.id)}
-      selectionMode={selectionMode}
-      searchingAllDates={searchingAllDates}
-      toggleOne={toggleOne}
-    />
-  );
-
   const totals = (
     <TransactionTotals
       count={filtered.length}
@@ -457,30 +405,28 @@ export function Transactions() {
               )}
             </div>
 
-            {virtualize ? (
-              <div
-                ref={scrollRef}
-                onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-                className="record-list min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
-              >
-                {/* Full-height spacer preserves the scrollbar; the window is offset in. */}
-                <div style={{ height: rows.length * ROW_HEIGHT, position: "relative" }}>
-                  <div
-                    className="record-list"
-                    style={{ transform: `translateY(${start * ROW_HEIGHT}px)` }}
-                  >
-                    {visibleRows.map(renderRow)}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div
-                ref={scrollRef}
-                className="record-list min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
-              >
-                {rows.map(renderRow)}
-              </div>
-            )}
+            <DesktopTransactionList
+              rows={rows}
+              byDate={webSortKey === "date"}
+              resetKey={JSON.stringify([
+                webTxnType,
+                txnQuickType,
+                webDateFrom,
+                webDateTo,
+                txnAmountMin,
+                txnAmountMax,
+                txnCategory,
+                incomeSourceId,
+                txnCategoryIds,
+                txnQuery,
+                webSortKey,
+                webSortDir,
+                monthKey,
+              ])}
+              selected={selected}
+              toggleOne={toggleOne}
+              searchingAllDates={searchingAllDates}
+            />
 
             {totals}
           </div>

@@ -1,12 +1,15 @@
 "use client";
 
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
+import { useScrollingDown } from "@/hooks/useScrollingDown";
 import { MOBILE_LEDGER_TABS } from "./ledger-navigation";
 import { NAV_ICON } from "./nav-icons";
 
-/** Both ledgers measure the same pinned navigation, including the safe area. */
+/** Both ledgers measure the same pinned navigation, including the safe area.
+ * Scrolling down leaves only the icons; each tab keeps its accessible name. */
 export function LedgerMobileTabs({
   active,
   onSelect,
@@ -19,7 +22,15 @@ export function LedgerMobileTabs({
   label?: string;
 }) {
   const t = useTranslations("nav");
-  const ref = useMobileNavHeight();
+  const measure = useMobileNavHeight();
+  const { marker: markerRef, down, reset } = useScrollingDown<HTMLElement>(active);
+  const ref = useCallback(
+    (bar: HTMLElement | null) => {
+      markerRef.current = bar;
+      measure(bar);
+    },
+    [markerRef, measure],
+  );
   const activeTab =
     active === "goals"
       ? "budget"
@@ -31,6 +42,11 @@ export function LedgerMobileTabs({
       layout="mobile"
       aria-label={label}
       ref={ref}
+      data-compact={down}
+      onFocus={(event) => {
+        // Keyboard users get the labels back; a tap also focuses, but keeps them away.
+        if (event.target.matches(":focus-visible")) reset();
+      }}
       className="mobile-bottom-nav lg:hidden"
     >
       {MOBILE_LEDGER_TABS.map((tab) => {

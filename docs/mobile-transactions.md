@@ -34,10 +34,27 @@ including each light/dark variant. No accounting, API or permission rules change
   calculations and formatting remain at their existing call sites. Large amounts
   wrap. While selecting, the row becomes the selection toolbar and the totals
   step aside until Done.
+- Records are grouped by day, on desktop too (see
+  [Desktop density](desktop-transaction-density.md)). `LedgerDayHeading` states the day and what was spent
+  on it (or the income, on a day with nothing else), and rows drop their own date.
+  Every record dated after today sits under one **Upcoming (1)** row, collapsed
+  until tapped (`useLedgerDays`); opened, each keeps its date. It stays open while
+  selecting, so Select all never picks unseen records, and when the list holds
+  nothing else. Upcoming spending still counts in the totals row, which is why
+  that can exceed the latest point on the Trends chart. The figures come from
+  [`day-groups.ts`](../src/lib/transactions/day-groups.ts) and count records as the
+  totals do: refunds reduce spending and excluded records count toward nothing.
+  Headings total the whole filtered list, so a day split across two Group pages
+  reads the same on both. Sorting by amount has no headings; rows show dates.
+  Headings are a `--primary-soft` band (Vibrant sets a bluer `--day-heading-bg`,
+  because its soft primary is nearly white) with the day in `text-primary-dark` and the
+  total in ink: in light themes the primary ink alone is too close to body text
+  to stand out. A closed Upcoming row has no band, so it doesn't merge with the
+  day beneath it.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
 - Existing row/detail/menu components remain in use. Transactions rows have a
-  76px minimum, bounded amounts, truncated merchant metadata and 44px menu targets;
+  56px minimum under day headings (64px otherwise), bounded amounts, truncated merchant metadata and 44px menu targets;
   Group retains payer/split information and can grow taller. Positive Personal
   amounts and Group refunds use the existing positive token on this surface.
 - `ScrollRecordAction` clears measured bottom navigation, visual-viewport keyboard

@@ -827,6 +827,7 @@
     }
   },
   "txns": {
+    "upcomingCount": "Upcoming ({count})",
     "monthCount": "{month}: {count, plural, one {# transaction} other {# transactions}}",
     "hiddenSelected": "{count} hidden by filters",
     "mobileActions": "Actions",
@@ -1801,7 +1802,9 @@
     "groupSources": "Sources",
     "groupPayers": "Paid by",
     "groupReceived": "Received by",
-    "groupTypes": "Type",
+    "groupTypes": "Fixed / Flexible",
+    "noIncomeRecorded": "No income recorded",
+    "addIncome": "Add income",
     "fixed": "Fixed",
     "flexible": "Flexible",
     "noChangeShort": "Same",
@@ -1820,7 +1823,6 @@
     "chartReadoutCompareOnly": "{date}: {compare} in the earlier period",
     "openMonth": "Open {month}, {amount}",
     "futureAmount": "Includes {amount} dated after today.",
-    "paceEstimate": "On pace for about {amount} by month end.",
     "previousPeriod": "Previous period",
     "nextPeriod": "Next period",
     "change": "change"

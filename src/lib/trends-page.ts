@@ -1,6 +1,6 @@
 import { ledgerNow } from "./calendar";
 import { isFixedCategory } from "./budget-view";
-import { cashFlowSummary, projectMonthPace, type PaceProjection } from "./cash-flow";
+import { cashFlowSummary } from "./cash-flow";
 import {
   ALL_CATEGORIES,
   SHARED_PAYER,
@@ -198,20 +198,7 @@ export function buildTrendsPage({
             key,
             cents: sum(sideRows.filter((row) => row.occurredAt.startsWith(key))),
           })),
-    pace: side === "spending" && period === "month" && !throughDate ? pace() : null,
   };
-
-  /** Straight-line estimate from spending so far. Entries already recorded for
-   * later this month are certain, so the estimate never falls below them. */
-  function pace(): PaceProjection | null {
-    const projection = projectMonthPace({ key: month, expenseCents: toDateCents }, now);
-    return projection && toDateCents > 0
-      ? {
-          ...projection,
-          projectedExpenseCents: Math.max(projection.projectedExpenseCents, totalCents),
-        }
-      : null;
-  }
 }
 
 export type TrendsPageModel = ReturnType<typeof buildTrendsPage>;
