@@ -79,38 +79,6 @@ describe("validateEditedRows", () => {
     expect(result.rows[0].incomeSourceId).toBeNull();
   });
 
-  it("teaches a merchant rule from each confirmed, non-excluded category", () => {
-    const result = validate({
-      rows: [
-        row({ merchant: "Whole Foods", categoryId: "cat-groceries" }),
-        row({ merchant: "Dishoom", categoryId: "cat-dining" }),
-        row({ merchant: "Transfer", categoryId: "cat-groceries", excludeFromBudget: true }),
-        row({ merchant: "Mystery", categoryId: null }),
-      ],
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    // Only the two categorized, non-excluded rows produce rules.
-    expect(result.merchantRules).toHaveLength(2);
-    expect(result.merchantRules.map((r) => r.categoryId).sort()).toEqual([
-      "cat-dining",
-      "cat-groceries",
-    ]);
-  });
-
-  it("dedupes merchant rules by pattern, last confirmed category winning", () => {
-    const result = validate({
-      rows: [
-        row({ merchant: "Amazon", categoryId: "cat-groceries" }),
-        row({ merchant: "AMAZON", categoryId: "cat-dining" }),
-      ],
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.merchantRules).toHaveLength(1);
-    expect(result.merchantRules[0].categoryId).toBe("cat-dining");
-  });
-
   it("allows a null category (imported uncategorized)", () => {
     expect(validate({ rows: [row({ categoryId: null })] }).ok).toBe(true);
   });

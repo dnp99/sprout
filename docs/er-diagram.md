@@ -170,12 +170,11 @@ are signed integer **cents**.
   populated by CSV/bank import.
 - **accounts → transactions:** one-to-many; `transactions.account_id` is
   **nullable** (`ON DELETE SET NULL`).
-- **users → merchant_rules:** one-to-many (`ON DELETE CASCADE`). A rule caches a
-  normalized merchant `pattern` → `category_id` (`source` = `ai | manual`; `label`
-  holds the readable merchant for the rules manager), unique per `(user_id,
-pattern)`. Users manage their own `manual` rules (plan 017), which the AI pass
-  never overwrites. Populated by the AI categorization fallback so each
-  merchant is classified once. `category_id` FK → categories (`ON DELETE SET NULL`).
+- **users → merchant_rules:** one-to-many (`ON DELETE CASCADE`). A rule a person
+  made: normalized merchant `pattern` → `category_id`, with the readable `label`,
+  unique per `(user_id, pattern)`. New rows are always `source = 'manual'`;
+  `ai` rows from older versions only answer where nothing newer does (plan 039).
+  `category_id` FK → categories (`ON DELETE SET NULL`).
 - **users → goals:** one-to-many (`ON DELETE CASCADE`). A savings goal
   (`name`, `emoji`, `color`, `target_cents`, `saved_cents`, optional
   `target_date`). `is_roundup_target` marks the one goal that round-up sweeps go

@@ -3,7 +3,7 @@ import {
   transactionRequiredMessages,
 } from "@/lib/transactions/requirements";
 import { readGroupRules } from "./merchant-rules";
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { groupHistory, merchantCategorizer } from "@/lib/rules/history";
 import { and, eq } from "drizzle-orm";
 import { groupMembers, groupCategories, groupEntries } from "@/db/schema";
 import { activity, ledger, type GroupTx, type MemberRow } from "./context";
@@ -56,11 +56,16 @@ export async function saveEntry(
   // Keep old category data for historical records without using it as an income label.
   let categoryId = income ? (old?.categoryId ?? null) : input.categoryId,
     settlement = input.settlement && !!input.payerId;
-  // Explicit choices and edits win; only new unassigned expenses use shared rules.
+  // Explicit choices and edits win; only new unassigned expenses use what the
+  // group knows: a shared rule, else what it usually chooses for this merchant.
   if (!old && input.kind === "expense" && !categoryId) {
     const rules = await readGroupRules(tx, groupId);
-    categoryId =
-      rules.find((r) => r.pattern === normalizeMerchant(input.merchant))?.categoryId ?? null;
+    const categories = await tx
+      .select({ id: groupCategories.id, archived: groupCategories.archived })
+      .from(groupCategories)
+      .where(eq(groupCategories.groupId, groupId));
+    const known = merchantCategorizer(rules, groupHistory(entries, categories));
+    categoryId = known(input.merchant)?.categoryId ?? null;
   }
   if (input.kind === "refund") {
     if (!original || (old && old.refundOf !== original.id))

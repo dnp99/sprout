@@ -47,9 +47,9 @@ visible for matching children; parent matches include their children. Child
 lists start collapsed and open automatically while searching. Add, Organize and
 existing editors keep their separate ledger data and permission behavior.
 
-Personal rules keep their detailed explanation behind How rules work, stack
-fields on narrow screens and use the page scroller for the full list. Existing
-rule application behavior is unchanged. Rule and capture creation/deletion
+Both ledgers show the same rules screen ([category-rules.md](category-rules.md)).
+It keeps its explanation behind How rules work, stacks fields on narrow screens
+and uses the page scroller for the full list. Rule and capture creation/deletion
 controls have at least 44px target heights. Personal Businesses keeps its card
 on phones and places the name input on its own line. Group Activity reveals ten
 more events at a time on desktop and mobile, capped at the existing newest 100

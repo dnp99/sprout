@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { GroupRulesPanel } from "./GroupRulesPanel";
 import type { GroupSnapshot } from "@/lib/groups/dto";
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key}:${Object.values(values).join(",")}` : key,
+}));
 vi.mock("@/components/ui/Select", () => ({
   Select: (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} />,
 }));
@@ -16,7 +19,11 @@ afterEach(() => {
 const fixture = () =>
   ({
     group: { role: "member", archivedAt: null },
-    categories: [{ id: "food", name: "Groceries", archived: false }],
+    categories: [
+      { id: "food", name: "Groceries", emoji: "🛒", parentId: null, archived: false },
+      { id: "travel", name: "Travel", emoji: "✈️", parentId: null, archived: false },
+    ],
+    entries: [],
     merchantRules: [
       { id: "rule", pattern: "MAPLE MARKET", label: "Maple Market", categoryId: "food" },
     ],
@@ -34,27 +41,84 @@ function button(text: string) {
     (b) => b.textContent === text || b.getAttribute("aria-label") === text,
   )!;
 }
-it("lets a regular member edit the shared rule and preserves its identity", async () => {
-  const run = render(fixture());
-  act(() => button("edit").click());
-  expect(container.querySelector("input")?.value).toBe("Maple Market");
-  await act(async () => {
-    container
-      .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+const expense = (id: string, merchant: string, categoryId: string | null) => ({
+  id,
+  kind: "expense",
+  merchant,
+  categoryId,
+  occurredOn: "2026-10-01",
+  voidedAt: null,
+});
+function withEntries(...entries: ReturnType<typeof expense>[]) {
+  return { ...fixture(), reportEntries: entries } as unknown as GroupSnapshot;
+}
+const submit = (form: Element) =>
+  act(async () => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
+
+it("lets a regular member edit the shared rule in place and preserves its identity", async () => {
+  const run = render(fixture());
+  act(() => button("editRule:Maple Market").click());
+  const form = container.querySelector("li form")!;
+  expect(form.querySelector("input")?.value).toBe("Maple Market");
+  await submit(form);
   expect(run).toHaveBeenCalledWith({
     type: "merchantRule",
     id: "rule",
     merchant: "Maple Market",
     categoryId: "food",
   });
-  expect(container.querySelector("input")?.value).toBe("");
+  expect(container.querySelector("li form")).toBeNull();
+});
+it("keeps what was typed when a save fails", async () => {
+  render(fixture(), vi.fn().mockRejectedValue(new Error("Offline")));
+  act(() => button("editRule:Maple Market").click());
+  await submit(container.querySelector("li form")!);
+  expect(container.querySelector("li form input")).not.toBeNull();
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe("Offline");
+});
+it("offers to recategorize only when existing records would change", async () => {
+  const run = render(withEntries(expense("a", "Maple Market #2", null)));
+  act(() => button("editRule:Maple Market").click());
+  const form = container.querySelector("li form")!;
+  expect(form.textContent).toContain("applyExistingN:1");
+  expect(form.textContent).toContain("applySplits");
+  await submit(form);
+  expect(run).toHaveBeenCalledWith(expect.objectContaining({ apply: true }));
+});
+it("lists what was learned, without merchants that have a rule, and turns one into a rule", async () => {
+  const run = render(
+    withEntries(expense("a", "Harbour Air", "travel"), expense("b", "Maple Market", "food")),
+  );
+  const learned = [...container.querySelectorAll("details")].at(-1)!;
+  expect(learned.open).toBe(false);
+  expect(learned.textContent).toContain("learnedTitle");
+  expect(learned.textContent).not.toContain("Maple Market");
+  await act(async () => button("makeRuleFor:Harbour Air").click());
+  expect(run).toHaveBeenCalledWith({
+    type: "merchantRule",
+    merchant: "Harbour Air",
+    categoryId: "travel",
+  });
+});
+it("offers the category people moved to when a rule is out of date", async () => {
+  const run = render(
+    withEntries(...["a", "b", "c"].map((id) => expense(id, "Maple Market", "travel"))),
+  );
+  expect(container.textContent).toContain("nowUse:Travel");
+  await act(async () => button("updateRule:Maple Market,Travel").click());
+  expect(run).toHaveBeenCalledWith({
+    type: "merchantRule",
+    id: "rule",
+    merchant: "Maple Market",
+    categoryId: "travel",
+  });
 });
 it("shows delete errors without discarding the shared rule", async () => {
   const run = vi.fn().mockRejectedValue(new Error("Offline"));
   render(fixture(), run);
-  await act(async () => button("delete").click());
+  await act(async () => button("deleteRule:Maple Market").click());
   expect(run).not.toHaveBeenCalled();
   await act(async () =>
     document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1].click(),
@@ -68,6 +132,6 @@ it("keeps archived rules visible but disables mutation controls", () => {
   data.group.archivedAt = "2026-11-01";
   render(data);
   expect(container.querySelector("fieldset")?.disabled).toBe(true);
-  expect(button("edit").disabled).toBe(true);
-  expect(button("delete").disabled).toBe(true);
+  expect(button("editRule:Maple Market").disabled).toBe(true);
+  expect(button("deleteRule:Maple Market").disabled).toBe(true);
 });

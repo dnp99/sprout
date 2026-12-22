@@ -10,41 +10,35 @@ import {
   type SproutCategoryKey,
 } from "./category-map";
 import { assignExternalIds } from "./dedupe";
-import {
-  loadMerchantRules,
-  normalizeMerchant,
-  saveMerchantRules,
-  type MerchantRuleInput,
-} from "./merchant-rules";
+import { normalizeMerchant } from "./normalize";
 import { persistTransactions, upsertAccount, type ResolvedRow } from "./persist";
 import { partitionReconciled, type ReconcileCandidate } from "./reconcile";
 import { buildImportRows } from "./pipeline";
 import { getCachedPreview, previewSignature, setCachedPreview } from "./preview-cache";
 import { readCsv } from "./read-csv";
 import { buildReviewRows } from "./review";
+import { merchantCategorizer, type MerchantCategorizer } from "../rules/history";
+import { loadPersonalKnowledge } from "../rules/personal";
 import type { DerivedRow, ImportMapping, ImportPreview, ImportSummary } from "./types";
 
 export { KEY_TO_NAME } from "./category-map";
 
 export interface ImportOptions {
   /** Run the Claude fallback for merchants left uncategorized after the static
-   *  map + cached merchant rules. Best-effort; never blocks the import. */
+   *  map, the person's rules and their history. Best-effort; never blocks the import. */
   aiCategorize?: boolean;
 }
 
 /** What `deriveResolvedRows` returns: the resolved (but unwritten) rows, plus
- *  the AI fallback's outcome so the caller can both report it and cache the
- *  learned rules at persist time. */
+ *  the AI fallback's outcome so the caller can report it. */
 export interface DeriveResult {
   rows: DerivedRow[];
   /** Distinct merchant patterns the AI fallback resolved this run. */
   aiCategorized: number;
-  /** Merchant rules the AI produced, to save only once the rows are persisted. */
-  aiRules: MerchantRuleInput[];
 }
 
 /** Parse a CSV, map + classify + dedupe, and resolve each row's category
- *  (layers 1–2, plus the optional AI layer 3) and income source — **without any
+ *  (layers 1–3, plus the optional AI layer 4) and income source — **without any
  *  writes**. This is the read-only half of an import: it powers the review
  *  preview and the `db:import` script, and feeds `persistResolvedRows`. */
 export async function deriveResolvedRows(
@@ -53,6 +47,7 @@ export async function deriveResolvedRows(
   mapping: ImportMapping,
   categoryMap: Record<string, SproutCategoryKey>,
   options: ImportOptions = {},
+  known?: MerchantCategorizer,
 ): Promise<DeriveResult> {
   const rows = buildImportRows(readCsv(csvText), mapping);
   const db = getDb();
@@ -68,8 +63,13 @@ export async function deriveResolvedRows(
     userIncomeSources.map((source) => [source.name.trim().toLocaleLowerCase(), source.id]),
   );
 
-  // Layer 1 (static map) + layer 2 (cached merchant rules).
-  const ruleByPattern = await loadMerchantRules(userId);
+  // Layer 1 (the file and its static map), then what this ledger already knows
+  // about the merchant: a rule the person made (2), else their usual choice (3).
+  let lookup = known;
+  if (!lookup) {
+    const { rules, records, earlier } = await loadPersonalKnowledge(userId);
+    lookup = merchantCategorizer(rules, records, earlier);
+  }
   const resolved: DerivedRow[] = rows.map(({ externalId: _externalId, ...row }) => {
     // The file's explicit category is the most specific signal. It must win
     // over a broad preset mapping or "Uber → Transport" merchant rule, so a
@@ -86,11 +86,11 @@ export async function deriveResolvedRows(
       : presetCategoryId
         ? "preset"
         : null;
-    if (categoryId === null && !row.excludeFromBudget) {
-      const ruleId = ruleByPattern.get(normalizeMerchant(row.merchant)) ?? null;
-      if (ruleId) {
-        categoryId = ruleId;
-        categorySource = "rule";
+    if (categoryId === null && needsSuggestion(row)) {
+      const match = lookup(row.merchant);
+      if (match) {
+        categoryId = match.categoryId;
+        categorySource = match.source;
       }
     }
     // Imported source labels resolve only to user-managed sources. An unknown
@@ -102,26 +102,26 @@ export async function deriveResolvedRows(
     return { row, categoryId, categorySource, incomeSourceId };
   });
 
-  // Layer 3 (AI fallback): categorize merchants still uncategorized, fill them
-  // into this run's rows, and return the learned rules for the caller to cache.
-  let aiCategorized = 0;
-  let aiRules: MerchantRuleInput[] = [];
-  if (options.aiCategorize) {
-    aiRules = await aiCategorizationRules(resolved, [...idByName.entries()]);
-    aiCategorized = aiRules.length;
-  }
+  // Layer 4 (AI fallback). Its answers are saved on the transactions, which
+  // makes them history for the next import, so no rule is created.
+  const aiCategorized = options.aiCategorize ? await fillAiCategories(resolved, idByName) : 0;
 
-  return { rows: resolved, aiCategorized, aiRules };
+  return { rows: resolved, aiCategorized };
+}
+
+/** Income is filed by source and internal moves stay out of the budget, so
+ *  neither is ever given a category automatically. */
+function needsSuggestion(row: DerivedRow["row"]): boolean {
+  return !row.excludeFromBudget && row.kind !== "income";
 }
 
 /** Upsert accounts, recompute dedupe ids from final (possibly edited) values,
- *  reconcile against prior channel captures, persist, and cache merchant rules.
+ *  reconcile against prior channel captures and persist.
  *  This is the write half of an import — shared by `runImport` and the final
  *  `POST /api/import` of the review stepper. */
 export async function persistResolvedRows(
   userId: string,
   derived: DerivedRow[],
-  merchantRules: MerchantRuleInput[] = [],
   aiCategorized = 0,
 ): Promise<ImportSummary> {
   // Accounts are the only find-or-create side effect; do it once per name.
@@ -153,11 +153,10 @@ export async function persistResolvedRows(
   );
 
   const imported = await persistTransactions(userId, toWrite);
-  await saveMerchantRules(userId, merchantRules);
   return {
     imported,
     excluded: toWrite.filter((r) => r.row.excludeFromBudget).length,
-    uncategorized: toWrite.filter((r) => r.categoryId === null && !r.row.excludeFromBudget).length,
+    uncategorized: toWrite.filter((r) => r.categoryId === null && needsSuggestion(r.row)).length,
     reconciled,
     accounts: accountIdByName.size,
     aiCategorized,
@@ -174,14 +173,14 @@ export async function runImport(
   categoryMap: Record<string, SproutCategoryKey>,
   options: ImportOptions = {},
 ): Promise<ImportSummary> {
-  const { rows, aiRules, aiCategorized } = await deriveResolvedRows(
+  const { rows, aiCategorized } = await deriveResolvedRows(
     userId,
     csvText,
     mapping,
     categoryMap,
     options,
   );
-  return persistResolvedRows(userId, rows, aiRules, aiCategorized);
+  return persistResolvedRows(userId, rows, aiCategorized);
 }
 
 /** Derive the review rows for the stepper's Review step: resolve categories
@@ -197,13 +196,27 @@ export async function previewImport(
   options: ImportOptions = {},
 ): Promise<ImportPreview> {
   const aiCategorize = options.aiCategorize === true;
-  const signature = previewSignature({ userId, csv: csvText, mapping, categoryMap, aiCategorize });
+  const { rules, records, earlier } = await loadPersonalKnowledge(userId);
+  const signature = previewSignature({
+    userId,
+    csv: csvText,
+    mapping,
+    categoryMap,
+    aiCategorize,
+    // A correction or a new rule must show the next time this file is reviewed.
+    scope: JSON.stringify([rules, records, earlier]),
+  });
   const cached = getCachedPreview(signature);
   if (cached) return cached;
 
-  const { rows, aiCategorized } = await deriveResolvedRows(userId, csvText, mapping, categoryMap, {
-    aiCategorize,
-  });
+  const { rows, aiCategorized } = await deriveResolvedRows(
+    userId,
+    csvText,
+    mapping,
+    categoryMap,
+    { aiCategorize },
+    merchantCategorizer(rules, records, earlier),
+  );
   const captures = await loadChannelCaptures(userId);
   const preview: ImportPreview = { rows: buildReviewRows(rows, captures), aiCategorized };
   setCachedPreview(signature, preview);
@@ -243,51 +256,39 @@ async function loadChannelCaptures(userId: string): Promise<ReconcileCandidate[]
     );
 }
 
-/** Ask Claude to categorize the still-uncategorized merchants, fill the results
- *  into `resolved` in place, and return the learned rules so the caller can
- *  cache them at persist time. No DB writes here. Returns one rule per distinct
- *  merchant pattern the AI resolved. */
-async function aiCategorizationRules(
+/** Ask Claude to categorize the still-uncategorized merchants and fill the
+ *  answers into `resolved` in place. No DB writes here. Returns how many
+ *  distinct merchants it resolved. */
+async function fillAiCategories(
   resolved: DerivedRow[],
-  categoryEntries: [string, string][],
-): Promise<MerchantRuleInput[]> {
+  idByName: ReadonlyMap<string, string>,
+): Promise<number> {
   // One representative merchant name per normalized pattern still missing a
-  // category (skip internal moves — they're intentionally uncategorized).
-  const displayByPattern = new Map<string, string>();
-  for (const { row, categoryId } of resolved) {
-    if (categoryId !== null || row.excludeFromBudget) continue;
-    const pattern = normalizeMerchant(row.merchant);
-    if (pattern && !displayByPattern.has(pattern)) displayByPattern.set(pattern, row.merchant);
+  // category, so spelling variants of one merchant are only asked about once.
+  const missing = new Map<string, { display: string; entries: DerivedRow[] }>();
+  for (const entry of resolved) {
+    if (entry.categoryId !== null || !needsSuggestion(entry.row)) continue;
+    const pattern = normalizeMerchant(entry.row.merchant);
+    if (!pattern) continue;
+    const group = missing.get(pattern);
+    if (group) group.entries.push(entry);
+    else missing.set(pattern, { display: entry.row.merchant, entries: [entry] });
   }
-  if (displayByPattern.size === 0) return [];
+  if (missing.size === 0) return 0;
 
-  const idByName = new Map(categoryEntries);
   const nameByDisplay = await categorizeMerchants(
-    [...displayByPattern.values()],
+    [...missing.values()].map((group) => group.display),
     [...idByName.keys()],
   );
-
-  // Map each resolved merchant back to its pattern → categoryId.
-  const idByPattern = new Map<string, string>();
-  const rules: MerchantRuleInput[] = [];
-  for (const [pattern, display] of displayByPattern) {
-    const categoryName = nameByDisplay.get(display);
-    const categoryId = categoryName ? idByName.get(categoryName) : undefined;
+  let answered = 0;
+  for (const { display, entries } of missing.values()) {
+    const categoryId = idByName.get(nameByDisplay.get(display) ?? "");
     if (!categoryId) continue;
-    idByPattern.set(pattern, categoryId);
-    // `display` is a real merchant string for this pattern — store it as the
-    // readable label so the rules manager shows "Amazon", not "AMAZON".
-    rules.push({ pattern, categoryId, source: "ai", label: display });
-  }
-
-  for (const entry of resolved) {
-    if (entry.categoryId !== null || entry.row.excludeFromBudget) continue;
-    const categoryId = idByPattern.get(normalizeMerchant(entry.row.merchant));
-    if (categoryId) {
+    answered++;
+    for (const entry of entries) {
       entry.categoryId = categoryId;
       entry.categorySource = "ai";
     }
   }
-
-  return rules;
+  return answered;
 }

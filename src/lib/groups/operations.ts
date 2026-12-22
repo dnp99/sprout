@@ -28,7 +28,7 @@ export async function applyOperation(
   group: GroupRow,
   actor: MemberRow,
   op: GroupOperation,
-): Promise<{ id?: string; token?: string }> {
+): Promise<{ id?: string; token?: string; applied?: number }> {
   const groupId = group.id;
   if (
     op.type === "goal" ||

@@ -199,3 +199,11 @@ labels, stacked full-width fields, Save at the bottom of the scroll) and the
 
 Frequent / Recent quick-picks and the date shortcuts render the shared `Pill` (see
 the design system); their row keeps a 44px band so clipping cannot cut the tap area.
+
+## Default date
+
+The form shows the device's own day until a date is picked, and Personal saves
+exactly that day (`localCalendarDate()` in `commitAdd`). Never leave
+`occurredAt` out of a manual entry: the server would stamp its current UTC
+moment, which is already tomorrow during evenings west of UTC, so the record
+would land under Upcoming.

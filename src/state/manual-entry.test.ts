@@ -56,3 +56,24 @@ it("saves unassigned Personal income without any expense category", async () => 
     }),
   );
 });
+
+it("saves an untouched date as the device's day, even once UTC has moved on", async () => {
+  vi.stubEnv("TZ", "America/Toronto");
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-22T04:18:00Z") });
+  try {
+    const draft = { addMerchant: "Maple Cafe", addAmountCents: 1000, addCategoryId: "coffee" };
+    await createAppStore(draft).getState().commitAdd();
+    expect(mocks.post).toHaveBeenLastCalledWith(
+      expect.objectContaining({ occurredAt: "2026-12-21" }),
+    );
+    await createAppStore({ ...draft, addOccurredAt: "2026-12-19" })
+      .getState()
+      .commitAdd();
+    expect(mocks.post).toHaveBeenLastCalledWith(
+      expect.objectContaining({ occurredAt: "2026-12-19" }),
+    );
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  }
+});

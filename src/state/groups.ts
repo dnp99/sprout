@@ -30,7 +30,13 @@ export interface GroupState {
 }
 /** What a group write returns; personalShare reports plan-036 effects on the
  * signed-in member's own Personal ledger. */
-export type GroupSaveResult = { id?: string; token?: string; personalShare?: PersonalShareResult };
+export type GroupSaveResult = {
+  id?: string;
+  token?: string;
+  /** Existing records a saved rule recategorized. */
+  applied?: number;
+  personalShare?: PersonalShareResult;
+};
 export class GroupApiError extends Error {
   constructor(
     message: string,

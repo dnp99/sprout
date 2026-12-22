@@ -399,8 +399,8 @@ click handles at most 200 records (including linked refunds), across all dates,
 independent of search filters and pagination. Repeat for a larger backlog.
 Families with an already categorized record are left intact. Refunds inherit the
 original expense's answer. Only active categories from this group, labeled with
-parent paths, are offered to the shared AI classifier; Group merchant rules take precedence over AI. Personal merchant rules
-are not read or written. Missing AI configuration or uncertain answers leave
+parent paths, are offered to the shared AI classifier; Group merchant rules, then the group's usual choices, take precedence over AI. Personal rules
+and history are not read or written. Missing AI configuration or uncertain answers leave
 records unchanged. CSV import's existing AI option remains separate.
 
 Any active member can run this, matching existing bulk category permissions.
@@ -412,6 +412,9 @@ unchanged until an explicit split. Financial amounts never enter the AI request.
 
 ### Shared merchant categorization rules
 
+The order, the learning and the screen are shared with Personal; see
+[category-rules.md](category-rules.md). Group specifics follow.
+
 Group Settings → Categorization rules is available to every active member on
 mobile and desktop. Members can create, edit (including merchant name/category)
 and delete the same group-owned rules. Merchant keys use the shared Unicode-aware
@@ -421,8 +424,9 @@ merchant updates its rule; edits cannot collide with another existing rule.
 
 Rules apply to new unassigned expenses, uncategorized CSV rows after explicit
 statement mappings, and the existing AI categorization action before AI is asked.
-They never overwrite an explicit category or silently recategorize historical
-records. Use Categorize with AI to apply rules to an uncategorized backlog;
+They never overwrite an explicit category. Existing records change only when a
+member keeps “Also recategorize” ticked while saving a rule; linked refunds move
+too, saved splits return for review and Activity records a bulk edit. Use Categorize with AI to apply rules to an uncategorized backlog;
 linked refund families and saved split review follow the usual bulk safeguards.
 Editing an existing bill does not reapply a rule. AI answers are not automatically
 saved as group rules. Rules use only this group's active categories, are hidden

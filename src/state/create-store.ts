@@ -3,6 +3,7 @@
 import { passwordRequestError } from "@/lib/auth/passwordError";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { appendAmountKey } from "@/lib/amount-entry";
+import { localCalendarDate } from "@/lib/calendar";
 import { persistEditedHighlight } from "@/lib/edited-highlight";
 
 import { createStore, type StoreApi } from "zustand/vanilla";
@@ -158,7 +159,9 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             incomeSourceId,
             businessId: prev.addBusinessId || null,
             kind: prev.addMode,
-            occurredAt: prev.addOccurredAt || undefined,
+            // The form shows today until a date is picked. Send that day: left out,
+            // the server stamps its UTC moment, which is tomorrow in the evening.
+            occurredAt: prev.addOccurredAt || localCalendarDate(),
           });
           // The POST already returns the canonical DTO, so surface it now
           // instead of making the user wait for the background list refresh.

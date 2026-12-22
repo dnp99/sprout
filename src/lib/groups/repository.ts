@@ -43,6 +43,8 @@ const ENTRY_AFFECTING = new Set<GroupOperation["type"]>([
   "categoryDelete",
   "categoryTree",
   "recurringPaid",
+  // Applying a rule to existing records changes their category.
+  "merchantRule",
 ]);
 async function entryIds(tx: GroupTx, groupId: string) {
   const rows = await tx

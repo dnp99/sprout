@@ -64,9 +64,10 @@ export interface ImportRow extends MappedRow {
 
 /** Where a resolved category came from, for the review UI's provenance badge.
  *  `explicit` = the file's own category matched a user category; `preset` = a
- *  preset's category map; `rule` = a cached merchant rule; `ai` = the Claude
- *  fallback; `null` = left uncategorized. */
-export type CategorySource = "explicit" | "preset" | "rule" | "ai" | null;
+ *  preset's category map; `rule` = a rule someone made; `history` = what this
+ *  ledger usually chooses for the merchant; `ai` = the Claude fallback; `null` =
+ *  left uncategorized, or picked by hand in review. */
+export type CategorySource = "explicit" | "preset" | "rule" | "history" | "ai" | null;
 
 /** A row after column-mapping, classification, and category/income resolution,
  *  before persistence. Produced by `deriveResolvedRows` with no writes, and the

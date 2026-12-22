@@ -1,7 +1,5 @@
-import { normalizeMerchant } from "./normalize";
 import { parseDateStrict } from "./date";
 import { transactionAmountRequired } from "../transactions/requirements";
-import type { MerchantRuleInput } from "./merchant-rules";
 import type { DerivedRow, TxnKind } from "./types";
 
 /** Final `POST /api/import` is a new trust boundary: the rows no longer come
@@ -45,9 +43,7 @@ export interface EditedImportRow {
   note: string | null;
 }
 
-export type EditedRowsResult =
-  | { ok: true; rows: DerivedRow[]; merchantRules: MerchantRuleInput[] }
-  | { ok: false; errors: string[] };
+export type EditedRowsResult = { ok: true; rows: DerivedRow[] } | { ok: false; errors: string[] };
 
 const str = (value: unknown): string | null => {
   if (value === undefined || value === null) return null;
@@ -56,8 +52,8 @@ const str = (value: unknown): string | null => {
 };
 
 /** Validate the client's edited rows and turn them into `DerivedRow`s ready for
- *  `persistResolvedRows`, plus the merchant rules to cache from the confirmed
- *  categories (so a user's review edits teach future imports). */
+ *  `persistResolvedRows`. Confirmed categories teach future imports simply by
+ *  being saved on the transactions (see `lib/rules/history.ts`). */
 export function validateEditedRows(
   body: unknown,
   ownedCategoryIds: ReadonlySet<string>,
@@ -74,8 +70,6 @@ export function validateEditedRows(
   };
 
   const rows: DerivedRow[] = [];
-  // Confirmed category per merchant pattern (last row wins), to teach imports.
-  const ruleByPattern = new Map<string, MerchantRuleInput>();
 
   rawRows.forEach((raw, i) => {
     const input = (raw ?? {}) as Record<string, unknown>;
@@ -142,16 +136,8 @@ export function validateEditedRows(
       categorySource: null,
       incomeSourceId,
     });
-
-    // Teach future imports from the confirmed category (skip excluded/internal
-    // moves — they're intentionally uncategorized).
-    if (categoryId && !excludeFromBudget) {
-      const pattern = normalizeMerchant(merchant);
-      if (pattern)
-        ruleByPattern.set(pattern, { pattern, categoryId, source: "ai", label: merchant });
-    }
   });
 
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, rows, merchantRules: [...ruleByPattern.values()] };
+  return { ok: true, rows };
 }

@@ -1,8 +1,7 @@
 import { prepareGroupCategories } from "./ai-categorize";
-import { reviewSplitEdit } from "./split-edits";
-import { splitSnapshot } from "./split";
+import { applyBulkPatch } from "./bulk-patch";
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groups, groupCategories, groupMembers, groupEntries, groupMutations } from "@/db/schema";
 import { activity, groupContext, ledger, lockUser } from "./context";
@@ -11,8 +10,6 @@ import { listGroupMembers } from "./members";
 import { groupTransactionsCsv } from "./export-csv";
 import { readSplitDefaults } from "./split-repository";
 import { GroupError } from "./validation";
-import type { GroupTx } from "./context";
-import type { GroupEntry } from "./dto";
 import type { GroupBulkInput } from "./bulk-validation";
 import { selectedGroupEntries, checkBulkEdit, planGroupCopy } from "./bulk-plan";
 
@@ -184,39 +181,5 @@ export async function bulkGroup(
       .insert(groupMutations)
       .values({ groupId, actorId: source.actor.id, key: input.key, payloadHash: digest, result });
     return result;
-  });
-}
-
-/** Manual and AI category edits must preserve the same split-review and audit rules. */
-async function applyBulkPatch(
-  tx: GroupTx,
-  groupId: string,
-  actorId: string,
-  selected: GroupEntry[],
-  patch: { categoryId?: string | null; occurredOn?: string; voidedAt?: Date },
-  deleting: boolean,
-  reason: string,
-  source?: string,
-) {
-  if (!deleting)
-    for (const entry of selected)
-      await reviewSplitEdit(tx, groupId, entry, { ...splitSnapshot(entry), ...patch });
-  await tx
-    .update(groupEntries)
-    .set({ ...patch, version: sql`${groupEntries.version} + 1`, updatedAt: new Date() })
-    .where(
-      and(
-        eq(groupEntries.groupId, groupId),
-        inArray(
-          groupEntries.id,
-          selected.map((e) => e.id),
-        ),
-      ),
-    );
-  await activity(tx, groupId, actorId, deleting ? "bulkVoided" : "bulkEdited", null, {
-    before: selected,
-    after: patch,
-    reason,
-    ...(source ? { source } : {}),
   });
 }

@@ -9,12 +9,12 @@ import {
   resolvePresetCategoryId,
   resolveUserCategoryId,
 } from "@/lib/import/category-map";
-import { normalizeMerchant } from "@/lib/import/normalize";
 import { buildImportRows } from "@/lib/import/pipeline";
 import { getCachedPreview, previewSignature, setCachedPreview } from "@/lib/import/preview-cache";
 import { readCsv } from "@/lib/import/read-csv";
 import { resolveImportSource } from "@/lib/import/request";
 import type { CategorySource, ImportPreview } from "@/lib/import/types";
+import { groupHistory, merchantCategorizer } from "@/lib/rules/history";
 import { groupCategoryLabel } from "./category-tree";
 import { groupContext } from "./context";
 import { groupImportId, requireImportPayer } from "./import";
@@ -70,7 +70,7 @@ export async function previewGroupImport(
   groupId: string,
   input: ReturnType<typeof parseGroupImportPreview>,
 ): Promise<ImportPreview> {
-  const { group, categories, rules, existing } = await getDb().transaction(async (tx) => {
+  const { group, categories, rules, entries } = await getDb().transaction(async (tx) => {
     const { group } = await groupContext(tx, userId, groupId);
     if (group.archivedAt) throw new GroupError("This group is archived and read-only.", 409);
     await requireImportPayer(tx, groupId, input.payer);
@@ -81,14 +81,18 @@ export async function previewGroupImport(
         .select()
         .from(groupCategories)
         .where(and(eq(groupCategories.groupId, groupId), eq(groupCategories.archived, false))),
-      existing: new Set(
-        (
-          await tx
-            .select({ id: groupEntries.id })
-            .from(groupEntries)
-            .where(eq(groupEntries.groupId, groupId))
-        ).map((row) => row.id),
-      ),
+      entries: await tx
+        .select({
+          id: groupEntries.id,
+          kind: groupEntries.kind,
+          merchant: groupEntries.merchant,
+          categoryId: groupEntries.categoryId,
+          occurredOn: groupEntries.occurredOn,
+          createdAt: groupEntries.createdAt,
+          voidedAt: groupEntries.voidedAt,
+        })
+        .from(groupEntries)
+        .where(eq(groupEntries.groupId, groupId)),
     };
   });
   // The revision changes with any category, rule or record edit, so a cached
@@ -105,7 +109,12 @@ export async function previewGroupImport(
   if (cached) return cached;
 
   const byName = categoryIdsByLabel(categories);
-  const ruleByPattern = new Map(rules.map((rule) => [rule.pattern, rule.categoryId]));
+  const existing = new Set(entries.map((entry) => entry.id));
+  const history = groupHistory(
+    entries.map((entry) => ({ ...entry, createdAt: entry.createdAt.toISOString() })),
+    categories,
+  );
+  const known = merchantCategorizer(rules, history);
   const resolve = (row: (typeof input.rows)[number]): [string | null, CategorySource] => {
     // Group income has no expense category.
     if (row.kind === "income") return [null, null];
@@ -114,8 +123,8 @@ export async function previewGroupImport(
     const key = resolveCategoryKey(row.sourceCategory, input.categoryMap);
     const preset = key ? resolvePresetCategoryId(key, byName) : null;
     if (preset) return [preset, "preset"];
-    const rule = ruleByPattern.get(normalizeMerchant(row.merchant));
-    return rule ? [rule, "rule"] : [null, null];
+    const match = known(row.merchant);
+    return match ? [match.categoryId, match.source] : [null, null];
   };
   const rows = input.rows.map((row) => {
     const [suggestedCategoryId, categorySource] = resolve(row);
