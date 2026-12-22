@@ -255,7 +255,7 @@
     "frequentSpot": "Frequent spot",
     "last30": "Last 30 days",
     "emptyFrequent": "Places you visit {count} or more times will appear here.",
-    "spotDetail": "<n>{count, plural, one {# visit} other {# visits}}</n> · <n>about {amount} each</n> · <n>last on {date}</n>",
+    "spotDetail": "<v>{count, plural, one {# visit} other {# visits}}</v> · <n>about {amount} each</n> · <n>last on {date}</n>",
     "seeAllSpots": "See all",
     "minVisits": "{count}+ visits",
     "categoryPeriod": "Category spending month",

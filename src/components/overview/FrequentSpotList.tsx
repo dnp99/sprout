@@ -52,6 +52,12 @@ export function FrequentSpotList({
                     count: spot.visits,
                     amount: fmt.money(aboutCents(spot.perVisitCents)),
                     date: fmt.shortDate(new Date(`${spot.lastDate}T12:00:00Z`)),
+                    // How often is what ranks a place here, so it leads the line.
+                    v: (visits) => (
+                      <span className="whitespace-nowrap text-body font-semibold text-ink">
+                        {visits}
+                      </span>
+                    ),
                     // A line break never splits one fact in two.
                     n: (fact) => <span className="whitespace-nowrap">{fact}</span>,
                   })}

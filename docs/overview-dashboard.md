@@ -124,8 +124,9 @@ and future-dated records are excluded.
 - Different spellings ("Farmboy", "Farm boy #12") are one place through
   [`merchantKey()`](category-rules.md#what-counts-as-history), shown under the
   latest spelling; stored names are unchanged.
-- Each row shows the total, visits, average per visit and last visit. All are past
-  amounts. The average is rounded to whole dollars from $10 up.
+- Each row shows the total, visits, average per visit and last visit. The visit
+  count is bold, in full ink and at the name's size, because it is what ranks the
+  place; the other two facts stay muted. All are past amounts. The average is rounded to whole dollars from $10 up.
 - A row opens the exact records it counts. It does not filter Transactions by text,
   which would also catch other places and categories with the same word.
 - **See all** opens Trends at its [Frequent spots card](trends-reports.md#frequent-spots).
