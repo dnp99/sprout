@@ -11,7 +11,13 @@ import { TrendsPage } from "./TrendsPage";
 import { trendsButton } from "./trends-ui";
 
 /** Personal Trends. Its dates belong to Trends and never move the ledger month. */
-export function PersonalTrends({ onImport }: { onImport?: () => void }) {
+export function PersonalTrends({
+  onImport,
+  onAddIncome,
+}: {
+  onImport?: () => void;
+  onAddIncome: () => void;
+}) {
   const t = useTranslations("trends");
   const state = useStore(
     useShallow((s) => ({
@@ -55,6 +61,7 @@ export function PersonalTrends({ onImport }: { onImport?: () => void }) {
       period={state.period}
       month={month}
       side={state.side}
+      onAddIncome={onAddIncome}
       onScopeChange={({ period, month: trendMonthKey }) =>
         set({ trendPeriod: period, trendMonthKey })
       }

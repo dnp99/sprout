@@ -13,11 +13,13 @@ went. There are no separate Cash flow and Spending modes.
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
 3. **Three figures:** Personal shows income (or spending on the Income side),
-   net and percent saved. Groups show income, the signed-in member's share and
+   net and percent saved. When the period has no income, net and saved give way
+   to "No income recorded" and an Add income action that opens the entry form on
+   Income; a red net would only repeat the spending total. Groups show income, the signed-in member's share and
    what they paid. They are hidden while a filter narrows the page, because
    they would no longer describe the same records.
 4. **Where it went / Where it came from:** one list with amount, share and
-   change. It can be grouped by category, place, type (fixed or flexible) and,
+   change. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
    View all reveals the rest.
 

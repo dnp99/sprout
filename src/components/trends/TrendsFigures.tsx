@@ -16,11 +16,13 @@ export interface TrendsFigure {
 export function TrendsFigures({
   page,
   groupFigures,
+  onAddIncome,
   onOpenOther,
   onOpenNet,
 }: {
   page: TrendsPageModel;
   groupFigures?: TrendsFigure[];
+  onAddIncome?: () => void;
   onOpenOther: () => void;
   onOpenNet: () => void;
 }) {
@@ -33,17 +35,23 @@ export function TrendsFigures({
     page.side === "spending"
       ? { label: trends("income"), value: fmt.money(incomeCents), onOpen: onOpenOther }
       : { label: trends("spending"), value: fmt.money(expenseCents), onOpen: onOpenOther };
+  // Without income, net would only repeat spending as a loss and nothing could
+  // be saved, so say what is missing instead.
+  const noIncome = !groupFigures && incomeCents === 0;
   const figures: TrendsFigure[] = [
     other,
-    ...(groupFigures ?? [
-      {
-        label: trends("net"),
-        value: fmt.money(netCents, { signed: true }),
-        tone: netCents < 0 ? ("negative" as const) : ("positive" as const),
-        onOpen: onOpenNet,
-      },
-      { label: t("savedShare"), value: savingsRatePct === null ? "—" : `${savingsRatePct}%` },
-    ]),
+    ...(groupFigures ??
+      (noIncome
+        ? []
+        : [
+            {
+              label: trends("net"),
+              value: fmt.money(netCents, { signed: true }),
+              tone: netCents < 0 ? ("negative" as const) : ("positive" as const),
+              onOpen: onOpenNet,
+            },
+            { label: t("savedShare"), value: savingsRatePct === null ? "—" : `${savingsRatePct}%` },
+          ])),
   ];
   return (
     <div
@@ -70,6 +78,20 @@ export function TrendsFigures({
           </Figure>
         );
       })}
+      {noIncome && (
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 pl-2">
+          <span className="py-1 text-meta font-medium text-muted">{t("noIncomeRecorded")}</span>
+          {onAddIncome && (
+            <button
+              type="button"
+              onClick={onAddIncome}
+              className={`min-h-11 rounded-[8px] px-2 text-label font-semibold text-primary hover:bg-track ${trendsFocus}`}
+            >
+              {t("addIncome")}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
