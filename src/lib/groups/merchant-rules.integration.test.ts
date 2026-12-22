@@ -55,6 +55,28 @@ describe.skipIf(!url)("shared group categorization rules and permissions", () =>
     await mutate(f.b, f.g, { type: "merchantRuleDelete", id });
     expect((await snapshot(f.a, f.g)).merchantRules).toEqual([]);
   });
+  it("keeps one shared rule per merchant, however it is spelled", async () => {
+    const f = await fixture();
+    const other = (await snapshot(f.a, f.g)).categories.find((c) => c.id !== f.category)!.id;
+    const add = (merchant: string, categoryId: string, id?: string) =>
+      mutate(f.b, f.g, { type: "merchantRule", merchant, categoryId, ...(id && { id }) });
+    const rules = async () => (await snapshot(f.a, f.g)).merchantRules!;
+    await add("Farm Boy", f.category);
+    await add("farmboy #3", other);
+    expect(await rules()).toMatchObject([{ label: "farmboy #3", categoryId: other }]);
+    const spent = await entry(f, { merchant: "FARM-BOY", categoryId: null }, false);
+    const saved = (await snapshot(f.a, f.g)).entries.find((e) => e.id === spent.id);
+    expect(saved?.categoryId).toBe(other);
+    // Two spellings saved before this existed: a new save settles both.
+    await getDb()
+      .insert(groupMerchantRules)
+      .values({ groupId: f.g, pattern: "FARM BOY", label: "Farm Boy", categoryId: f.category });
+    await add("Farm Boy", f.category);
+    expect((await rules()).map((r) => r.categoryId)).toEqual([f.category, f.category]);
+    await add("Maple Foods", other);
+    const id = (await rules()).find((r) => r.label === "Maple Foods")!.id;
+    await expect(add("FarmBoy", other, id)).rejects.toMatchObject({ status: 409 });
+  });
   it("uses rules for new entries, imports and the backlog while preserving choices and saved splits", async () => {
     const f = await fixture();
     const old = await entry(f, { merchant: "Maple Market" });

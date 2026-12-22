@@ -1,3 +1,4 @@
+import { merchantGroupKey } from "@/lib/import/normalize";
 import { ledgerNow, localCalendarDate, shiftCalendarDate } from "./calendar";
 import { formatMoney } from "./format";
 import { expenseContributionCents, isReimbursement } from "./transactions/reimbursement";
@@ -158,12 +159,6 @@ const HABIT_WINDOW_DAYS = 30;
 /** A merchant is a "habit" only once you've been this many times. */
 const HABIT_MIN_VISITS = 3;
 
-/** People type the same place differently ("Farmboy", "Farm boy"), so visits are
- * matched without case or spaces. Stored names never change. */
-function merchantKey(name: string): string {
-  return name.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
-}
-
 interface MerchantAccum {
   name: string;
   emoji: string;
@@ -175,8 +170,8 @@ interface MerchantAccum {
 /** Merchants you've visited *repeatedly* in the last {@link HABIT_WINDOW_DAYS}
  *  days — the "you go to X a lot" nudge. Ranked by visit count (not spend), and
  *  a merchant only qualifies at {@link HABIT_MIN_VISITS} visits, so an occasional
- *  splurge is filtered out. Spellings that differ only in case or spaces count as
- *  one place, shown under its latest spelling. Today and the preceding 29 ledger
+ *  splurge is filtered out. Different spellings of one place count together (see
+ *  merchantKey), shown under the latest. Today and the preceding 29 ledger
  *  dates make up the window; stale and future-dated activity must not appear as
  *  recent habits. Pass `now` explicitly for deterministic tests. Internal moves +
  *  income excluded. */
@@ -200,7 +195,7 @@ export function topRecurringMerchants(
     const ms = new Date(t.occurredAt).getTime();
     const date = t.occurredAt.slice(0, 10);
     if (!isFinite(ms) || date < windowStart || date > today) continue;
-    const key = merchantKey(t.merchant);
+    const key = merchantGroupKey(t.merchant);
     const existing = byName.get(key);
     if (existing) {
       existing.cents += expenseContributionCents(t);

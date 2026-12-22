@@ -17,7 +17,7 @@ import { Select } from "@/components/ui/Select";
 
 import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantKey } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
 import { GroupLinkPanel } from "./GroupLinkPanel";
 import type { TxnKind } from "@/lib/import/types";
@@ -100,13 +100,13 @@ export function EditTransactionForm({
   // merchant so store numbers / formatting don't split the group.
   const similarCount = useMemo(() => {
     if (!categoryId) return 0;
-    const pattern = normalizeMerchant(merchant);
+    const pattern = merchantKey(merchant);
     if (!pattern) return 0;
     return transactions.filter(
       (t) =>
         t.id !== txn.id &&
         (t.categoryId ?? "") !== categoryId &&
-        normalizeMerchant(t.merchant) === pattern,
+        merchantKey(t.merchant) === pattern,
     ).length;
   }, [transactions, txn.id, merchant, categoryId]);
 

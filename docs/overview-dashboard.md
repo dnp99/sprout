@@ -28,11 +28,11 @@ Phones and desktop share the same cards in both ledgers:
 
 Only three things differ, because a phone has no page header:
 
-| | Phone | Desktop |
-| --- | --- | --- |
-| Month | named in the budget card, stepped in the calendar card | page header |
-| Calendar title | "Spent $51", with the period in the stepper | "This week $51" |
-| Add transaction | floating button | labelled button in the page header |
+|                 | Phone                                                  | Desktop                            |
+| --------------- | ------------------------------------------------------ | ---------------------------------- |
+| Month           | named in the budget card, stepped in the calendar card | page header                        |
+| Calendar title  | "Spent $51", with the period in the stepper            | "This week $51"                    |
+| Add transaction | floating button                                        | labelled button in the page header |
 
 `spendingLine` (`src/lib/spending-line.ts`) adds up each day with the same rules as
 `monthTotals`: income and excluded rows are skipped and refunds reduce spending. The
@@ -113,8 +113,9 @@ new requests, financial definitions, migrations, or combined ledger stores.
 Frequent spots reuses `topRecurringMerchants` with three rows. Its rolling
 30-day window includes today and the preceding 29 ledger dates, independently of
 the Overview month. Old data cannot anchor the window backwards, and future-dated
-records are excluded. A place appears after three visits. Names that differ only in
-case or spaces ("Farmboy", "Farm boy") count as one place, shown under the latest
+records are excluded. A place appears after three visits. Different spellings
+("Farmboy", "Farm boy #12") count as one place through
+[`merchantKey()`](category-rules.md#what-counts-as-history), shown under the latest
 spelling; stored names are unchanged. `groupTrendSource` supplies the complete non-voided
 Group history; missing complete history shows loading, never a paginated total.
 

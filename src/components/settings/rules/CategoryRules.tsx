@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { SearchDialog } from "@/components/shared/SearchDialog";
 import { IconAction } from "@/components/ui/IconAction";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
+import { merchantKey } from "@/lib/import/normalize";
 import { earlierAnswersInUse, learnedMerchants, outdatedRules } from "@/lib/rules/history";
 import { MerchantRow } from "./MerchantRow";
 import { RuleForm } from "./RuleForm";
@@ -45,7 +46,7 @@ export function CategoryRules({
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const outdated = useMemo(() => outdatedRules(rules, history), [rules, history]);
   const learned = useMemo(() => {
-    const ruled = new Set(rules.map((rule) => rule.pattern));
+    const ruled = new Set(rules.map((rule) => merchantKey(rule.pattern)));
     return [...learnedMerchants(history).values()].filter(
       (item) => !ruled.has(item.pattern) && categoryById.has(item.categoryId),
     );

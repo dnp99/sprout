@@ -4,7 +4,7 @@ import { getDb } from "../../db";
 import { categories, transactions } from "../../db/schema";
 import { categorizeMerchants } from "../import/ai-categorize";
 import { isCardOrBillPayment } from "../import/classify";
-import { normalizeMerchant } from "../import/normalize";
+import { merchantKey } from "../import/normalize";
 import { merchantCategorizer } from "../rules/history";
 import { loadPersonalKnowledge } from "../rules/personal";
 
@@ -72,7 +72,7 @@ export async function categorizeBacklog(userId: string): Promise<BacklogResult> 
   const displayByPattern = new Map<string, string>();
   const idsByPattern = new Map<string, string[]>();
   for (const r of rows) {
-    const pattern = normalizeMerchant(r.merchant);
+    const pattern = merchantKey(r.merchant);
     if (!pattern) continue;
     if (!displayByPattern.has(pattern)) displayByPattern.set(pattern, r.merchant);
     const ids = idsByPattern.get(pattern) ?? [];
@@ -86,8 +86,8 @@ export async function categorizeBacklog(userId: string): Promise<BacklogResult> 
   const known = merchantCategorizer(rules, records, earlier);
   const idByPattern = new Map<string, string>();
   const needAi: string[] = [];
-  for (const [pattern] of displayByPattern) {
-    const match = known(pattern);
+  for (const [pattern, merchant] of displayByPattern) {
+    const match = known(merchant);
     if (match) idByPattern.set(pattern, match.categoryId);
     else needAi.push(pattern);
   }

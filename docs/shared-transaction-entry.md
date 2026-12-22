@@ -64,7 +64,7 @@ Two quick-pick rows reduce typing, each derived purely from the ledger by
   chips under the category field. Selecting a chip sets the category. Income mode
   has no chips (it categorizes by source); Group refunds omit them too.
 - **Recent merchants** — `recentMerchantNames()` returns distinct merchant names,
-  most-recently-used first (case-insensitive, latest spelling wins). The chips sit
+  most-recently-used first (spellings of one place appear once, latest wins). The chips sit
   under the merchant input and fill it on tap.
 
 Both are optional `TransactionEntryFields` props (`frequentCategories`,

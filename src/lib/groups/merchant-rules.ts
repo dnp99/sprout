@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { groupMerchantRules, groupCategories } from "@/db/schema";
 import { normalizeMerchant } from "@/lib/import/normalize";
-import { rowsToRecategorize } from "@/lib/rules/match";
+import { ruleMatches, rowsToRecategorize, rulesForMerchant } from "@/lib/rules/match";
 import { applyBulkPatch } from "./bulk-patch";
 import { checkBulkEdit } from "./bulk-plan";
 import { activity, ledger, type GroupTx } from "./context";
@@ -58,35 +58,57 @@ export async function applyGroupRule(
       ),
     );
   if (!category) throw new GroupError("Choose an active group category.");
-  const [before] = await tx
+  const saved = await tx
     .select()
     .from(groupMerchantRules)
-    .where(and(eq(groupMerchantRules.groupId, groupId), eq(groupMerchantRules.pattern, pattern)));
-  if (op.id && before && before.id !== op.id)
-    throw new GroupError("A rule already uses this merchant.", 409);
-  const [existing] = op.id
-    ? await tx
-        .select()
-        .from(groupMerchantRules)
-        .where(and(eq(groupMerchantRules.groupId, groupId), eq(groupMerchantRules.id, op.id)))
-    : [];
+    .where(eq(groupMerchantRules.groupId, groupId))
+    .orderBy(groupMerchantRules.pattern);
+  const same = rulesForMerchant(saved, op.merchant);
+  const existing = op.id ? saved.find((rule) => rule.id === op.id) : same[0];
   if (op.id && !existing) throw new GroupError("Rule unavailable.", 404);
-  const [rule] = op.id
+  const others = same.filter((rule) => rule.id !== existing?.id);
+  // Two older rules may already spell one merchant differently. Each stays
+  // editable, as long as it isn't renamed onto the other.
+  const moved = !!existing && !ruleMatches(existing.pattern, pattern);
+  if (op.id && others.some((rule) => moved || rule.pattern === pattern))
+    throw new GroupError("A rule already uses this merchant.", 409);
+  const values = {
+    pattern,
+    label: op.merchant,
+    categoryId: op.categoryId,
+    updatedAt: new Date(),
+  };
+  const [rule] = existing
     ? await tx
         .update(groupMerchantRules)
-        .set({ pattern, label: op.merchant, categoryId: op.categoryId, updatedAt: new Date() })
-        .where(and(eq(groupMerchantRules.groupId, groupId), eq(groupMerchantRules.id, op.id)))
+        .set(values)
+        .where(eq(groupMerchantRules.id, existing.id))
         .returning()
     : await tx
         .insert(groupMerchantRules)
-        .values({ groupId, pattern, label: op.merchant, categoryId: op.categoryId })
-        .onConflictDoUpdate({
-          target: [groupMerchantRules.groupId, groupMerchantRules.pattern],
-          set: { label: op.merchant, categoryId: op.categoryId, updatedAt: new Date() },
-        })
+        .values({ groupId, ...values })
         .returning();
+  // Adding a rule settles the merchant, so another spelling can't disagree.
+  const differing = op.id ? [] : others.filter((other) => other.categoryId !== op.categoryId);
+  if (differing.length) {
+    const changed = await tx
+      .update(groupMerchantRules)
+      .set({ categoryId: op.categoryId, updatedAt: new Date() })
+      .where(
+        inArray(
+          groupMerchantRules.id,
+          differing.map((other) => other.id),
+        ),
+      )
+      .returning();
+    for (const after of changed)
+      await activity(tx, groupId, actorId, "merchantRuleChanged", after.id, {
+        before: differing.find((other) => other.id === after.id),
+        after,
+      });
+  }
   await activity(tx, groupId, actorId, "merchantRuleChanged", rule.id, {
-    before: existing ?? before ?? null,
+    before: existing ?? null,
     after: rule,
   });
   if (!op.apply) return { id: rule.id };

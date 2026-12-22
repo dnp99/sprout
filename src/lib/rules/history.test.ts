@@ -11,7 +11,7 @@ import {
 const choices = (merchant: string, ...ids: string[]) =>
   ids.map((categoryId) => ({ merchant, categoryId }));
 const usual = (...ids: string[]) =>
-  learnedMerchants(choices("Maple Market", ...ids)).get("MAPLE MARKET")?.categoryId;
+  learnedMerchants(choices("Maple Market", ...ids)).get("MAPLEMARKET")?.categoryId;
 
 describe("learnedMerchants", () => {
   it("needs two thirds of the choices to agree", () => {
@@ -31,10 +31,10 @@ describe("learnedMerchants", () => {
   it("groups spellings of one merchant and shows the latest", () => {
     const learned = learnedMerchants([
       ...choices("Maple Market #12", "food"),
-      ...choices("MAPLE MARKET", "food"),
+      ...choices("MAPLEMARKET", "food"),
     ]);
     expect([...learned.values()]).toEqual([
-      { pattern: "MAPLE MARKET", label: "Maple Market #12", categoryId: "food" },
+      { pattern: "MAPLEMARKET", label: "Maple Market #12", categoryId: "food" },
     ]);
   });
 });
@@ -124,6 +124,22 @@ describe("merchantCategorizer", () => {
     expect(known("Everything Store")).toBeNull();
     expect(known("Brand New")).toBeNull();
     expect(known("1234")).toBeNull();
+  });
+
+  it("matches different spellings, preferring a rule with the exact one", () => {
+    const lookup = merchantCategorizer(
+      [
+        { pattern: "FARM BOY", categoryId: "food" },
+        { pattern: "FARMBOY", categoryId: "home" },
+        { pattern: "CORNER CAFE", categoryId: "fun" },
+      ],
+      [...choices("Maple Gym", "health"), ...choices("maplegym", "health")],
+      [{ pattern: "MAPLEGYM", categoryId: "old" }],
+    );
+    expect(lookup("Farm Boy #2")?.categoryId).toBe("food");
+    expect(lookup("farmboy")?.categoryId).toBe("home");
+    expect(lookup("CornerCafé")?.categoryId).toBe("fun");
+    expect(lookup("Maple-Gym")).toEqual({ categoryId: "health", source: "history" });
   });
 
   it("falls back to an earlier automatic answer only where nothing newer exists", () => {

@@ -1,4 +1,4 @@
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantKey } from "@/lib/import/normalize";
 import type { Category, Transaction } from "@/lib/types";
 
 interface TransactionPatchScope {
@@ -23,11 +23,11 @@ export function reconcileTransactionPatch(
   const category = patch.categoryId
     ? categories.find((entry) => entry.id === patch.categoryId)
     : undefined;
-  const pattern = patch.applyToMerchant ? normalizeMerchant(patch.merchant) : "";
+  const pattern = patch.applyToMerchant ? merchantKey(patch.merchant) : "";
 
   return transactions.map((transaction) => {
     if (transaction.id === updated.id) return updated;
-    if (!category || !pattern || normalizeMerchant(transaction.merchant) !== pattern) {
+    if (!category || !pattern || merchantKey(transaction.merchant) !== pattern) {
       return transaction;
     }
     return {

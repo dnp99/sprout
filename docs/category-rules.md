@@ -29,8 +29,17 @@ to 4. Everything that categorizes automatically calls it:
 
 ## What counts as history
 
-Merchants are compared by `normalizeMerchant()`: capitals, punctuation and store
-numbers are ignored, but the whole name must match.
+Merchants are compared by `merchantKey()` in
+[`normalize.ts`](../src/lib/import/normalize.ts): capitals, spaces, punctuation,
+store numbers and Latin accents are ignored, so "Farm Boy", "farmboy" and
+"FarmBoy #12" are one merchant. The whole name must still match. Rules, learning,
+"apply to other transactions", Recent merchants and Frequent spots all use it.
+
+It is only for comparing. Transactions keep the name as typed, and a rule's
+`pattern` keeps its spaces (`normalizeMerchant()`), so older rules need no
+migration. If two older rules spell one merchant differently, the exact spelling
+wins, and adding a rule for that merchant gives both the new category. Import
+duplicate detection does not use it, because its saved ids must not change.
 
 - The **last five** categorized expenses for the merchant are read, by day and
   then by when they were added.

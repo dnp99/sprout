@@ -10,7 +10,7 @@ import {
   type SproutCategoryKey,
 } from "./category-map";
 import { assignExternalIds } from "./dedupe";
-import { normalizeMerchant } from "./normalize";
+import { merchantKey } from "./normalize";
 import { persistTransactions, upsertAccount, type ResolvedRow } from "./persist";
 import { partitionReconciled, type ReconcileCandidate } from "./reconcile";
 import { buildImportRows } from "./pipeline";
@@ -268,7 +268,7 @@ async function fillAiCategories(
   const missing = new Map<string, { display: string; entries: DerivedRow[] }>();
   for (const entry of resolved) {
     if (entry.categoryId !== null || !needsSuggestion(entry.row)) continue;
-    const pattern = normalizeMerchant(entry.row.merchant);
+    const pattern = merchantKey(entry.row.merchant);
     if (!pattern) continue;
     const group = missing.get(pattern);
     if (group) group.entries.push(entry);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeMerchant } from "./normalize";
+import { merchantGroupKey, merchantKey, normalizeMerchant } from "./normalize";
 
 describe("normalizeMerchant", () => {
   it("collapses case and whitespace", () => {
@@ -33,4 +33,24 @@ it("keeps multilingual merchants distinct and normalizes full-width forms", () =
   expect(normalizeMerchant("café Montréal")).toBe("CAFÉ MONTRÉAL");
   expect(normalizeMerchant("Ｔｉｍ 星巴克 #１２３")).toBe("TIM 星巴克");
   expect(normalizeMerchant("cafe\u0301")).toBe(normalizeMerchant("café"));
+});
+
+describe("merchantKey", () => {
+  it.each(["farmboy", "farm boy", "FarmBoy", "FARM-BOY #12", "Farm  Boy 0042"])(
+    "treats %s as Farm Boy",
+    (name) => expect(merchantKey(name)).toBe(merchantKey("Farm Boy")),
+  );
+  it("ignores apostrophes and Latin accents, but not letters", () => {
+    expect(merchantKey("Alex's Café")).toBe(merchantKey("alexs cafe"));
+    expect(merchantKey("Farm Boys")).not.toBe(merchantKey("Farm Boy"));
+    expect(merchantKey("がく")).not.toBe(merchantKey("かく"));
+  });
+  it("gives a saved pattern the key of the name it came from", () => {
+    for (const name of ["Farm Boy #12", "Café Maple", "星巴克 #123"])
+      expect(merchantKey(normalizeMerchant(name))).toBe(merchantKey(name));
+  });
+  it("keeps names without letters apart when grouping", () => {
+    expect(merchantKey("1234")).toBe("");
+    expect(merchantGroupKey("1234")).not.toBe(merchantGroupKey("5678"));
+  });
 });

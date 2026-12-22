@@ -288,10 +288,10 @@ describe("topRecurringMerchants — rolling habit detection", () => {
     ]);
   });
 
-  it("counts spellings that differ only in case or spaces as one place", () => {
+  it("counts different spellings of one place together", () => {
     const rows = [
       txn({ merchant: "Maple Market", amountCents: -500, occurredAt: iso(2026, 5, 10) }),
-      txn({ merchant: "maplemarket", amountCents: -700, occurredAt: iso(2026, 5, 12) }),
+      txn({ merchant: "MapleMarket #12", amountCents: -700, occurredAt: iso(2026, 5, 12) }),
       txn({ merchant: "Maple market", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
       txn({ merchant: "Maple Cafe", amountCents: -300, occurredAt: iso(2026, 5, 14) }),
     ];

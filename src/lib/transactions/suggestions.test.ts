@@ -41,6 +41,16 @@ describe("recentMerchantNames", () => {
     expect(recentMerchantNames(records)).toEqual(["costco", "Safeway"]);
   });
 
+  it("lists one place once, as last written", () => {
+    const records = [
+      { merchant: "Farm Boy #12", date: "2026-12-01" },
+      { merchant: "farmboy", date: "2026-12-09" },
+      { merchant: "1234", date: "2026-12-03" },
+      { merchant: "5678", date: "2026-12-02" },
+    ];
+    expect(recentMerchantNames(records)).toEqual(["farmboy", "1234", "5678"]);
+  });
+
   it("honors the limit", () => {
     const records = [
       { merchant: "A", date: "2026-01-01" },
