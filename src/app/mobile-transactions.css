@@ -120,6 +120,31 @@
 
 }
 
+/* The resting Add button would otherwise cover one row's menu. Fading the rows
+   out from just above it down to the screen edge keeps every visible menu clear;
+   it leaves with the button on scrolling down. It sits below the bar and pager. */
+.record-action-fade { display: none; }
+@media (max-width: 1023px) {
+  .mobile-app-frame:has([data-workspace="transactions"]) .record-action-fade {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: block;
+    height: calc(var(--mobile-nav-height, 80px) + var(--mobile-pager-clearance, 0px) + var(--mobile-action-gap, 12px) + var(--mobile-record-action-height, 44px) + 28px);
+    margin-inline: auto;
+    max-width: 440px;
+    background: linear-gradient(to bottom, transparent, var(--bg) 24px);
+    pointer-events: none;
+    transition: opacity 180ms ease-out;
+  }
+  .mobile-app-frame .record-action-fade[data-scroll-hidden="true"] { opacity: 0; }
+  :root[data-app-keyboard-open="true"] .mobile-app-frame .record-action-fade { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-app-frame .record-action-fade { transition: none; }
+}
+
 /* Day headings sit inside the connected phone list. The connected-list rules
    round only a first or last .record-row, so a leading heading rounds itself. */
 @media (max-width: 1023px) {
