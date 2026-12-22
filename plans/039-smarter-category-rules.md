@@ -75,8 +75,6 @@ refunds, saved splits, activity log). Archived groups stay view-only.
 
 ## Steps
 
-Each step is releasable alone.
-
 1. **Learn from history, in both ledgers.** One pure `merchantHistory()` helper
    beside `lib/transactions/suggestions.ts` and one shared function for the order
    above, used everywhere a category is chosen automatically:
