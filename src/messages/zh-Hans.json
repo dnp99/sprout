@@ -255,7 +255,7 @@
     "frequentSpot": "常去商户",
     "last30": "最近 30 天",
     "emptyFrequent": "去过至少 {count} 次的商户会显示在这里。",
-    "spotDetail": "<n>{count} 次</n> · <n>每次约 {amount}</n> · <n>最近 {date}</n>",
+    "spotDetail": "<v>{count} 次</v> · <n>每次约 {amount}</n> · <n>最近 {date}</n>",
     "seeAllSpots": "查看全部",
     "minVisits": "至少 {count} 次",
     "categoryPeriod": "分类支出月份",

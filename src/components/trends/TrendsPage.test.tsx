@@ -124,6 +124,10 @@ it("lists frequent spots for the period, one per place, and leaves them off inco
   expect([...card.querySelectorAll("li")].map((node) => node.textContent)).toEqual([
     expect.stringContaining("HarbourCafe #4$242 visits · about $12 each · last on Oct 9"),
   ]);
+  // Only the visit count stands out from the muted line.
+  expect([...card.querySelectorAll("li .text-ink")].map((node) => node.textContent)).toEqual([
+    "2 visits",
+  ]);
   act(() => card.querySelector("button")!.click());
   expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
   act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
