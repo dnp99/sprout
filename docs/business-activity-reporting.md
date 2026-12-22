@@ -6,10 +6,23 @@ optional label that can be applied to either an income or expense transaction.
 
 ## Managing businesses
 
-Settings → **Businesses** creates and manages the labels. Each has a name,
-emoji, and accent colour. Renaming a business keeps every existing assignment.
-Deleting a business preserves its transactions and clears their business
-assignment, so transaction history and budget totals are never lost.
+Settings → **Businesses** creates and manages the labels, the same way on phones
+and desktop. Each has a name, icon and accent colour. `BusinessesPanel` lists
+them, and `settings/businesses/` holds the row and the form.
+
+- **Rows** show this month's income, spending and net from the loaded ledger
+  (`businessMonthActivity()`, with the same refund and exclusion rules as the
+  business's transaction page). "No activity this month" appears only once
+  transactions have loaded. Selecting a row opens the business's transactions.
+- **The icon's circle is tinted with the business's colour.** Icons normally have
+  no holder; this one stays because the colour identifies the business. The icon
+  itself uses normal ink, so any chosen colour stays readable.
+- **Add and Edit share one form** for name, icon and colour, built on
+  `CategoryIdentityFields`. Changes are saved together, and a failed save keeps
+  what was typed. Editing keeps every existing assignment.
+- **Delete** says how many transactions of any date use the business
+  (`transactionCount` from the server). They stay and only lose the label, so
+  history and budget totals are never lost.
 
 ## Assigning a business
 

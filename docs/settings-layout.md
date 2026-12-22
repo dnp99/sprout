@@ -51,7 +51,8 @@ Both ledgers show the same rules screen ([category-rules.md](category-rules.md))
 It keeps its explanation behind How rules work, stacks fields on narrow screens
 and uses the page scroller for the full list. Rule and capture creation/deletion
 controls have at least 44px target heights. Personal Businesses keeps its card
-on phones and places the name input on its own line. Group Activity reveals ten
+on phones and opens Add and Edit in place
+([business-activity-reporting.md](business-activity-reporting.md)). Group Activity reveals ten
 more events at a time on desktop and mobile, capped at the existing newest 100
 server-provided events.
 
