@@ -5,6 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { EMAIL_RE, MIN_PASSWORD } from "@/lib/auth/validation";
+import { AuthFrame } from "./AuthGate";
 
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
@@ -29,13 +30,9 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <RecoveryShell
-      eyebrow={t("recoveryEyebrow")}
-      title={t("forgotTitle")}
-      subtitle={t("forgotSub")}
-    >
+    <RecoveryShell title={t("forgotTitle")} subtitle={t("forgotSub")}>
       {sent ? (
-        <p className="mt-5 rounded-[18px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
+        <p className="mt-5 rounded-[14px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
           {t("forgotConfirmation")}
         </p>
       ) : (
@@ -97,10 +94,10 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   }
 
   return (
-    <RecoveryShell eyebrow={t("recoveryEyebrow")} title={t("resetTitle")} subtitle={t("resetSub")}>
+    <RecoveryShell title={t("resetTitle")} subtitle={t("resetSub")}>
       {complete ? (
         <>
-          <p className="mt-5 rounded-[18px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
+          <p className="mt-5 rounded-[14px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
             {t("resetComplete")}
           </p>
           <Link href="/login" className={`${buttonClass} flex items-center justify-center`}>
@@ -181,29 +178,22 @@ function PasswordField({
 }
 
 function RecoveryShell({
-  eyebrow,
   title,
   subtitle,
   children,
 }: {
-  eyebrow: string;
   title: string;
   subtitle: string;
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-[100svh] items-center justify-center bg-bg px-5 py-8">
-      <div className="w-full max-w-[420px] rounded-[24px] border border-edge bg-card px-5 py-6 shadow-[0_18px_50px_rgba(0,0,0,0.06)]">
-        <div className="text-[10.5px] font-semibold uppercase tracking-[.16em] text-subtle">
-          {eyebrow}
-        </div>
-        <h1 className="mt-3 text-[clamp(1.65rem,6vw,2rem)] font-bold leading-[1.1] tracking-tight text-ink">
-          {title}
-        </h1>
-        <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-muted">{subtitle}</p>
-        {children}
-      </div>
-    </main>
+    <AuthFrame>
+      <h1 className="text-balance text-[32px] font-bold leading-[1.1] tracking-tight text-ink">
+        {title}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">{subtitle}</p>
+      {children}
+    </AuthFrame>
   );
 }
 
@@ -219,6 +209,6 @@ function BackToLogin() {
 }
 
 const inputClass =
-  "w-full rounded-[18px] border border-edge bg-card px-4 py-3.5 text-[16px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary lg:text-[14px]";
+  "w-full rounded-[14px] border border-edge bg-card px-4 py-3.5 text-control text-ink outline-none placeholder:text-muted focus:border-primary";
 const buttonClass =
-  "mt-[18px] w-full rounded-[18px] bg-primary py-4 text-center text-[15px] font-semibold text-onprimary transition disabled:opacity-50";
+  "mt-[18px] w-full rounded-[14px] bg-primary min-h-12 py-3.5 text-center text-[15px] font-semibold text-onprimary transition disabled:opacity-50";

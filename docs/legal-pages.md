@@ -16,10 +16,10 @@ Sprout has legal or compliance machinery it does not have yet.
 All public marketing routes use the shared
 [`MarketingShell`](../src/components/landing/MarketingShell.tsx):
 
-- the landing page uses `mode="landing"` so `#features`, `#logging`, `#pricing`,
+- the landing page uses `mode="landing"` so `#add`, `#groups`, `#month`, `#pricing`
   and `#faq` stay as in-page anchor scrolls
 - legal routes use `mode="reading"` so those same nav/footer links bounce back
-  to the landing page (`/#features`, etc.) instead of becoming dead anchors
+  to the landing page (`/#add`, etc.) instead of becoming dead anchors
 
 That keeps the public chrome consistent while letting the legal pages use a
 different content treatment.

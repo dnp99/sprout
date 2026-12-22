@@ -67,7 +67,7 @@
   grid-column: 2;
   grid-row: 1;
 }
-@container budget-card (min-width: 560px) {
+@container budget-card (min-width: 520px) {
   .budget-chart {
     grid-column: auto;
   }
@@ -175,7 +175,7 @@
   gap: 4px 24px;
   padding-block: 8px;
 }
-@container budget-card (min-width: 560px) {
+@container budget-card (min-width: 520px) {
   .budget-member > dl {
     column-gap: 32px;
     padding-block: 0;
@@ -261,6 +261,20 @@
    earns more width than the right-side activity/insights lists (canvas: 1.5 / 1). */
 .dashboard-layout[data-dashboard-columns="2"] {
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+/* The top row splits like the columns under it, so their edges line up, and its
+   two cards share one height. */
+.dashboard-lead {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.dashboard-lead[data-dashboard-columns="2"] {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.dashboard-lead > [data-dashboard-slot] {
+  display: grid;
+  min-width: 0;
 }
 .dashboard-column {
   display: flex;

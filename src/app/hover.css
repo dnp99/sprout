@@ -1,0 +1,30 @@
+/* Pointer feedback shared by every palette. Loaded last. Touch screens are left
+   out: they would keep the hover look after a tap. */
+@media (hover: hover) {
+  /* Main buttons get a wash of the card colour over whatever fill the palette
+     chose. Mixing primary with the text colour instead is invisible where the two
+     are nearly equal, as with Vibrant's navy. */
+  :root[data-visual-theme]
+    :is(button, a, input)[class~="bg-primary"]:not([aria-pressed]):not([aria-current]):not(
+      [role="tab"]
+    ):not([role="switch"]):not(:disabled):hover:not(:active) {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--card) 18%, transparent),
+      color-mix(in srgb, var(--card) 18%, transparent)
+    );
+    filter: none;
+  }
+  /* Two palettes have no visible hairline, so the edge is mixed from the outline
+     colour rather than from the border. Focus keeps its own, stronger edge. */
+  :root
+    :is(.ledger-search-field, .category-filter-search):hover:not(:focus-within):not(
+      :has(input:disabled)
+    ) {
+    border-color: color-mix(in srgb, var(--primary-outline) 50%, var(--card));
+  }
+  :root .ledger-tool-button:not(:disabled):not([aria-expanded="true"]):hover {
+    border-color: color-mix(in srgb, var(--primary-outline) 50%, var(--card));
+    background: var(--muted-bg);
+    color: var(--fg);
+  }
+}

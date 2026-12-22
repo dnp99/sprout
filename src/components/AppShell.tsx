@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { GroupApp } from "@/components/groups/GroupApp";
 import { groupReturnPath, isGroupPath } from "@/lib/groups/navigation";
-import { AuthFlow } from "@/components/auth/AuthFlow";
+import { AuthGate } from "@/components/auth/AuthGate";
 import { MobileApp } from "@/components/mobile/MobileApp";
 import { WebApp } from "@/components/web/WebApp";
 import { useRouteSync } from "@/components/useRouteSync";
@@ -161,53 +161,5 @@ function ErrorScreen({ onRetry }: { onRetry: () => void }) {
         Try again
       </button>
     </div>
-  );
-}
-
-function AuthGate() {
-  return (
-    <>
-      {/* Mobile: full-screen cream */}
-      <div className="flex min-h-[100svh] flex-col bg-bg px-5 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)] lg:hidden">
-        <div className="shrink-0 text-2xl font-bold text-primary">
-          <EntitySymbol emoji="🌱" /> Sprout
-        </div>
-        <div className="flex min-h-0 flex-1 items-center justify-center py-4">
-          <div className="w-full max-w-[440px]">
-            <AuthFlow />
-          </div>
-        </div>
-      </div>
-
-      {/* Desktop: split-screen promo + form */}
-      <div className="hidden min-h-screen lg:flex">
-        <div className="flex flex-[1.05] flex-col justify-center bg-primary px-14 py-14 text-onprimary">
-          <div className="text-3xl font-bold">
-            <EntitySymbol emoji="🌱" /> Sprout
-          </div>
-          <div className="mt-7 text-[38px] font-bold leading-[1.15] tracking-tight">
-            Money that
-            <br />
-            grows with you.
-          </div>
-          <div className="mt-4 max-w-[340px] text-[15px] font-semibold leading-relaxed opacity-90">
-            Track spending, set goals, and budget with confidence — with a little joy along the way.
-          </div>
-          <div className="mt-8 flex gap-6 text-[13px] font-bold opacity-90">
-            <span>
-              <EntitySymbol emoji="📈" /> Smart insights
-            </span>
-            <span>
-              <EntitySymbol emoji="🎯" /> Personal goals
-            </span>
-          </div>
-        </div>
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-bg p-10">
-          <div className="relative w-full max-w-[440px]">
-            <AuthFlow />
-          </div>
-        </div>
-      </div>
-    </>
   );
 }

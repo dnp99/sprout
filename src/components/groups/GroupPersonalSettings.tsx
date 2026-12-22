@@ -74,9 +74,19 @@ export function GroupPersonalSettings({
   };
 
   const prefs = summary?.prefs ?? DEFAULT_PERSONAL_PREFS;
-  const row = (label: string, key: "showOption" | "lastChecked" | "addFromOthers") => (
-    <div className="flex min-h-11 items-center justify-between gap-3 py-1">
-      <span className="text-sm text-ink">{label}</span>
+  const row = (
+    label: string,
+    hint: string,
+    key: "showOption" | "lastChecked" | "addFromOthers",
+    nested = false,
+  ) => (
+    <div
+      className={`flex min-h-11 items-center justify-between gap-3 py-2 ${nested ? "pl-5" : ""}`}
+    >
+      <div className="min-w-0">
+        <p className="text-sm text-ink">{label}</p>
+        <p className="mt-0.5 text-meta text-muted">{hint}</p>
+      </div>
       <Toggle on={prefs[key]} label={label} onClick={() => void save({ [key]: !prefs[key] })} />
     </div>
   );
@@ -85,11 +95,14 @@ export function GroupPersonalSettings({
       <h2 className="font-bold">{t("settingsTitle")}</h2>
       <p className="mt-1 text-xs text-muted">{t("settingsHint")}</p>
       <fieldset disabled={!summary || busy} className="mt-3 min-w-0 divide-y divide-edge">
-        {row(t("showOption"), "showOption")}
-        {prefs.showOption && row(t("checkedByDefault"), "lastChecked")}
-        {row(t("addFromOthers"), "addFromOthers")}
+        {row(t("showOption"), t("showOptionHint"), "showOption")}
+        {/* Indented: it sets how the box above starts, and means nothing without it. */}
+        {prefs.showOption &&
+          row(t("checkedByDefault"), t("checkedByDefaultHint"), "lastChecked", true)}
+        {row(t("addFromOthers"), t("addFromOthersHint"), "addFromOthers")}
         <label className="grid gap-1.5 py-3 text-[12px] font-semibold text-muted">
           {t("defaultCategory")}
+          <span className="text-meta font-normal">{t("defaultCategoryHint")}</span>
           <Select
             aria-label={t("defaultCategory")}
             value={prefs.defaultCategoryId ?? ""}

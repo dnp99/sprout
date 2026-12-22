@@ -33,12 +33,15 @@ Group Settings → **My Personal ledger** (`GroupPersonalSettings`), only visibl
 to the member themself. An absent `group_member_personal_prefs` row means all
 defaults.
 
-| Setting                              | Default | Effect                                                    |
-| ------------------------------------ | ------- | --------------------------------------------------------- |
-| Show "Add my share to Personal"      | On      | Shows the option in the group Add/Edit modal.             |
-| Checked by default                   | On      | Starting state; then remembers the member's last choice.  |
-| Also add my share when others record | On      | Copies are added for records other members create.        |
-| Default Personal category            | none    | Fallback when no remembered or same-name category exists. |
+| Setting                                  | Default | Effect                                                    |
+| ---------------------------------------- | ------- | --------------------------------------------------------- |
+| Offer to add my share to Personal        | On      | Shows the option in the group Add/Edit modal.             |
+| Start with the box ticked                | On      | Starting state; then remembers the member's last choice.  |
+| Add my share when others record expenses | On      | Copies are added for records other members create.        |
+| Category to use when there’s no match    | none    | Fallback when no remembered or same-name category exists. |
+
+Each setting has a line under it saying what it does. Start with the box ticked is
+indented under the first setting and hidden while that is off.
 
 Turning a setting off never deletes copies. **Remove linked shares from
 Personal** (confirmed) deletes only the member's own copies for that group.

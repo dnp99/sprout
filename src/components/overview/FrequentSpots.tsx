@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { SkeletonRows } from "@/components/ui/Skeleton";
-import { frequentSpots, MIN_VISITS, recentWindow } from "@/lib/places";
+import { frequentSpots, MIN_VISITS, recentWindow, type FrequentSpot } from "@/lib/places";
 import type { Transaction } from "@/lib/types";
 import { DashboardCard } from "./DashboardCard";
 import { FrequentSpotList } from "./FrequentSpotList";
@@ -10,24 +10,28 @@ import { requestSpotsReveal } from "./spots-reveal";
 
 const HOME_SPOTS = 3;
 
-/** Home's short list for either ledger. Its rolling 30 days ignore the month
- * being viewed; Trends holds the longer list for a chosen period. */
+/** Home's short list. Its rolling 30 days ignore the month being viewed. Each
+ * Overview holds the result, because an empty one also changes the layout. */
+export function useHomeSpots(transactions: Transaction[]) {
+  return useMemo(
+    () => frequentSpots(transactions, { ...recentWindow(), limit: HOME_SPOTS }),
+    [transactions],
+  );
+}
+
+/** Shows that list for either ledger; Trends has the longer one for a chosen period. */
 export function FrequentSpots({
-  transactions,
+  spots,
   loading,
   groupLedger,
   onSeeAll,
 }: {
-  transactions: Transaction[];
+  spots: FrequentSpot[];
   loading: boolean;
   groupLedger?: boolean;
   onSeeAll: () => void;
 }) {
   const t = useTranslations("overview");
-  const spots = useMemo(
-    () => frequentSpots(transactions, { ...recentWindow(), limit: HOME_SPOTS }),
-    [transactions],
-  );
   return (
     <DashboardCard
       title={t("frequentSpots")}

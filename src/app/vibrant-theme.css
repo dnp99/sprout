@@ -139,8 +139,7 @@
   color: var(--add-fg);
 }
 @media (hover: hover) {
-  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(button, a, input)[class~="bg-primary"]:not([aria-pressed]):not([aria-current]):not([role="tab"]):not([role="switch"]):not(:disabled):hover,
-  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.calendar-record-action, .record-floating-action, .record-create-action):not(:disabled):hover {
+  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.calendar-record-action, .record-floating-action):not(:disabled):hover {
     background-color: color-mix(in srgb, var(--primary) 90%, var(--fg));
     filter: none;
   }

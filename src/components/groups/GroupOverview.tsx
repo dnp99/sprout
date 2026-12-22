@@ -10,7 +10,7 @@ import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
 import { BudgetOverview } from "@/components/overview/BudgetOverview";
 import { BudgetSpendingChart } from "@/components/overview/BudgetSpendingChart";
-import { FrequentSpots } from "@/components/overview/FrequentSpots";
+import { FrequentSpots, useHomeSpots } from "@/components/overview/FrequentSpots";
 import { SpendingPreview } from "@/components/overview/SpendingPreview";
 import { GroupCalendar } from "./GroupCalendar";
 
@@ -66,6 +66,8 @@ export function GroupOverview({
       memberMonthlyShareCents(data, data.reportEntries ?? data.entries, month, data.group.memberId),
     [data, month],
   );
+  const spots = useHomeSpots(source.transactions);
+  const spotsLoading = loading || source.loading;
   return (
     <OverviewDashboard
       calendar={(renderCards) => (
@@ -138,13 +140,9 @@ export function GroupOverview({
           }
         />
       }
+      merchantsEmpty={!spotsLoading && !spots.length}
       merchants={
-        <FrequentSpots
-          transactions={source.transactions}
-          loading={loading || source.loading}
-          onSeeAll={onExplore}
-          groupLedger
-        />
+        <FrequentSpots spots={spots} loading={spotsLoading} onSeeAll={onExplore} groupLedger />
       }
       insights={
         <SpendingPreview

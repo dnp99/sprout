@@ -1,0 +1,16 @@
+/* A focused field shows one edge. The palettes draw their focus ring 2px outside
+   every control; around a field that already has a border, that reads as two
+   outlines. Pull the ring onto the border, as Add transaction and validation do.
+   Fields without their own border sit in a wrapper and are left alone, and an
+   invalid field keeps its danger edge. Loaded last so no palette overrides it. */
+:root[data-visual-theme] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .themed-select-trigger)[class~="border"]:not([aria-invalid="true"]):not([data-invalid="true"]):focus-visible {
+  border-color: var(--focus-ring, var(--primary-outline));
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  :root[data-visual-theme] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .themed-select-trigger)[class~="border"]:not([aria-invalid="true"]):not([data-invalid="true"]):focus-visible {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+}

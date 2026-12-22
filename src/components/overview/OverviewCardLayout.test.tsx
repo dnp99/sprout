@@ -20,7 +20,7 @@ const viewAll = vi.fn(),
   budget = vi.fn(),
   explore = vi.fn(),
   edit = vi.fn();
-function Harness() {
+function Harness({ noSpots }: { noSpots?: boolean }) {
   const [month, setMonth] = useState("2026-11");
   return (
     <OverviewDashboard
@@ -45,6 +45,7 @@ function Harness() {
         />
       )}
       budget={<button onClick={budget}>Budget action</button>}
+      merchantsEmpty={noSpots}
       merchants={<p>Frequent merchants</p>}
       insights={<button onClick={explore}>Explore Trends</button>}
     />
@@ -91,7 +92,7 @@ beforeEach(() => {
     this: HTMLElement,
   ) {
     return {
-      width: this.classList.contains("dashboard-layout") ? width : 0,
+      width: this.classList.contains("overview-dashboard") ? width : 0,
       height: 0,
       x: 0,
       y: 0,
@@ -120,21 +121,27 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
   expect([...columns[0].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "calendar",
     "insights",
-    "merchants",
   ]);
   expect([...columns[1].children].map((n) => n.getAttribute("data-dashboard-slot"))).toEqual([
     "recent",
   ]);
   expect(slots()).toHaveLength(4);
-  // The budget leads the page, once.
-  expect(host.querySelector(".dashboard-layout")?.previousElementSibling?.textContent).toBe(
-    "Budget action",
-  );
+  // The budget leads the page, once, with Frequent spots beside it.
+  const lead = () => host.querySelector(".dashboard-layout")!.previousElementSibling!;
+  expect(lead().textContent).toBe("Budget actionFrequent merchants");
   resize(720);
+  expect(lead().textContent).toBe("Budget action");
   expect(slots()).toEqual(["calendar", "recent", "insights", "merchants"]);
   expect(host.querySelectorAll(".everyday-calendar")).toHaveLength(1);
   expect(host.querySelectorAll(".dashboard-recent")).toHaveLength(1);
   expect(host.querySelectorAll(".calendar-day")).toHaveLength(7);
+});
+it("gives the budget the full width when there are no frequent spots", () => {
+  act(() => root.render(<Harness noSpots />));
+  expect(host.querySelector(".dashboard-lead")?.textContent).toBe("Budget action");
+  expect(host.querySelector(".dashboard-column")?.lastElementChild?.textContent).toBe(
+    "Frequent merchants",
+  );
 });
 it("preserves calendar mode, selected day and agenda scope across composition changes", () => {
   click("month");

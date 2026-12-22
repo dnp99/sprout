@@ -256,7 +256,7 @@ it("Personal Overview uses the chosen month and says it uses the current budget"
 
 it.each([true, false])("Personal opens with the budget ring once (mobile=%s)", (mobile) => {
   act(() => root.render(<PersonalOverview mobile={mobile} />));
-  expect(host.querySelector(".overview-dashboard")?.firstElementChild).toBe(budgetCard());
+  expect(host.querySelector(".dashboard-lead")?.firstElementChild).toBe(budgetCard());
   expect(host.querySelectorAll(".budget-ring")).toHaveLength(1);
   expect(ring()!.textContent).toBe("$900left");
   // Figures only: no daily allowance, pace or payday sentences.

@@ -4,8 +4,8 @@ Overview follows the [shared snapshot dashboard](overview-dashboard.md): the bud
 first, independent calendar/recent cards, frequent merchants, and a short category
 preview linking to Trends. This supersedes earlier calendar-first
 ordering and large ring/full-analysis Overview compositions across both ledgers.
-Its independent desktop columns stack Calendar/Where it went/Frequent spots on the
-left and Recent transactions on the right, preserving the single-column mobile
+On desktop Frequent spots sits beside the budget; independent columns below stack
+Calendar/Where it went on the left and Recent transactions on the right, preserving the single-column mobile
 DOM order and one shared calendar controller.
 
 Overview's [calendar spending labels](calendar-spending.md) use 14px dates,
@@ -63,7 +63,9 @@ Primary CTAs (Save, Add transaction, Invite member, Install and primary dialog
 confirmations) use `bg-primary` with `text-onprimary` (`--primary`/`--add-fg`).
 This contract is identical in Personal/Groups, mobile/web/PWA, all appearances
 and light/dark mode. Theme overrides must not substitute an independent CTA
-palette. Hover and pressed states derive from primary; disabled states retain
+palette. Hover lays a light wash of the card colour over primary
+([`hover.css`](../src/app/hover.css)), so it shows even where primary is close
+to the text colour. Pressed states derive from primary; disabled states retain
 the primary role. Secondary/destructive controls, selection and chart accents
 remain separate roles. Floating record actions use the same primary tokens.
 
@@ -787,6 +789,21 @@ reduced-motion-aware entrance effects are shared across all six theme modes.
 Existing colors, typography and card shapes remain authoritative. See
 [mobile PWA experience](mobile-pwa-experience.md) for implementation and device
 acceptance coverage.
+
+### Ledger toolbar hover
+
+With a mouse, the Transactions and category search boxes strengthen their edge,
+and Filters also takes the muted fill and full ink. An open Filters button and a
+focused search box keep their own states. Touch screens show no hover.
+
+### Text field focus
+
+A focused text box or dropdown shows one edge: the 2px ring sits on its own
+border instead of 2px outside it. [`field-focus.css`](../src/app/field-focus.css)
+applies this to every bordered `input`, `textarea` and `Select` in all palettes
+and is imported last. Buttons and checkboxes keep the offset ring, invalid fields
+keep their danger edge, and a borderless input inside a bordered wrapper lets the
+wrapper show focus.
 
 ### Transaction field focus boundaries
 
