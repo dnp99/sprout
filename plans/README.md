@@ -18,6 +18,9 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
+  rules people make, and learn everything else from their transactions.
+  **Proposed:** nothing built yet.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out, account deletion and wrong-password
   limits shipped.

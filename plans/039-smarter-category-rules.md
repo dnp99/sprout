@@ -1,0 +1,105 @@
+# 039 — Smarter category rules
+
+**Status:** proposed, nothing built · **Created:** 2026-12-22
+
+## Problem
+
+People report too many rules in Personal → Settings → Categorization rules.
+
+- Every merchant that an import, a capture or "Categorize with AI" sorts is
+  saved in `merchant_rules` as an `ai` row. One large import can add more than a
+  hundred, and nothing ever removes them.
+- The screen lists these next to the few rules a person made, so theirs are lost.
+- Automatic rows go stale. They keep the category chosen on the day of the
+  import, even after the person recategorizes that merchant or adds a better
+  category. A later import then repeats the old answer.
+- Only identical names match, so "Maple Market" and "Maple Market Online" become
+  separate rows.
+
+A bulk-delete button alone would treat the symptom: the next import would fill
+the list again.
+
+## Idea
+
+**A rule is something a person decides. Everything else is learned from their
+transactions.** Transactions already record which category each merchant got, and
+they change when the person corrects one, so a second automatic copy adds only
+clutter and stale answers. Groups already keep only rules people make.
+
+### How a category is chosen
+
+The first step that has an answer wins:
+
+1. A category in the imported file (unchanged).
+2. **A rule the person made.** Always beats what follows.
+3. **What they usually choose** for that merchant, read from their transactions.
+4. AI, using their current categories. The answer is saved on the transaction,
+   which makes it history for next time. No rule is created.
+
+"Usually choose" means the last five categorized expenses for the merchant:
+
+- at least two thirds share a category → use it;
+- otherwise the merchant is mixed (a shop that sells everything) → go to AI, and
+  mark the row for a check in import review.
+
+Income, records excluded from budget and refunds don't count as history.
+
+## What people see
+
+- **Your rules:** only rules they made, with search, edit and delete.
+- **Learned from your transactions:** one closed, read-only row with a count.
+  Opened, it lists merchant → category with a **Make a rule** action. Nothing
+  there needs tidying, because it is worked out rather than stored.
+- **Out-of-date hint:** when the last three choices for a merchant all differ
+  from its rule in the same way, the rule offers "You now use Travel · Update".
+- **Import review:** the badge says why: From file, Your rule, Your history or AI.
+
+## Steps
+
+Each step is releasable alone.
+
+1. **Learn from history.** A pure `merchantHistory()` helper beside
+   `lib/transactions/suggestions.ts`, used by the three callers that share this
+   order today: imports (`import/run.ts`), captures (`ingest/resolve.ts`) and the
+   backlog (`transactions/backlog.ts`). They stop writing `ai` rows, as does
+   import review (`import/edited-rows.ts`), and stop reading them.
+2. **Simplify the screen.** Show `manual` rules only, add the learned row, the
+   hint and the review badge, on phone and desktop, in four languages.
+3. **Groups learn too.** Group rules are already hand-made; add the history step
+   so group imports stop asking AI about known merchants. Group history only,
+   never Personal's.
+4. **Optional: match longer names.** A per-rule "Also match longer names" choice,
+   off for existing rules; the longest match wins. Needs a migration.
+5. **Delete the old automatic rows**, one release after step 1 proves itself.
+
+## Existing data
+
+Steps 1–3 need no migration and delete nothing. Old `ai` rows are ignored and
+hidden, so reverting the code restores today's behaviour. Rules a person made or
+edited are `manual` already and stay exactly as they are. No transaction changes
+category.
+
+One trade-off: a merchant whose transactions were all deleted is forgotten, so
+AI is asked again if it returns.
+
+## Checks
+
+- Unit: the two-thirds rule, mixed merchants, fewer than five records, and
+  excluded, income and refund rows left out.
+- Integration: an import after a correction uses the corrected category; a
+  person's rule beats history; imports, captures and the backlog add no rules; a
+  merchant with history isn't sent to AI; one ledger never reads another's.
+- UI: both ledgers, all appearances, 320px and desktop, no rules, many rules.
+
+## Not included
+
+- Rules by amount, date or note.
+- Applying rules to transactions typed by hand. The form already suggests the
+  last category used for a merchant.
+
+## Decisions to confirm
+
+1. Hide automatic rules now and delete them a release later (recommended), or
+   delete them straight away.
+2. Whether to build step 4. Recommended: wait and see if people still ask once
+   steps 1–3 are live.
