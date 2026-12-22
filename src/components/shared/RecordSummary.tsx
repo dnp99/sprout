@@ -7,13 +7,12 @@ export function RecordSummary({
   category,
   note,
   date,
-  highlightDate = false,
   share,
 }: {
   category: string;
   note?: string | null;
+  /** Only passed when no day heading states it, so it takes the merchant's ink. */
   date?: string;
-  highlightDate?: boolean;
   /** The member's part of a group expense; never truncated by a long note. */
   share?: ReactNode;
 }) {
@@ -29,7 +28,7 @@ export function RecordSummary({
       {share && <span className="shrink-0">· {share}</span>}
       {date && (
         <span className="shrink-0">
-          · <span className={highlightDate ? "font-medium text-ink" : undefined}>{date}</span>
+          · <span className="font-medium text-ink">{date}</span>
         </span>
       )}
     </span>

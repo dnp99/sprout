@@ -87,6 +87,9 @@ it("shows only the share of a group expense, naming the group when there are sev
   const share = () => container.querySelector("[data-group-share]")!;
   act(() => root.render(<TransactionCard key="one" txn={txn} />));
   expect(share().querySelector("[aria-hidden]")!.textContent).toBe("60%");
+  // A row that keeps its date shows it in the merchant's ink.
+  const date = [...container.querySelectorAll("span")].find((s) => s.textContent === "Today")!;
+  expect(date.className).toContain("text-ink");
   // Screen readers still hear which group it is.
   expect(share().querySelector(".sr-only")!.textContent).toBe("Maple House · 60%");
   state.groups = [{ id: "maple" }, { id: "cedar" }];

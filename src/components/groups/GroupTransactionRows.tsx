@@ -236,7 +236,6 @@ export function GroupTransactionRow({
           <RecordSummary
             category={category?.name ?? categoryName}
             date={showDate ? fmt.txnDate(`${entry.occurredOn}T12:00:00Z`) : undefined}
-            highlightDate
           />
           <span className="flex min-w-0 items-center gap-1.5 text-meta text-muted">
             <span className="truncate">
