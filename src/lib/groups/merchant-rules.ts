@@ -1,7 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { groupMerchantRules, groupCategories } from "@/db/schema";
 import { normalizeMerchant } from "@/lib/import/normalize";
-import { activity, type GroupTx } from "./context";
+import { rowsToRecategorize } from "@/lib/rules/match";
+import { applyBulkPatch } from "./bulk-patch";
+import { checkBulkEdit } from "./bulk-plan";
+import { activity, ledger, type GroupTx } from "./context";
 import { GroupError, type GroupOperation } from "./validation";
 
 /** Ignore archived destinations so deleting a category cannot silently revive it through a rule. */
@@ -32,7 +35,7 @@ export async function applyGroupRule(
   groupId: string,
   actorId: string,
   op: Extract<GroupOperation, { type: "merchantRule" | "merchantRuleDelete" }>,
-) {
+): Promise<{ id: string; applied?: number }> {
   if (op.type === "merchantRuleDelete") {
     const [before] = await tx
       .delete(groupMerchantRules)
@@ -86,5 +89,29 @@ export async function applyGroupRule(
     before: existing ?? before ?? null,
     after: rule,
   });
-  return { id: rule.id };
+  if (!op.apply) return { id: rule.id };
+  return { id: rule.id, applied: await applyToExisting(tx, groupId, actorId, rule) };
+}
+
+/** Recategorize the expenses a rule matches, with their refunds, as one bulk
+ *  edit: saved splits go back for review and the change is in the activity log. */
+async function applyToExisting(
+  tx: GroupTx,
+  groupId: string,
+  actorId: string,
+  { pattern, categoryId }: { pattern: string; categoryId: string },
+) {
+  const { entries } = await ledger(tx, groupId);
+  const active = entries.filter((entry) => !entry.voidedAt);
+  const expenses = rowsToRecategorize(
+    active.filter((entry) => entry.kind === "expense"),
+    pattern,
+    categoryId,
+  );
+  if (!expenses.length) return 0;
+  const ids = new Set(expenses.map((entry) => entry.id));
+  const family = [...expenses, ...active.filter((e) => e.refundOf && ids.has(e.refundOf))];
+  checkBulkEdit(entries, family, { action: "category", categoryId });
+  await applyBulkPatch(tx, groupId, actorId, family, { categoryId }, false, "", "rule");
+  return expenses.length;
 }

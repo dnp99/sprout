@@ -7,14 +7,10 @@ budget totals so safe-to-spend and savings math stay correct.
 
 ## Categorization rules
 
-Imports first honour an exact match to one of the user's existing categories,
-then reuse a matching merchant categorization rule before asking AI to classify
-an uncategorized, non-excluded transaction. AI decisions are then cached as
-rules, which is why a large first import can create many rules. Rules also serve
-captured transactions and the categorization backlog; ordinary manual
-transaction entry does not create or automatically apply a rule. Users can
-create a rule in Settings, or choose to apply a category to matching
-transactions when editing a transaction.
+Imports first honour the file's own category, then a rule someone made for the
+merchant, then what this ledger usually chooses for it, and only then ask AI.
+Importing never creates a rule: confirmed categories teach future imports by being
+saved on the transactions. See [category-rules.md](category-rules.md).
 
 **Built-in source presets** (auto-detected from headers): the **Sprout
 template**, **Monarch**, **YNAB**, **Goodbudget**, **legacy Mint**, and
@@ -81,16 +77,15 @@ from the CSV at write time — the user's edits would be lost. So the orchestrat
 is split (plan 034):
 
 - **`deriveResolvedRows(userId, csv, mapping, categoryMap, opts)`** — parse →
-  `buildImportRows` → resolve each row's category (layers 1–2, plus the optional
-  AI layer 3) and income source. **No writes**: it neither upserts accounts nor
-  caches merchant rules, so it is safe to run for a dry-run preview. Returns the
-  resolved rows, the AI-categorized count, and the merchant rules the AI learned
-  (for the caller to cache only once rows are actually persisted).
-- **`persistResolvedRows(userId, rows, merchantRules)`** — upsert accounts,
+  `buildImportRows` → resolve each row's category (layers 1–3, plus the optional
+  AI layer 4) and income source. Income and internal moves are never given a
+  suggested category. **No writes**, so it is safe to run for a dry-run preview.
+  Returns the resolved rows and the AI-categorized count.
+- **`persistResolvedRows(userId, rows)`** — upsert accounts,
   **recompute `external_id` from the final (possibly edited) values** via
   `assignExternalIds` (so an edited merchant/amount/date dedupes correctly, while
   an unedited row recomputes to the identical id), reconcile against prior channel
-  captures, batch-upsert, and cache the merchant rules.
+  captures and batch-upsert.
 
 `runImport()` is simply derive-then-persist, preserving the one-shot behaviour the
 `db:import` script relies on.
@@ -102,9 +97,9 @@ runs `previewImport()`: it derives the rows (running auto-AI on still-uncategori
 merchants) and returns flat, serializable **`ReviewRow`s** — `clientId` (the
 recomputed dedupe id), merchant, signed `amountCents`, ISO `occurredAt`, `kind`,
 `excludeFromBudget`, `sourceCategory`, `suggestedCategoryId`, `categorySource`
-(`explicit` | `preset` | `rule` | `ai` | `null`, for the provenance badge),
+(`explicit` | `preset` | `rule` | `history` | `ai` | `null`, for the mark beside the category),
 `incomeSourceId`, `sourceAccount`, `note`, and `duplicate` (the row a prior
-capture would reconcile away). The result is **cached per file+mapping signature**
+capture would reconcile away). The result is **cached per file, mapping, rules and history**
 ([`preview-cache.ts`](../src/lib/import/preview-cache.ts)) for 10 minutes, so
 re-opening the Review step never re-runs — and re-charges for — the AI pass. The
 cache key includes the user id, so one user's preview can never surface another's
@@ -170,9 +165,10 @@ a pill.
   (`reviewSummary` / `matchesReviewFilter` in `src/lib/import/display.ts`). Zero-count
   chips hide, and a filter that empties falls back to All. Only expenses count as
   needing a category; income, transfers and payments don't.
-- **AI marker.** A sparkle beside the category, not a badge under the name, so rows
-  stay the same height. Picking a category by hand clears it (the source is
-  preview-only and never sent).
+- **Source mark.** A small icon beside the category, not a badge under the name, so
+  rows stay the same height. It says whether the category came from the file, a
+  rule, past choices or AI, and a key above the list names the icons in use.
+  Picking a category by hand clears it (the source is preview-only and never sent).
 - **Pinned bar.**
   [`ReviewImportBar`](../src/components/shared/import-review/ReviewImportBar.tsx)
   sticks to the bottom: row count · net total · how many need a category, then Back
@@ -329,19 +325,19 @@ A raw source category → a Sprout `categories.id`, cheapest layer first:
 1. **Exact user-category match** — an explicit source label is matched
    case-insensitively to one of that user's categories before any generic
    classification. For example, an Excel row labelled `Taxi` is assigned to the
-   user's `Taxi` category, even if a cached `Uber → Transport` merchant rule
+   user's `Taxi` category, even if an `Uber → Transport` merchant rule
    exists. Create the desired category before importing if it is not already in
    Sprout.
 2. **Static map** ([`category-map.ts`](../src/lib/import/category-map.ts)) — a
    preset's `sourceCategory -> SproutCategoryKey` map (Monarch ships one).
-3. **Cached merchant rules** ([`merchant-rules.ts`](../src/lib/import/merchant-rules.ts))
-   — a `merchant_rules` row maps a **normalized merchant** (`normalizeMerchant`:
-   uppercase, punctuation-split, digit-bearing store/ref tokens dropped) to a
-   category, unique per `(user_id, pattern)`.
+3. **Rules, then usual choices** ([`history.ts`](../src/lib/rules/history.ts)) —
+   a rule someone made for the **normalized merchant** (`normalizeMerchant`:
+   uppercase, punctuation-split, digit-bearing store/ref tokens dropped), else the
+   category this ledger usually gives it.
 4. **AI fallback** ([`ai-categorize.ts`](../src/lib/import/ai-categorize.ts)) —
    merchants still uncategorized are sorted into the user's own category names by
-   **Claude (`claude-haiku-4-5`, structured output)**, and each result is written
-   back as a merchant rule so it's a **one-time cost per merchant**. Anything the
+   **Claude (`claude-haiku-4-5`, structured output)**, and the saved
+   transaction answers for that merchant next time. Anything the
    model can't place stays uncategorized for a quick manual pass.
 
 Whatever stays uncategorized is easy to find afterwards: the **Uncategorized**
@@ -383,8 +379,8 @@ The in-app flow is a two-request contract (plan 034):
    non-zero safe integers within a ~$10B magnitude bound, dates must be valid ISO
    calendar days, and there are merchant / note / account / row-count caps
    (≤ 50 000 rows). A validation failure returns `400` with the per-row errors and
-   writes nothing. Confirmed, non-excluded categories are cached as merchant rules
-   (`saveMerchantRules`), so a user's review edits teach future imports.
+   writes nothing. No rule is saved; the confirmed categories are the history future imports
+   learn from.
 
 The `db:import` script still posts nothing — it calls `runImport` (the one-shot
 CSV path) directly.
@@ -444,9 +440,9 @@ npm run db:reclassify -- [--email <user>] [--exclude] [--ai]
 
 - `--exclude` (default when no pass is named) — `excludeCardBillPayments`: flag
   existing card/bill payments as `exclude_from_budget`. Idempotent.
-- `--ai` — `categorizeBacklog`: run cached merchant rules, then Haiku, over the
+- `--ai` — `categorizeBacklog`: apply rules and usual choices, then Haiku, over the
   still-uncategorized expenses and write the resolved category onto every
-  matching row, caching each merchant as a rule.
+  matching row.
 
 Both live in [`src/lib/transactions/backlog.ts`](../src/lib/transactions/backlog.ts)
 and reuse the same primitives as `runImport`, so a future in-app "categorize my

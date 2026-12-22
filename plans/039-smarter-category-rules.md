@@ -1,6 +1,6 @@
 # 039 — Smarter category rules
 
-**Status:** proposed, nothing built · **Created:** 2026-12-22
+**Status:** steps 1 and 2 built, not released · **Created:** 2026-12-22
 
 ## Problem
 
@@ -52,13 +52,13 @@ don't count as history. Archived categories are never suggested.
 
 ### What differs today
 
-| | Personal | Groups | After |
-| --- | --- | --- | --- |
-| AI answers saved as rules | Yes | No | No, in both |
-| Learns from transactions | No | No | Yes, in both |
-| Search the rules | Yes | No | Yes, in both |
-| Rename a rule's merchant | No | Yes | Yes, in both |
-| Recategorize existing records when adding a rule | Optional | No | Optional, in both |
+|                                                  | Personal | Groups | After             |
+| ------------------------------------------------ | -------- | ------ | ----------------- |
+| AI answers saved as rules                        | Yes      | No     | No, in both       |
+| Learns from transactions                         | No       | No     | Yes, in both      |
+| Search the rules                                 | Yes      | No     | Yes, in both      |
+| Rename a rule's merchant                         | No       | Yes    | Yes, in both      |
+| Recategorize existing records when adding a rule | Optional | No     | Optional, in both |
 
 In groups the last one goes through the existing bulk-edit safeguards (linked
 refunds, saved splits, activity log). Archived groups stay view-only.
@@ -76,7 +76,7 @@ refunds, saved splits, activity log). Archived groups stay view-only.
 ## Steps
 
 1. **Learn from history, in both ledgers.** One pure `merchantHistory()` helper
-   beside `lib/transactions/suggestions.ts` and one shared function for the order
+   in `lib/rules/history.ts` and one shared function for the order
    above, used everywhere a category is chosen automatically:
    - Personal: imports (`import/run.ts`), captures (`ingest/resolve.ts`) and the
      backlog (`transactions/backlog.ts`). These, and import review
@@ -119,8 +119,9 @@ AI is asked again if it returns.
 ## Not included
 
 - Rules by amount, date or note.
-- Applying rules to transactions typed by hand. The form already suggests the
-  last category used for a merchant.
+- Filling the category while typing a transaction. Phones already suggest the
+  last category used for a merchant; a follow-up could use `merchantCategorizer()`
+  on phone and desktop in both ledgers. It would not call AI. Not agreed yet.
 
 ## Decisions to confirm
 

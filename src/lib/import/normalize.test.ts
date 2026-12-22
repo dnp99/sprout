@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeMerchant } from "./merchant-rules";
+import { normalizeMerchant } from "./normalize";
 
 describe("normalizeMerchant", () => {
   it("collapses case and whitespace", () => {

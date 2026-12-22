@@ -1,7 +1,7 @@
 /** Normalize a merchant string into a stable match key so small formatting
  *  differences (case, spacing, trailing store numbers/dates) collapse to one
  *  cached rule / one "similar" group. Pure — no DB access, safe to import in
- *  client components. Unit-tested via merchant-rules.test.ts. */
+ *  client components. Unit-tested via normalize.test.ts. */
 export function normalizeMerchant(merchant: string): string {
   return merchant
     .normalize("NFKC")

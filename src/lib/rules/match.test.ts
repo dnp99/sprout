@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeMerchant } from "@/lib/import/normalize";
-import { matchingTransactionIds, ruleMatches } from "./match";
-
-const txn = (id: string, merchant: string, isIncome = false, excludeFromBudget = false) => ({
-  id,
-  merchant,
-  isIncome,
-  excludeFromBudget,
-});
+import { rowsToRecategorize, ruleMatches } from "./match";
 
 describe("ruleMatches", () => {
   it("matches on the normalized merchant (case/store-number insensitive)", () => {
@@ -18,21 +11,18 @@ describe("ruleMatches", () => {
   });
 });
 
-describe("matchingTransactionIds", () => {
-  const pattern = normalizeMerchant("Uber");
-
-  it("returns categorizable expenses with the same normalized merchant", () => {
-    const txns = [
-      txn("a", "Uber"),
-      txn("b", "Uber #4821"), // store number dropped → normalizes to "UBER"
-      txn("c", "Lyft"),
-      txn("d", "Uber", true), // income → skip
-      txn("e", "Uber", false, true), // excluded → skip
-    ];
-    expect(matchingTransactionIds(txns, pattern)).toEqual(["a", "b"]);
+describe("rowsToRecategorize", () => {
+  const rows = [
+    { id: "a", merchant: "Uber", categoryId: "fun" },
+    { id: "b", merchant: "Uber #4821", categoryId: null },
+    { id: "c", merchant: "Uber", categoryId: "transport" }, // already there
+    { id: "d", merchant: "Lyft", categoryId: "fun" },
+  ];
+  it("returns the matching rows a rule would change", () => {
+    expect(rowsToRecategorize(rows, "UBER", "transport").map((r) => r.id)).toEqual(["a", "b"]);
   });
-
-  it("returns nothing for an empty pattern", () => {
-    expect(matchingTransactionIds([txn("a", "Uber")], "")).toEqual([]);
+  it("returns nothing until there is a merchant and a category", () => {
+    expect(rowsToRecategorize(rows, "", "transport")).toEqual([]);
+    expect(rowsToRecategorize(rows, "UBER", "")).toEqual([]);
   });
 });

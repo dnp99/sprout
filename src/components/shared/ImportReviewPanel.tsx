@@ -12,6 +12,7 @@ import {
   MerchantCell,
   type EditRow,
 } from "./import-review/ReviewCells";
+import { CategorySourceKey } from "./import-review/CategorySourceMark";
 import { ReviewFilterChips } from "./import-review/ReviewFilterChips";
 import { matchesReviewFilter, reviewSummary, type ReviewFilter } from "@/lib/import/display";
 import type { AppLocale } from "@/lib/locale";
@@ -62,6 +63,7 @@ export function ImportReviewPanel(props: ImportReviewPanelProps) {
         <ReviewFilterChips counts={counts} value={active} onChange={setFilter} />
         <AiStatus status={aiStatus} />
       </div>
+      <CategorySourceKey rows={rows} />
 
       {rows.length === 0 ? (
         <div className="mt-4 rounded-[14px] border border-edge bg-bg p-6 text-center text-[13px] font-medium text-muted">

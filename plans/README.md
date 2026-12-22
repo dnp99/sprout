@@ -20,7 +20,10 @@ lives in [`../docs/`](../docs/) instead.
 
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
-  **Proposed:** nothing built yet.
+  Steps 1 and 2 built. Standing doc:
+  [`../docs/category-rules.md`](../docs/category-rules.md).
+  **Remaining:** delete the old automatic rows a release later; decide on longer
+  names (step 4) and on filling the category while adding a transaction.
 - [`015-account-security-and-deletion.md`](015-account-security-and-deletion.md)
   — password change, device sign-out, account deletion and wrong-password
   limits shipped.

@@ -78,7 +78,7 @@ export interface EntryInput {
 }
 export type GroupOperation =
   | FeatureOperation
-  | { type: "merchantRule"; id?: string; merchant: string; categoryId: string }
+  | { type: "merchantRule"; id?: string; merchant: string; categoryId: string; apply?: boolean }
   | { type: "merchantRuleDelete"; id: string }
   | { type: "categoryDelete"; id: string }
   | {
@@ -160,6 +160,7 @@ export function parseOperation(value: unknown): {
         ...(o.id === undefined ? {} : { id: id(o.id) }),
         merchant: text(o.merchant, 120),
         categoryId: id(o.categoryId),
+        ...(o.apply === true ? { apply: true } : {}),
       };
       break;
     case "merchantRuleDelete":

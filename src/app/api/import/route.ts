@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const result = validateEditedRows(body, categoryIds, incomeSourceIds);
     if (!result.ok) return badRequest("Some rows could not be imported.", result.errors);
 
-    const summary = await persistResolvedRows(user.id, result.rows, result.merchantRules);
+    const summary = await persistResolvedRows(user.id, result.rows);
     return ok(summary);
   } catch (error) {
     console.error("POST /api/import failed:", error);

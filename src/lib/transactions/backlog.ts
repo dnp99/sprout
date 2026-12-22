@@ -4,12 +4,9 @@ import { getDb } from "../../db";
 import { categories, transactions } from "../../db/schema";
 import { categorizeMerchants } from "../import/ai-categorize";
 import { isCardOrBillPayment } from "../import/classify";
-import {
-  loadMerchantRules,
-  normalizeMerchant,
-  saveMerchantRules,
-  type MerchantRuleInput,
-} from "../import/merchant-rules";
+import { normalizeMerchant } from "../import/normalize";
+import { merchantCategorizer } from "../rules/history";
+import { loadPersonalKnowledge } from "../rules/personal";
 
 /** Maintenance passes that re-run the import's classification logic over rows
  *  that are already in the DB — used when a CSV imported with no category/type
@@ -39,16 +36,16 @@ export async function excludeCardBillPayments(userId: string): Promise<number> {
 export interface BacklogResult {
   /** Distinct merchant patterns considered (uncategorized, non-excluded). */
   patterns: number;
-  /** Patterns resolved to a category (via cached rule or AI). */
+  /** Patterns resolved to a category (via a rule, history or AI). */
   resolved: number;
   /** Transactions given a category as a result. */
   applied: number;
 }
 
 /** Categorize the user's backlog of uncategorized expenses. Groups them by
- *  normalized merchant, applies any cached merchant rule first, then asks Claude
- *  for the rest (caching each result as a rule), and finally writes the resolved
- *  category onto every matching transaction. Excluded rows (internal moves) are
+ *  normalized merchant, applies the person's rules and usual choices first, then
+ *  asks Claude for the rest, and finally writes the resolved category onto every
+ *  matching transaction. Excluded rows (internal moves) are
  *  intentionally left uncategorized. Never throws on AI failure — it just
  *  resolves fewer patterns. */
 export async function categorizeBacklog(userId: string): Promise<BacklogResult> {
@@ -84,31 +81,28 @@ export async function categorizeBacklog(userId: string): Promise<BacklogResult> 
   }
   if (displayByPattern.size === 0) return { patterns: 0, resolved: 0, applied: 0 };
 
-  // Layer 2: cached merchant rules first (free); AI only for the remainder.
-  const cached = await loadMerchantRules(userId);
+  // Rules and history first (free); AI only for the remainder.
+  const { rules, records } = await loadPersonalKnowledge(userId);
+  const known = merchantCategorizer(rules, records);
   const idByPattern = new Map<string, string>();
   const needAi: string[] = [];
   for (const [pattern] of displayByPattern) {
-    const cachedId = cached.get(pattern);
-    if (cachedId) idByPattern.set(pattern, cachedId);
+    const match = known(pattern);
+    if (match) idByPattern.set(pattern, match.categoryId);
     else needAi.push(pattern);
   }
 
-  // Layer 3: AI fallback for uncached patterns; cache each result as a rule.
+  // AI fallback for merchants this ledger doesn't know yet.
   if (needAi.length > 0) {
     const nameByDisplay = await categorizeMerchants(
       needAi.map((p) => displayByPattern.get(p) as string),
       [...idByName.keys()],
     );
-    const newRules: MerchantRuleInput[] = [];
     for (const pattern of needAi) {
       const categoryName = nameByDisplay.get(displayByPattern.get(pattern) as string);
       const categoryId = categoryName ? idByName.get(categoryName) : undefined;
-      if (!categoryId) continue;
-      idByPattern.set(pattern, categoryId);
-      newRules.push({ pattern, categoryId, source: "ai" });
+      if (categoryId) idByPattern.set(pattern, categoryId);
     }
-    await saveMerchantRules(userId, newRules);
   }
 
   // Apply resolved categories to their transactions.

@@ -139,12 +139,12 @@ Include in budget (when selected rows are excluded) and a two-step Delete
 confirmation. Each operation owns its loading/error state and reports its
 result in the toolbar before the user clears the selection.
 
-Merchant categorization rules are managed from Settings. Manual rules are
-authoritative over AI/import rules, and a new rule can optionally be applied
-to matching non-excluded expense transactions immediately. Rules are reused by
-future imports, captured transactions, and the categorization backlog—not by
-ordinary manual transaction entry. Deleting a rule does not change existing
-transaction categories.
+Merchant categorization rules are managed from Settings. Imports, captured
+transactions and the categorization backlog use them, then what the person
+usually chooses for the merchant; ordinary manual entry does not. A rule can
+optionally be applied to matching non-excluded expenses when it is saved, and
+deleting one never changes existing categories. See
+[category-rules.md](category-rules.md).
 
 ## Overview calendar
 

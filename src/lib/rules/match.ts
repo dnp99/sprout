@@ -1,30 +1,21 @@
 import { normalizeMerchant } from "@/lib/import/normalize";
 
-/** A minimal transaction shape for rule matching (works with the app's
- *  `Transaction` and a DB row alike). */
-export interface RuleMatchable {
-  id: string;
-  merchant: string;
-  /** Positive amount = income; income has no category by design. */
-  isIncome?: boolean;
-  /** Internal moves (transfers, card/loan payments) stay out of categorization. */
-  excludeFromBudget?: boolean;
-}
-
 /** True when a merchant normalizes to the rule's pattern. */
 export function ruleMatches(merchant: string, pattern: string): boolean {
   return normalizeMerchant(merchant) === pattern;
 }
 
-/** IDs of the transactions a rule would recategorize: same normalized merchant,
- *  and categorizable (not income, not budget-excluded). Pure — used for the
- *  client's "apply to N" preview and mirrored server-side on apply. */
-export function matchingTransactionIds<T extends RuleMatchable>(
-  transactions: T[],
+/** Existing expenses a rule would change: same normalized merchant and not
+ *  already in the rule's category. Callers pass the expenses their ledger lets a
+ *  rule touch. Shared by the "recategorize N" count in Settings and by both
+ *  ledgers' writes, so the count is always what happens. */
+export function rowsToRecategorize<T extends { merchant: string; categoryId?: string | null }>(
+  expenses: readonly T[],
   pattern: string,
-): string[] {
-  if (!pattern) return [];
-  return transactions
-    .filter((t) => !t.isIncome && !t.excludeFromBudget && ruleMatches(t.merchant, pattern))
-    .map((t) => t.id);
+  categoryId: string,
+): T[] {
+  if (!pattern || !categoryId) return [];
+  return expenses.filter(
+    (row) => row.categoryId !== categoryId && ruleMatches(row.merchant, pattern),
+  );
 }

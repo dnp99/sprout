@@ -30,7 +30,9 @@ category. Desktop shows a table and phones a list, both from the shared
 `ImportReviewPanel`.
 
 Editing a category in Review affects only that row. It does not create a shared
-merchant rule, since rules apply to every member and are managed explicitly.
+merchant rule, since rules apply to every member and are managed explicitly. The
+saved category does count towards what the group usually chooses for that merchant
+([category-rules.md](category-rules.md)).
 
 Imports create original records only. No percentages or balance checkbox are
 required; importing does not calculate shares or debt. Member-paid expenses can
@@ -55,8 +57,8 @@ refunds through the existing linked-refund form and member payments through
 Split & settle. Check bank credits' mapped transaction types during review.
 
 Category resolution first matches active group category names, then preset
-category mappings, then shared group merchant rules. Optional AI receives only group category names and unmatched
-merchants; it never reads or creates personal merchant rules. No personal
+category mappings, then shared group merchant rules, then what the group usually chooses. Optional AI receives only group category names and unmatched
+merchants; it never reads personal rules or history, and creates no rules. No personal
 transactions, bank accounts, income sources or capture reconciliation are used.
 Unmatched categories remain unassigned. Income-source columns do not create
 group income labels; the group mapper omits that personal-only field.

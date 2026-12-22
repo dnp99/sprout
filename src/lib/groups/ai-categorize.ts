@@ -1,5 +1,5 @@
 import { readGroupRules } from "./merchant-rules";
-import { normalizeMerchant } from "@/lib/import/normalize";
+import { groupHistory, merchantCategorizer } from "@/lib/rules/history";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groupCategories, groupMutations } from "@/db/schema";
@@ -30,13 +30,14 @@ export async function prepareGroupCategories(
           eq(groupMutations.key, input.key),
         ),
       );
-    if (receipt) return { entries: [], categories: [], rules: [] };
+    if (receipt) return { entries: [], categories: [], rules: [], ledger: [] };
     if (group.archivedAt) throw new GroupError("Archived groups are read-only.", 409);
     if (group.revision !== input.revision)
       throw new GroupError("Reload this group and try again.", 409);
     const { entries } = await ledger(tx, groupId);
     return {
       rules: await readGroupRules(tx, groupId),
+      ledger: entries,
       entries: selectedGroupEntries(entries, input.entries),
       categories: await tx
         .select()
@@ -49,15 +50,15 @@ export async function prepareGroupCategories(
       .filter((c) => !c.archived)
       .map((c) => [groupCategoryLabel(initial.categories, c.id), c.id]),
   );
-  const rules = new Map(initial.rules.map((r) => [r.pattern, r.categoryId]));
+  const known = merchantCategorizer(
+    initial.rules,
+    groupHistory(initial.ledger, initial.categories),
+  );
   const answers = await categorizeMerchants(
     [
       ...new Set(
         initial.entries
-          .filter(
-            (e) =>
-              e.kind === "expense" && !e.categoryId && !rules.has(normalizeMerchant(e.merchant)),
-          )
+          .filter((e) => e.kind === "expense" && !e.categoryId && !known(e.merchant))
           .map((e) => e.merchant),
       ),
     ],
@@ -69,8 +70,8 @@ export async function prepareGroupCategories(
     if (id) ids.set(merchant, id);
   }
   for (const entry of initial.entries) {
-    const categoryId = rules.get(normalizeMerchant(entry.merchant));
-    if (categoryId) ids.set(entry.merchant, categoryId);
+    const match = known(entry.merchant);
+    if (match) ids.set(entry.merchant, match.categoryId);
   }
   return groupCategoryAssignments(initial.entries, ids);
 }

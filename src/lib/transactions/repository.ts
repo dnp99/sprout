@@ -3,7 +3,8 @@ import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { NO_BUSINESS } from "@/lib/businesses/activity";
 import { getDb } from "@/db";
 import { businesses, categories, incomeSources, transactions, users } from "@/db/schema";
-import { normalizeMerchant, saveMerchantRules } from "@/lib/import/merchant-rules";
+import { normalizeMerchant } from "@/lib/import/normalize";
+import { upsertManualRule } from "@/lib/rules/repository";
 import type { BudgetSummary, Category, Transaction } from "@/lib/types";
 import type { ExportRow } from "@/lib/export";
 import { toCategory, toTransaction } from "./dto";
@@ -273,8 +274,7 @@ export async function updateTransaction(
 
 /** Apply a category to every transaction from the same merchant (matched by the
  *  normalized merchant key, so store numbers/formatting don't split it) and
- *  cache it as a **manual** merchant rule so future imports + backlog runs
- *  auto-apply it. Owner-scoped. Returns the number of rows updated (including
+ *  save it as a rule so future imports + backlog runs apply it. Owner-scoped. Returns the number of rows updated (including
  *  the one just edited). */
 export async function applyCategoryToMerchant(
   userId: string,
@@ -296,8 +296,8 @@ export async function applyCategoryToMerchant(
     .update(transactions)
     .set({ categoryId, updatedAt: new Date() })
     .where(and(eq(transactions.userId, userId), inArray(transactions.id, ids)));
-  // A manual rule wins over an AI one for the same pattern (upsert on user+pattern).
-  await saveMerchantRules(userId, [{ pattern, categoryId, source: "manual" }]);
+  // The latest decision wins, including over a rule already saved for this merchant.
+  await upsertManualRule(userId, merchant, categoryId);
   return ids.length;
 }
 

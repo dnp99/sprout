@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Copy, Pencil, Sparkles } from "lucide-react";
+import { Copy, Pencil } from "lucide-react";
+import { CategorySourceMark } from "./CategorySourceMark";
 import { useTranslations } from "next-intl";
 import { TransactionCategoryPicker } from "../TransactionCategoryPicker";
 import type { TransactionCategoryOption } from "../TransactionEntryForm";
@@ -213,7 +214,7 @@ export function DateCell({
 
 /** Category: the same hierarchy picker as entry forms, styled like the
  *  Transactions table's inline picker. Expenses without a category get the
- *  highlighted "Categorize…" pill; an AI pick carries a small sparkle. */
+ *  highlighted "Categorize…" pill; a small mark says where a suggestion came from. */
 export function CategoryCell({
   row,
   categories,
@@ -245,8 +246,8 @@ export function CategoryCell({
           onChange={(value) =>
             onEdit(row.clientId, {
               suggestedCategoryId: value || null,
-              // A manual pick is the user's, not the AI's.
-              categorySource: value ? "explicit" : null,
+              // A manual pick needs no explanation.
+              categorySource: null,
             })
           }
           label={t("reviewCategory")}
@@ -257,11 +258,7 @@ export function CategoryCell({
           className={inline ? inlineCategoryClass(needs) : tableCategoryClass(needs)}
         />
       </span>
-      {row.categorySource === "ai" && (
-        <span title={t("reviewAiSuggested")} className="flex-none text-primary">
-          <Sparkles size={13} strokeWidth={2.2} aria-label={t("reviewAiSuggested")} />
-        </span>
-      )}
+      {row.suggestedCategoryId && <CategorySourceMark source={row.categorySource} />}
     </span>
   );
 }

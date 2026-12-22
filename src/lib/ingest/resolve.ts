@@ -3,15 +3,14 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories } from "@/db/schema";
 import { categorizeMerchants } from "@/lib/import/ai-categorize";
-import {
-  loadMerchantRules,
-  normalizeMerchant,
-  saveMerchantRules,
-} from "@/lib/import/merchant-rules";
+import { normalizeMerchant } from "@/lib/import/normalize";
+import { merchantCategorizer } from "@/lib/rules/history";
+import { loadPersonalKnowledge } from "@/lib/rules/personal";
 
-/** Resolve a single merchant → categoryId, reusing import's layers 2–3: cached
- *  `merchant_rules` first, then the Haiku categorizer (`categorizeMerchants`),
- *  writing a confident result back as a rule so it's one-time per merchant.
+/** Resolve a single merchant → categoryId, in import's order: a rule
+ *  the person made, then what they usually choose, then the Haiku categorizer
+ *  (`categorizeMerchants`). The answer lands on the captured transaction, which
+ *  is what the next lookup learns from.
  *
  *  Import categorizes a whole batch in one AI call; ingest resolves one merchant
  *  at a time (low volume), so this is the per-merchant sibling of that path — the
@@ -21,15 +20,13 @@ export async function resolveMerchantCategory(
   userId: string,
   merchant: string,
 ): Promise<string | null> {
-  const pattern = normalizeMerchant(merchant);
-  if (!pattern) return null;
+  if (!normalizeMerchant(merchant)) return null;
 
-  // Layer 2 — cached merchant rule.
-  const rules = await loadMerchantRules(userId);
-  const cached = rules.get(pattern);
-  if (cached) return cached;
+  const { rules, records } = await loadPersonalKnowledge(userId);
+  const known = merchantCategorizer(rules, records)(merchant);
+  if (known) return known.categoryId;
 
-  // Layer 3 — Haiku, mapped to one of the user's own categories, then cached.
+  // Haiku, mapped to one of the user's own categories.
   const db = getDb();
   const cats = await db
     .select({ id: categories.id, name: categories.name, parentId: categories.parentId })
@@ -40,9 +37,5 @@ export async function resolveMerchantCategory(
   const idByName = new Map(cats.map((c) => [categoryLabel(cats, c), c.id]));
   const nameByDisplay = await categorizeMerchants([merchant], [...idByName.keys()]);
   const categoryName = nameByDisplay.get(merchant);
-  const categoryId = categoryName ? idByName.get(categoryName) : undefined;
-  if (!categoryId) return null;
-
-  await saveMerchantRules(userId, [{ pattern, categoryId, source: "ai" }]);
-  return categoryId;
+  return (categoryName && idByName.get(categoryName)) || null;
 }

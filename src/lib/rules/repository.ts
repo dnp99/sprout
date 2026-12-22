@@ -1,19 +1,17 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, lt, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, merchantRules, transactions } from "@/db/schema";
 import { normalizeMerchant } from "@/lib/import/normalize";
-import { ruleMatches } from "./match";
+import { rowsToRecategorize } from "./match";
 
-/** A rule as shown in the manager: readable label + resolved category. */
+/** A rule as shown in Settings. `label` is null on some older rules, where the
+ *  client falls back to the pattern; `categoryId` is null once its category was
+ *  deleted. */
 export interface RuleView {
   id: string;
-  /** Readable merchant as stored, or null for older AI rules — the client
-   *  derives a display from the pattern/transactions when null. */
   label: string | null;
   pattern: string;
   categoryId: string | null;
-  categoryName: string | null;
-  source: "ai" | "manual";
 }
 
 /** Category ids are user-owned; validate them before accepting a rule write. */
@@ -27,32 +25,19 @@ export async function categoryBelongsToUser(userId: string, categoryId: string):
   return Boolean(row);
 }
 
-/** List a user's merchant rules, newest-relevant first (alphabetical by label). */
+/** List the rules a person made, alphabetically. Rows saved automatically by
+ *  older versions (`ai`) are no longer used, so they aren't shown either. */
 export async function listRules(userId: string): Promise<RuleView[]> {
-  const db = getDb();
-  const rows = await db
+  const rows = await getDb()
     .select({
       id: merchantRules.id,
       pattern: merchantRules.pattern,
       label: merchantRules.label,
       categoryId: merchantRules.categoryId,
-      source: merchantRules.source,
-      categoryName: categories.name,
     })
     .from(merchantRules)
-    .leftJoin(categories, eq(merchantRules.categoryId, categories.id))
-    .where(eq(merchantRules.userId, userId));
-
-  return rows
-    .map((r) => ({
-      id: r.id,
-      pattern: r.pattern,
-      label: r.label,
-      categoryId: r.categoryId,
-      categoryName: r.categoryName,
-      source: r.source === "manual" ? ("manual" as const) : ("ai" as const),
-    }))
-    .sort((a, b) => (a.label ?? a.pattern).localeCompare(b.label ?? b.pattern));
+    .where(and(eq(merchantRules.userId, userId), eq(merchantRules.source, "manual")));
+  return rows.sort((a, b) => (a.label ?? a.pattern).localeCompare(b.label ?? b.pattern));
 }
 
 /** Create (or update) a user's manual rule for a merchant. Manual rules are
@@ -79,19 +64,46 @@ export async function upsertManualRule(
   return row ?? null;
 }
 
-/** Recategorize a rule (editing an AI rule promotes it to manual). */
-export async function updateRuleCategory(
+export type RuleUpdate =
+  { ok: true; pattern: string } | { ok: false; reason: "missing" | "generic" | "taken" };
+
+/** Change a rule's category and, when given, its merchant. Another rule for the
+ *  same merchant is never overwritten by a rename. */
+export async function updateRule(
   userId: string,
   id: string,
-  categoryId: string,
-): Promise<{ pattern: string } | null> {
-  const db = getDb();
-  const [row] = await db
-    .update(merchantRules)
-    .set({ categoryId, source: "manual", updatedAt: new Date() })
-    .where(and(eq(merchantRules.id, id), eq(merchantRules.userId, userId)))
-    .returning({ pattern: merchantRules.pattern });
-  return row ?? null;
+  { merchant, categoryId }: { merchant?: string; categoryId: string },
+): Promise<RuleUpdate> {
+  const pattern = merchant === undefined ? undefined : normalizeMerchant(merchant);
+  if (pattern === "") return { ok: false, reason: "generic" };
+  return getDb().transaction(async (tx) => {
+    if (pattern) {
+      const [taken] = await tx
+        .select({ id: merchantRules.id, source: merchantRules.source })
+        .from(merchantRules)
+        .where(
+          and(
+            eq(merchantRules.userId, userId),
+            eq(merchantRules.pattern, pattern),
+            ne(merchantRules.id, id),
+          ),
+        );
+      if (taken?.source === "manual") return { ok: false, reason: "taken" };
+      // A hidden automatic row must not block a name the person can't see is used.
+      if (taken) await tx.delete(merchantRules).where(eq(merchantRules.id, taken.id));
+    }
+    const [row] = await tx
+      .update(merchantRules)
+      .set({
+        categoryId,
+        source: "manual",
+        updatedAt: new Date(),
+        ...(pattern ? { pattern, label: merchant!.trim() } : {}),
+      })
+      .where(and(eq(merchantRules.id, id), eq(merchantRules.userId, userId)))
+      .returning({ pattern: merchantRules.pattern });
+    return row ? { ok: true, pattern: row.pattern } : { ok: false, reason: "missing" };
+  });
 }
 
 /** Delete a rule. Existing transactions keep their category. */
@@ -118,15 +130,18 @@ export async function applyRuleToExisting(
     .select({
       id: transactions.id,
       merchant: transactions.merchant,
-      amountCents: transactions.amountCents,
-      excludeFromBudget: transactions.excludeFromBudget,
+      categoryId: transactions.categoryId,
     })
     .from(transactions)
-    .where(eq(transactions.userId, userId));
+    .where(
+      and(
+        eq(transactions.userId, userId),
+        lt(transactions.amountCents, 0),
+        eq(transactions.excludeFromBudget, false),
+      ),
+    );
 
-  const ids = rows
-    .filter((r) => r.amountCents < 0 && !r.excludeFromBudget && ruleMatches(r.merchant, pattern))
-    .map((r) => r.id);
+  const ids = rowsToRecategorize(rows, pattern, categoryId).map((row) => row.id);
   if (ids.length === 0) return 0;
 
   await db
