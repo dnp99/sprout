@@ -1,5 +1,6 @@
 "use client";
 
+import { initialAuthStep } from "@/lib/auth/entry";
 import { passwordRequestError } from "@/lib/auth/passwordError";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { appendAmountKey } from "@/lib/amount-entry";
@@ -461,6 +462,8 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         }
         // Auth check resolved as "not signed in" — show the login gate.
         get().clearSessionState();
+        // "Create account" links open the gate on sign-up.
+        set({ flowStep: initialAuthStep(window.location.pathname, window.location.search) });
       },
     };
   });
