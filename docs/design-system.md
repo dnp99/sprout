@@ -788,6 +788,15 @@ Existing colors, typography and card shapes remain authoritative. See
 [mobile PWA experience](mobile-pwa-experience.md) for implementation and device
 acceptance coverage.
 
+### Text field focus
+
+A focused text box or dropdown shows one edge: the 2px ring sits on its own
+border instead of 2px outside it. [`field-focus.css`](../src/app/field-focus.css)
+applies this to every bordered `input`, `textarea` and `Select` in all palettes
+and is imported last. Buttons and checkboxes keep the offset ring, invalid fields
+keep their danger edge, and a borderless input inside a bordered wrapper lets the
+wrapper show focus.
+
 ### Transaction field focus boundaries
 
 Transaction entry/edit controls use a single two-pixel focus outline inset onto
