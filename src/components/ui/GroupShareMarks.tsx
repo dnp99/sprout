@@ -29,9 +29,9 @@ export function TxnSymbol({ txn, children }: { txn: Transaction; children: React
       {children}
       <span
         aria-hidden="true"
-        className="absolute -bottom-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-onprimary ring-2 ring-[var(--card)]"
+        className="group-share-badge absolute -bottom-[9px] -right-[5px] flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-onprimary ring-2 ring-[var(--card)]"
       >
-        <Users size={10} strokeWidth={2.5} />
+        <Users size={9} strokeWidth={2.5} />
       </span>
     </span>
   );
