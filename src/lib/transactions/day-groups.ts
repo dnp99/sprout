@@ -1,0 +1,70 @@
+import type { Transaction } from "@/lib/types";
+import { expenseContributionCents } from "./reimbursement";
+
+/** The little a day heading needs from a record in either ledger. */
+export interface DayRow {
+  id: string;
+  /** Calendar day, `YYYY-MM-DD`. */
+  date: string;
+  /** What the record adds to spending; a refund is negative. */
+  spentCents: number;
+  incomeCents: number;
+}
+
+export interface DayHeading {
+  /** The day, or `"upcoming"` for every day after today together. */
+  day: string;
+  /** Records under the heading, stated when they are collapsed. */
+  count: number;
+  spentCents: number;
+  incomeCents: number;
+}
+
+export const UPCOMING = "upcoming";
+
+/** Excluded records stay listed but count toward nothing, as in `monthTotals`. */
+export function personalDayRow(txn: Transaction): DayRow {
+  const counts = !txn.excludeFromBudget;
+  return {
+    id: txn.id,
+    date: txn.occurredAt.slice(0, 10),
+    spentCents: counts ? expenseContributionCents(txn) : 0,
+    incomeCents: counts && txn.isIncome ? txn.amountCents : 0,
+  };
+}
+
+export function dayRowTotals(rows: DayRow[]) {
+  const totals = { spentCents: 0, incomeCents: 0 };
+  for (const row of rows) {
+    totals.spentCents += row.spentCents;
+    totals.incomeCents += row.incomeCents;
+  }
+  return totals;
+}
+
+/** Headings keyed by the record they precede. `shown` must be in date order.
+ * Totals come from `all`, so a day split across two pages states the same,
+ * complete amount on both. */
+export function dayHeadings(
+  shown: DayRow[],
+  all: DayRow[],
+  today: string,
+): Map<string, DayHeading> {
+  const dayOf = (row: DayRow) => (row.date > today ? UPCOMING : row.date);
+  const days = new Map<string, DayHeading>();
+  for (const row of all) {
+    const day = dayOf(row);
+    const heading = days.get(day) ?? { day, count: 0, spentCents: 0, incomeCents: 0 };
+    heading.count += 1;
+    heading.spentCents += row.spentCents;
+    heading.incomeCents += row.incomeCents;
+    days.set(day, heading);
+  }
+  const headings = new Map<string, DayHeading>();
+  shown.forEach((row, index) => {
+    const day = dayOf(row);
+    if (index > 0 && dayOf(shown[index - 1]) === day) return;
+    headings.set(row.id, days.get(day) ?? { day, count: 0, spentCents: 0, incomeCents: 0 });
+  });
+  return headings;
+}

@@ -26,6 +26,9 @@ import { Select } from "@/components/ui/Select";
 import { ArrowLeftRight, CircleMinus, Trash2 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { personalLedgerViewIdentity } from "@/lib/pwa/ledger-view";
+import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
+import { useLedgerDays } from "@/hooks/useLedgerDays";
+import { dayRowTotals, personalDayRow } from "@/lib/transactions/day-groups";
 import { MobileRecordList } from "../MobileRecordList";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -35,7 +38,6 @@ import { SkeletonRows } from "@/components/ui/Skeleton";
 import { TransactionCard } from "@/components/ui/rows";
 import { formatMoney } from "@/lib/format";
 import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
-import { monthTotals } from "@/lib/trends";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
@@ -138,6 +140,12 @@ export function Activity() {
     () => sortTransactions(filtered, sortMeta.key, sortMeta.dir),
     [filtered, sortMeta],
   );
+  const dayRows = useMemo(() => rows.map(personalDayRow), [rows]);
+  const days = useLedgerDays(dayRows, dayRows, {
+    byDate: sortMeta.key === "date",
+    selecting: selectMode,
+    isSelected: (id) => selected.has(id),
+  });
   const viewIdentity = useStore(personalLedgerViewIdentity);
   const listScope = JSON.stringify([viewIdentity, sort, incomeSourceFilter]);
   const selectedMonth = resolveViewMonth(month, transactions);
@@ -157,7 +165,6 @@ export function Activity() {
     dateFrom: search.from || undefined,
     dateTo: search.to || undefined,
   }).length;
-  const { spentCents, incomeCents } = monthTotals(filtered);
   const selectedIncomeCount = sourceRows.filter(
     (transaction) => selected.has(transaction.id) && transaction.isIncome,
   ).length;
@@ -288,9 +295,7 @@ export function Activity() {
         <MobileSelectionBar
           summary={
             <>
-              {businessId === "all" && (
-                <MobileTransactionTotals spentCents={spentCents} incomeCents={incomeCents} />
-              )}
+              {businessId === "all" && <MobileTransactionTotals {...dayRowTotals(dayRows)} />}
               <MobileTransactionCount count={rows.length} total={monthlyCount} />
             </>
           }
@@ -441,26 +446,30 @@ export function Activity() {
           scope={listScope}
           items={rows}
           renderItem={(txn) => (
-            <TransactionCard
-              key={txn.id}
-              txn={txn}
-              actions={
-                <TransactionRowActions
-                  excluded={!!txn.excludeFromBudget}
-                  onEdit={() => openTransaction(txn.id)}
-                  onExclude={async () => {
-                    await bulkExclude([txn.id]);
-                  }}
-                  onDelete={async () => {
-                    await bulkDelete([txn.id]);
-                  }}
+            <LedgerDayItem key={txn.id} id={txn.id} date={txn.occurredAt.slice(0, 10)} days={days}>
+              {(showDate) => (
+                <TransactionCard
+                  txn={txn}
+                  showDate={showDate}
+                  actions={
+                    <TransactionRowActions
+                      excluded={!!txn.excludeFromBudget}
+                      onEdit={() => openTransaction(txn.id)}
+                      onExclude={async () => {
+                        await bulkExclude([txn.id]);
+                      }}
+                      onDelete={async () => {
+                        await bulkDelete([txn.id]);
+                      }}
+                    />
+                  }
+                  selectable={selectMode}
+                  selected={selected.has(txn.id)}
+                  onToggle={() => toggleOne(txn.id)}
+                  onClick={() => openTransaction(txn.id)}
                 />
-              }
-              selectable={selectMode}
-              selected={selected.has(txn.id)}
-              onToggle={() => toggleOne(txn.id)}
-              onClick={() => openTransaction(txn.id)}
-            />
+              )}
+            </LedgerDayItem>
           )}
         />
       )}

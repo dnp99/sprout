@@ -122,3 +122,26 @@
   }
   .desktop-transactions .cozy-transaction-rail > button { min-height: 36px; padding-block: 6px; }
 }
+
+/* Day headings group the table's rows. 36px is DAY_HEADING_HEIGHT, which long
+   lists use to window their rows; the end padding lines totals up with amounts. */
+@media (min-width: 1024px) {
+  .desktop-transactions .record-day-heading {
+    display: flex;
+    height: 36px;
+    align-items: center;
+    padding-inline: 12px 64px;
+    border-top: 1px solid var(--border);
+    background: var(--primary-soft);
+  }
+  .desktop-transactions .record-day-heading > button {
+    height: 100%;
+    min-height: 0;
+  }
+  .desktop-transactions .record-list > .record-day-heading:first-child,
+  .desktop-transactions .record-list > .record-day-heading + .txrow {
+    border-top-color: transparent;
+  }
+  /* Group amounts are followed by a split control as well as the row menu. */
+  .group-transactions.desktop-transactions .record-day-heading { padding-inline-end: 100px; }
+}

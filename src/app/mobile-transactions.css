@@ -119,3 +119,42 @@
   }
 
 }
+
+/* Day headings sit inside the connected phone list. The connected-list rules
+   round only a first or last .record-row, so a leading heading rounds itself. */
+@media (max-width: 1023px) {
+  .record-list-connected > .record-day-heading {
+    padding: 7px 10px;
+    background: var(--primary-soft);
+  }
+  .record-list-connected > .record-day-heading:first-child {
+    border-top-left-radius: var(--card-radius);
+    border-top-right-radius: var(--card-radius);
+  }
+  /* Oldest first can end on a collapsed Upcoming row. */
+  .record-list-connected > .record-day-heading:last-child {
+    border-bottom-left-radius: var(--card-radius);
+    border-bottom-right-radius: var(--card-radius);
+  }
+  /* A collapsible heading's own 44px button supplies its height. */
+  .record-list-connected > .record-day-heading[data-collapsible] {
+    padding-block: 0;
+  }
+  .record-list-connected > :is(.record-row, .record-day-heading) + .record-day-heading {
+    border-top: 1px solid var(--border);
+  }
+  /* The heading carries the date, so its rows can be shorter; targets stay 44px. */
+  [data-workspace="transactions"] .record-list-connected:has(> .record-day-heading) > .record-row {
+    min-height: 56px;
+    padding-block: 4px;
+  }
+  [data-workspace="transactions"] .record-list-connected:has(> .record-day-heading) > .record-row > button {
+    min-height: 48px;
+  }
+}
+
+/* Collapsed Upcoming sits directly on the next day; some themes have no visible
+   border, so a card-coloured line keeps the two bands apart at every width. */
+:root .record-list > .record-day-heading + .record-day-heading {
+  border-top: 1px solid var(--card);
+}
