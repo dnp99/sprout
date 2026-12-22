@@ -132,7 +132,7 @@
     align-items: center;
     padding-inline: 12px 64px;
     border-top: 1px solid var(--border);
-    background: var(--primary-soft);
+    background: var(--day-heading-bg, var(--primary-soft));
   }
   .desktop-transactions .record-day-heading > button {
     height: 100%;

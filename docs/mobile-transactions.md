@@ -46,7 +46,8 @@ including each light/dark variant. No accounting, API or permission rules change
   totals do: refunds reduce spending and excluded records count toward nothing.
   Headings total the whole filtered list, so a day split across two Group pages
   reads the same on both. Sorting by amount has no headings; rows show dates.
-  Headings are a `--primary-soft` band with the day in `text-primary-dark` and the
+  Headings are a `--primary-soft` band (Vibrant sets a bluer `--day-heading-bg`,
+  because its soft primary is nearly white) with the day in `text-primary-dark` and the
   total in ink: in light themes the primary ink alone is too close to body text
   to stand out.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk

@@ -125,7 +125,7 @@
 @media (max-width: 1023px) {
   .record-list-connected > .record-day-heading {
     padding: 7px 10px;
-    background: var(--primary-soft);
+    background: var(--day-heading-bg, var(--primary-soft));
   }
   .record-list-connected > .record-day-heading:first-child {
     border-top-left-radius: var(--card-radius);
