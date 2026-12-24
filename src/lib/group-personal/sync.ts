@@ -23,6 +23,7 @@ import {
   personalAmountCents,
   personalCopyDraft,
   resolvePersonalCategory,
+  needsRemovalNotice,
   syncLinkedCopy,
   type ShareBasis,
 } from "./share";
@@ -127,13 +128,14 @@ export async function syncGroupPersonal(
     const action = syncLinkedCopy(link, txn, entry, basis, group.name);
     if (action.type === "delete") {
       await tx.delete(transactions).where(eq(transactions.id, txn.id));
-      await tx.insert(groupPersonalNotices).values({
-        userId: link.userId,
-        groupId: group.id,
-        kind: "voided",
-        merchant: txn.merchant,
-        groupName: group.name,
-      });
+      if (needsRemovalNotice(link.userId, actor?.userId))
+        await tx.insert(groupPersonalNotices).values({
+          userId: link.userId,
+          groupId: group.id,
+          kind: "voided",
+          merchant: txn.merchant,
+          groupName: group.name,
+        });
     } else if (action.type === "update") {
       await tx
         .update(transactions)

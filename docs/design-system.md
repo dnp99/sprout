@@ -578,8 +578,12 @@ their inherited-ink treatment.
 
 Group Transactions uses a wrapping sticky selection bar with an explicit count
 and clear action. Bulk editors reuse the shared modal, semantic tokens and 44px
-targets. On phones, actions wrap into multiple lines rather than compressing
-select, copy, date/category controls and deletion into one narrow toolbar.
+targets. The actions open as [`GroupBulkMenu`](../src/components/groups/GroupBulkMenu.tsx),
+in a dialog on desktop and the Actions panel on phones: one labelled action per line
+with an icon, and Delete last under a divider. Rows have no
+outline because Cozy and light Elegant draw `border-edge` transparent.
+Empty selection circles in Personal mobile rows use `border-control`, the same outline
+as empty checkboxes, so they show in every appearance.
 
 ### Group category organization
 
@@ -643,7 +647,7 @@ the earlier scroll-dependent entry behavior and appearance navigation notes.
 
 Non-record workspaces use shared accessible pencil/trash buttons instead of
 visible Edit/Delete labels; single-record details/editors and confirmation dialogs
-keep explicit text. Category organizers share parent selection, multiple children,
+keep explicit text, as do action menus. Category organizers share parent selection, multiple children,
 drag ordering and attach/detach targets across ledgers. UI text cannot be selected
 accidentally during taps/drags, while editable fields retain selection/copy/paste.
 See [compact actions and category dragging](compact-actions-and-category-drag.md).
@@ -843,6 +847,19 @@ at least 68px tall and 480px wide on desktop. Below 1024px they match the page c
   toast pause the remaining time. Identical active messages are deduplicated.
 - **Motion:** a short fade and slide in `src/app/toast.css`; none with reduced motion.
 - **Announcements:** errors are assertive, successes polite.
+
+### In-page alerts
+
+[`PageAlert`](../src/components/ui/PageAlert.tsx) is the one card for messages that sit
+in the page: an icon, a bold title and a detail line. It shares the toast's shape but
+uses the theme accent (`src/app/page-alert.css`), since nothing failed. Use a toast to
+confirm what someone just did, and this for something they still need to know.
+
+- **Used by:** group share notices, shares needing a category, the reimbursement
+  explanation and archived groups.
+- **Dismissible** when it is one-time news. Standing explanations have no close button.
+- **With an action,** the whole card is the button, so it can't also be dismissible.
+- **Field and form errors** stay as red text beside the field.
 
 ### Transaction modal
 

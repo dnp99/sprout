@@ -3,6 +3,7 @@ import { useMobilePageScroll } from "@/hooks/useMobilePageScroll";
 import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { usePageScrollReset } from "@/hooks/usePageScrollReset";
 import { MobileTransactionControls } from "@/components/shared/MobileTransactionControls";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { GroupMobileNavigation } from "./GroupMobileNavigation";
 import { QuickAddButton } from "@/components/shared/QuickAddButton";
@@ -15,9 +16,20 @@ import { UNCATEGORIZED_ROW } from "@/lib/groups/budget-view";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import { ChevronLeft, ChevronRight, ArrowRightLeft } from "lucide-react";
+import {
+  Archive,
+  ArrowRightLeft,
+  ChevronLeft,
+  ChevronRight,
+  FileUp,
+  Home,
+  LayoutGrid,
+  Settings,
+  Sprout,
+  Target,
+  TrendingUp,
+} from "lucide-react";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
-import { Sprout, Home, TrendingUp, LayoutGrid, FileUp, Target } from "lucide-react";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
 import { withoutEntries } from "@/lib/groups/hidden-entries";
@@ -28,7 +40,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Settings } from "lucide-react";
 import { useStore } from "@/state/store";
 import { ContextSwitch } from "./ContextSwitch";
 import { GroupDirectory } from "./GroupDirectory";
@@ -353,7 +364,11 @@ export function GroupApp() {
             ) : (
               <>
                 {snapshot.group.archivedAt && (
-                  <p className="rounded-[10px] bg-track p-3 text-sm">{t("archivedNotice")}</p>
+                  <PageAlert
+                    icon={Archive}
+                    title={t("archivedTitle")}
+                    detail={t("archivedDetail")}
+                  />
                 )}
                 {tab === "overview" && (
                   <GroupOverview

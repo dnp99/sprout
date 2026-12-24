@@ -1,8 +1,9 @@
 "use client";
 
-import { Info, X } from "lucide-react";
+import { Tag, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { PageAlert } from "@/components/ui/PageAlert";
 import type { GroupPersonalNotice } from "@/lib/group-personal/dto";
 import { groupFetch } from "@/state/groups";
 import { useStore } from "@/state/store";
@@ -57,45 +58,47 @@ export function GroupShareNotices({
     // Seen state is best-effort; a failed write only means it shows once more.
     void groupFetch("/api/group-personal/notices", { ids: [id] }).catch(() => undefined);
   };
+  const message = (n: GroupPersonalNotice) => {
+    // "Others added" is shown once per group, so it names the group rather than
+    // the first record (whose name can change later).
+    if (n.kind !== "voided")
+      return {
+        title: t("noticeOthersAddedTitle"),
+        detail: t("noticeOthersAdded", { group: n.groupName }),
+      };
+    // A nameless record's copy borrows the group's name; don't print it twice.
+    const named = n.merchant && n.merchant !== n.groupName;
+    return {
+      title: t("noticeVoidedTitle"),
+      detail: named
+        ? t("noticeVoided", { merchant: n.merchant, group: n.groupName })
+        : t("noticeVoidedUnnamed", { group: n.groupName }),
+    };
+  };
   if (!notices.length && !uncategorized) return null;
   return (
     <div className={`grid gap-2 ${className}`}>
-      {notices.map((n) => (
-        <p
-          key={n.id}
-          role="status"
-          className="flex items-start gap-2 rounded-[14px] border border-edge bg-card py-1 pl-3 pr-1 text-sm text-ink"
-        >
-          <Info size={15} strokeWidth={2} aria-hidden className="mt-3 flex-none text-primary" />
-          <span className="min-w-0 flex-1 py-2.5">
-            {/* "Others added" is shown once per group, so it names the group
-                rather than the first record (whose name can change later). */}
-            {n.kind === "voided"
-              ? t("noticeVoided", { merchant: n.merchant || n.groupName, group: n.groupName })
-              : t("noticeOthersAdded", { group: n.groupName })}
-          </span>
-          <button
-            type="button"
-            onClick={() => dismiss(n.id)}
-            aria-label={t("dismiss")}
-            className="flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-muted hover:bg-track hover:text-ink"
-          >
-            <X size={15} strokeWidth={2} />
-          </button>
-        </p>
-      ))}
+      {notices.map((n) => {
+        const { title, detail } = message(n);
+        return (
+          <PageAlert
+            key={n.id}
+            role="status"
+            icon={Users}
+            title={title}
+            detail={detail}
+            onDismiss={() => dismiss(n.id)}
+            dismissLabel={t("dismiss")}
+          />
+        );
+      })}
       {uncategorized > 0 && (
-        <button
-          type="button"
+        <PageAlert
+          icon={Tag}
+          title={t("needsCategory", { count: uncategorized })}
           onClick={review}
-          className="flex min-h-11 w-full items-center gap-2 rounded-[14px] border border-primary bg-primary-soft px-3 text-left text-sm text-ink hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Info size={15} strokeWidth={2} aria-hidden className="flex-none text-primary" />
-          <span className="min-w-0 flex-1 py-2">
-            {t("needsCategory", { count: uncategorized })} ·{" "}
-            <span className="font-semibold text-primary">{o("review")}</span>
-          </span>
-        </button>
+          action={o("review")}
+        />
       )}
     </div>
   );

@@ -130,7 +130,7 @@
    indicators (checkbox, completed import step, toast outcome) keep their fill: it carries meaning.
    `.feature-icon` opts a deliberate feature tile (Why Sprout highlights) out too,
    and `.group-share-badge` keeps the disc that separates it from a category icon. */
-:is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.feature-icon):not(.group-share-badge):not(.toast-icon):not(.sprout-loading-indicator):has(> .lucide:only-child),
+:is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.feature-icon):not(.group-share-badge):not(.toast-icon, .page-alert-icon):not(.sprout-loading-indicator):has(> .lucide:only-child),
 :is(span, div):has(> .entity-symbol:only-child) {
   background: transparent;
   border-color: transparent;
