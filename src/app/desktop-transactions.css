@@ -78,8 +78,12 @@
   :root[data-visual-theme] .desktop-transactions .cozy-transaction-total {
     background: var(--transaction-total-bg);
   }
+  /* No hairlines here, so the canvas fill is what makes these look like buttons. */
+  :root[data-visual-theme="elegant"] .desktop-transactions .desktop-transaction-tools > * > button.bg-card {
+    background: var(--bg);
+  }
   :root[data-visual-theme="elegant"] .desktop-transactions .cozy-type-chip {
-    background: var(--card);
+    background: var(--bg);
     color: var(--muted);
     border: 1px solid var(--soft-border);
     box-shadow: none;
@@ -89,6 +93,7 @@
     color: var(--add-fg);
     border-color: var(--primary);
   }
+  :root[data-visual-theme="elegant"] .desktop-transactions .desktop-transaction-tools > * > button.bg-card:not(:disabled):hover,
   :root[data-visual-theme="elegant"] .desktop-transactions .cozy-type-chip[aria-pressed="false"]:hover {
     background: var(--primary-soft);
     color: var(--fg);

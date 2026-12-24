@@ -803,6 +803,9 @@ On desktop the search box and Filters button sit inside the toolbar card, so bot
 the canvas fill (`bg-bg`), like the category search. Cozy and light Elegant have no
 visible hairline, and card-coloured controls disappear there. On phones they sit on the
 canvas and keep `bg-card`.
+Elegant also gives Expenses, Income, Saved and Split & settle that fill on desktop,
+because it draws no border there. The selected type is a solid primary fill in Vibrant
+and Elegant on every screen size; Vibrant no longer outlines it on desktop.
 
 ### Confirmation button hover
 

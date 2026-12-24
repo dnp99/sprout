@@ -186,9 +186,10 @@
 /* Context pill ink belongs to the rail on desktop, to the page on mobile. */
 @media (min-width: 1024px) {
   /* Dense desktop toolbars use a quiet selected surface; phone tabs retain
-     their stronger primary fill. Rail context inherits its own readable ink. */
-  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) button[aria-pressed="true"][class~="bg-primary"],
-  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.cozy-type-chip, .report-date-cell)[aria-pressed="true"] {
+     their stronger primary fill. Rail context inherits its own readable ink.
+     The transaction type row keeps the phone fill (:where adds no specificity). */
+  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) button[aria-pressed="true"][class~="bg-primary"]:not(:where(.cozy-type-chip)),
+  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) .report-date-cell[aria-pressed="true"] {
     background: var(--selection-fill);
     color: var(--primary-ink);
     box-shadow: inset 0 0 0 1px var(--primary-outline);
