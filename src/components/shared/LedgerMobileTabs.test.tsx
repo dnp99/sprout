@@ -76,3 +76,20 @@ it("keeps every tab but drops the labels while scrolling down", () => {
   show("trends");
   expect(compact()).toBe("false");
 });
+
+it("fills only the selected Home or Budget glyph", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const filled = (active: string) => {
+    act(() => root.render(<LedgerMobileTabs active={active} onSelect={vi.fn()} />));
+    return [...container.querySelectorAll("button")]
+      .filter((button) => button.querySelector('svg [fill="currentColor"]'))
+      .map((button) => button.dataset.destination);
+  };
+  expect(filled("overview")).toEqual(["overview"]);
+  expect(filled("budget")).toEqual(["budget"]);
+  expect(filled("goals")).toEqual(["budget"]);
+  expect(filled("trends")).toEqual([]);
+});
