@@ -1,12 +1,58 @@
 /* Shared toast (src/components/ui/Toast.tsx): top center on every screen. */
 .toast {
+  /* One status colour drives the whole card, so each palette and dark mode
+     brings its own green or red. */
+  --toast-hue: var(--pos);
+  --toast-bg: color-mix(in srgb, var(--toast-hue) 16%, var(--card));
+  /* Pulled towards the text colour: darker in light mode, lighter in dark, so
+     button text stays readable where the plain hue would be too pale. */
+  --toast-strong: color-mix(in srgb, var(--toast-hue) 65%, var(--fg));
+  width: min(480px, calc(100% - 2rem));
+  min-height: 68px;
+  gap: 12px;
+  padding: 10px 8px 10px 14px;
+  border: 1.5px solid var(--toast-hue);
+  background: var(--toast-bg);
   top: calc(env(safe-area-inset-top) + 1rem);
   /* Vertical drags belong to swipe-to-dismiss, not to the page behind. */
   touch-action: none;
   transform: translateY(var(--swipe-y, 0px));
 }
+.toast[data-tone="error"] {
+  --toast-hue: var(--danger);
+}
 .toast[data-leaving="true"] {
   pointer-events: none;
+}
+.toast-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: var(--toast-strong);
+  color: var(--card);
+}
+.toast-detail {
+  color: color-mix(in srgb, var(--fg) 82%, var(--toast-bg));
+}
+.toast-action {
+  color: var(--toast-strong);
+}
+.toast-action-main {
+  background: var(--toast-strong);
+  color: var(--card);
+}
+@media (hover: hover) {
+  button:hover > .toast-action,
+  .toast-close:hover {
+    background: color-mix(in srgb, var(--toast-hue) 18%, transparent);
+  }
+  button:hover > .toast-action-main {
+    background: color-mix(in srgb, var(--toast-strong) 86%, var(--fg));
+  }
 }
 /* Phones swipe up instead, which leaves the width to the message and buttons.
    Pointer capability is checked too: a narrow laptop window can't swipe. */
@@ -15,7 +61,7 @@
     display: none;
   }
   .toast[data-actions="true"] {
-    padding-right: 0.5rem;
+    padding-right: 10px;
   }
 }
 @media (min-width: 1024px) {

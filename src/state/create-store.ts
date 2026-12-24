@@ -195,7 +195,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             mode: prev.addMode,
             first: String(wasFirst),
           });
-          return true;
+          return transaction;
         } catch {
           // Keep the form open with the captured values, so a transient failure
           // is visible and retryable instead of silently discarding the entry.

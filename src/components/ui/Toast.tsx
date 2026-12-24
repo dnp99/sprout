@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, CircleAlert, X } from "lucide-react";
+import { Check, CircleAlert, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSwipeUp } from "@/hooks/useSwipeUp";
@@ -115,7 +115,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       held.current = false;
       setLeaving(false);
       current.current = { id: ++nextId.current, title, detail, tone, actions };
-      remaining.current = durationMs ?? (tone === "error" || actions.length ? 8000 : 3500);
+      remaining.current = durationMs ?? (tone === "error" || actions.length ? 8000 : 5000);
       setToast(current.current);
       resume();
     },
@@ -139,6 +139,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           role={toast.tone === "error" ? "alert" : "status"}
           aria-live={toast.tone === "error" ? "assertive" : "polite"}
           aria-atomic="true"
+          data-tone={toast.tone}
           data-leaving={leaving}
           data-actions={toast.actions.length > 0}
           {...swipe}
@@ -163,17 +164,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             focused.current = false;
             resume();
           }}
-          className="toast fixed inset-x-0 z-[100] mx-auto flex w-fit min-w-[min(280px,calc(100%-2rem))] max-w-[min(440px,calc(100%-2rem))] items-center gap-2.5 rounded-[14px] border border-edge bg-card py-1.5 pl-3.5 pr-1 shadow-lg"
+          className="toast fixed inset-x-0 z-[100] mx-auto flex items-center rounded-[14px] shadow-lg"
         >
-          {toast.tone === "success" ? (
-            <CheckCircle2 size={18} className="flex-none text-green" />
-          ) : (
-            <CircleAlert size={18} className="flex-none text-danger" />
-          )}
-          <div className="min-w-0 flex-1 py-1 leading-5">
-            <p className="text-body font-medium text-ink">{toast.title}</p>
+          <span aria-hidden="true" className="toast-icon">
+            {toast.tone === "success" ? (
+              <Check size={20} strokeWidth={2.5} />
+            ) : (
+              <CircleAlert size={20} strokeWidth={2.25} />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold leading-[22px] text-ink">{toast.title}</p>
             {toast.detail && (
-              <p className="break-words text-meta leading-[18px] tabular-nums text-muted">
+              <p className="toast-detail break-words text-sm leading-5 tabular-nums">
                 {toast.detail}
               </p>
             )}
@@ -191,11 +194,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                       dismiss();
                       action.onClick();
                     }}
-                    className="group flex min-h-11 min-w-11 items-center justify-center px-0.5 text-label font-semibold text-primary"
+                    className="flex min-h-11 min-w-11 items-center justify-center px-0.5 text-body font-semibold"
                   >
-                    {/* The fill is 32px tall; the button around it keeps a 44px target. */}
+                    {/* The fill is 36px tall; the button around it keeps a 44px target. */}
                     <span
-                      className={`flex h-8 items-center whitespace-nowrap rounded-[8px] px-2.5 ${main ? "bg-primary-soft group-hover:underline" : "group-hover:bg-track"}`}
+                      className={`flex h-9 items-center whitespace-nowrap rounded-[8px] ${main ? "toast-action-main px-3.5" : "toast-action px-2.5"}`}
                     >
                       {action.label}
                     </span>
@@ -208,9 +211,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={dismiss}
             aria-label={t("dismiss")}
-            className="toast-close flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-muted hover:bg-track hover:text-ink"
+            className="toast-close flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-ink"
           >
-            <X size={15} />
+            <X size={18} strokeWidth={2} />
           </button>
         </div>
       )}

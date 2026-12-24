@@ -69,7 +69,7 @@ it("deduplicates success feedback without extending dismissal", () => {
   act(() => vi.advanceTimersByTime(3000));
   act(() => container.querySelector("button")!.click());
   expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
-  act(() => vi.advanceTimersByTime(500));
+  act(() => vi.advanceTimersByTime(2000));
   finishExit();
   expect(container.querySelector('[role="status"]')).toBeNull();
 });
@@ -81,16 +81,16 @@ it("pauses dismissal while keyboard focus is inside and resumes the remaining ti
   act(() => vi.advanceTimersByTime(10000));
   expect(container.querySelector('[role="status"]')).not.toBeNull();
   act(() => container.querySelector<HTMLButtonElement>("button")!.focus());
-  act(() => vi.advanceTimersByTime(2500));
+  act(() => vi.advanceTimersByTime(4000));
   finishExit();
   expect(container.querySelector('[role="status"]')).toBeNull();
 });
 it("announces errors assertively and gives them longer to read", () => {
   setup();
   act(() => container.querySelectorAll("button")[1].click());
-  act(() => vi.advanceTimersByTime(3500));
+  act(() => vi.advanceTimersByTime(5000));
   expect(container.querySelector('[role="alert"]')?.getAttribute("aria-live")).toBe("assertive");
-  act(() => vi.advanceTimersByTime(4500));
+  act(() => vi.advanceTimersByTime(3000));
   finishExit();
   expect(container.querySelector('[role="alert"]')).toBeNull();
 });
@@ -131,7 +131,7 @@ it("springs back after a short drag and resumes the remaining time", () => {
   pointer(toast, "pointerup", 45);
   expect(toast.style.getPropertyValue("--swipe-y")).toBe("");
   expect(toast.getAttribute("data-leaving")).toBe("false");
-  act(() => vi.advanceTimersByTime(3500));
+  act(() => vi.advanceTimersByTime(5000));
   finishExit();
   expect(container.querySelector(".toast")).toBeNull();
 });

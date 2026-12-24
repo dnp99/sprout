@@ -817,17 +817,21 @@ is shared by all three appearances, light/dark, both ledgers and screen sizes.
 ### Toast feedback
 
 Shared toasts sit top center on every screen, below the safe area on phones, where
-the bottom is already taken by tabs, the record button and the pager. They hug their
-content between 280px and 440px on a semantic card surface with a hairline edge.
+the bottom is already taken by tabs, the record button and the pager. They are 480px
+wide and at least 68px tall, or the screen width less a 16px gutter on phones.
 
+- **Colour:** a tinted card with a matching outline and filled icon, green for success
+  and red for errors. Everything derives from `--pos` or `--danger` mixed with `--card`
+  and `--fg` in `src/app/toast.css`, so palettes and dark mode need no overrides.
 - **Content:** pass a sentence, or `{ title, detail }` when there are specifics: the
-  outcome on the first line ("Added to Personal"), amounts and names on a quieter
-  second one. Success uses a green check; errors a danger icon, not a coloured outline.
-- **Actions:** at most two. The last is emphasised with a `bg-primary-soft` fill, so
-  put Undo there; the first stays plain. Fills are 32px tall inside 44px targets.
+  outcome on the first line ("Expense added"), names and amounts on the second.
+- **One Personal transaction:** use `useTransactionToast` for added, saved and deleted.
+  Adding offers Undo, which deletes the new record.
+- **Actions:** at most two. The last is filled, so put Undo there; the first stays
+  plain. Fills are 36px tall inside 44px targets.
 - **Dismissal:** swipe up on touch (`useSwipeUp`), or the close button. Touch phones
   hide the close button when there are action buttons, to leave room for the message.
-- **Timing:** success expires after 3.5 seconds; errors and actionable feedback get 8
+- **Timing:** success expires after 5 seconds; errors and actionable feedback get 8
   unless the caller sets a duration. Mouse hover, keyboard focus and a finger on the
   toast pause the remaining time. Identical active messages are deduplicated.
 - **Motion:** a short fade and slide in `src/app/toast.css`; none with reduced motion.

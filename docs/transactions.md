@@ -45,6 +45,9 @@ without adding an explicit date range. Mobile starts in the selected month.
   no expense category, and the picker updates only the selected transaction.
   Inline changes, row-menu exclusion/deletion, and edit-form saves all show the
   same success or error toast used by bulk transaction actions.
+  Adding, saving or deleting one record names it in the toast ("Expense added",
+  then merchant and amount); a Personal add from any composer also offers **Undo**
+  ([`useTransactionToast`](../src/components/shared/useTransactionToast.ts)).
 - Accounts that do not yet have any income sources receive a single **Main
   paycheck** source when their summary first loads. This safely provisions new
   and pre-income-source accounts without retroactively assigning a source to

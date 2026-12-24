@@ -19,6 +19,7 @@ import { AddForm } from "./AddForm";
 import { ReceiptScanContext } from "./ReceiptScan";
 import { useReceiptScan, type ReceiptEntry } from "@/hooks/useReceiptScan";
 import { TransactionDialog, TransactionEntryForm } from "./TransactionEntryForm";
+import { useTransactionToast } from "./useTransactionToast";
 
 type Destination = { id: string; name: string };
 type Read = { destination: Destination; data?: GroupSnapshot };
@@ -49,6 +50,7 @@ export function NewTransactionDialog({
   const t = useTranslations("addFlow");
   const groups = useTranslations("groups");
   const fmt = useFormatters();
+  const toast = useTransactionToast();
   const state = useStore(
     useShallow((s) => ({
       merchant: s.addMerchant,
@@ -129,7 +131,9 @@ export function NewTransactionDialog({
   };
   const savePersonal = async () => {
     const saved = await state.commit({ preserveNavigation: Boolean(originGroup) });
-    if (saved && originGroup) close();
+    if (!saved) return;
+    toast.added(saved);
+    if (originGroup) close();
   };
   // Receipts are purchases: a scan always lands as an expense in either ledger.
   // Both forms read these shared draft fields, so one setter fills Personal and

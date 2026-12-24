@@ -453,6 +453,7 @@ export function Activity() {
                   showDate={showDate}
                   actions={
                     <TransactionRowActions
+                      txn={txn}
                       excluded={!!txn.excludeFromBudget}
                       onEdit={() => openTransaction(txn.id)}
                       onExclude={async () => {
