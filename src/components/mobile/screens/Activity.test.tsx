@@ -33,15 +33,15 @@ vi.mock("@/hooks/useBusinessLedger", () => ({ useBusinessLedger: () => [] }));
 vi.mock("@/lib/pwa/ledger-view", () => ({ personalLedgerViewIdentity: () => "maple" }));
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("@/components/shared/GroupShareNotices", () => ({ GroupShareNotices: () => null }));
-vi.mock("@/components/shared/TransactionScopeSwitch", () => ({
-  TransactionScopeSwitch: () => null,
-}));
 vi.mock("@/components/shared/BusinessActivity", () => ({ BusinessActivitySummary: () => null }));
 vi.mock("@/components/shared/MobileTransactionSummary", () => ({
   MobileTransactionTotals: () => null,
   MobileTransactionCount: () => <span>count</span>,
 }));
-vi.mock("../ActivityFilters", () => ({ ActivityFilters: () => null }));
+vi.mock("@/components/web/TransactionFilters", () => ({
+  TransactionFilters: () => null,
+  amountBoundToCents: () => null,
+}));
 
 let root: ReturnType<typeof createRoot>;
 let host: HTMLDivElement;

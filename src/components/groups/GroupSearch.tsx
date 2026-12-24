@@ -1,5 +1,6 @@
 "use client";
-import type { ReactNode } from "react";
+import type { FilterConfig } from "@/components/shared/TransactionFilterEditor";
+import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import { useTranslations } from "next-intl";
 import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
@@ -22,14 +23,12 @@ export function GroupSearch({
   disabled,
   onChange,
   desktopToolbar,
-  lead,
 }: {
   data: GroupSnapshot;
   filters: GroupLedgerFilters;
   month: string;
   disabled: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
-  lead?: ReactNode;
   onChange: (next: GroupLedgerFilters) => void;
 }) {
   const t = useTranslations("txns"),
@@ -43,11 +42,57 @@ export function GroupSearch({
           .replace(/[^\d.,]/g, "")
           .replace(fmt.locale === "fr-CA" ? /\./g : /,/g, "");
   const primary = filters.kind === "expense" || filters.kind === "income" ? filters.kind : "all";
-  const income = primary === "income";
+  // Without a toolbar of type chips (phones), the panel owns the type.
+  const compact = !desktopToolbar;
+  const configFor = (kind: TransactionScope): FilterConfig => {
+    const income = kind === "income";
+    return {
+      forKind: compact ? configFor : undefined,
+      month,
+      multipleCategories: true,
+      categoryLabel: income ? t("incomeSource") : undefined,
+      defaultMonth: true,
+      categories: [
+        { value: "uncategorized", label: t(income ? "unassignedIncome" : "uncategorized") },
+        ...(income
+          ? (data.incomeSources ?? []).map((source) => ({ value: source.id, label: source.name }))
+          : orderGroupCategories(data.categories)
+              .filter((o) => !o.archived || groupCategoryIds(filters).includes(o.id))
+              .map((o) => ({
+                value: o.id,
+                label: groupCategoryLabel(data.categories, o.id),
+                name: o.name,
+                parentId: o.parentId,
+                emoji: o.emoji,
+                color: o.color,
+              }))),
+      ],
+      payers: [
+        { value: "", label: g("allMembers") },
+        { value: "shared", label: g("sharedFunds") },
+        ...data.members.map((o) => ({ value: o.id, label: o.name })),
+      ],
+      sorts: ["date", "amount", "merchant", "category", "payer"].flatMap((key) =>
+        (["desc", "asc"] as const).map((dir) => ({
+          value: `${key}:${dir}`,
+          label:
+            key === "date"
+              ? t(dir === "desc" ? "newest" : "oldest")
+              : key === "amount"
+                ? t(dir === "desc" ? "highest" : "lowest")
+                : `${key === "payer" ? g("paidBy") : t(key === "merchant" ? "colMerchant" : income ? "incomeSource" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
+        })),
+      ),
+      quick: [
+        { value: "refund", label: t("chipRefunds") },
+        { value: "uncategorized", label: t("chipUncategorized") },
+      ],
+    };
+  };
   return (
     <TransactionFilterControl
       desktopToolbar={desktopToolbar}
-      lead={lead}
+      compact={compact}
       disabled={disabled}
       query={filters.query ?? ""}
       onQueryChange={(query) =>
@@ -55,6 +100,7 @@ export function GroupSearch({
       }
       applied={{
         ...emptyFilterDraft,
+        kind: primary,
         scope: filters.scope ?? "month",
         categories: groupCategoryIds(filters),
         payer: filters.payer ?? "",
@@ -71,7 +117,7 @@ export function GroupSearch({
         const [sort, direction] = draft.sort.split(":");
         onChange({
           ...withGroupCategoryIds(filters, draft.categories),
-          kind: primary,
+          kind: compact ? draft.kind : primary,
           quick: (draft.quick || undefined) as GroupLedgerFilters["quick"],
           payer: draft.payer,
           amountMin: filterAmount(draft.min, fmt.locale) ?? undefined,
@@ -83,47 +129,7 @@ export function GroupSearch({
           direction: direction as GroupLedgerFilters["direction"],
         });
       }}
-      config={{
-        month,
-        multipleCategories: true,
-        categoryLabel: income ? t("incomeSource") : undefined,
-        defaultMonth: true,
-        categories: [
-          { value: "uncategorized", label: t(income ? "unassignedIncome" : "uncategorized") },
-          ...(income
-            ? (data.incomeSources ?? []).map((source) => ({ value: source.id, label: source.name }))
-            : orderGroupCategories(data.categories)
-                .filter((o) => !o.archived || groupCategoryIds(filters).includes(o.id))
-                .map((o) => ({
-                  value: o.id,
-                  label: groupCategoryLabel(data.categories, o.id),
-                  name: o.name,
-                  parentId: o.parentId,
-                  emoji: o.emoji,
-                  color: o.color,
-                }))),
-        ],
-        payers: [
-          { value: "", label: g("allMembers") },
-          { value: "shared", label: g("sharedFunds") },
-          ...data.members.map((o) => ({ value: o.id, label: o.name })),
-        ],
-        sorts: ["date", "amount", "merchant", "category", "payer"].flatMap((key) =>
-          (["desc", "asc"] as const).map((dir) => ({
-            value: `${key}:${dir}`,
-            label:
-              key === "date"
-                ? t(dir === "desc" ? "newest" : "oldest")
-                : key === "amount"
-                  ? t(dir === "desc" ? "highest" : "lowest")
-                  : `${key === "payer" ? g("paidBy") : t(key === "merchant" ? "colMerchant" : income ? "incomeSource" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
-          })),
-        ),
-        quick: [
-          { value: "refund", label: t("chipRefunds") },
-          { value: "uncategorized", label: t("chipUncategorized") },
-        ],
-      }}
+      config={configFor(primary)}
     />
   );
 }

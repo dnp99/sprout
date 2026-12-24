@@ -454,7 +454,6 @@
   [data-workspace="transactions"] > .group-transactions > section { gap: 6px; }
   [data-workspace="transactions"] .mobile-selection-bar { padding-block: 0; }
   [data-workspace="transactions"] .transaction-recorded-time { display: none; }
-  [data-workspace="transactions"] .calendar-segments { margin-bottom: 6px; }
   [data-workspace="transactions"] .record-list-connected { margin-top: 4px; }
   [data-workspace="transactions"] .record-list-connected > .record-row { min-height: 64px; }
 }

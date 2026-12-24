@@ -330,8 +330,9 @@ switching to Personal. The group directory retains the intended destination
 section when creating or joining a group. The selected ledger carries a
 checkmark and `aria-current="page"`.
 
-The trigger has a 44px minimum target in both shells. Mobile trigger width
-depends on the available header space and stays consistent across ledger names. Arrow keys, Home and End
+The trigger has a 44px minimum target in both shells. On phones the
+trigger keeps a resting width and grows with a longer ledger name into the space the
+page title leaves; the name is cut only once that row is full. Arrow keys, Home and End
 move between menu items; Escape returns focus to the trigger. Outside clicks
 and viewport movement dismiss the menu. Group selections use the same
 settlement draft guard and navigation cleanup as sidebar and bottom navigation.

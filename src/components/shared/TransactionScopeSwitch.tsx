@@ -31,7 +31,7 @@ export function TransactionScopeSwitch({
       }}
       disabled={disabled}
       label={t("transactionScope")}
-      className="calendar-segments mb-3 w-full touch-pan-y"
+      className="calendar-segments w-full touch-pan-y"
       appearance="calendar"
       size="compact"
       options={scopes.map((scope) => ({

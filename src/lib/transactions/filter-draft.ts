@@ -1,8 +1,11 @@
 import { parseMoney } from "@/lib/import/amount";
 import { MAX_CENTS } from "@/lib/groups/validation";
+import type { TransactionScope } from "./scoped-filter";
 
 /** UI drafts contain decimal text; only validated integer cents cross adapters. */
 export interface FilterDraft {
+  /** Phones choose the type here; desktop keeps it in its own toolbar chips. */
+  kind: TransactionScope;
   scope: "month" | "all";
   categories: string[];
   payer: string;
@@ -17,6 +20,7 @@ export interface FilterDraft {
   source: string;
 }
 export const emptyFilterDraft: FilterDraft = {
+  kind: "all",
   scope: "all",
   categories: [],
   payer: "",
@@ -52,7 +56,16 @@ export function validFilterDraft(draft: FilterDraft, locale: string) {
   );
 }
 
-/** Reset advanced controls without changing the primary kind, query or month. */
+/** Expenses and Income use different category lists, so crossing between them
+ * drops choices that would otherwise narrow results without being visible. */
+export function withDraftKind(draft: FilterDraft, kind: TransactionScope): FilterDraft {
+  return (kind === "income") === (draft.kind === "income")
+    ? { ...draft, kind }
+    : { ...draft, kind, categories: [], source: emptyFilterDraft.source };
+}
+
+/** Reset every panel control, leaving the query and month alone. Desktop adapters
+ * ignore `kind`, so their toolbar's type is unaffected. */
 export function resetFilterDraft(): FilterDraft {
   return { ...emptyFilterDraft, categories: [] };
 }

@@ -313,7 +313,7 @@ export function GroupTransactions({
             {...filterProps}
             month={month}
             desktopToolbar={{
-              types: <GroupTypeFilters {...filterProps} mobile={false} />,
+              types: <GroupTypeFilters {...filterProps} />,
               tools: (
                 <>
                   <TransactionTools groupId={data.group.id} disabled={busy} />
@@ -335,11 +335,7 @@ export function GroupTransactions({
           />
         ) : (
           <>
-            <GroupSearch
-              {...filterProps}
-              month={month}
-              lead={<GroupTypeFilters {...filterProps} mobile />}
-            />
+            <GroupSearch {...filterProps} month={month} />
             <div className="desktop-ledger-toolbar flex flex-wrap items-start justify-between gap-2">
               <div className="desktop-transaction-tools flex flex-wrap items-center gap-2">
                 {categorize}
@@ -457,8 +453,9 @@ export function GroupTransactions({
                       className="mt-2 min-h-11 px-3 text-primary underline"
                       onClick={() =>
                         changeFilters({
+                          // Phones list the type among the filters being cleared.
                           kind:
-                            filters.kind === "expense" || filters.kind === "income"
+                            desktop && (filters.kind === "expense" || filters.kind === "income")
                               ? filters.kind
                               : "all",
                           query: filters.query,

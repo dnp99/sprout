@@ -4,11 +4,8 @@ import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import type { ViewFilters } from "./types";
 
 /** Save the sheet draft using the same wire fields as the desktop toolbar. */
-export function mobileViewFilters(
-  draft: FilterDraft,
-  query: string,
-  scope: TransactionScope,
-): ViewFilters {
+export function mobileViewFilters(draft: FilterDraft, query: string): ViewFilters {
+  const scope = draft.kind;
   const [sortKey, sortDir] = draft.sort.split(":");
   return {
     transactionScope: scope,
@@ -39,6 +36,7 @@ export function readMobileView(filters: ViewFilters, currentSort: string) {
   );
   const draft: FilterDraft = {
     ...emptyFilterDraft,
+    kind: scope,
     categories:
       scope === "income"
         ? []
@@ -55,5 +53,5 @@ export function readMobileView(filters: ViewFilters, currentSort: string) {
     scope: filters.dateScope === "all" ? "all" : "month",
     sort: sort ? `${sort.key}:${sort.dir}` : currentSort,
   };
-  return { draft, query: filters.query ?? "", scope };
+  return { draft, query: filters.query ?? "" };
 }

@@ -10,27 +10,31 @@ including each light/dark variant. No accounting, API or permission rules change
 
 - `AccountHeader` pairs the title with the shared
   [ledger switcher](account-and-ledger-navigation.md#ledger-switcher). The
-  current ledger has a bounded title badge and a 44px trigger. The adjacent
+  current ledger's 44px trigger grows with its name into the space the title leaves,
+  so a name is cut only once the row is full. The adjacent
   avatar opens account settings.
-- `MobileHeader` and the Group header place the existing month picker and tools
-  actions on one row. Import and Group Split are direct 44px icon buttons, each
-  with its translated label as a native tooltip (`title`) and accessible name.
-  Personal shows only its available Import action. Desktop keeps its labeled
-  toolbar. Month/day picking, reporting scope and disabled states remain
-  owned by the existing controls.
-- `TransactionScopeSwitch` and `SearchDialog` retain their shared selection,
-  keyboard, swipe and advanced-filter behavior. Type segments use equal shares
-  with intrinsic label minimums; unusually long translations can scroll within
-  the control rather than overflowing the page or breaking words.
-- The type segments, a search icon and the filter icon share one row
-  (`SearchDialog`'s `lead` slot), so records start higher on the screen. Tapping
-  search opens the field beneath the row and focuses it; tapping it again closes
-  the field and clears the query. A query set elsewhere, such as by a saved view,
-  always shows the field, so results are never narrowed invisibly. When long
-  translations don't fit, the icons wrap to the next line. Active filter chips
-  still appear below.
-- `MobileTransactionTotals` is one line of labelled amounts inside the idle
-  count/Select row, with tabular figures and positive income ink. Integer-cent
+- One row beneath the header holds the month picker, then search, filters and the
+  ledger's tools (`MobileTransactionControls`). Search and filters come first
+  because they change the list; tools lead to other pages. Personal has one tool,
+  Import, as a direct icon button. Groups have two, so Import & export and Split &
+  settle share a labelled **More** (⋯) menu, `HeaderMenu`, the same menu the avatar
+  opens. Both ledgers therefore show three 44px buttons in the same places. The
+  picker takes the buttons' border here, and below 360px its label narrows first.
+  Desktop keeps its labelled toolbar. Month/day picking, reporting scope and
+  disabled states remain owned by the existing controls.
+- The shell owns that row, so the month stays usable while a ledger loads or fails.
+  `SearchDialog` (`compact`) places its two icons there through
+  `PhoneLedgerActions`, a portal into the row's slot.
+- All / Expenses / Income is the first field in the filter panel, not a row on the
+  page (see [Mobile transaction scopes](mobile-transaction-scopes.md)). A chosen type
+  shows as a removable chip like any other filter, so a narrowed list never looks
+  complete.
+- Tapping search opens the field beneath the month row and focuses it; tapping it
+  again closes the field and clears the query. A query set elsewhere, such as by a
+  saved view, always shows the field, so results are never narrowed invisibly.
+  Active filter chips appear below. With neither, the area takes no space.
+- `MobileTransactionTotals` and the record count share one line beside Select,
+  wrapping the count beneath when amounts or translations need the room, with tabular figures and positive income ink. Integer-cent
   calculations and formatting remain at their existing call sites. Large amounts
   wrap. While selecting, the row becomes the selection toolbar and the totals
   step aside until Done.

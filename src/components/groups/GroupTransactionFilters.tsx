@@ -1,6 +1,5 @@
 "use client";
 import { Pill } from "@/components/ui/Pill";
-import { TransactionScopeSwitch } from "@/components/shared/TransactionScopeSwitch";
 import { useTranslations } from "next-intl";
 import { Select } from "@/components/ui/Select";
 import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
@@ -21,12 +20,7 @@ export const kindLabels = {
   refund: "chipRefunds",
   uncategorized: "chipUncategorized",
 } as const;
-export function GroupTypeFilters({
-  filters,
-  disabled,
-  onChange,
-  mobile = false,
-}: Omit<GroupFilterProps, "data"> & { mobile?: boolean }) {
+export function GroupTypeFilters({ filters, disabled, onChange }: Omit<GroupFilterProps, "data">) {
   const t = useTranslations("txns");
   function changeKind(kind: GroupLedgerFilters["kind"]) {
     const next = { ...filters, kind };
@@ -35,20 +29,6 @@ export function GroupTypeFilters({
       (kind === "income") !== (filters.kind === "income") ? withGroupCategoryIds(next, []) : next,
     );
   }
-  if (mobile)
-    return (
-      <TransactionScopeSwitch
-        value={
-          !filters.kind || filters.kind === "all"
-            ? "all"
-            : filters.kind === "expense" || filters.kind === "income"
-              ? filters.kind
-              : null
-        }
-        disabled={disabled}
-        onChange={changeKind}
-      />
-    );
   const kinds = GROUP_LEDGER_KINDS.filter(
     (kind) => kind === "all" || kind === "expense" || kind === "income",
   );

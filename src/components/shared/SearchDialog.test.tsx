@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
+import { PhoneLedgerActionsSlot } from "./PhoneLedgerActions";
 import { SearchDialog } from "./SearchDialog";
 import { SearchDateScope } from "./SearchDateScope";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
@@ -151,7 +152,7 @@ it("folds phone search into an icon, and never hides a live query", () => {
   const render = (query: string) =>
     act(() =>
       root.render(
-        <SearchDialog query={query} onQueryChange={change} lead={<span>Types</span>}>
+        <SearchDialog query={query} onQueryChange={change} compact>
           <span>Advanced filters</span>
         </SearchDialog>,
       ),
@@ -160,7 +161,6 @@ it("folds phone search into an icon, and never hides a live query", () => {
   const toggle = () =>
     container.querySelector<HTMLButtonElement>('button[aria-label="searchPlaceholder"]')!;
   render("");
-  expect(container.textContent).toContain("Types");
   expect(field()).toBeNull();
   act(() => toggle().click());
   expect(document.activeElement).toBe(field());
@@ -175,4 +175,33 @@ it("folds phone search into an icon, and never hides a live query", () => {
   expect(change).toHaveBeenCalledExactlyOnceWith("");
   render("");
   expect(field()).toBeNull();
+});
+
+it("puts phone search and filters in the header's month row, opening search below", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() =>
+    root.render(
+      <>
+        <header>
+          <PhoneLedgerActionsSlot />
+        </header>
+        <SearchDialog query="" onQueryChange={vi.fn()} compact>
+          <span>Advanced filters</span>
+        </SearchDialog>
+      </>,
+    ),
+  );
+  const area = container.querySelector(".ledger-inline-search")!;
+  const icons = container.querySelectorAll<HTMLButtonElement>("header button");
+  expect([...icons].map((icon) => icon.getAttribute("aria-label"))).toEqual([
+    "searchPlaceholder",
+    "filters",
+  ]);
+  // The stylesheet collapses this area only while it is truly empty.
+  expect(area.childNodes).toHaveLength(0);
+  act(() => icons[0].click());
+  expect(area.querySelector('input[type="search"]')).toBe(document.activeElement);
 });
