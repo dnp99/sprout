@@ -135,6 +135,11 @@
     border-top: 1px solid var(--border);
     background: var(--day-heading-bg, var(--primary-soft));
   }
+  /* A box on every day is too busy, so it shows only in use. Its space stays
+     reserved so the date never moves; touch screens can't hover and keep it. */
+  @media (hover: hover) {
+    .desktop-transactions .record-day-heading[data-selectable]:not(:hover, :has(:focus-visible)) .checkbox-indicator { opacity: 0; }
+  }
   .desktop-transactions .record-day-heading > button {
     height: 100%;
     min-height: 0;
