@@ -7,6 +7,7 @@ import {
   personalAmountCents,
   personalCopyDraft,
   resolvePersonalCategory,
+  needsRemovalNotice,
   syncLinkedCopy,
 } from "./share";
 
@@ -151,6 +152,12 @@ describe("resolvePersonalCategory", () => {
   it("never returns a category the member doesn't own", () => {
     expect(resolvePersonalCategory(food, { food: "someone-else" }, "gone", [])).toBeNull();
   });
+});
+
+it("tells other members about a deleted share, not the one who deleted it", () => {
+  expect(needsRemovalNotice("alex", "alex")).toBe(false);
+  expect(needsRemovalNotice("taylor", "alex")).toBe(true);
+  expect(needsRemovalNotice("taylor", null)).toBe(true);
 });
 
 describe("syncLinkedCopy", () => {

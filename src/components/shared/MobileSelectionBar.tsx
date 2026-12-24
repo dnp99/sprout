@@ -15,7 +15,9 @@ export function MobileSelectionBar({
   active,
   onStart,
   onDone,
+  allSelected,
   onSelectAll,
+  onSelectNone,
   disabled = false,
 }: {
   count: number;
@@ -26,10 +28,15 @@ export function MobileSelectionBar({
   active: boolean;
   onStart: () => void;
   onDone: () => void;
+  /** Everything listed is selected, or no more can be. */
+  allSelected: boolean;
   onSelectAll: () => void;
+  onSelectNone: () => void;
   disabled?: boolean;
 }) {
   const t = useTranslations("txns");
+  // With nothing selected there is nothing to undo, even in an empty list.
+  const undo = allSelected && selectedCount > 0;
   const action =
     "inline-flex min-h-11 shrink-0 items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold text-primary hover:bg-track disabled:opacity-50";
   return (
@@ -49,10 +56,10 @@ export function MobileSelectionBar({
         <button
           type="button"
           className={action}
-          disabled={disabled || !count}
-          onClick={onSelectAll}
+          disabled={disabled || (!undo && !count)}
+          onClick={undo ? onSelectNone : onSelectAll}
         >
-          {t("selectAll")}
+          {t(undo ? "selectNone" : "selectAll")}
         </button>
       )}
       <button
@@ -79,7 +86,7 @@ export function MobileSelectionBar({
             {t("mobileActions")}{" "}
             <ChevronDown size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
           </summary>
-          <div className="absolute right-0 top-full z-50 max-h-[45dvh] w-[min(85vw,24rem)] overflow-y-auto rounded-[14px] border border-edge bg-card p-3 shadow-lg">
+          <div className="absolute right-0 top-full z-50 slim-scrollbar max-h-[60dvh] w-[min(85vw,24rem)] overflow-y-auto rounded-[14px] border border-edge bg-card p-3 shadow-lg">
             {actions}
           </div>
         </details>

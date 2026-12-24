@@ -25,7 +25,7 @@ it("keeps desktop selection compact and opens one focused action dialog without 
   act(() =>
     root.render(
       <GroupBulkActions
-        compact
+        selectAll={{ all: true, onSelect: vi.fn() }}
         onSelectMatches={matches}
         data={{ group: { id: "g" }, categories: [], entries: [] } as unknown as GroupSnapshot}
         selection={[
@@ -45,9 +45,17 @@ it("keeps desktop selection compact and opens one focused action dialog without 
         .click(),
     );
   expect(container.querySelector(".group-bulk-compact")).not.toBeNull();
-  expect(container.querySelector("input")).toBeNull();
+  expect(container.querySelectorAll("input")).toHaveLength(1);
   expect(container.textContent).not.toContain("bulkExport");
   click("more");
+  const actions = [...document.querySelectorAll('[role="dialog"] .modal-body button')];
+  expect(actions.map((button) => button.textContent)).toEqual([
+    "bulkSelectMatches",
+    "setCategory",
+    "bulkDate",
+    "bulkCopy",
+    "bulkExport",
+  ]);
   click("bulkSelectMatches");
   expect(matches).toHaveBeenCalledOnce();
 
@@ -56,4 +64,31 @@ it("keeps desktop selection compact and opens one focused action dialog without 
   expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
   expect(document.querySelector(".date-picker-trigger")).not.toBeNull();
   expect(run).not.toHaveBeenCalled();
+});
+
+it.each([true, false])("always confirms a small bulk delete (compact: %s)", async (compact) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() =>
+    root.render(
+      <GroupBulkActions
+        selectAll={compact ? { all: true, onSelect: vi.fn() } : undefined}
+        data={{ group: { id: "g" }, categories: [], entries: [] } as unknown as GroupSnapshot}
+        selection={[{ id: "a", version: 0 }]}
+        refresh={vi.fn()}
+        onBusyChange={vi.fn()}
+        onClear={vi.fn()}
+      />,
+    ),
+  );
+  const press = (find: (b: HTMLButtonElement) => boolean) =>
+    act(async () => [...document.querySelectorAll("button")].findLast(find)!.click());
+  await press((b) => b.textContent?.trim() === "delete");
+  expect(run).not.toHaveBeenCalled();
+  await press((b) => b.textContent === "bulkConfirmDelete");
+  expect(run).toHaveBeenCalledExactlyOnceWith({ action: "delete", reason: "" }, [
+    { id: "a", version: 0 },
+  ]);
 });

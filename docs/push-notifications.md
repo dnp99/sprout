@@ -2,8 +2,8 @@
 
 Sprout offers two separate opt-ins in Personal and Group Settings:
 
-- New transactions saved by **other** active group members. Imports/copies produce
-  one alert for the batch. Edits, retries, settlements and the author's own saves
+- Transactions added or deleted by **other** active group members. Imports, copies
+  and bulk deletes produce one alert for the batch. Edits, retries, settlements and the author's own saves
   do not generate another alert.
 - A Sunday evening reminder to add transactions, due from **7 pm in the saved
   local timezone**. The browser's IANA timezone is saved with preferences and
@@ -25,9 +25,16 @@ Income and refund records use their respective action labels. Imports and copies
 produce one count-based summary per batch. The actor is the recording member,
 not the selected payer. Names come from current account/group settings; amount,
 merchant and type come from the current, non-voided ledger entry. Voided or
-missing entries are skipped if their alert has not yet been delivered. Blank
+missing entries skip an "added" alert that has not yet been delivered, so a
+record deleted straight away produces only its deletion alert. Blank
 merchants omit the merchant phrase; long labels are bounded for push payloads.
 Weekly reminder text is unchanged.
+
+Deletions read “Alex deleted an expense of $23.95 at Maple Market.”, or “Alex
+deleted 4 transactions.” for a batch. Their amount, merchant and type come from
+the audit copy saved with the deletion (`detail.before`), because the ledger row is
+already voided. Members who opted in before deletions were added receive them under
+the same setting.
 
 ## Delivery and authorization
 

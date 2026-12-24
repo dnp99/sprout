@@ -6,7 +6,12 @@ export type LoadResult = "loaded" | "failed" | "cancelled" | "signed-out";
 
 /** A document can resume after logout, an account change or a newer load. Both
  * phases share one generation so a late personal payload cannot cross accounts. */
-export function createPersonalLoader(set: StoreApi<AppStore>["setState"], get: () => AppStore) {
+export function createPersonalLoader(
+  set: StoreApi<AppStore>["setState"],
+  get: () => AppStore,
+  /** Records deleted here; a response sent before the delete may still list them. */
+  deleted: ReadonlySet<string> = new Set(),
+) {
   let generation = 0;
   let controller: AbortController | undefined;
   const cancel = () => {
@@ -39,7 +44,9 @@ export function createPersonalLoader(set: StoreApi<AppStore>["setState"], get: (
     }
     void fetchTransactions(signal)
       .then((transactions) => {
-        if (current()) set((prev) => withTransactions(prev, transactions));
+        if (!current()) return;
+        const rows = transactions.filter((row) => !deleted.has(row.id));
+        set((prev) => withTransactions(prev, rows));
       })
       .catch((error) => {
         if (!current() || signal.aborted) return;

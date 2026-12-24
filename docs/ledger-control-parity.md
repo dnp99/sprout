@@ -43,7 +43,7 @@ turn them into shared features:
 | Area | Distinct controls retained |
 | --- | --- |
 | Group navigation | Group picker, manage groups, settlement |
-| Group transaction editor | Payer, shared funds, member splits, linked refunds, audit reason, void |
+| Group transaction editor | Payer, shared funds, member splits, linked refunds |
 | Group transaction tools | Copy to another group, change date, version-aware selection and review |
 | Group Budget | One budget per month, sections by parent category, copy previous month |
 | Group Settings | Membership, permissions, archive/leave, category organization and split rules |
@@ -51,9 +51,9 @@ turn them into shared features:
 | Personal tools | Voice capture, income sources, budget exclusion, saved views and personal account integrations |
 | Reports | Personal net and savings figures; Group share, paid and payer analysis |
 
-“Void” and “Delete” deliberately retain their distinct names because their
-accounting/audit behavior differs. Matching labels never imply matching data
-scope, bulk limits, confirmation requirements or permissions.
+Both ledgers say “Delete”. In a group it is still a soft void that keeps the audit
+history and alerts other members, which its confirmation explains. Matching labels
+never imply matching data scope, bulk limits, confirmation requirements or permissions.
 
 ## Week-first records and scroll-aware entry action
 

@@ -48,6 +48,7 @@ import {
   persistVisualTheme,
 } from "@/lib/appearance";
 import { createPersonalLoader } from "./personal-loader";
+import { createTransactionRemover } from "./remove-transactions";
 import { businessLedgerSlice } from "./business-ledger";
 import { groupSlice } from "./groups";
 import { incomeSourceActions } from "./income-sources";
@@ -63,14 +64,16 @@ type AppStoreApi = StoreApi<AppStore>;
  *  layout inject the request-resolved locale so SSR + hydration agree (plan 013). */
 export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
   return createStore<AppStore>()((set, get) => {
-    const personal = createPersonalLoader(set, get);
+    const deleted = new Set<string>();
+    const personal = createPersonalLoader(set, get, deleted);
     const load = personal.load;
+    const removeTransactions = createTransactionRemover(set, get, load, deleted);
 
     return {
       ...initialState(),
       ...groupSlice(set, get),
       ...incomeSourceActions(set, get, load),
-      ...businessLedgerSlice(set, get),
+      ...businessLedgerSlice(set, get, deleted),
       ...seed,
 
       set: (patch) => set(patch),
@@ -195,7 +198,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             mode: prev.addMode,
             first: String(wasFirst),
           });
-          return true;
+          return transaction;
         } catch {
           // Keep the form open with the captured values, so a transient failure
           // is visible and retryable instead of silently discarding the entry.
@@ -324,15 +327,10 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         return count;
       },
 
-      bulkDelete: async (ids) => {
-        const count = await bulkDeleteApi(ids);
-        await load();
-        return count;
-      },
+      bulkDelete: (ids) => removeTransactions(ids, () => bulkDeleteApi(ids)),
 
       deleteTransaction: async (id) => {
-        await apiDeleteTransaction(id);
-        await load();
+        await removeTransactions([id], () => apiDeleteTransaction(id));
       },
 
       acknowledgeRelease: async (version) => {

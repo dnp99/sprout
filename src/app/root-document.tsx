@@ -33,6 +33,8 @@ import "./overview-dashboard.css";
 import "./calendar-spending.css";
 import "./category-filter.css";
 import "./field-focus.css";
+import "./toast.css";
+import "./page-alert.css";
 import "./hover.css";
 import "./landing.css";
 

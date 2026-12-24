@@ -150,7 +150,7 @@
 @media (max-width: 1023px) {
   .record-list-connected > .record-day-heading {
     padding: 7px 10px;
-    background: var(--day-heading-bg, var(--primary-soft));
+    background: var(--day-heading-bg);
   }
   .record-list-connected > .record-day-heading:first-child {
     border-top-left-radius: var(--card-radius);
@@ -161,8 +161,8 @@
     border-bottom-left-radius: var(--card-radius);
     border-bottom-right-radius: var(--card-radius);
   }
-  /* A collapsible heading's own 44px button supplies its height. */
-  .record-list-connected > .record-day-heading[data-collapsible] {
+  /* A collapsible heading's own 44px button, or its checkbox, supplies its height. */
+  .record-list-connected > .record-day-heading:is([data-collapsible], [data-selectable="wide"]) {
     padding-block: 0;
   }
   .record-list-connected > :is(.record-row, .record-day-heading) + .record-day-heading {

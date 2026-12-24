@@ -4,13 +4,14 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Tag } from "lucide-react";
 import {
   DesktopSelectionToolbar,
+  SelectionDeleteButton,
   SelectionMoreButton,
   selectionTriggerClass,
+  type SelectAllState,
 } from "@/components/shared/DesktopSelectionToolbar";
 import { SelectionStatus } from "@/components/shared/SelectionStatus";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { IconAction } from "@/components/ui/IconAction";
-import { requiresDeleteConfirmation } from "@/lib/deletion";
 
 import { orderGroupCategories, groupCategoryLabel } from "@/lib/groups/category-tree";
 import { useRef, useState } from "react";
@@ -20,34 +21,42 @@ import { useStore } from "@/state/store";
 import { groupFetch } from "@/state/groups";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { BulkAction, GroupSelection } from "@/lib/groups/bulk-validation";
-import { GroupDialog, Field, buttonClass, inputClass, primaryClass } from "./ui";
+import { GroupDialog, Field, buttonClass, dangerClass, inputClass, primaryClass } from "./ui";
+import { GroupBulkMenu } from "./GroupBulkMenu";
 import { useGroupBulk } from "./useGroupBulk";
 
+/** Filled: Cozy and light Elegant have no visible outline to mark the box. */
+const filledInputClass = inputClass.replace("bg-card", "bg-track");
 type Editor = "date" | "category" | "copy" | "delete";
 /** A wrapping action bar and focused dialog keep large selections usable on phones. */
 export function GroupBulkActions({
   data,
   selection,
   hiddenCount = 0,
+  paused = false,
   refresh,
   onBusyChange,
   onClear,
-  compact = false,
+  selectAll,
   onSelectMatches,
 }: {
-  compact?: boolean;
+  /** Given on desktop, where a compact toolbar covers the table header. */
+  selectAll?: SelectAllState;
   onSelectMatches?: () => void;
   data: GroupSnapshot;
   selection: GroupSelection;
   hiddenCount?: number;
-  refresh: () => Promise<void>;
+  paused?: boolean;
+  refresh: (background?: boolean) => Promise<void>;
   onBusyChange: (busy: boolean) => void;
   onClear: () => void;
 }) {
   const txns = useTranslations("txns");
   const t = useTranslations("groups"),
     list = useStore((s) => s.groupList);
-  const { run, busy, error } = useGroupBulk(data, refresh, onBusyChange);
+  const { run, busy: running, error } = useGroupBulk(data, refresh, onBusyChange);
+  const busy = running || paused;
+  const compact = !!selectAll;
   const [editor, setEditor] = useState<Editor | null>(null);
   const [date, setDate] = useState(""),
     [categoryId, setCategoryId] = useState("choose"),
@@ -62,7 +71,6 @@ export function GroupBulkActions({
   const records = data.reportEntries ?? data.entries;
   const incomeIds = new Set(records.filter((row) => row.kind === "income").map((row) => row.id));
   const canCategorize = !archived && !selection.some(({ id }) => incomeIds.has(id));
-  const inlineReason = !requiresDeleteConfirmation(selection.length);
   async function loadTarget(id: string) {
     const seq = ++generation.current;
     setTargetId(id);
@@ -82,7 +90,18 @@ export function GroupBulkActions({
       if (generation.current === seq) setTargetLoading(false);
     }
   }
+  const [deleting, setDeleting] = useState(false);
   async function apply(action: BulkAction) {
+    if (action.action === "delete") {
+      // The rows are already gone from the list, so the dialog and bar go too.
+      // Both return with the selection if the delete fails.
+      setEditor(null);
+      setActionsOpen(false);
+      setDeleting(true);
+      if (await run(action, selection)) onClear();
+      setDeleting(false);
+      return;
+    }
     if (await run(action, selection)) {
       setEditor(null);
       setActionsOpen(false);
@@ -94,59 +113,20 @@ export function GroupBulkActions({
     setActionsOpen(false);
     setEditor(next);
   }
-  const actionButtons = (
-    <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
-        disabled={busy}
-        className={buttonClass}
-        onClick={() => void apply({ action: "export" })}
-      >
-        {t("bulkExport")}
-      </button>
-      {!archived && (
-        <>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={() => openEditor("copy")}
-          >
-            {t("bulkCopy")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={() => openEditor("date")}
-          >
-            {t("bulkDate")}
-          </button>
-          {canCategorize && (
-            <button
-              type="button"
-              disabled={busy}
-              className={buttonClass}
-              onClick={() => openEditor("category")}
-            >
-              {txns("setCategory")}
-            </button>
-          )}
-          <IconAction
-            action="delete"
-            className="rounded-[10px] border border-edge bg-card text-danger hover:bg-track"
-            label={txns("delete")}
-            type="button"
-            disabled={busy || (!compact && inlineReason && !reason.trim())}
-            onClick={() => {
-              if (compact || requiresDeleteConfirmation(selection.length)) openEditor("delete");
-              else void apply({ action: "delete", reason: reason || txns("delete") });
-            }}
-          />
-        </>
-      )}
-    </div>
+  const menu = (
+    <GroupBulkMenu
+      disabled={busy}
+      // The phone selection bar has its own Select all.
+      onSelectMatches={compact ? onSelectMatches : undefined}
+      onCategory={canCategorize ? () => openEditor("category") : undefined}
+      onDate={archived ? undefined : () => openEditor("date")}
+      onCopy={archived ? undefined : () => openEditor("copy")}
+      onExport={() => void apply({ action: "export" })}
+      // Desktop has Delete in the bar itself.
+      onDelete={archived || compact ? undefined : () => openEditor("delete")}
+    />
   );
+  if (deleting) return null;
   return (
     <>
       <div
@@ -156,11 +136,12 @@ export function GroupBulkActions({
             : "space-y-3 rounded-[14px] border border-edge bg-card p-3"
         }
       >
-        {compact ? (
+        {selectAll ? (
           <DesktopSelectionToolbar
             count={selection.length}
             hidden={hiddenCount}
             disabled={busy}
+            selectAll={selectAll}
             onClear={onClear}
           >
             {canCategorize && (
@@ -173,6 +154,9 @@ export function GroupBulkActions({
                 <Tag size={14} />
                 {txns("setCategory")}
               </button>
+            )}
+            {!archived && (
+              <SelectionDeleteButton disabled={busy} onClick={() => openEditor("delete")} />
             )}
             <SelectionMoreButton
               disabled={busy}
@@ -191,19 +175,8 @@ export function GroupBulkActions({
                 {txns("clearSelection")}
               </button>
             </div>
-            {actionButtons}
+            {menu}
           </>
-        )}
-        {!compact && inlineReason && !archived && (
-          <Field label={t("voidReason")}>
-            <input
-              value={reason}
-              maxLength={300}
-              disabled={busy}
-              className={inputClass}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </Field>
         )}
         {error && !actionsOpen && !editor && (
           <p role="alert" className="text-sm text-danger">
@@ -218,17 +191,7 @@ export function GroupBulkActions({
             if (!busy) setActionsOpen(false);
           }}
         >
-          {onSelectMatches && (
-            <button
-              type="button"
-              disabled={busy}
-              className={`${buttonClass} mb-2`}
-              onClick={onSelectMatches}
-            >
-              {t("bulkSelectMatches")}
-            </button>
-          )}
-          {actionButtons}
+          {menu}
           {error && (
             <p role="alert" className="mt-3 text-sm text-danger">
               {error}
@@ -272,7 +235,7 @@ export function GroupBulkActions({
                   <DatePicker
                     aria-label={t("date")}
                     required
-                    className={inputClass}
+                    className={filledInputClass}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                   />
@@ -303,11 +266,10 @@ export function GroupBulkActions({
               {editor === "delete" && (
                 <>
                   <p className="text-sm text-danger">{t("bulkDeleteHint")}</p>
-                  <Field label={t("voidReason")}>
+                  <Field label={t("deleteReason")}>
                     <input
-                      required
                       maxLength={300}
-                      className={inputClass}
+                      className={filledInputClass}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
@@ -385,9 +347,7 @@ export function GroupBulkActions({
                         ? categoryId === "choose"
                         : false
                   }
-                  className={
-                    editor === "delete" ? `${buttonClass} border-danger text-danger` : primaryClass
-                  }
+                  className={editor === "delete" ? dangerClass : primaryClass}
                 >
                   {t(
                     editor === "copy"

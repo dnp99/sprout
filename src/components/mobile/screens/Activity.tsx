@@ -4,7 +4,7 @@ import {
   MobileTransactionTotals,
   MobileTransactionCount,
 } from "@/components/shared/MobileTransactionSummary";
-import { hiddenSelectionCount } from "@/lib/transactions/selection";
+import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { MobileSelectionBar } from "@/components/shared/MobileSelectionBar";
 import { categoryLabel } from "@/lib/categories/labels";
 import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
@@ -86,7 +86,6 @@ export function Activity() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useScopedSelection(businessId);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [bulkCategoryId, setBulkCategoryId] = useState("");
   const [applyingCategory, setApplyingCategory] = useState(false);
   const [bulkIncomeSourceId, setBulkIncomeSourceId] = useState("");
@@ -145,6 +144,13 @@ export function Activity() {
     byDate: sortMeta.key === "date",
     selecting: selectMode,
     isSelected: (id) => selected.has(id),
+    selection: selectMode
+      ? {
+          onToggle: (ids) => setSelected((previous) => toggleSelection(previous, ids)),
+          wide: true,
+          round: true,
+        }
+      : undefined,
   });
   const viewIdentity = useStore(personalLedgerViewIdentity);
   const listScope = JSON.stringify([viewIdentity, sort, incomeSourceFilter]);
@@ -186,15 +192,16 @@ export function Activity() {
     setConfirmDelete(false);
   };
   async function deleteSelected() {
-    setDeleting(true);
+    const ids = [...selected];
+    exitSelect();
     try {
-      const count = await bulkDelete([...selected]);
-      exitSelect();
+      const count = await bulkDelete(ids);
       showToast(t("bulkDeleted", { count }));
     } catch {
       showToast(t("bulkUpdateFailed"), "error");
-    } finally {
-      setDeleting(false);
+      // The rows are back, so give the selection back for another try.
+      setSelected(new Set(ids));
+      setSelectMode(true);
     }
   }
   async function applyIncomeSource() {
@@ -394,7 +401,6 @@ export function Activity() {
                     message={t("bulkDeleteConfirm")}
                     confirmLabel={t("delete")}
                     cancelLabel={t("cancel")}
-                    busy={deleting}
                     onCancel={() => setConfirmDelete(false)}
                     onConfirm={() => void deleteSelected()}
                   />
@@ -411,6 +417,8 @@ export function Activity() {
           active={selectMode}
           onStart={() => setSelectMode(true)}
           onDone={exitSelect}
+          allSelected={rows.every((row) => selected.has(row.id))}
+          onSelectNone={() => setSelected(new Set())}
           onSelectAll={() =>
             setSelected((previous) => new Set([...previous, ...rows.map((row) => row.id)]))
           }
@@ -453,6 +461,7 @@ export function Activity() {
                   showDate={showDate}
                   actions={
                     <TransactionRowActions
+                      txn={txn}
                       excluded={!!txn.excludeFromBudget}
                       onEdit={() => openTransaction(txn.id)}
                       onExclude={async () => {

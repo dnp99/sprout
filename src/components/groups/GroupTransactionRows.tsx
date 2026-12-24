@@ -19,11 +19,11 @@ import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
-import { buttonClass, primaryClass } from "./ui";
+import { buttonClass, dangerClass, primaryClass } from "./ui";
 import { recordName } from "@/lib/record-name";
 
 export const GROUP_TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_44px] items-center gap-2";
+  "grid grid-cols-[24px_minmax(108px,1.8fr)_minmax(84px,1.2fr)_minmax(72px,1fr)_minmax(142px,1.2fr)_122px_44px] items-center gap-2";
 export function GroupTransactionColumns({
   allSelected,
   toggleAll,
@@ -85,6 +85,7 @@ export function GroupTransactionRow({
   onOpen,
   onEdit,
   onRefund,
+  onDelete,
   recentlyEdited,
   selectionDisabled = false,
   showDate = true,
@@ -99,6 +100,7 @@ export function GroupTransactionRow({
   onOpen: () => void;
   onEdit: () => void;
   onRefund: () => void;
+  onDelete: () => void;
   recentlyEdited: boolean;
   selectionDisabled?: boolean;
   /** Phone rows under a day heading leave the date to it. */
@@ -203,6 +205,7 @@ export function GroupTransactionRow({
           onOpen={onOpen}
           onEdit={onEdit}
           onRefund={onRefund}
+          onDelete={onDelete}
         />
       </article>
     );
@@ -263,6 +266,7 @@ export function GroupTransactionRow({
           onOpen={onOpen}
           onEdit={onEdit}
           onRefund={onRefund}
+          onDelete={onDelete}
         />
       )}
     </article>
@@ -275,6 +279,7 @@ function GroupRowActions({
   onOpen,
   onEdit,
   onRefund,
+  onDelete,
 }: {
   entry: GroupEntry;
   disabled: boolean;
@@ -282,6 +287,7 @@ function GroupRowActions({
   onOpen: () => void;
   onEdit: () => void;
   onRefund: () => void;
+  onDelete: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -303,7 +309,7 @@ function GroupRowActions({
           const box = event.currentTarget.getBoundingClientRect();
           setPosition({
             left: Math.max(8, box.right - 160),
-            top: Math.max(8, Math.min(box.bottom + 4, window.innerHeight - 180)),
+            top: Math.max(8, Math.min(box.bottom + 4, window.innerHeight - 200)),
           });
           setOpen(!open);
         }}
@@ -337,6 +343,19 @@ function GroupRowActions({
               {String(label)}
             </button>
           ))}
+          {!archived && (
+            <button
+              type="button"
+              data-destructive-action=""
+              className="flex min-h-11 w-full items-center rounded-[8px] px-3 text-left text-[12px] text-danger hover:bg-track"
+              onClick={() => {
+                setOpen(false);
+                onDelete();
+              }}
+            >
+              {tx("delete")}
+            </button>
+          )}
         </div>
       )}
     </Popover>
@@ -348,12 +367,14 @@ export function GroupTransactionDetail({
   onClose,
   onEdit,
   onRefund,
+  onDelete,
 }: {
   entry: GroupEntry;
   data: GroupSnapshot;
   onClose: () => void;
   onEdit: () => void;
   onRefund: () => void;
+  onDelete: () => void;
 }) {
   const t = useTranslations("groups"),
     txns = useTranslations("txns"),
@@ -395,7 +416,7 @@ export function GroupTransactionDetail({
           </section>
         )}
         {!data.group.archivedAt && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" className={primaryClass} onClick={onEdit}>
               {t("edit")}
             </button>
@@ -404,6 +425,14 @@ export function GroupTransactionDetail({
                 {t("refund")}
               </button>
             )}
+            <button
+              type="button"
+              data-destructive-action=""
+              className={dangerClass}
+              onClick={onDelete}
+            >
+              {txns("delete")}
+            </button>
           </div>
         )}
       </div>

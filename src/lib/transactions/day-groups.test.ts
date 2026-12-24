@@ -22,9 +22,9 @@ it("heads each day once and gathers later days under one Upcoming heading", () =
   ];
   const headings = dayHeadings(rows, rows, today);
   expect([...headings]).toEqual([
-    ["a", { day: "upcoming", count: 2, spentCents: 4407, incomeCents: 0 }],
-    ["c", { day: "2026-12-21", count: 1, spentCents: 500, incomeCents: 0 }],
-    ["d", { day: "2026-12-20", count: 2, spentCents: 5709, incomeCents: 0 }],
+    ["a", { day: "upcoming", count: 2, ids: ["a", "b"], spentCents: 4407, incomeCents: 0 }],
+    ["c", { day: "2026-12-21", count: 1, ids: ["c"], spentCents: 500, incomeCents: 0 }],
+    ["d", { day: "2026-12-20", count: 2, ids: ["d", "e"], spentCents: 5709, incomeCents: 0 }],
   ]);
   expect(dayRowTotals(rows)).toEqual({
     spentCents: 10616,
@@ -38,6 +38,8 @@ it("states the whole day's total when a page starts or ends partway through it",
   const all = [row("a", "2026-12-20", 100), row("b", "2026-12-20", 250)];
   expect(dayHeadings([all[0]], all, today).get("a")?.spentCents).toBe(350);
   expect(dayHeadings([all[1]], all, today).get("b")?.spentCents).toBe(350);
+  // Selecting the day must cover what its total covers.
+  expect(dayHeadings([all[0]], all, today).get("a")?.ids).toEqual(["a", "b"]);
 });
 
 it("counts Personal records the way the list's totals do", () => {

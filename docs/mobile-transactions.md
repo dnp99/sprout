@@ -47,13 +47,22 @@ including each light/dark variant. No accounting, API or permission rules change
   totals do: refunds reduce spending and excluded records count toward nothing.
   Headings total the whole filtered list, so a day split across two Group pages
   reads the same on both. Sorting by amount has no headings; rows show dates.
-  Headings are a `--primary-soft` band (Vibrant sets a bluer `--day-heading-bg`,
-  because its soft primary is nearly white) with the day in `text-primary-dark` and the
-  total in ink: in light themes the primary ink alone is too close to body text
-  to stand out. A closed Upcoming row has no band, so it doesn't merge with the
+  Headings are a neutral `--day-heading-bg` band, mixed from the page canvas in every
+  theme (`globals.css`), with the day in `text-primary-dark` and the total in ink. It must
+  stay different from the selected-row colour: sharing the primary tint made unselected
+  days look selected. A closed Upcoming row has no band, so it doesn't merge with the
   day beneath it.
+- While selecting, each day heading has a checkbox that selects the whole day, on
+  desktop at any time. It covers the same records as the heading's total, so in a
+  Group that includes any on the next page. A dash means part of the day is
+  selected; pressing it completes the day, and pressing again clears it. At the
+  Group limit of 200 it can only clear. Upcoming spans many dates and has none.
+  **Select all** becomes **Select none** once everything listed (or the Group limit)
+  is selected.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
+  Its Actions menu may use 60% of the screen height, so every action shows without
+  scrolling except on very short screens.
 - Existing row/detail/menu components remain in use. Transactions rows have a
   56px minimum under day headings (64px otherwise), bounded amounts, truncated merchant metadata and 44px menu targets;
   Group retains payer/split information and can grow taller. Positive Personal

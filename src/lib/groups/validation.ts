@@ -307,7 +307,7 @@ export function parseOperation(value: unknown): {
         type: "void",
         id: id(o.id),
         version: version(o.version),
-        reason: text(o.reason, 300),
+        reason: text(o.reason, 300, false),
       };
       break;
     case "repayment":

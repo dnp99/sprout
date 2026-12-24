@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   categories,
@@ -20,6 +20,7 @@ import {
 } from "./dto";
 import { memberShareBasis, personalCopyDraft } from "./share";
 import { readShareState } from "./sync";
+import { MAX_NOTICES } from "./validation";
 
 type Db = ReturnType<typeof getDb> | GroupTx;
 
@@ -166,8 +167,9 @@ export async function listUnseenNotices(userId: string): Promise<GroupPersonalNo
     .select()
     .from(groupPersonalNotices)
     .where(and(eq(groupPersonalNotices.userId, userId), isNull(groupPersonalNotices.seenAt)))
-    .orderBy(groupPersonalNotices.createdAt)
-    .limit(20);
+    .orderBy(desc(groupPersonalNotices.createdAt))
+    // The most one dismissal may send, so a summary card's close clears all it shows.
+    .limit(MAX_NOTICES);
   return rows.map((r) => ({
     id: r.id,
     kind: r.kind === "voided" ? "voided" : "othersAdded",

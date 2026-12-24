@@ -18,6 +18,7 @@ export interface BusinessLedgerState {
 export function businessLedgerSlice(
   set: StoreApi<AppStore>["setState"],
   get: () => AppStore,
+  deleted: ReadonlySet<string> = new Set(),
 ): BusinessLedgerState {
   let controller: AbortController | undefined;
   let source: Transaction[] | undefined;
@@ -45,9 +46,23 @@ export function businessLedgerSlice(
       const signal = controller.signal,
         seq = ++generation;
       source = get().transactions;
-      set({ businessLedger: { id, userId, rows: [], loading: true, error: false } });
+      // A reload of the open business keeps its rows, so a delete or edit doesn't
+      // blank the list; only a first load or a retry shows as loading.
+      const shown =
+        !retry &&
+        current?.id === id &&
+        current.userId === userId &&
+        !current.loading &&
+        !current.error
+          ? current.rows.filter((row) => !deleted.has(row.id))
+          : null;
+      set({
+        businessLedger: { id, userId, rows: shown ?? [], loading: !shown, error: false },
+      });
       try {
-        const rows = await fetchBusinessActivity(id, userId, signal);
+        const rows = (await fetchBusinessActivity(id, userId, signal)).filter(
+          (row) => !deleted.has(row.id),
+        );
         if (seq !== generation || get().user.id !== userId || get().flowStep !== "done") return;
         // Old business records must remain editable by the shared transaction detail/actions.
         const merged = new Map(get().transactions.map((row) => [row.id, row]));

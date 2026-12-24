@@ -126,6 +126,7 @@ export function DesktopTransactionRow({
         {formatMoney(txn.amountCents, { signed: true })}
       </button>
       <TransactionRowActions
+        txn={txn}
         excluded={Boolean(txn.excludeFromBudget)}
         onEdit={openEdit}
         onExclude={async () => {

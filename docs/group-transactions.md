@@ -31,7 +31,9 @@ The shared domain search applies filters and sorting before server pagination. W
 
 Desktop columns are Merchant, Category, Paid by, Date and Amount, with checkboxes and a row action menu. Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view and row menu. Archived groups remain read-only.
 
-Desktop selection begins with table checkboxes; bulk controls appear inside the table header. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
+The desktop columns need 668px: the sum of the `GROUP_TRANSACTION_GRID` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. The date column keeps 142px so the recorded time fits. This fits from 1024px with the Categories rail collapsed (its default below 1280px); narrower tables scroll sideways.
+
+Desktop selection begins with table checkboxes; bulk controls appear inside the table header, with Set category and Delete (`SelectionDeleteButton`, shared with Personal) beside More. Delete asks for confirmation, is hidden in archived groups and is not repeated under More; phones keep it in Actions. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
 
 All surfaces and interaction fills consume existing theme tokens, preserving Cozy, Elegant and Vibrant light/dark palettes. No database changes are required.
 

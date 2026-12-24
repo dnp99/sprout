@@ -135,15 +135,15 @@ Some roles exist only in the palettes that need a distinct value. Components
 read them with a fallback **where they are used**, so any component can use
 them without checking the theme:
 
-| Token | Defined by | Consume as |
-| --- | --- | --- |
-| `--focus-ring` | none yet | `var(--focus-ring, var(--primary-outline))` for every focus outline, focus box-shadow and Tailwind `outline-primary` / `ring-primary` |
-| `--control-border` | Elegant Dark `#87988a` | `var(--control-border, var(--muted))`: empty checkbox and input edges (`border-control`) |
-| `--secondary-muted` | Vibrant `#596476` / `#b6c3d1` | `var(--secondary-muted, var(--muted))`: muted text on selected rows |
-| `--selection-fill` | Vibrant `#dfe6ef` / `#35455b` | `var(--selection-fill, var(--primary-soft))`: selected record rows |
-| `--row-hover` | Vibrant `#f3f5f8` / `#242f3e`; Cozy light Group (see below) | `var(--row-hover, var(--muted-bg))`: hovered record rows |
-| `--rail-accent` | Cozy, Elegant | Vibrant reads `var(--rail-accent, var(--rail-ink))` for rail selection |
-| `--calendar-accent` / `--calendar-accent-ink` | Elegant | `var(--calendar-accent, var(--primary))` / `var(--calendar-accent-ink, var(--add-fg))` |
+| Token                                         | Defined by                                                  | Consume as                                                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--focus-ring`                                | none yet                                                    | `var(--focus-ring, var(--primary-outline))` for every focus outline, focus box-shadow and Tailwind `outline-primary` / `ring-primary` |
+| `--control-border`                            | Elegant Dark `#87988a`                                      | `var(--control-border, var(--muted))`: empty checkbox and input edges (`border-control`)                                              |
+| `--secondary-muted`                           | Vibrant `#596476` / `#b6c3d1`                               | `var(--secondary-muted, var(--muted))`: muted text on selected rows                                                                   |
+| `--selection-fill`                            | Vibrant `#dfe6ef` / `#35455b`                               | `var(--selection-fill, var(--primary-soft))`: selected record rows                                                                    |
+| `--row-hover`                                 | Vibrant `#f3f5f8` / `#242f3e`; Cozy light Group (see below) | `var(--row-hover, var(--muted-bg))`: hovered record rows                                                                              |
+| `--rail-accent`                               | Cozy, Elegant                                               | Vibrant reads `var(--rail-accent, var(--rail-ink))` for rail selection                                                                |
+| `--calendar-accent` / `--calendar-accent-ink` | Elegant                                                     | `var(--calendar-accent, var(--primary))` / `var(--calendar-accent-ink, var(--add-fg))`                                                |
 
 Record-row hover and selection live once in `controls.css`, keyed on
 `[data-ledger-context] .record-list > .record-row`, with no palette-specific
@@ -169,19 +169,19 @@ Cozy is the only palette with separate Group colours. They live as `--group-*`
 literals in `cozy-palette.css`, and the `[data-ledger-context="group"]` rules map
 the shared roles from them instead of repeating hex values:
 
-| Token | Cozy light | Cozy dark | Maps to |
-| --- | --- | --- | --- |
-| `--group-sidebar` | `#e8b48c` | `#474640` | `--sidebar` |
-| `--group-card` | (Personal card) | `#474640` | `--card` (dark only); panel mixes |
-| `--group-fg` | `#704315` | `#f3ecde` | `--fg`; light `--sidebar-muted`, `--primary-dark` |
-| `--group-muted` | `#91633e` | `#d0cbbf` | `--muted`, `--subtle`, `--panel-muted`; dark `--sidebar-muted` |
-| `--group-primary` | `#e8b48c` | `#efcc97` | `--primary`; dark `--primary-dark`, panel mixes |
-| `--group-primary-ink` | `#925721` | `#efcc97` | `--primary-ink`, `--primary-outline`, `--rail-accent` |
-| `--group-primary-soft` | `#f3dac7` | `#70634c` | `--primary-soft` |
-| `--group-add-fg` | `#704315` | `#33312d` | `--add-fg` |
-| `--group-muted-bg` | `#f5dfbd` | `#57564f` | `--muted-bg`, `--rail-hover` |
-| `--group-rail-ink` | `#704315` | `#f3ecde` | `--rail-ink` |
-| `--group-rail-soft` | `#f3dac7` | `#70634c` | `--rail-soft` |
+| Token                  | Cozy light      | Cozy dark | Maps to                                                        |
+| ---------------------- | --------------- | --------- | -------------------------------------------------------------- |
+| `--group-sidebar`      | `#e8b48c`       | `#474640` | `--sidebar`                                                    |
+| `--group-card`         | (Personal card) | `#474640` | `--card` (dark only); panel mixes                              |
+| `--group-fg`           | `#704315`       | `#f3ecde` | `--fg`; light `--sidebar-muted`, `--primary-dark`              |
+| `--group-muted`        | `#91633e`       | `#d0cbbf` | `--muted`, `--subtle`, `--panel-muted`; dark `--sidebar-muted` |
+| `--group-primary`      | `#e8b48c`       | `#efcc97` | `--primary`; dark `--primary-dark`, panel mixes                |
+| `--group-primary-ink`  | `#925721`       | `#efcc97` | `--primary-ink`, `--primary-outline`, `--rail-accent`          |
+| `--group-primary-soft` | `#f3dac7`       | `#70634c` | `--primary-soft`                                               |
+| `--group-add-fg`       | `#704315`       | `#33312d` | `--add-fg`                                                     |
+| `--group-muted-bg`     | `#f5dfbd`       | `#57564f` | `--muted-bg`, `--rail-hover`                                   |
+| `--group-rail-ink`     | `#704315`       | `#f3ecde` | `--rail-ink`                                                   |
+| `--group-rail-soft`    | `#f3dac7`       | `#70634c` | `--rail-soft`                                                  |
 
 These replace the former `--sidebar-group` and `--rail-group-*` variables and
 render exactly as the old literals did. Vibrant and Elegant define no Group
@@ -363,8 +363,7 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   selection and surface an error toast.
 - **Action feedback:** updates and deletions display one shared, dismissible
   toast only after the API request succeeds; failures use the same toast surface
-  with an error icon. The toast is fixed above both mobile and desktop chrome,
-  uses `bg-card` + `border-edge`, and auto-dismisses after 4.5 seconds. Reuse
+  with an error icon. Layout and timing are in [Toast feedback](#toast-feedback). Reuse
   [`ToastProvider`](../src/components/ui/Toast.tsx) rather than adding local
   success banners for an action that should be acknowledged transiently.
 - **Import upload step (desktop + mobile):** one source card with a
@@ -579,8 +578,12 @@ their inherited-ink treatment.
 
 Group Transactions uses a wrapping sticky selection bar with an explicit count
 and clear action. Bulk editors reuse the shared modal, semantic tokens and 44px
-targets. On phones, actions wrap into multiple lines rather than compressing
-select, copy, date/category controls and deletion into one narrow toolbar.
+targets. The actions open as [`GroupBulkMenu`](../src/components/groups/GroupBulkMenu.tsx),
+in a dialog on desktop and the Actions panel on phones: one labelled action per line
+with an icon, and Delete last under a divider. Rows have no
+outline because Cozy and light Elegant draw `border-edge` transparent.
+Empty selection circles in Personal mobile rows use `border-control`, the same outline
+as empty checkboxes, so they show in every appearance.
 
 ### Group category organization
 
@@ -644,7 +647,7 @@ the earlier scroll-dependent entry behavior and appearance navigation notes.
 
 Non-record workspaces use shared accessible pencil/trash buttons instead of
 visible Edit/Delete labels; single-record details/editors and confirmation dialogs
-keep explicit text. Category organizers share parent selection, multiple children,
+keep explicit text, as do action menus. Category organizers share parent selection, multiple children,
 drag ordering and attach/detach targets across ledgers. UI text cannot be selected
 accidentally during taps/drags, while editable fields retain selection/copy/paste.
 See [compact actions and category dragging](compact-actions-and-category-drag.md).
@@ -796,6 +799,21 @@ With a mouse, the Transactions and category search boxes strengthen their edge,
 and Filters also takes the muted fill and full ink. An open Filters button and a
 focused search box keep their own states. Touch screens show no hover.
 
+On desktop the search box and Filters button sit inside the toolbar card, so both take
+the canvas fill (`bg-bg`), like the category search. Cozy and light Elegant have no
+visible hairline, and card-coloured controls disappear there. On phones they sit on the
+canvas and keep `bg-card`.
+Cozy and Elegant also give Saved, Split & settle and the unselected types that fill on
+desktop, because they draw no border there. Cozy has no colour per type in this row: its
+pastels stood out more than the selected type. The selected type is a solid primary
+fill without an outline in every appearance and on every screen size.
+
+### Confirmation button hover
+
+With a mouse, both buttons in the shared `ConfirmDialog` take a soft tint: Cancel
+gets the muted fill and full ink, and the confirm button an 8% `--danger` wash
+under its red label. The rules live in `hover.css`, so every confirmation shares them.
+
 ### Text field focus
 
 A focused text box or dropdown shows one edge: the 2px ring sits on its own
@@ -817,14 +835,43 @@ is shared by all three appearances, light/dark, both ledgers and screen sizes.
 
 ### Toast feedback
 
-Shared toasts use a compact 360px maximum width, a semantic card surface, hairline
-edge and subtle shadow. They sit top-center on desktop and below the safe area on
-mobile. Success uses a green check; errors use a danger icon rather than a colored
-outline. Dismiss and action buttons retain 44px targets. Success expires after
-3.5 seconds; errors and actionable feedback get 8 seconds unless the caller sets
-a duration. Hover and keyboard focus pause the remaining time. Identical active
-messages are deduplicated; errors announce assertively and successes politely.
-No motion is required, including for reduced-motion users.
+Shared toasts sit top center on every screen, below the safe area on phones, where
+the bottom is already taken by tabs, the record button and the pager. They are
+at least 68px tall and 480px wide on desktop. Below 1024px they match the page column:
+408px, or the screen width less a 16px gutter on phones.
+
+- **Colour:** a tinted card with a matching outline and filled icon, green for success
+  and red for errors. Everything derives from `--pos` or `--danger` mixed with `--card`
+  and `--fg` in `src/app/toast.css`, so palettes and dark mode need no overrides.
+- **Content:** pass a sentence, or `{ title, detail }` when there are specifics: the
+  outcome on the first line ("Expense added"), names and amounts on the second.
+- **One transaction:** use `useTransactionToast` for Personal added, saved and deleted,
+  and for a deleted Group record. Adding offers Undo, which deletes the new record.
+- **Actions:** at most two. The last is filled, so put Undo there; the first stays
+  plain. Fills are 36px tall inside 44px targets.
+- **Dismissal:** swipe up on touch (`useSwipeUp`), or the close button. Touch phones
+  hide the close button when there are action buttons, to leave room for the message.
+- **Timing:** success expires after 5 seconds; errors and actionable feedback get 8
+  unless the caller sets a duration. Mouse hover, keyboard focus and a finger on the
+  toast pause the remaining time. Identical active messages are deduplicated.
+- **Motion:** a short fade and slide in `src/app/toast.css`; none with reduced motion.
+- **Announcements:** errors are assertive, successes polite.
+
+### In-page alerts
+
+[`PageAlert`](../src/components/ui/PageAlert.tsx) is the one card for messages that sit
+in the page: an icon, a bold title and a detail line. It shares the toast's shape but
+uses the theme accent (`src/app/page-alert.css`), since nothing failed. Use a toast to
+confirm what someone just did, and this for something they still need to know.
+
+- **Several of one kind** use [`PageAlertSummary`](../src/components/ui/PageAlertSummary.tsx):
+  one card with a count, **View** to open a scrolling list inside it, and one close
+  button for all. Never stack repeated alerts; they push the page's content down.
+- **Used by:** group share notices, shares needing a category, the reimbursement
+  explanation and archived groups.
+- **Dismissible** when it is one-time news. Standing explanations have no close button.
+- **With an action,** the whole card is the button, so it can't also be dismissible.
+- **Field and form errors** stay as red text beside the field.
 
 ### Transaction modal
 

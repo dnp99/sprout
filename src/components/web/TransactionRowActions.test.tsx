@@ -4,6 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TransactionRowActions } from "./TransactionRowActions";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
+vi.mock("@/components/shared/useTransactionToast", () => ({
+  useTransactionToast: () => ({ deleted: vi.fn() }),
+}));
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 afterEach(() => {
   act(() => root.unmount());
@@ -21,7 +24,13 @@ function start(width: number, height: number) {
     onDelete = vi.fn().mockResolvedValue(undefined);
   act(() =>
     root.render(
-      <TransactionRowActions excluded onEdit={onEdit} onDelete={onDelete} onExclude={vi.fn()} />,
+      <TransactionRowActions
+        txn={{ merchant: "Maple Market", amountCents: -1800 }}
+        excluded
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onExclude={vi.fn()}
+      />,
     ),
   );
   const trigger = container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!;

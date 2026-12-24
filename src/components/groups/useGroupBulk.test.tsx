@@ -3,7 +3,17 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { useGroupBulk } from "./useGroupBulk";
 import type { GroupSnapshot } from "@/lib/groups/dto";
-const mocks = vi.hoisted(() => ({ fetch: vi.fn(), download: vi.fn(), toast: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  fetch: vi.fn(),
+  download: vi.fn(),
+  toast: vi.fn(),
+  hide: vi.fn(),
+  show: vi.fn(),
+}));
+vi.mock("@/state/store", () => ({
+  useStore: (select: (state: unknown) => unknown) =>
+    select({ hideGroupEntries: mocks.hide, showGroupEntries: mocks.show }),
+}));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: mocks.toast }) }));
 vi.mock("@/lib/download", () => ({ downloadTextFile: mocks.download }));
@@ -76,4 +86,21 @@ it("does not retry a committed copy when refresh fails and exports only server-r
     "sprout-group-selected.csv",
     "Date,Description\n2026-10-01,Selected",
   );
+});
+it("hides deleted rows at once, refreshes quietly, and restores them on failure", async () => {
+  const { refresh } = start();
+  const action = { action: "delete" as const, reason: "" };
+  mocks.fetch.mockResolvedValueOnce({ count: 1 }).mockRejectedValueOnce(new Error("offline"));
+  await act(async () => {
+    const pending = api.run(action, selected);
+    expect(mocks.hide).toHaveBeenCalledWith(["entry"]);
+    expect(await pending).toBe(true);
+  });
+  expect(refresh).toHaveBeenCalledWith(true);
+  expect(mocks.show).not.toHaveBeenCalled();
+  await act(async () => {
+    expect(await api.run(action, selected)).toBe(false);
+  });
+  expect(mocks.show).toHaveBeenCalledWith(["entry"]);
+  expect(mocks.toast).toHaveBeenLastCalledWith("offline", "error");
 });

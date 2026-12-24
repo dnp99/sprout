@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { LedgerDays } from "@/hooks/useLedgerDays";
 import { UPCOMING, type DayHeading } from "@/lib/transactions/day-groups";
@@ -73,6 +74,27 @@ export function LedgerDayHeading({ heading, days }: { heading: DayHeading; days:
       : sameYear
         ? fmt.txnDate(noon)
         : fmt.txnSearchDate(noon);
+  // Upcoming gathers many dates, so it isn't a day to select.
+  const selection = day === UPCOMING ? undefined : days.selection;
+  if (selection) {
+    const picked = heading.ids.filter(days.isSelected).length;
+    return (
+      <h2 className={`${className} ${row}`} data-selectable={selection.wide ? "wide" : ""}>
+        <Checkbox
+          checked={picked === count}
+          mixed={picked > 0 && picked < count}
+          round={selection.round}
+          disabled={selection.disabled}
+          onChange={() => selection.onToggle(heading.ids)}
+          label={t("selectDay", { date: label, count })}
+          className={`gap-3 ${selection.wide ? "min-h-11 min-w-0 flex-1" : "self-stretch"}`}
+        >
+          <span className="text-primary-dark">{label}</span>
+        </Checkbox>
+        {amount}
+      </h2>
+    );
+  }
   return (
     <h2 className={`${className} ${row}`}>
       <span className="text-primary-dark">{label}</span>

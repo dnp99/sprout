@@ -71,15 +71,15 @@ Nothing is back-filled for records saved before the feature shipped.
 
 ## Keeping copies in sync
 
-| Group change                                            | Linked Personal row                                      |
-| ------------------------------------------------------- | -------------------------------------------------------- |
-| Amount, custom split, split rules, Split & settle apply | Amount → new share                                       |
-| Refund added / edited / voided                          | Amount → share − refund share                            |
-| Date, merchant                                          | Updated                                                  |
-| Category                                                | Unchanged (the Personal category is the member's choice) |
-| Record voided                                           | Row deleted; one-time "removed — voided" notice          |
-| Member leaves the group                                 | Link kept; no further updates                            |
-| Group deleted                                           | Row kept; link's group/entry set to null                 |
+| Group change                                            | Linked Personal row                                        |
+| ------------------------------------------------------- | ---------------------------------------------------------- |
+| Amount, custom split, split rules, Split & settle apply | Amount → new share                                         |
+| Refund added / edited / voided                          | Amount → share − refund share                              |
+| Date, merchant                                          | Updated                                                    |
+| Category                                                | Unchanged (the Personal category is the member's choice)   |
+| Record deleted                                          | Row deleted; one-time notice, except to whoever deleted it |
+| Member leaves the group                                 | Link kept; no further updates                              |
+| Group deleted                                           | Row kept; link's group/entry set to null                   |
 
 Another member's edit can change my copy; that's intended.
 
@@ -116,8 +116,8 @@ to Personal" on that record again does.
   and a Personal category picker. Hidden for income; refunds show "Lowers your
   Personal copy by $X" when the original is linked. Unchecking a linked record
   on Edit asks for confirmation, since it deletes a Personal row.
-- **Toast** (`usePersonalShareToast`): "Added −$40.00 to Personal · Groceries"
-  with **View** and **Undo** (Undo deletes only the Personal copy), plus
+- **Toast** (`usePersonalShareToast`): "Added to Personal" over
+  "−$40.00 · Groceries", with **View** and **Undo** (Undo deletes only the Personal copy), plus
   "Updated…" / "Removed…" variants. A failed Undo says the share is still in
   Personal; once the copy is deleted, a failed group refresh is not an Undo failure. `Toast` accepts up to two actions.
 - **Group ledger:** a wallet marker on records linked to the viewer's own
@@ -144,10 +144,16 @@ to Personal" on that record again does.
   group and that they change by editing the record in the group. Personal
   Overview/Transactions show one-time notices (`group_personal_notices`) and a
   reminder when shares landed in Uncategorized (`GroupShareNotices`).
+  - Two or more notices of one kind share a single summary card ("10 shares were
+    removed") that lists them and clears together. Up to 50 (`MAX_NOTICES`) load at
+    once, newest first; any beyond that appear on a later visit.
   - The "added from others" notice is sent once per member and group, so it
     names the group rather than the first record: later shares are never
     mentioned, and the record's name can change after the notice is stored.
-    The "voided" notice keeps the record's name (falling back to the group's).
+    The "voided" notice keeps the record's name. A record without one stores the
+    group's name, so the alert says "An expense in Maple House was deleted".
+    Whoever deleted the record gets no notice, since the toast already said so
+    (`needsRemovalNotice`).
   - The Uncategorized reminder is a button: with one share it opens that row's
     editor (phone screen or desktop modal); with several it applies the
     existing Uncategorized filter on Transactions.

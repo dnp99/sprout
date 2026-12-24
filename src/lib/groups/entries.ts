@@ -161,7 +161,7 @@ export async function voidEntry(
   if (!row) throw new GroupError("Record unavailable.", 404);
   if (version !== row.version) throw new GroupError("This record changed.", 409);
   if (entries.some((e) => !e.voidedAt && e.refundOf === id))
-    throw new GroupError("Reverse linked refunds first.");
+    throw new GroupError("Delete this expense’s linked refunds first.");
   await tx
     .update(groupEntries)
     .set({ voidedAt: new Date(), version: row.version + 1, updatedAt: new Date() })

@@ -165,9 +165,10 @@ it("bounds and validates batches, exact dates, categories, destination revisions
     { action: "date", occurredOn: "2026-02-30" },
     { action: "category", categoryId: "foreign" },
     { action: "copy", targetId: uuid, targetRevision: -1, payerId: null, settlement: true },
-    { action: "delete", reason: " " },
+    { action: "delete", reason: "x".repeat(301) },
     { action: "unknown" },
   ])
     expect(() => parseGroupBulk({ ...base, ...patch })).toThrow();
+  expect(parseGroupBulk({ ...base, action: "delete", reason: "" }).action).toBe("delete");
   expect(parseGroupBulk({ ...base, action: "category", categoryId: null }).action).toBe("category");
 });

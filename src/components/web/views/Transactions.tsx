@@ -3,8 +3,9 @@ import { Pill } from "@/components/ui/Pill";
 import { categoryLabel } from "@/lib/categories/labels";
 import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
-import { hiddenSelectionCount } from "@/lib/transactions/selection";
+import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
+import { useCategoryRail } from "@/hooks/useCategoryRail";
 
 import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
 import { TransactionColumns } from "@/components/web/TransactionColumns";
@@ -95,7 +96,7 @@ export function Transactions() {
 
   // Multi-select for bulk actions (ephemeral UI state).
   const [selected, setSelected] = useScopedSelection(businessId);
-  const [categoriesCollapsed, setCategoriesCollapsed] = useState(false);
+  const { collapsed: categoriesCollapsed, toggleCollapsed } = useCategoryRail();
   const [incomeSourceId, setIncomeSourceId] = useState("all");
   // Desktop starts with all dates. Choosing a month keeps browsing and search
   // on that month until the user changes the scope.
@@ -167,15 +168,8 @@ export function Transactions() {
       else next.add(id);
       return next;
     });
-  const toggleAll = () =>
-    setSelected((prev) => {
-      if (rows.every((t) => prev.has(t.id))) {
-        const next = new Set(prev);
-        rows.forEach((t) => next.delete(t.id));
-        return next;
-      }
-      return new Set([...prev, ...rows.map((t) => t.id)]);
-    });
+  const toggleMany = (ids: string[]) => setSelected((prev) => toggleSelection(prev, ids));
+  const toggleAll = () => toggleMany(rows.map((t) => t.id));
   const clearSelection = () => {
     setSelected(new Set());
   };
@@ -230,7 +224,7 @@ export function Transactions() {
           counts={incomeSourceCounts}
           onSelect={setIncomeSourceId}
           collapsed={categoriesCollapsed}
-          onToggleCollapsed={() => setCategoriesCollapsed((value) => !value)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t("collapseIncomeSources")}
           expandLabel={t("expandIncomeSources")}
         />
@@ -265,7 +259,7 @@ export function Transactions() {
             })
           }
           collapsed={categoriesCollapsed}
-          onToggleCollapsed={() => setCategoriesCollapsed((value) => !value)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t("collapseCategories")}
           expandLabel={t("expandCategories")}
         />
@@ -387,6 +381,10 @@ export function Transactions() {
                     onExclude={bulkExclude}
                     onInclude={bulkInclude}
                     onDelete={bulkDelete}
+                    selectAll={{
+                      all: rows.every((row) => selected.has(row.id)),
+                      onSelect: toggleAll,
+                    }}
                     onClear={clearSelection}
                   />
                 </div>
@@ -425,6 +423,7 @@ export function Transactions() {
               ])}
               selected={selected}
               toggleOne={toggleOne}
+              toggleDay={toggleMany}
               searchingAllDates={searchingAllDates}
             />
 

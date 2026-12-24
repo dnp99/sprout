@@ -34,8 +34,9 @@ show the server message; conflicts refresh the source group for review.
   category is supported. Category default changes do not recalculate shares.
 - **Delete selected:** uses the existing soft-void model, retaining entry/share
   rows and audit history while removing them from posted totals and balances.
-  Any active member can void any selected group entry.
-  A reason is required and the dialog is the explicit confirmation.
+  Any active member can delete any selected group entry. Every delete, of any size,
+  opens a confirmation; the reason is optional. Other opted-in members get one
+  push alert for the batch.
 - **Copy:** retains source entries and creates new destination entries. The
   actor must be an active member of both unarchived groups. The form loads the
   destination group and asks for one active destination payer (or shared funds)

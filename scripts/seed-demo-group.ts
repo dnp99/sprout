@@ -92,7 +92,8 @@ async function main() {
       merchant: income ? "Maple House contribution" : merchants[i % merchants.length],
       note: `[Demo] ${i + 1}: ${i % 4 === 0 ? "Shared household purchase — sample note for layout and search checks." : "Fictional test record"}`,
       occurredOn,
-      categoryId: income || i % 8 === 0 ? null : active[i % active.length].id,
+      // Manual expenses must have a category; only income may be saved without one.
+      categoryId: income ? null : active[i % active.length].id,
       payerId: i % 3 === 0 ? null : member.id,
       refundOf: null,
       settlement: !income && i % 3 !== 0,

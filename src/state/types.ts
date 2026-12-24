@@ -175,7 +175,8 @@ export interface AppActions {
   openCategory: (id: string) => void;
   openTransaction: (id: string) => void;
   pressKey: (key: string) => void;
-  commitAdd: (options?: { preserveNavigation: boolean }) => Promise<boolean>;
+  /** Resolves to the saved record, or false when nothing was saved. */
+  commitAdd: (options?: { preserveNavigation: boolean }) => Promise<Transaction | false>;
   resetAdd: () => void;
   toggleRecurring: (id: string) => void;
   /** Create an exact linked transaction for a scheduled bill/income occurrence. */

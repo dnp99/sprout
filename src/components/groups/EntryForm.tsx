@@ -16,7 +16,8 @@ import { useGroupCategoryLookup } from "@/hooks/useCategoryLookup";
 import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
-import { buttonClass } from "./ui";
+import { buttonClass, dangerClass } from "./ui";
+import { useDeleteEntry } from "./useDeleteEntry";
 import { EntrySplitSection } from "./EntrySplitSection";
 import { useCustomSplit } from "./useCustomSplit";
 import { PersonalShareOption } from "./PersonalShareOption";
@@ -69,6 +70,7 @@ export function EntryForm({
   const requiredText = useTranslations("transactionRequirements");
   const entry = useTranslations("addFlow");
   const t = useTranslations("groups");
+  const txns = useTranslations("txns");
   const personalText = useTranslations("groupPersonal");
   const fmt = useFormatters();
   const [localDraft, setLocalDraft] = useState<DraftFields>(() => ({
@@ -91,8 +93,8 @@ export function EntryForm({
   const newEntryIssues = transactionRequiredIssues({ amountCents: cents, categoryId, income });
   const settlement = existing?.settlement ?? true;
   const [includeNextSplit, setIncludeNextSplit] = useState(true);
-  const [reason, setReason] = useState(""),
-    [error, setError] = useState("");
+  const [error, setError] = useState("");
+  const { deleteEntry, confirmation } = useDeleteEntry(run);
   const memberOptions = data.members.filter(
     (m) =>
       m.status === "active" ||
@@ -171,7 +173,7 @@ export function EntryForm({
           participants: [],
           includeNextSplit,
           ...(custom.payload !== undefined && { customSplit: custom.payload }),
-          reason,
+          reason: "",
         },
         ...(share.payload && { personalShare: share.payload }),
       });
@@ -229,22 +231,11 @@ export function EntryForm({
             <button
               type="button"
               disabled={busy || !!data.group.archivedAt}
-              className={buttonClass + " text-danger"}
-              onClick={async () => {
-                try {
-                  await run({
-                    type: "void",
-                    id: existing.id,
-                    version: existing.version,
-                    reason: reason || t("void"),
-                  });
-                  onDone();
-                } catch (e) {
-                  setError(e instanceof Error ? e.message : t("failed"));
-                }
-              }}
+              data-destructive-action=""
+              className={dangerClass}
+              onClick={() => void deleteEntry(existing, onDone)}
             >
-              {t("void")}
+              {txns("delete")}
             </button>
           )}
         </>
@@ -347,20 +338,6 @@ export function EntryForm({
             </Select>
           </Field>
         }
-        afterFields={
-          <>
-            {existing && (
-              <Field label={t("voidReason")}>
-                <input
-                  value={reason}
-                  maxLength={300}
-                  onChange={(e) => setReason(e.target.value)}
-                  className={entryInputClass}
-                />
-              </Field>
-            )}
-          </>
-        }
       >
         <EntrySplitSection
           data={data}
@@ -388,6 +365,7 @@ export function EntryForm({
             {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
           </p>
         )}
+        {confirmation}
         {confirmRemove && (
           <ConfirmDialog
             title={personalText("removeTitle")}

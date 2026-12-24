@@ -86,7 +86,7 @@ export function ConfirmDialog({
               if (!busy) onCancel();
             }}
             disabled={busy}
-            className="min-h-11 flex-1 rounded-2xl border border-edge bg-card py-3 text-[13.5px] font-semibold text-muted disabled:opacity-50"
+            className="confirm-cancel min-h-11 flex-1 rounded-2xl border border-edge bg-card py-3 text-[13.5px] font-semibold text-muted disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -95,7 +95,7 @@ export function ConfirmDialog({
             data-destructive-action=""
             onClick={onConfirm}
             disabled={busy}
-            className="flex-1 rounded-2xl border border-danger bg-card py-3 text-[13.5px] font-semibold text-danger disabled:opacity-50"
+            className="confirm-action min-h-11 flex-1 rounded-2xl border border-danger bg-card py-3 text-[13.5px] font-semibold text-danger disabled:opacity-50"
           >
             {busy ? busyLabel : confirmLabel}
           </button>

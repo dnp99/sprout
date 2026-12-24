@@ -1,12 +1,14 @@
 "use client";
 import {
   DesktopSelectionToolbar,
+  SelectionDeleteButton,
   SelectionMoreButton,
   selectionTriggerClass,
+  type SelectAllState,
 } from "@/components/shared/DesktopSelectionToolbar";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
-import { ChevronDown, CircleMinus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, CircleMinus, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
@@ -27,6 +29,7 @@ interface Props {
   onInclude: (ids: string[]) => Promise<number>;
   onDelete: (ids: string[]) => Promise<number>;
   onClear: () => void;
+  selectAll: SelectAllState;
 }
 type Menu = "category" | "source" | "more" | null;
 
@@ -43,6 +46,7 @@ export function DesktopBulkActions({
   onInclude,
   onDelete,
   onClear,
+  selectAll,
 }: Props) {
   const t = useTranslations("txns");
   const { showToast } = useToast();
@@ -93,6 +97,7 @@ export function DesktopBulkActions({
       count={selectedTransactions.length}
       hidden={hiddenCount}
       disabled={busy !== null}
+      selectAll={selectAll}
       onClear={onClear}
     >
       {context.kind === "expense" && (
@@ -186,6 +191,13 @@ export function DesktopBulkActions({
           </Picker>
         </ActionMenu>
       )}
+      <SelectionDeleteButton
+        disabled={busy !== null}
+        onClick={() => {
+          setMenu(null);
+          setConfirmDelete(true);
+        }}
+      />
       <button
         type="button"
         disabled={busy !== null}
@@ -201,21 +213,21 @@ export function DesktopBulkActions({
         <CircleMinus size={14} />
         {busy === "exclude" ? t("excluding") : t("exclude")}
       </button>
-      <Popover
-        open={menu === "more"}
-        onClose={() => {
-          setMenu(null);
-          setQuery("");
-        }}
-      >
-        <SelectionMoreButton
-          disabled={busy !== null}
-          onClick={() => setMenu(menu === "more" ? null : "more")}
-          expanded={menu === "more"}
-        />
-        {menu === "more" && (
-          <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-52 rounded-[12px] border border-edge bg-card p-1.5 shadow-lg">
-            {excludedIds.length > 0 && (
+      {excludedIds.length > 0 && (
+        <Popover
+          open={menu === "more"}
+          onClose={() => {
+            setMenu(null);
+            setQuery("");
+          }}
+        >
+          <SelectionMoreButton
+            disabled={busy !== null}
+            onClick={() => setMenu(menu === "more" ? null : "more")}
+            expanded={menu === "more"}
+          />
+          {menu === "more" && (
+            <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-52 rounded-[12px] border border-edge bg-card p-1.5 shadow-lg">
               <button
                 type="button"
                 onClick={() =>
@@ -229,23 +241,10 @@ export function DesktopBulkActions({
               >
                 {t("includeInBudget")}
               </button>
-            )}
-            <button
-              type="button"
-              data-destructive-action
-              disabled={busy !== null}
-              className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[12.5px] font-medium text-danger hover:bg-track disabled:opacity-45"
-              onClick={() => {
-                setMenu(null);
-                setConfirmDelete(true);
-              }}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              {t("delete")}
-            </button>
-          </div>
-        )}
-      </Popover>
+            </div>
+          )}
+        </Popover>
+      )}
       {busy && <LoadingIndicator size={15} label={t("applying")} className="text-primary" />}
       {confirmDelete && (
         <ConfirmDialog

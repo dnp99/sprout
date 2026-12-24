@@ -249,7 +249,7 @@ export function TransactionFilters({
           <SavedViews collection={collection} />
         </div>
       )}
-      {mobile && s.quick === "reimbursement" && <ReimbursementInfo compact className="mt-2" />}
+      {mobile && s.quick === "reimbursement" && <ReimbursementInfo className="mt-2" />}
     </div>
   );
 }

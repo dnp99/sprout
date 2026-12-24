@@ -30,12 +30,17 @@ without adding an explicit date range. Mobile starts in the selected month.
   scope; the transaction table occupies the right column. The former category
   dropdown is intentionally removed so category choices stay visible. Users
   can collapse the category rail to a compact icon rail when they want more
-  table width. Every category or income source remains selectable there; each
+  table width. Below 1280px it starts collapsed, in Personal and Group, because
+  an open rail leaves too little room for merchant names and Group amounts;
+  once someone toggles it, their choice holds until they leave the page
+  ([`useCategoryRail`](../src/hooks/useCategoryRail.ts)). Every category or income source remains selectable there; each
   icon has a label tooltip, accessible name, and the active choice retains the
   terracotta treatment.
 - Every desktop table row has a trailing actions menu: **Edit**, **Exclude from
   budget**, and **Delete**. Exclusion is reversible from the edit form; Delete
-  always asks for confirmation before permanently removing the transaction.
+  always asks for confirmation before permanently removing the transaction. The row
+  disappears on confirmation and returns if the delete fails
+  ([details](state-management.md#deletes)).
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It
   supports All income sources, each saved source, and Unassigned income; the
@@ -45,6 +50,9 @@ without adding an explicit date range. Mobile starts in the selected month.
   no expense category, and the picker updates only the selected transaction.
   Inline changes, row-menu exclusion/deletion, and edit-form saves all show the
   same success or error toast used by bulk transaction actions.
+  Adding, saving or deleting one record names it in the toast ("Expense added",
+  then merchant and amount); a Personal add from any composer also offers **Undo**
+  ([`useTransactionToast`](../src/components/shared/useTransactionToast.ts)).
 - Accounts that do not yet have any income sources receive a single **Main
   paycheck** source when their summary first loads. This safely provisions new
   and pre-income-source accounts without retroactively assigning a source to
@@ -137,9 +145,9 @@ On desktop, selection opens a compact contextual toolbar. Category and income
 source menus apply a chosen value immediately—there are no separate Apply
 buttons. Mixed selections remain type-safe: categories affect selected expense
 rows, while the source menu states exactly how many income rows it will affect
-and how many expenses it skips. Exclude remains a direct action; More contains
-Include in budget (when selected rows are excluded) and a two-step Delete
-confirmation. Each operation owns its loading/error state and reports its
+and how many expenses it skips. Delete and Exclude are direct actions; More appears
+only when selected rows are excluded and holds Include in budget. Delete always asks
+for confirmation first. Each operation owns its loading/error state and reports its
 result in the toolbar before the user clears the selection.
 
 Merchant categorization rules are managed from Settings. Imports, captured

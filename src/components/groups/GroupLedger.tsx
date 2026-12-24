@@ -14,6 +14,7 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useCategoryRail } from "@/hooks/useCategoryRail";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { useStore } from "@/state/store";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
@@ -42,6 +43,7 @@ import {
 } from "./GroupTransactionRows";
 import { GroupBulkActions } from "./GroupBulkActions";
 import { buttonClass, primaryClass } from "./ui";
+import { useDeleteEntry } from "./useDeleteEntry";
 /** Personal's table/card hierarchy with Group accounting and versioned selection. */
 export function GroupTransactions({
   data,
@@ -54,9 +56,11 @@ export function GroupTransactions({
   loading,
   month,
   refresh,
+  writesPaused = false,
   onBusyChange,
   onEdit,
   onRefund,
+  run,
   onAdd,
 }: {
   data: GroupSnapshot;
@@ -68,10 +72,13 @@ export function GroupTransactions({
   onFiltersChange: (filters: GroupLedgerFilters) => void;
   loading: boolean;
   month: string;
-  refresh: () => Promise<void>;
+  refresh: (background?: boolean) => Promise<void>;
+  /** A delete is settling, so bulk writes would carry an outdated revision. */
+  writesPaused?: boolean;
   onBusyChange: (busy: boolean) => void;
   onEdit: (entry: GroupEntry) => void;
   onRefund: (entry: GroupEntry) => void;
+  run: Parameters<typeof useDeleteEntry>[0];
   onAdd?: () => void;
 }) {
   const g = useTranslations("groups"),
@@ -81,8 +88,8 @@ export function GroupTransactions({
   const paginationRef = useMobileNavHeight("--mobile-pagination-height");
   const desktop = useDesktop(),
     editedHighlight = useStore((s) => s.editedHighlight);
-  const [collapsed, setCollapsed] = useState(false),
-    [selection, setSelection] = useState<Record<string, number>>({});
+  const { collapsed, toggleCollapsed } = useCategoryRail();
+  const [selection, setSelection] = useState<Record<string, number>>({});
   const [selecting, setSelecting] = useState(false),
     [bulkBusy, setBulkBusy] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null),
@@ -132,6 +139,12 @@ export function GroupTransactions({
           next[entry.id] = entry.version;
       return next;
     });
+  const { deleteEntry, confirmation } = useDeleteEntry(run);
+  const remove = async (entry: GroupEntry) => {
+    if (!(await deleteEntry(entry))) return;
+    // A deleted record left in the selection would make the next batch fail.
+    setSelection(({ [entry.id]: _deleted, ...rest }) => rest);
+  };
   const toggle = (entry: GroupEntry) => {
     if (loading || bulkBusy) return;
     setSelection((current) => {
@@ -141,6 +154,7 @@ export function GroupTransactions({
       return next;
     });
   };
+  const atLimit = selected.length >= MAX_GROUP_BULK;
   const togglePage = () => {
     if (allPageSelected)
       setSelection((current) =>
@@ -149,6 +163,15 @@ export function GroupTransactions({
         ),
       );
     else chooseRows(displayed);
+  };
+  /** At the selection limit a partly selected day can only be cleared. */
+  const toggleDay = (ids: string[]) => {
+    if (loading || bulkBusy) return;
+    if (atLimit || ids.every((id) => id in selection))
+      setSelection((current) =>
+        Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
+      );
+    else chooseRows(matches.filter((entry) => ids.includes(entry.id)));
   };
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -165,21 +188,31 @@ export function GroupTransactions({
   }
   const totalCents = matches.reduce((sum, entry) => sum + entry.amountCents, 0);
   const dayRows = matches.map(groupDayRow);
+  const busy = bulkBusy || loading;
   const days = useLedgerDays(displayed.map(groupDayRow), dayRows, {
     byDate: (filters.sort ?? "date") === "date",
     selecting,
     isSelected: (id) => id in selection,
+    selection:
+      desktop || selecting ? { onToggle: toggleDay, disabled: busy, wide: !desktop } : undefined,
   });
-  const busy = bulkBusy || loading;
   const filterProps = { data, filters, disabled: bulkBusy, onChange: changeFilters };
   const detail = source.find((entry) => entry.id === detailId);
   const bulk = selected.length > 0 && (
     <GroupBulkActions
-      compact={desktop}
+      selectAll={
+        desktop
+          ? {
+              all: atLimit || displayed.every((entry) => entry.id in selection),
+              onSelect: () => chooseRows(displayed),
+            }
+          : undefined
+      }
       onSelectMatches={desktop ? () => chooseRows(matches) : undefined}
       data={data}
       selection={selected}
       hiddenCount={hiddenCount}
+      paused={writesPaused}
       refresh={refresh}
       onClear={clear}
       onBusyChange={(value) => {
@@ -216,7 +249,7 @@ export function GroupTransactions({
     <GroupCategorizeButton
       data={data}
       refresh={refresh}
-      disabled={busy}
+      disabled={busy || writesPaused}
       onBusyChange={(value) => {
         setBulkBusy(value);
         onBusyChange(value);
@@ -269,7 +302,7 @@ export function GroupTransactions({
             changeFilters({ ...filters, category: category === "all" ? undefined : category })
           }
           collapsed={collapsed}
-          onToggleCollapsed={() => setCollapsed(!collapsed)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t(income ? "collapseIncomeSources" : "collapseCategories")}
           expandLabel={t(income ? "expandIncomeSources" : "expandCategories")}
         />
@@ -338,7 +371,9 @@ export function GroupTransactions({
               clear();
               setSelecting(false);
             }}
+            allSelected={atLimit || matches.every((entry) => entry.id in selection)}
             onSelectAll={() => chooseRows(matches)}
+            onSelectNone={clear}
           />
         )}
         <div
@@ -379,7 +414,7 @@ export function GroupTransactions({
               className={`group-record-viewport relative min-h-0 ${desktop ? "flex flex-1 flex-col overflow-hidden" : loading && !displayed.length ? "min-h-24" : ""}`}
             >
               <div
-                className={`record-list ${desktop ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : "record-list-connected flex flex-col"}`}
+                className={`record-list ${desktop ? "slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain" : "record-list-connected flex flex-col"}`}
                 ref={listRef}
                 inert={loading || undefined}
                 aria-busy={loading}
@@ -402,6 +437,7 @@ export function GroupTransactions({
                         onOpen={() => setDetailId(entry.id)}
                         onEdit={() => onEdit(entry)}
                         onRefund={() => onRefund(entry)}
+                        onDelete={() => void remove(entry)}
                         recentlyEdited={
                           !!editedHighlight &&
                           entry.version > 0 &&
@@ -472,6 +508,7 @@ export function GroupTransactions({
           )}
         </div>
       </section>
+      {confirmation}
       {detail && (
         <GroupTransactionDetail
           entry={detail}
@@ -485,6 +522,7 @@ export function GroupTransactions({
             setDetailId(null);
             onRefund(detail);
           }}
+          onDelete={() => void remove(detail)}
         />
       )}
     </div>

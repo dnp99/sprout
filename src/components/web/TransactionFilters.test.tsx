@@ -62,6 +62,14 @@ afterEach(() => {
   groupChange.mockClear();
   vi.unstubAllGlobals();
 });
+/** Categories open in their own list inside the dialog; go in, toggle, come back. */
+const toggleHousing = () => {
+  const press = (selector: string) =>
+    act(() => document.querySelector<HTMLButtonElement>(`[role="dialog"] ${selector}`)!.click());
+  press('form [aria-label^="category:"]');
+  press('.transaction-filter-picker [title="Housing"]');
+  press('[aria-label="backToFilters"]');
+};
 it("synchronizes Personal category/sort and preserves Group payer and primary kind independently", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   capture.store.setState({
@@ -86,12 +94,12 @@ it("synchronizes Personal category/sort and preserves Group payer and primary ki
     );
   const dialog = () => document.querySelector('[role="dialog"]')!;
   open("personal");
-  expect(dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+  expect(dialog().querySelector('form [aria-label="category: Housing"]')).not.toBeNull();
   expect(dialog().querySelector<HTMLSelectElement>('select[aria-label="sortLabel"]')!.value).toBe(
     "merchant:asc",
   );
   expect(dialog().querySelector('select[aria-label="paidBy"]')).toBeNull();
-  act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  toggleHousing();
   act(() => dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
   expect(capture.store.getState()).toMatchObject({
     txnCategory: "all",
@@ -178,7 +186,7 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
   expect(findButton(container, "saved")).toBeUndefined();
   await open();
   expect(dialog().querySelector("h3")?.textContent).toBe("savedViews");
-  act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  toggleHousing();
   act(() =>
     type(
       dialog().querySelector<HTMLInputElement>('[aria-label="saveViewPlaceholder"]')!,

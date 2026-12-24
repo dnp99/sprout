@@ -2,13 +2,32 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { groupActivity, groupEntries, groupMembers, users } from "@/db/schema";
 
+type EntryKind = "expense" | "income" | "refund";
 export type GroupNotificationDetails = {
   actor: string;
   group: string;
 } & (
-  | { action: "expense" | "income" | "refund"; amountCents: number; merchant: string }
-  | { action: "imported" | "copied"; count: number }
+  | { action: EntryKind; deleted?: boolean; amountCents: number; merchant: string }
+  | { action: "imported" | "copied" | "deleted"; count: number }
 );
+
+const isEntryKind = (kind: unknown): kind is EntryKind =>
+  kind === "expense" || kind === "income" || kind === "refund";
+
+/** Deleted records are described from the audit copy saved with the deletion:
+ * the ledger row is already voided, so the live lookup for additions skips it. */
+function deletedDetails(before: unknown) {
+  const rows: unknown[] = Array.isArray(before) ? before : [before];
+  if (rows.length > 1) return { action: "deleted" as const, count: rows.length };
+  const row = rows[0] as { kind?: unknown; amountCents?: unknown; merchant?: unknown } | undefined;
+  if (!row || !isEntryKind(row.kind) || typeof row.amountCents !== "number") return null;
+  return {
+    action: row.kind,
+    deleted: true,
+    amountCents: row.amountCents,
+    merchant: typeof row.merchant === "string" ? row.merchant : "",
+  };
+}
 
 /** Resolve the committed audit event only after delivery authorizes the recipient.
  * Reuse its existing dedupe identity instead of persisting financial data in the outbox. */
@@ -56,14 +75,18 @@ export async function readGroupNotificationDetails(
           isNull(groupEntries.voidedAt),
         ),
       );
-    if (!entry || !["expense", "income", "refund"].includes(entry.kind)) return null;
+    if (!entry || !isEntryKind(entry.kind)) return null;
     return {
       actor,
       group,
-      action: entry.kind as "expense" | "income" | "refund",
+      action: entry.kind,
       amountCents: entry.amountCents,
       merchant: entry.merchant,
     };
+  }
+  if (event.action === "entryVoided" || event.action === "bulkVoided") {
+    const deleted = deletedDetails((event.detail as { before?: unknown } | null)?.before);
+    return deleted && { actor, group, ...deleted };
   }
   if (event.action === "imported" || event.action === "bulkCopied") {
     const detail = event.detail as { imported?: number; count?: number } | null;

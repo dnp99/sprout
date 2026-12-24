@@ -110,7 +110,8 @@ function start(
   const onFiltersChange = vi.fn(),
     onEdit = vi.fn(),
     onAdd = vi.fn(),
-    onRefund = vi.fn();
+    onRefund = vi.fn(),
+    run = vi.fn().mockResolvedValue({ id: "row-0" });
   const render = (snapshot: GroupSnapshot, nextFilters = filters, nextMonth = "2026-10") =>
     act(() =>
       root.render(
@@ -124,6 +125,7 @@ function start(
           loading={loading}
           onEdit={onEdit}
           onRefund={onRefund}
+          run={run}
           onAdd={onAdd}
           refresh={vi.fn()}
           onBusyChange={vi.fn()}
@@ -131,7 +133,7 @@ function start(
       ),
     );
   render(data);
-  return { render, onFiltersChange, onEdit, onAdd, onRefund };
+  return { render, onFiltersChange, onEdit, onAdd, onRefund, run };
 }
 function click(text: string) {
   const button = [...container.querySelectorAll("button")].find((b) => b.textContent === text)!;
@@ -143,7 +145,7 @@ it("adds pages to the selection and retains reviewed versions through refreshes"
   click("select");
   act(() => {
     container
-      .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+      .querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')
       .forEach((input) => input.click());
   });
   expect(capture.selection).toHaveLength(50);
@@ -270,6 +272,66 @@ it("provides Edit and Refund in the row menu", () => {
   expect(onRefund).toHaveBeenCalledWith(data.entries[0]);
 });
 
+const dialogButton = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(
+    (b) => b.textContent === name,
+  )!;
+it.each([true, false])(
+  "confirms a row-menu delete before removing it (desktop: %s)",
+  async (desktop) => {
+    capture.desktop = desktop;
+    const { run } = start(fixture(1));
+    const openMenu = () =>
+      act(() =>
+        container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
+      );
+    openMenu();
+    click("delete");
+    expect(run).not.toHaveBeenCalled();
+    await act(async () => dialogButton("cancel").click());
+    expect(run).not.toHaveBeenCalled();
+    openMenu();
+    click("delete");
+    await act(async () => dialogButton("delete").click());
+    expect(run).toHaveBeenCalledExactlyOnceWith({
+      type: "void",
+      id: "row-0",
+      version: 0,
+      reason: "",
+    });
+  },
+);
+it("drops a deleted record from the selection but keeps it when the delete fails", async () => {
+  capture.desktop = true;
+  const { run } = start(fixture(2));
+  const boxes = container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
+  boxes.forEach((box) => act(() => box.click()));
+  const remove = async () => {
+    act(() =>
+      container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
+    );
+    click("delete");
+    await act(async () => dialogButton("delete").click());
+  };
+  run.mockRejectedValueOnce(new Error("changed"));
+  await remove();
+  expect(capture.selection).toHaveLength(2);
+  await remove();
+  const deleted = run.mock.lastCall![0].id;
+  expect(capture.selection).toHaveLength(1);
+  expect(capture.selection[0].id).not.toBe(deleted);
+});
+it("hides delete in archived groups", () => {
+  capture.desktop = true;
+  const data = fixture(1);
+  data.group.archivedAt = "2026-10-02T00:00:00Z";
+  start(data);
+  act(() => container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click());
+  expect([...container.querySelectorAll("button")].some((b) => b.textContent === "delete")).toBe(
+    false,
+  );
+});
+
 it("counts the selected month separately from all-date matching records", () => {
   capture.desktop = true;
   const data = fixture(60);
@@ -314,9 +376,7 @@ it.each([false, true])(
     const { render } = start(data);
     if (!desktop) click("select");
     act(() =>
-      container
-        .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
-        [desktop ? 1 : 0]!.click(),
+      container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')[0]!.click(),
     );
     const reviewed = [...capture.selection];
     expect(reviewed).toHaveLength(1);
@@ -416,10 +476,52 @@ it("opens Upcoming on desktop once it holds a selected record", () => {
   start(data, { scope: "all" });
   const boxes = () => container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
   expect(container.querySelectorAll(".record-row")).toHaveLength(2);
-  act(() => boxes()[1].click());
+  act(() => boxes()[2].click());
   expect(capture.selection).toHaveLength(1);
   expect(container.querySelectorAll(".record-row")).toHaveLength(2);
   click("bulkSelectMatches");
   expect(capture.selection).toHaveLength(3);
   expect(container.querySelectorAll(".record-row")).toHaveLength(3);
+});
+
+const dayBox = (index = 0) =>
+  container.querySelectorAll<HTMLInputElement>('.record-day-heading input[type="checkbox"]')[index];
+
+it("selects a day from its heading, completing a partly selected one first", () => {
+  capture.desktop = true;
+  const data = fixture(3);
+  data.reportEntries![2].occurredOn = "2026-09-30";
+  start(data, { scope: "all" });
+  const recordBoxes = () =>
+    container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
+  act(() => recordBoxes()[0].click());
+  expect(dayBox().indeterminate).toBe(true);
+  expect(dayBox().checked).toBe(false);
+  act(() => dayBox().click());
+  expect(capture.selection.map((row) => row.id).sort()).toEqual(["row-0", "row-1"]);
+  expect(dayBox().checked).toBe(true);
+  expect(dayBox().indeterminate).toBe(false);
+  expect(dayBox(1).checked).toBe(false);
+  act(() => dayBox(1).click());
+  act(() => dayBox().click());
+  expect(capture.selection.map((row) => row.id)).toEqual(["row-2"]);
+});
+
+it("selects a day across pages up to the limit, then only clears it", () => {
+  capture.desktop = true;
+  start(fixture(201), { scope: "all" });
+  act(() => dayBox().click());
+  expect(capture.selection).toHaveLength(200);
+  expect(dayBox().indeterminate).toBe(true);
+  act(() => dayBox().click());
+  expect(dayBox().indeterminate).toBe(false);
+  expect(dayBox().checked).toBe(false);
+});
+
+it("offers day selection on phones only while selecting", () => {
+  start(fixture(2), { scope: "all" });
+  expect(dayBox()).toBeUndefined();
+  click("select");
+  act(() => dayBox().click());
+  expect(capture.selection).toHaveLength(2);
 });

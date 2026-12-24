@@ -112,7 +112,7 @@ existing mutation and retry path. Saving returns to the originating workspace;
 edits and refunds stay scoped to their existing ledger.
 
 Group `EntryForm` keeps its local draft, payer/recipient selector, refund
-inheritance, split review, change reason and void/refund actions. It supplies
+inheritance, split review, and delete/refund actions. It supplies
 these extras to the same renderer; group notes retain their 1000-character
 limit. `GroupApp` uses the same transaction dialog for new/edit/refund records.
 The save action names its destination using **Saves to Personal** or the

@@ -16,6 +16,7 @@ import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { Select } from "@/components/ui/Select";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTransactionToast } from "./useTransactionToast";
 import { useToast } from "@/components/ui/Toast";
 import { merchantKey } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
@@ -42,6 +43,7 @@ export function EditTransactionForm({
   const t = useTranslations("addFlow");
   const tTxns = useTranslations("txns");
   const { showToast } = useToast();
+  const toast = useTransactionToast();
   const {
     categories,
     businesses,
@@ -125,12 +127,15 @@ export function EditTransactionForm({
     if (!merchant.trim()) return setError(t("merchantRequired"));
     if (!(magnitude > 0)) return setError(t("amountGt0"));
 
+    const saved = {
+      merchant: merchant.trim(),
+      amountCents: groupLink ? txn.amountCents : kind === "expense" ? -magnitude : magnitude,
+    };
     setBusy(true);
     setError("");
     try {
       await updateTransaction(txn.id, {
-        merchant: merchant.trim(),
-        amountCents: groupLink ? txn.amountCents : kind === "expense" ? -magnitude : magnitude,
+        ...saved,
         categoryId: kind === "income" ? null : categoryId || null,
         incomeSourceId: kind === "income" ? incomeSourceId || null : null,
         businessId: businessId || null,
@@ -140,7 +145,7 @@ export function EditTransactionForm({
         occurredAt: groupLink ? undefined : date || undefined,
         applyToMerchant: offerApply && applyToMerchant,
       });
-      showToast(tTxns("transactionSaved"));
+      toast.saved(saved);
       onDone();
     } catch (e) {
       showToast(tTxns("transactionUpdateFailed"), "error");
@@ -150,16 +155,14 @@ export function EditTransactionForm({
   }
 
   async function remove() {
-    setBusy(true);
-    setError("");
+    // The record leaves the screen at once, so its editor closes with it; the
+    // toast reports the outcome, and a failure puts the row back in the list.
+    onDone();
     try {
       await deleteTransaction(txn.id);
-      showToast(tTxns("bulkDeleted", { count: 1 }));
-      onDone();
-    } catch (e) {
+      toast.deleted(txn);
+    } catch {
       showToast(tTxns("transactionDeleteFailed"), "error");
-      setError(e instanceof Error ? e.message : t("deleteError"));
-      setBusy(false);
     }
   }
 

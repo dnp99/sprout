@@ -53,7 +53,8 @@
   }
   .desktop-transaction-pagination { flex-shrink: 0; }
   /* Keep the footer at workspace width when the Group columns scroll. */
-  .group-table-scroll > * { min-width: 760px; }
+  /* 668px is the sum of GROUP_TRANSACTION_GRID's minimums, gaps and padding. */
+  .group-table-scroll > * { min-width: 668px; }
 
   /* Elegant keeps its identity in navigation and actions; ledger surfaces stay
      quiet so selection and financial state carry the meaningful colour. */
@@ -77,18 +78,25 @@
   :root[data-visual-theme] .desktop-transactions .cozy-transaction-total {
     background: var(--transaction-total-bg);
   }
-  :root[data-visual-theme="elegant"] .desktop-transactions .cozy-type-chip {
-    background: var(--card);
+  /* No hairlines here, so the canvas fill is what makes these look like buttons. */
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .desktop-transactions .desktop-transaction-tools > * > button.bg-card {
+    background: var(--bg);
+  }
+  /* Only the selected type is coloured: Cozy's pastel per type outshone it. */
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .desktop-transactions .cozy-type-chip {
+    background: var(--bg);
     color: var(--muted);
     border: 1px solid var(--soft-border);
     box-shadow: none;
   }
-  :root[data-visual-theme="elegant"] .desktop-transactions .cozy-type-chip[aria-pressed="true"] {
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .desktop-transactions .cozy-type-chip[aria-pressed="true"] {
     background: var(--primary);
     color: var(--add-fg);
     border-color: var(--primary);
+    box-shadow: none;
   }
-  :root[data-visual-theme="elegant"] .desktop-transactions .cozy-type-chip[aria-pressed="false"]:hover {
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .desktop-transactions .desktop-transaction-tools > * > button.bg-card:not(:disabled):hover,
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .desktop-transactions .cozy-type-chip[aria-pressed="false"]:hover {
     background: var(--primary-soft);
     color: var(--fg);
   }
@@ -132,7 +140,12 @@
     align-items: center;
     padding-inline: 12px 64px;
     border-top: 1px solid var(--border);
-    background: var(--day-heading-bg, var(--primary-soft));
+    background: var(--day-heading-bg);
+  }
+  /* A box on every day is too busy, so it shows only in use. Its space stays
+     reserved so the date never moves; touch screens can't hover and keep it. */
+  @media (hover: hover) {
+    .desktop-transactions .record-day-heading[data-selectable]:not(:hover, :has(:focus-visible)) .checkbox-indicator { opacity: 0; }
   }
   .desktop-transactions .record-day-heading > button {
     height: 100%;

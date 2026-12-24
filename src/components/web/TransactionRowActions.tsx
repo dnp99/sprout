@@ -7,8 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Popover } from "@/components/ui/Popover";
 import { useToast } from "@/components/ui/Toast";
+import { useTransactionToast } from "@/components/shared/useTransactionToast";
+import type { Transaction } from "@/lib/types";
 
 interface Props {
+  txn: Pick<Transaction, "merchant" | "amountCents">;
   excluded: boolean;
   onEdit: () => void;
   onExclude: () => Promise<void>;
@@ -17,9 +20,10 @@ interface Props {
 
 /** Per-row actions keep destructive controls discoverable without making every
  * transaction row visually noisy. Small deletions apply directly. */
-export function TransactionRowActions({ excluded, onEdit, onExclude, onDelete }: Props) {
+export function TransactionRowActions({ txn, excluded, onEdit, onExclude, onDelete }: Props) {
   const t = useTranslations("txns");
   const { showToast } = useToast();
+  const toast = useTransactionToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<"exclude" | "delete" | null>(null);
 
@@ -60,7 +64,7 @@ export function TransactionRowActions({ excluded, onEdit, onExclude, onDelete }:
     setBusy("delete");
     try {
       await onDelete();
-      showToast(t("bulkDeleted", { count: 1 }));
+      toast.deleted(txn);
     } catch {
       showToast(t("transactionDeleteFailed"), "error");
     } finally {

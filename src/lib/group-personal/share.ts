@@ -144,6 +144,11 @@ export function syncLinkedCopy(
   return changed ? { type: "update", basis, values } : { type: "skip" };
 }
 
+/** Whoever deletes a group record already gets a toast, so only the other
+ * members are told that their Personal copy went with it. */
+export const needsRemovalNotice = (ownerId: string, deletedBy: string | null | undefined) =>
+  ownerId !== deletedBy;
+
 /** Other members whose own settings ask for shares of records they didn't
  * write. The author's choices never decide anything for another member. */
 export function membersToAutoAdd(

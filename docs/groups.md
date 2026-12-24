@@ -108,13 +108,18 @@ revision. Deleted/detached accounts keep their anonymized Former member label.
 
 All active members can read the entire shared history and export it. Members
 add records and may edit any shared record after a client confirmation. Edited
-records are highlighted for three days using the server update timestamp. All active members may void any shared record with an audit reason and manage
+records are highlighted for three days using the server update timestamp. All active members may delete any shared record and manage
 categories, merchant categorization rules, budgets and split defaults. Only the
 current owner manages invitations, membership, group naming, archival and
 ownership transfer. Settings tells other members this and names the owner, and
 asks before removing someone or transferring ownership
 ([settings-layout.md](settings-layout.md#group-sections)). Any member may leave; owner departure retains the existing
-succession rules. Voided entries keep history.
+succession rules. Deleting is a soft
+void: the entry keeps its history but leaves lists, balances and linked Personal
+copies. **Delete** is in the row menu, the record details and Edit on phones and
+desktop. `useDeleteEntry` confirms all three, naming the record, which then leaves the screen
+at once and returns if the delete fails ([details](state-management.md#deletes)). An expense's linked
+refunds must be deleted first, and there is no undo.
 
 Invitations contain 24 random bytes encoded as 48 hex characters, expire after
 seven days, are single use and revocable, and store only SHA-256 token hashes.
@@ -373,7 +378,7 @@ independent household plans are described in
 
 ### Installed-app group alerts
 
-Other active members can opt in to new-transaction push alerts in Settings.
+Other active members can opt in to push alerts for added and deleted transactions in Settings.
 Single saves and import/copy batches enqueue detailed alerts atomically; edits
 and the author’s own actions do not alert. Delivery rechecks consent, membership
 and session validity. See [push-notifications.md](push-notifications.md).

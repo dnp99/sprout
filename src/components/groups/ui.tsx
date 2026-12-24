@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { usePersonalShareToast } from "./usePersonalShareToast";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
+import { useTransactionToast } from "@/components/shared/useTransactionToast";
 import { Modal } from "@/components/ui/overlays";
 import { useStore } from "@/state/store";
 import { GroupApiError, type GroupWriteTarget } from "@/state/groups";
 import type { GroupOperation } from "@/lib/groups/validation";
+import { recordName } from "@/lib/record-name";
 
 export const inputClass =
   "min-h-11 w-full min-w-0 rounded-[10px] border border-edge bg-card px-3 py-2 text-[16px] text-ink focus:border-primary focus:outline-none";
@@ -65,26 +67,81 @@ export function GroupDialog({
 }
 
 /** Feedback is shared by every group form and only succeeds after the server commits. */
-export function useGroupMutation(refresh: () => Promise<void>) {
+export function useGroupMutation(refresh: (background?: boolean) => Promise<void>) {
   const save = useStore((s) => s.saveGroup),
+    data = useStore((s) => s.groupData),
+    hide = useStore((s) => s.hideGroupEntries),
+    show = useStore((s) => s.showGroupEntries),
     t = useTranslations("groups"),
-    { showToast } = useToast();
+    txns = useTranslations("txns"),
+    { showToast } = useToast(),
+    transactionToast = useTransactionToast();
   const personalToast = usePersonalShareToast(refresh);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
+  const [deletes, setDeletes] = useState(0);
   const lock = useRef(false),
     active = useRef(true);
+  // Each write needs the revision the previous one left behind, so they take turns.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  // A delete can outlive the view it started in; refresh whatever is open by then.
+  const latestRefresh = useRef(refresh);
+  useEffect(() => {
+    latestRefresh.current = refresh;
+  }, [refresh]);
+  const takeTurn = async () => {
+    const previous = queue.current;
+    let release = () => {};
+    queue.current = new Promise((resolve) => (release = resolve));
+    await previous;
+    return release;
+  };
   useEffect(() => {
     active.current = true;
     return () => {
       active.current = false;
     };
   }, []);
+  /** The record leaves the screen first, the toast follows the server's answer,
+   * and totals catch up quietly. Browsing and further deletes stay available; `deleting`
+   * pauses writes that would send the revision this one is about to replace. */
+  const remove = async (operation: Extract<GroupOperation, { type: "void" }>) => {
+    // Read before the refresh drops the record, so the toast can still name it.
+    const entry = (data?.reportEntries ?? data?.entries)?.find((row) => row.id === operation.id);
+    hide([operation.id]);
+    setDeletes((count) => count + 1);
+    const refreshQuietly = async () => {
+      if (active.current) await latestRefresh.current(true).catch(() => {});
+    };
+    const release = await takeTurn();
+    try {
+      const result = await save(operation, data?.group.id);
+      if (result.personalShare) personalToast(result.personalShare);
+      else if (entry)
+        transactionToast.deleted({
+          merchant: recordName(entry.merchant || t(entry.kind)),
+          amountCents: entry.amountCents,
+        });
+      else showToast(txns("bulkDeleted", { count: 1 }));
+      await refreshQuietly();
+      return result;
+    } catch (e) {
+      show([operation.id]);
+      showToast(e instanceof Error ? e.message : t("failed"), "error");
+      if (e instanceof GroupApiError && e.status === 409) await refreshQuietly();
+      throw e;
+    } finally {
+      release();
+      setDeletes((count) => count - 1);
+    }
+  };
   const run = async (operation: GroupOperation, destination?: GroupWriteTarget) => {
+    if (operation.type === "void") return remove(operation);
     if (lock.current) return null;
     lock.current = true;
     setBusy(true);
     setError(null);
+    const release = await takeTurn();
     try {
       const result = destination ? await save(operation, destination) : await save(operation);
       if (active.current) {
@@ -102,9 +159,10 @@ export function useGroupMutation(refresh: () => Promise<void>) {
       if (active.current && e instanceof GroupApiError && e.status === 409) await refresh();
       throw e;
     } finally {
+      release();
       lock.current = false;
       if (active.current) setBusy(false);
     }
   };
-  return { run, busy, error, setError };
+  return { run, busy, deleting: deletes > 0, error, setError };
 }

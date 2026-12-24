@@ -6,6 +6,15 @@ Rows are 56px tall in both ledgers. Personal’s `TRANSACTION_ROW_HEIGHT` is the
 
 In date order (the default), both tables group rows under 36px day headings with the day's spending, and gather records dated after today in one collapsed **Upcoming** row, sharing [the phone lists' rules](mobile-transactions.md). Rows keep their date column. Upcoming also opens when it holds a selected record, so the header checkbox never selects unseen ones. Other sorts have no headings. `DesktopTransactionList` windows long Personal lists from the fixed row and heading heights through [`virtual-window.ts`](../src/lib/virtual-window.ts).
 
+Each day heading has a checkbox in the row-checkbox column that selects that day;
+see [Mobile transactions](mobile-transactions.md) for its rules. Because a box on every
+day is too busy, it shows only while the heading is hovered or has keyboard focus, even
+when the day is selected. Its space stays reserved, and touch screens always show it.
+
+The selection toolbar covers the table header, so it carries the header's checkbox:
+ticked when everything listed is selected (or the Group limit is reached), when pressing
+it clears the whole selection, and otherwise a dash, when pressing it selects the rest.
+
 Each desktop row leads with the transaction's category mark via the shared `EntitySymbol`, matching the mobile `TransactionCard`, the Overview agenda rows and the category filter rail. Following the shared design language, these icon tiles render as bare tinted lucide marks (no filled background) rather than a merchant-initial monogram, so the leading glyph reinforces the same category identity shown in the Category column.
 
 This reclaims a dedicated search row and reduces repeated row/chrome spacing without hiding information, changing pagination or altering accounting. The number of visible records depends on viewport height, browser zoom, wrapping and any expanded filters or bulk controls.

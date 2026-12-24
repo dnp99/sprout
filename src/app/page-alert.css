@@ -1,0 +1,67 @@
+/* In-page alert (src/components/ui/PageAlert.tsx). Same recipe as the toast, but
+   in the theme accent: mixed with --card and --fg, so palettes and dark mode need
+   no overrides. */
+.page-alert {
+  --alert-bg: color-mix(in srgb, var(--primary) 14%, var(--card));
+  --alert-strong: color-mix(in srgb, var(--primary) 55%, var(--fg));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 60%, var(--card));
+  background: var(--alert-bg);
+}
+/* The row takes the card's padding, so the list below can reach its edges. */
+.page-alert-summary {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.page-alert-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 8px 8px 12px;
+}
+.page-alert-row > .page-alert-close + .page-alert-close {
+  margin-inline-start: -8px;
+}
+.page-alert-list {
+  max-height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.page-alert-list > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  /* Lines up with the title: row padding, icon and gap. */
+  padding: 8px 20px 8px 58px;
+  border-top: 1px solid color-mix(in srgb, var(--primary) 30%, var(--alert-bg));
+}
+.page-alert-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--alert-strong);
+  color: var(--card);
+}
+.page-alert-detail {
+  color: color-mix(in srgb, var(--fg) 82%, var(--alert-bg));
+}
+/* Closer to the text colour than the icon: Cozy's light primary is too pale to read. */
+.page-alert-action {
+  color: color-mix(in srgb, var(--primary) 25%, var(--fg));
+}
+@media (hover: hover) {
+  button.page-alert:hover,
+  .page-alert-close:hover {
+    background: color-mix(in srgb, var(--primary) 24%, var(--card));
+  }
+}
