@@ -57,6 +57,8 @@ including each light/dark variant. No accounting, API or permission rules change
   Group that includes any on the next page. A dash means part of the day is
   selected; pressing it completes the day, and pressing again clears it. At the
   Group limit of 200 it can only clear. Upcoming spans many dates and has none.
+  **Select all** becomes **Select none** once everything listed (or the Group limit)
+  is selected.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
   Its Actions menu may use 60% of the screen height, so every action shows without

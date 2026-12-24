@@ -4,6 +4,7 @@ import {
   SelectionDeleteButton,
   SelectionMoreButton,
   selectionTriggerClass,
+  type SelectAllState,
 } from "@/components/shared/DesktopSelectionToolbar";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
@@ -28,6 +29,7 @@ interface Props {
   onInclude: (ids: string[]) => Promise<number>;
   onDelete: (ids: string[]) => Promise<number>;
   onClear: () => void;
+  selectAll: SelectAllState;
 }
 type Menu = "category" | "source" | "more" | null;
 
@@ -44,6 +46,7 @@ export function DesktopBulkActions({
   onInclude,
   onDelete,
   onClear,
+  selectAll,
 }: Props) {
   const t = useTranslations("txns");
   const { showToast } = useToast();
@@ -94,6 +97,7 @@ export function DesktopBulkActions({
       count={selectedTransactions.length}
       hidden={hiddenCount}
       disabled={busy !== null}
+      selectAll={selectAll}
       onClear={onClear}
     >
       {context.kind === "expense" && (

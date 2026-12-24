@@ -154,6 +154,7 @@ export function GroupTransactions({
       return next;
     });
   };
+  const atLimit = selected.length >= MAX_GROUP_BULK;
   const togglePage = () => {
     if (allPageSelected)
       setSelection((current) =>
@@ -166,8 +167,7 @@ export function GroupTransactions({
   /** At the selection limit a partly selected day can only be cleared. */
   const toggleDay = (ids: string[]) => {
     if (loading || bulkBusy) return;
-    const full = selected.length >= MAX_GROUP_BULK;
-    if (full || ids.every((id) => id in selection))
+    if (atLimit || ids.every((id) => id in selection))
       setSelection((current) =>
         Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
       );
@@ -200,7 +200,14 @@ export function GroupTransactions({
   const detail = source.find((entry) => entry.id === detailId);
   const bulk = selected.length > 0 && (
     <GroupBulkActions
-      compact={desktop}
+      selectAll={
+        desktop
+          ? {
+              all: atLimit || displayed.every((entry) => entry.id in selection),
+              onSelect: () => chooseRows(displayed),
+            }
+          : undefined
+      }
       onSelectMatches={desktop ? () => chooseRows(matches) : undefined}
       data={data}
       selection={selected}
@@ -364,7 +371,9 @@ export function GroupTransactions({
               clear();
               setSelecting(false);
             }}
+            allSelected={atLimit || matches.every((entry) => entry.id in selection)}
             onSelectAll={() => chooseRows(matches)}
+            onSelectNone={clear}
           />
         )}
         <div

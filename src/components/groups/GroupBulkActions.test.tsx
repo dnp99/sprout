@@ -25,7 +25,7 @@ it("keeps desktop selection compact and opens one focused action dialog without 
   act(() =>
     root.render(
       <GroupBulkActions
-        compact
+        selectAll={{ all: true, onSelect: vi.fn() }}
         onSelectMatches={matches}
         data={{ group: { id: "g" }, categories: [], entries: [] } as unknown as GroupSnapshot}
         selection={[
@@ -45,7 +45,7 @@ it("keeps desktop selection compact and opens one focused action dialog without 
         .click(),
     );
   expect(container.querySelector(".group-bulk-compact")).not.toBeNull();
-  expect(container.querySelector("input")).toBeNull();
+  expect(container.querySelectorAll("input")).toHaveLength(1);
   expect(container.textContent).not.toContain("bulkExport");
   click("more");
   const actions = [...document.querySelectorAll('[role="dialog"] .modal-body button')];
@@ -74,7 +74,7 @@ it.each([true, false])("always confirms a small bulk delete (compact: %s)", asyn
   act(() =>
     root.render(
       <GroupBulkActions
-        compact={compact}
+        selectAll={compact ? { all: true, onSelect: vi.fn() } : undefined}
         data={{ group: { id: "g" }, categories: [], entries: [] } as unknown as GroupSnapshot}
         selection={[{ id: "a", version: 0 }]}
         refresh={vi.fn()}

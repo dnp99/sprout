@@ -417,6 +417,8 @@ export function Activity() {
           active={selectMode}
           onStart={() => setSelectMode(true)}
           onDone={exitSelect}
+          allSelected={rows.every((row) => selected.has(row.id))}
+          onSelectNone={() => setSelected(new Set())}
           onSelectAll={() =>
             setSelected((previous) => new Set([...previous, ...rows.map((row) => row.id)]))
           }

@@ -15,7 +15,9 @@ export function MobileSelectionBar({
   active,
   onStart,
   onDone,
+  allSelected,
   onSelectAll,
+  onSelectNone,
   disabled = false,
 }: {
   count: number;
@@ -26,10 +28,15 @@ export function MobileSelectionBar({
   active: boolean;
   onStart: () => void;
   onDone: () => void;
+  /** Everything listed is selected, or no more can be. */
+  allSelected: boolean;
   onSelectAll: () => void;
+  onSelectNone: () => void;
   disabled?: boolean;
 }) {
   const t = useTranslations("txns");
+  // With nothing selected there is nothing to undo, even in an empty list.
+  const undo = allSelected && selectedCount > 0;
   const action =
     "inline-flex min-h-11 shrink-0 items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold text-primary hover:bg-track disabled:opacity-50";
   return (
@@ -49,10 +56,10 @@ export function MobileSelectionBar({
         <button
           type="button"
           className={action}
-          disabled={disabled || !count}
-          onClick={onSelectAll}
+          disabled={disabled || (!undo && !count)}
+          onClick={undo ? onSelectNone : onSelectAll}
         >
-          {t("selectAll")}
+          {t(undo ? "selectNone" : "selectAll")}
         </button>
       )}
       <button

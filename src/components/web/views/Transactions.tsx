@@ -381,6 +381,10 @@ export function Transactions() {
                     onExclude={bulkExclude}
                     onInclude={bulkInclude}
                     onDelete={bulkDelete}
+                    selectAll={{
+                      all: rows.every((row) => selected.has(row.id)),
+                      onSelect: toggleAll,
+                    }}
                     onClear={clearSelection}
                   />
                 </div>

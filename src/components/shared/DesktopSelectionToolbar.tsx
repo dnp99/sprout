@@ -1,22 +1,32 @@
 "use client";
 import type { ReactNode } from "react";
-import { Check, MoreHorizontal, Trash2, X } from "lucide-react";
+import { MoreHorizontal, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { SelectionStatus } from "./SelectionStatus";
 
 export const selectionTriggerClass =
   "flex h-9 items-center gap-1.5 rounded-[8px] border border-edge bg-card px-3 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:cursor-not-allowed disabled:opacity-45";
+
+/** The table header's checkbox, which this toolbar covers while records are selected. */
+export interface SelectAllState {
+  /** Everything listed is selected, or no more can be: the box then clears. */
+  all: boolean;
+  onSelect: () => void;
+}
 
 /** Both ledgers share the header chrome; domain actions remain with adapters. */
 export function DesktopSelectionToolbar({
   count,
   hidden = 0,
   disabled,
+  selectAll,
   onClear,
   children,
 }: {
   count: number;
   hidden?: number;
+  selectAll: SelectAllState;
   disabled?: boolean;
   onClear: () => void;
   children: ReactNode;
@@ -27,8 +37,15 @@ export function DesktopSelectionToolbar({
       aria-label={t("bulkActions")}
       className="desktop-selection-toolbar relative flex min-h-9 w-full flex-wrap items-center gap-2"
     >
-      <span className="flex h-9 items-center gap-1.5 px-2 text-[13px] font-semibold text-ink">
-        <Check size={14} className="text-primary" />
+      <Checkbox
+        checked={selectAll.all}
+        mixed={!selectAll.all}
+        disabled={disabled}
+        onChange={selectAll.all ? onClear : selectAll.onSelect}
+        label={t("selectAll")}
+        className="h-9"
+      />
+      <span className="flex h-9 items-center pr-2 text-[13px] font-semibold text-ink">
         <SelectionStatus count={count} hidden={hidden} />
       </span>
       {children}

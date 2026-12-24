@@ -7,6 +7,7 @@ import {
   SelectionDeleteButton,
   SelectionMoreButton,
   selectionTriggerClass,
+  type SelectAllState,
 } from "@/components/shared/DesktopSelectionToolbar";
 import { SelectionStatus } from "@/components/shared/SelectionStatus";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
@@ -36,10 +37,11 @@ export function GroupBulkActions({
   refresh,
   onBusyChange,
   onClear,
-  compact = false,
+  selectAll,
   onSelectMatches,
 }: {
-  compact?: boolean;
+  /** Given on desktop, where a compact toolbar covers the table header. */
+  selectAll?: SelectAllState;
   onSelectMatches?: () => void;
   data: GroupSnapshot;
   selection: GroupSelection;
@@ -54,6 +56,7 @@ export function GroupBulkActions({
     list = useStore((s) => s.groupList);
   const { run, busy: running, error } = useGroupBulk(data, refresh, onBusyChange);
   const busy = running || paused;
+  const compact = !!selectAll;
   const [editor, setEditor] = useState<Editor | null>(null);
   const [date, setDate] = useState(""),
     [categoryId, setCategoryId] = useState("choose"),
@@ -133,11 +136,12 @@ export function GroupBulkActions({
             : "space-y-3 rounded-[14px] border border-edge bg-card p-3"
         }
       >
-        {compact ? (
+        {selectAll ? (
           <DesktopSelectionToolbar
             count={selection.length}
             hidden={hiddenCount}
             disabled={busy}
+            selectAll={selectAll}
             onClear={onClear}
           >
             {canCategorize && (

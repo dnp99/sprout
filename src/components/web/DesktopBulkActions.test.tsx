@@ -36,6 +36,7 @@ it.each([true, false])("confirms a single delete and cancels safely (excluded: %
         onExclude={vi.fn()}
         onInclude={vi.fn()}
         onDelete={remove}
+        selectAll={{ all: true, onSelect: vi.fn() }}
         onClear={vi.fn()}
       />,
     ),
