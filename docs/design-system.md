@@ -795,6 +795,12 @@ With a mouse, the Transactions and category search boxes strengthen their edge,
 and Filters also takes the muted fill and full ink. An open Filters button and a
 focused search box keep their own states. Touch screens show no hover.
 
+### Confirmation button hover
+
+With a mouse, both buttons in the shared `ConfirmDialog` take a soft tint: Cancel
+gets the muted fill and full ink, and the confirm button an 8% `--danger` wash
+under its red label. The rules live in `hover.css`, so every confirmation shares them.
+
 ### Text field focus
 
 A focused text box or dropdown shows one edge: the 2px ring sits on its own
