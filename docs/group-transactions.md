@@ -33,7 +33,7 @@ Desktop columns are Merchant, Category, Paid by, Date and Amount, with checkboxe
 
 The desktop columns need 668px: the sum of the `GROUP_TRANSACTION_GRID` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. The date column keeps 142px so the recorded time fits. This fits from 1024px with the Categories rail collapsed (its default below 1280px); narrower tables scroll sideways.
 
-Desktop selection begins with table checkboxes; bulk controls appear inside the table header. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
+Desktop selection begins with table checkboxes; bulk controls appear inside the table header, with Set category and Delete (`SelectionDeleteButton`, shared with Personal) beside More. Delete asks for confirmation, is hidden in archived groups and is not repeated under More; phones keep it in Actions. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
 
 All surfaces and interaction fills consume existing theme tokens, preserving Cozy, Elegant and Vibrant light/dark palettes. No database changes are required.
 

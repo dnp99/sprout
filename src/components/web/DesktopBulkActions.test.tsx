@@ -11,7 +11,7 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-it("labels the destructive menu item and confirms even a single deletion without deleting on cancel", () => {
+it.each([true, false])("confirms a single delete and cancels safely (excluded: %s)", (excluded) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -21,7 +21,13 @@ it("labels the destructive menu item and confirms even a single deletion without
     root.render(
       <DesktopBulkActions
         selectedTransactions={[
-          { id: "a", amountCents: -100, isIncome: false, categoryId: null } as Transaction,
+          {
+            id: "a",
+            amountCents: -100,
+            isIncome: false,
+            categoryId: null,
+            excludeFromBudget: excluded,
+          } as Transaction,
         ]}
         categories={[]}
         incomeSources={[]}
@@ -37,10 +43,14 @@ it("labels the destructive menu item and confirms even a single deletion without
   const click = (text: string) =>
     act(() =>
       [...document.querySelectorAll<HTMLButtonElement>("button")]
-        .find((b) => b.textContent?.trim() === text)!
+        .findLast((b) => b.textContent?.trim() === text)!
         .click(),
     );
-  click("more");
+  // More only holds Include in budget, so it is hidden without an excluded row.
+  const labels = [...container.querySelectorAll("button")].map((b) => b.textContent?.trim());
+  expect(labels.includes("more")).toBe(excluded);
+  if (excluded) click("more");
+  expect(container.querySelectorAll("[data-destructive-action]")).toHaveLength(1);
   expect(container.querySelector("[data-destructive-action]")?.textContent).toBe("delete");
   click("delete");
   expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();

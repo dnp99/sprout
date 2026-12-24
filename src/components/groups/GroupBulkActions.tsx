@@ -4,6 +4,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Tag } from "lucide-react";
 import {
   DesktopSelectionToolbar,
+  SelectionDeleteButton,
   SelectionMoreButton,
   selectionTriggerClass,
 } from "@/components/shared/DesktopSelectionToolbar";
@@ -118,7 +119,8 @@ export function GroupBulkActions({
       onDate={archived ? undefined : () => openEditor("date")}
       onCopy={archived ? undefined : () => openEditor("copy")}
       onExport={() => void apply({ action: "export" })}
-      onDelete={archived ? undefined : () => openEditor("delete")}
+      // Desktop has Delete in the bar itself.
+      onDelete={archived || compact ? undefined : () => openEditor("delete")}
     />
   );
   if (deleting) return null;
@@ -148,6 +150,9 @@ export function GroupBulkActions({
                 <Tag size={14} />
                 {txns("setCategory")}
               </button>
+            )}
+            {!archived && (
+              <SelectionDeleteButton disabled={busy} onClick={() => openEditor("delete")} />
             )}
             <SelectionMoreButton
               disabled={busy}

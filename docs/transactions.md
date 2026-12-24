@@ -145,9 +145,9 @@ On desktop, selection opens a compact contextual toolbar. Category and income
 source menus apply a chosen value immediately—there are no separate Apply
 buttons. Mixed selections remain type-safe: categories affect selected expense
 rows, while the source menu states exactly how many income rows it will affect
-and how many expenses it skips. Exclude remains a direct action; More contains
-Include in budget (when selected rows are excluded) and a two-step Delete
-confirmation. Each operation owns its loading/error state and reports its
+and how many expenses it skips. Delete and Exclude are direct actions; More appears
+only when selected rows are excluded and holds Include in budget. Delete always asks
+for confirmation first. Each operation owns its loading/error state and reports its
 result in the toolbar before the user clears the selection.
 
 Merchant categorization rules are managed from Settings. Imports, captured

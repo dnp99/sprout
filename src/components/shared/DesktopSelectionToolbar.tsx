@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Check, MoreHorizontal, X } from "lucide-react";
+import { Check, MoreHorizontal, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SelectionStatus } from "./SelectionStatus";
 
@@ -44,6 +44,29 @@ export function DesktopSelectionToolbar({
         {t("clear")}
       </button>
     </section>
+  );
+}
+
+/** Opens the ledger's own confirmation; it never deletes by itself. */
+export function SelectionDeleteButton({
+  onClick,
+  disabled,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("txns");
+  return (
+    <button
+      type="button"
+      data-destructive-action=""
+      disabled={disabled}
+      onClick={onClick}
+      className={selectionTriggerClass.replace("text-ink", "text-danger")}
+    >
+      <Trash2 size={14} aria-hidden="true" />
+      {t("delete")}
+    </button>
   );
 }
 
