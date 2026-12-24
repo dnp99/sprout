@@ -1770,7 +1770,7 @@
     "removeTitle": "从个人账本移除你的份额？",
     "removeMessage": "这会从你的个人账本删除 {amount} 的副本。群组记录保持不变。",
     "removeConfirm": "移除",
-    "toastAdded": "已将 {amount} 加入个人账本 · {category}",
+    "toastAdded": "已加入个人账本",
     "toastUpdated": "你的个人份额已更新为 {amount}",
     "toastRemoved": "已从个人账本移除你的份额",
     "toastUndoFailed": "无法撤销。你的份额仍在个人账本中。",

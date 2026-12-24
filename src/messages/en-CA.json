@@ -1770,7 +1770,7 @@
     "removeTitle": "Remove your share from Personal?",
     "removeMessage": "This deletes the {amount} copy from your Personal ledger. The group record stays as it is.",
     "removeConfirm": "Remove",
-    "toastAdded": "Added {amount} to Personal · {category}",
+    "toastAdded": "Added to Personal",
     "toastUpdated": "Updated your Personal share to {amount}",
     "toastRemoved": "Removed your share from Personal",
     "toastUndoFailed": "Couldn’t undo. Your share is still in Personal.",

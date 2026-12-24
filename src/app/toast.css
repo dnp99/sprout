@@ -1,0 +1,51 @@
+/* Shared toast (src/components/ui/Toast.tsx): top center on every screen. */
+.toast {
+  top: calc(env(safe-area-inset-top) + 1rem);
+  /* Vertical drags belong to swipe-to-dismiss, not to the page behind. */
+  touch-action: none;
+  transform: translateY(var(--swipe-y, 0px));
+}
+.toast[data-leaving="true"] {
+  pointer-events: none;
+}
+/* Phones swipe up instead, which leaves the width to the message and buttons.
+   Pointer capability is checked too: a narrow laptop window can't swipe. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  .toast[data-actions="true"] .toast-close {
+    display: none;
+  }
+  .toast[data-actions="true"] {
+    padding-right: 0.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .toast {
+    top: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 200ms ease-out;
+  }
+  /* Matches TOAST_EXIT_MS, which unmounts the toast. */
+  .toast[data-leaving="true"] {
+    animation: toast-out 150ms ease-in forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-leaving="true"] {
+    visibility: hidden;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--swipe-y, 0px) - 16px));
+  }
+}

@@ -1770,7 +1770,7 @@
     "removeTitle": "Retirer votre part de Personnel ?",
     "removeMessage": "La copie de {amount} sera supprimée de votre registre personnel. La transaction du groupe reste inchangée.",
     "removeConfirm": "Retirer",
-    "toastAdded": "{amount} ajouté à Personnel · {category}",
+    "toastAdded": "Ajouté à Personnel",
     "toastUpdated": "Votre part personnelle est maintenant de {amount}",
     "toastRemoved": "Votre part a été retirée de Personnel",
     "toastUndoFailed": "Impossible d’annuler. Votre part est toujours dans Personnel.",

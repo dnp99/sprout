@@ -116,8 +116,8 @@ to Personal" on that record again does.
   and a Personal category picker. Hidden for income; refunds show "Lowers your
   Personal copy by $X" when the original is linked. Unchecking a linked record
   on Edit asks for confirmation, since it deletes a Personal row.
-- **Toast** (`usePersonalShareToast`): "Added −$40.00 to Personal · Groceries"
-  with **View** and **Undo** (Undo deletes only the Personal copy), plus
+- **Toast** (`usePersonalShareToast`): "Added to Personal" over
+  "−$40.00 · Groceries", with **View** and **Undo** (Undo deletes only the Personal copy), plus
   "Updated…" / "Removed…" variants. A failed Undo says the share is still in
   Personal; once the copy is deleted, a failed group refresh is not an Undo failure. `Toast` accepts up to two actions.
 - **Group ledger:** a wallet marker on records linked to the viewer's own

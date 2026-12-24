@@ -363,8 +363,7 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   selection and surface an error toast.
 - **Action feedback:** updates and deletions display one shared, dismissible
   toast only after the API request succeeds; failures use the same toast surface
-  with an error icon. The toast is fixed above both mobile and desktop chrome,
-  uses `bg-card` + `border-edge`, and auto-dismisses after 4.5 seconds. Reuse
+  with an error icon. Layout and timing are in [Toast feedback](#toast-feedback). Reuse
   [`ToastProvider`](../src/components/ui/Toast.tsx) rather than adding local
   success banners for an action that should be acknowledged transiently.
 - **Import upload step (desktop + mobile):** one source card with a
@@ -817,14 +816,22 @@ is shared by all three appearances, light/dark, both ledgers and screen sizes.
 
 ### Toast feedback
 
-Shared toasts use a compact 360px maximum width, a semantic card surface, hairline
-edge and subtle shadow. They sit top-center on desktop and below the safe area on
-mobile. Success uses a green check; errors use a danger icon rather than a colored
-outline. Dismiss and action buttons retain 44px targets. Success expires after
-3.5 seconds; errors and actionable feedback get 8 seconds unless the caller sets
-a duration. Hover and keyboard focus pause the remaining time. Identical active
-messages are deduplicated; errors announce assertively and successes politely.
-No motion is required, including for reduced-motion users.
+Shared toasts sit top center on every screen, below the safe area on phones, where
+the bottom is already taken by tabs, the record button and the pager. They hug their
+content between 280px and 440px on a semantic card surface with a hairline edge.
+
+- **Content:** pass a sentence, or `{ title, detail }` when there are specifics: the
+  outcome on the first line ("Added to Personal"), amounts and names on a quieter
+  second one. Success uses a green check; errors a danger icon, not a coloured outline.
+- **Actions:** at most two. The last is emphasised with a `bg-primary-soft` fill, so
+  put Undo there; the first stays plain. Fills are 32px tall inside 44px targets.
+- **Dismissal:** swipe up on touch (`useSwipeUp`), or the close button. Touch phones
+  hide the close button when there are action buttons, to leave room for the message.
+- **Timing:** success expires after 3.5 seconds; errors and actionable feedback get 8
+  unless the caller sets a duration. Mouse hover, keyboard focus and a finger on the
+  toast pause the remaining time. Identical active messages are deduplicated.
+- **Motion:** a short fade and slide in `src/app/toast.css`; none with reduced motion.
+- **Announcements:** errors are assertive, successes polite.
 
 ### Transaction modal
 

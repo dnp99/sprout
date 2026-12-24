@@ -38,7 +38,7 @@ export function usePersonalShareToast(refreshGroup: () => Promise<void>) {
     const view = { label: t("view"), onClick: () => router.push("/transactions") };
     const id = result.transactionId;
     showToast(
-      t("toastAdded", { amount, category }),
+      { title: t("toastAdded"), detail: `${amount} · ${category}` },
       "success",
       id
         ? [
