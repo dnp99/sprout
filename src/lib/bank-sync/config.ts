@@ -11,6 +11,9 @@ export interface PlaidCredentials {
 export interface BankSyncConfig {
   plaid: PlaidCredentials;
   tokenKeys: TokenKeyring;
+  /** Where a bank returns someone who signed in on its own site, for browsers
+   *  that cannot use a pop-up. Null leaves the pop-up as the only way. */
+  redirectUri: string | null;
 }
 
 /**
@@ -32,5 +35,21 @@ export function bankSyncConfig(): BankSyncConfig | null {
   if (environment === "production" && process.env.NODE_ENV !== "production") {
     throw new Error("Local development must use the Plaid sandbox");
   }
-  return { plaid: { clientId, secret, environment }, tokenKeys: parseTokenKeys(tokenKeys) };
+  return {
+    plaid: { clientId, secret, environment },
+    tokenKeys: parseTokenKeys(tokenKeys),
+    redirectUri: redirectUri(environment),
+  };
+}
+
+/** Plaid requires HTTPS, except for localhost in the sandbox. */
+function redirectUri(environment: PlaidEnvironment): string | null {
+  const value = process.env.PLAID_REDIRECT_URI;
+  if (!value) return null;
+  const url = URL.canParse(value) ? new URL(value) : null;
+  const local =
+    environment === "sandbox" && url?.protocol === "http:" && url.hostname === "localhost";
+  if (!url || (url.protocol !== "https:" && !local) || url.search || url.hash)
+    throw new Error("PLAID_REDIRECT_URI must be an HTTPS address without ? or #");
+  return value;
 }

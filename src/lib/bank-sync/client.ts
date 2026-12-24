@@ -1,0 +1,30 @@
+import type { BankAccountOptions, BankSyncStatus } from "./dto";
+
+/** Browser calls for the Banks card. Failures carry no server wording: the card
+ *  shows its own translated message for each action. */
+async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(`/api/bank-sync${path}`, {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  if (!response.ok) throw new Error(`Bank sync request failed (${response.status})`);
+  return response.json();
+}
+
+export const fetchBankSync = () => call<BankSyncStatus>("");
+
+export const createLinkTokenReq = (locale: string) =>
+  call<{ linkToken: string }>("/link-token", "POST", { locale });
+
+export const startConnectionReq = (publicToken: string) =>
+  call<{ id: string }>("/connections", "POST", { publicToken });
+
+export const fetchBankAccounts = (id: string) =>
+  call<BankAccountOptions>(`/connections/${id}/accounts`);
+
+export const finishConnectionReq = (id: string, accountIds: string[], startDate: string) =>
+  call<{ ok: true }>(`/connections/${id}/accounts`, "POST", { accountIds, startDate });
+
+export const disconnectBankReq = (id: string) => call<{ ok: true }>(`/connections/${id}`, "DELETE");

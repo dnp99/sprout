@@ -3,9 +3,9 @@
 Optional bank sync for the **Personal** ledger, through Plaid. Design and phases:
 [`../plans/040-bank-sync-plaid.md`](../plans/040-bank-sync-plaid.md).
 
-**Built so far: the foundation only.** The tables, token encryption, feature
-flag and Plaid client exist and are tested. No route or screen uses them yet, so
-nobody can connect a bank.
+**Built so far:** connecting a bank, choosing accounts, disconnecting, and ending
+access when a Sprout account is deleted. **No transactions arrive yet**; that is
+step 3 of the plan, and the card says so.
 
 ## Configuration
 
@@ -18,7 +18,8 @@ All values are server-only. Never give them a `NEXT_PUBLIC_` name.
 | `PLAID_ENV`       | `sandbox` or `production`                              |
 | `BANK_TOKEN_KEYS` | Encryption keys, `version:base64`, separated by commas |
 
-- If any of these is missing, bank sync is off for everyone. A value that
+- `PLAID_REDIRECT_URI` is optional; see [Banks with their own sign-in](#banks-with-their-own-sign-in).
+- If any in the table is missing, bank sync is off for everyone. A value that
   is present but invalid throws, so a typo is not mistaken for "off".
 - `PLAID_ENV=production` throws outside a production build. Plaid's Trial plan
   allows ten real connections in total and never frees a slot, so development
@@ -85,12 +86,63 @@ Defined in `src/db/bank-schema.ts`; columns are in
 | A connection         | Accounts, transactions and bank records stay; the account is unlinked |
 | The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms     |
 
-Account deletion does not queue revocations yet. Step 2 must add that **before**
-anyone can connect a bank.
+## Connecting
+
+Settings → Personal capture → **Banks** (`src/components/settings/banks/`), on phone
+and desktop.
+
+1. `POST /api/bank-sync/link-token` creates a short-lived token and the browser opens
+   Plaid's window with it. Plaid's script loads from Plaid only when someone presses
+   Connect.
+2. `POST /api/bank-sync/connections` exchanges the one-time result for the access token
+   on the server and stores it encrypted **before anything else**, with status
+   `choosing`. If it cannot be stored, access is ended at once.
+3. `GET` and `POST /api/bank-sync/connections/[id]/accounts` list the accounts, then save
+   the choice and start date. The server checks the choice against Plaid's own list.
+
+Someone who leaves at step 3 sees the choice again next time. After a day it is
+cancelled and its access ended.
+
+- Only CAD chequing, savings and credit card accounts can be chosen.
+- The start date can be up to 90 days back. Plaid fixes the amount of history when a
+  bank is connected, so raising `HISTORY_DAYS` affects new connections only.
+- Connecting a bank again continues its earlier accounts when bank, name, type and last
+  digits all match, instead of adding duplicates.
+
+### Banks with their own sign-in
+
+Many banks sign people in on their own site. Plaid opens that in a pop-up, which needs
+no setup. Some phone browsers cannot use a pop-up and leave Sprout instead. To bring
+those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page (such as
+`https://sprout-money.ca/settings`) and add the same address under **Allowed redirect
+URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
+sandbox. This has not been tried in the installed phone app yet.
+
+## Disconnecting
+
+`DELETE /api/bank-sync/connections/[id]` and account deletion do the same thing:
+
+1. In one database transaction, delete the connection and put its encrypted token in
+   `bank_token_revocations`.
+2. Ask Plaid to end access, then delete the queued token.
+
+If Plaid is down, the bank still disconnects for the person and the token stays queued.
+`GET /api/cron/bank-sync`, run daily by `.github/workflows/bank-sync.yml`, retries it and
+cancels unfinished connections. It uses the same `SPROUT_APP_URL` and
+`SPROUT_CRON_SECRET` as notifications.
+
+## Trying it on localhost
+
+1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.
+2. Turn the `bank_sync` flag on for your account ([how](feature-flags.md)).
+3. Restart the dev server and open Settings → Personal capture.
+4. Choose any bank. Plaid's sandbox accepts the username `user_good` and password
+   `pass_good`. Never type a real bank password in the sandbox.
 
 ## Tests
 
-`token-crypto.test.ts`, `access.test.ts` and `plaid.test.ts` run with
-`npm run test`. `schema.integration.test.ts` checks the deletion rules above and,
-like the group suites, runs only with `GROUP_TEST_DATABASE_URL` pointing at a
+The unit, route and `BanksCard` tests run with `npm run test`.
+`schema.integration.test.ts` and `connections.integration.test.ts` cover the deletion
+rules and the whole connect and disconnect flow against simulated Plaid replies. Like
+the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
 `sprout_groups_test_N` database.

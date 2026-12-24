@@ -1,5 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { GroupError } from "@/lib/groups/validation";
+import { queueRevocations, revokeNow } from "@/lib/bank-sync/revocations";
 import { getDb } from "@/db";
 import { groups, groupMembers, groupActivity, users } from "@/db/schema";
 
@@ -14,10 +15,11 @@ export async function updateUserPassword(userId: string, passwordHash: string): 
 
 /** Delete private account data, detach household identity, and retain shared
  * financial history for the other members. Ownership must be resolved first;
- * the endpoint re-authenticates and explicitly explains this retention. */
+ * the endpoint re-authenticates and explicitly explains this retention. Any bank
+ * connection is ended at Plaid as well. */
 export async function deleteUser(userId: string): Promise<void> {
   const db = getDb();
-  await db.transaction(async (tx) => {
+  const bankAccess = await db.transaction(async (tx) => {
     // User-before-group is the same order as household writes: deletion cannot
     // race a new membership and orphan an unarchived household owner.
     await tx.select().from(users).where(eq(users.id, userId)).for("update");
@@ -67,6 +69,11 @@ export async function deleteUser(userId: string): Promise<void> {
         })
         .where(eq(groupMembers.userId, userId));
     }
+    // Deleting the person deletes the only copy of their bank tokens, so keep
+    // those (and nothing else) until Plaid confirms its access has ended.
+    const queued = await queueRevocations(tx, userId);
     await tx.delete(users).where(eq(users.id, userId));
+    return queued;
   });
+  await revokeNow(bankAccess);
 }

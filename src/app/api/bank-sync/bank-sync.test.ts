@@ -1,0 +1,101 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/auth/currentUser", () => ({ getSessionUser: vi.fn() }));
+vi.mock("@/lib/bank-sync/access", () => ({ bankSyncFor: vi.fn() }));
+vi.mock("@/lib/bank-sync/plaid-api", () => ({ createLinkToken: vi.fn() }));
+vi.mock("@/lib/bank-sync/connections", async () => {
+  class BankSyncError extends Error {
+    constructor(
+      message: string,
+      readonly status: number,
+    ) {
+      super(message);
+    }
+  }
+  return {
+    BankSyncError,
+    listConnections: vi.fn(async () => []),
+    startConnection: vi.fn(),
+    disconnectBank: vi.fn(),
+    accountOptions: vi.fn(),
+    finishConnection: vi.fn(),
+  };
+});
+
+import { getSessionUser } from "@/lib/auth/currentUser";
+import { bankSyncFor } from "@/lib/bank-sync/access";
+import { disconnectBank, finishConnection, startConnection } from "@/lib/bank-sync/connections";
+import { PlaidError } from "@/lib/bank-sync/plaid";
+import { createLinkToken } from "@/lib/bank-sync/plaid-api";
+import { GET as status } from "./route";
+import { POST as linkToken } from "./link-token/route";
+import { POST as connect } from "./connections/route";
+import { DELETE as disconnect } from "./connections/[id]/route";
+import { GET as options, POST as finish } from "./connections/[id]/accounts/route";
+
+const id = "11111111-1111-4111-8111-111111111111";
+const context = (value = id) => ({ params: Promise.resolve({ id: value }) });
+const post = (body: unknown = {}) =>
+  new Request("http://test/api", { method: "POST", body: JSON.stringify(body) });
+const config = { plaid: {}, redirectUri: null };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(getSessionUser).mockResolvedValue({ id: "alex" } as never);
+  vi.mocked(bankSyncFor).mockResolvedValue(config as never);
+});
+
+const gated = () => [
+  linkToken(post()),
+  connect(post({ publicToken: "public" })),
+  options(post(), context()),
+  finish(post(), context()),
+];
+
+describe("bank sync routes", () => {
+  it("require a signed-in person", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(null);
+    const all = await Promise.all([status(), disconnect(post(), context()), ...gated()]);
+    expect(all.map((response) => response.status)).toEqual(Array(6).fill(401));
+  });
+
+  it("hide connecting from people without the feature, but still let them leave", async () => {
+    vi.mocked(bankSyncFor).mockResolvedValue(null);
+    const all = await Promise.all(gated());
+    expect(all.map((response) => response.status)).toEqual([404, 404, 404, 404]);
+    expect(startConnection).not.toHaveBeenCalled();
+    expect(finishConnection).not.toHaveBeenCalled();
+    expect(await (await status()).json()).toEqual({ enabled: false, connections: [] });
+    expect((await disconnect(post(), context())).status).toBe(200);
+    expect(disconnectBank).toHaveBeenCalledWith("alex", id);
+  });
+
+  it("still lists banks when a setting is invalid", async () => {
+    vi.mocked(bankSyncFor).mockRejectedValue(new Error("PLAID_ENV must be valid"));
+    expect(await (await status()).json()).toMatchObject({ enabled: false });
+  });
+
+  it("refuse malformed ids and missing sign-ins", async () => {
+    expect((await disconnect(post(), context("nope"))).status).toBe(404);
+    expect((await connect(post({ publicToken: 5 }))).status).toBe(400);
+    expect(disconnectBank).not.toHaveBeenCalled();
+  });
+
+  it("asks Plaid for French only for French speakers", async () => {
+    await linkToken(post({ locale: "fr-CA" }));
+    await linkToken(post({ locale: "zh-Hans" }));
+    expect(vi.mocked(createLinkToken).mock.calls.map((call) => call[2])).toEqual(["fr", "en"]);
+  });
+
+  it("report Plaid failures, and never repeat database errors", async () => {
+    vi.mocked(startConnection).mockRejectedValueOnce(new PlaidError("/x", "RATE_LIMIT_EXCEEDED"));
+    const plaid = await connect(post({ publicToken: "public" }));
+    expect([plaid.status, (await plaid.json()).code]).toEqual([502, "RATE_LIMIT_EXCEEDED"]);
+    vi.mocked(startConnection).mockRejectedValueOnce(new Error("params: secret-token"));
+    const other = await connect(post({ publicToken: "public" }));
+    expect(other.status).toBe(500);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret-token");
+  });
+});
