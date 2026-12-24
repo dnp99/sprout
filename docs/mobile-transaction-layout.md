@@ -49,7 +49,7 @@ Mobile list rows hide recording timestamps, which remain available in the Person
 The rounded `.ledger-search-field` owns the focus outline for the whole search control. The inner input has no separate outline or shadow, with a scoped selector strong enough to override Vibrant's global input focus rule. The outer boundary uses its 1px semantic border plus a touching 1px shadow, producing one continuous 2px edge without a gap; forced-colour mode uses a Highlight outline. This applies to both ledgers and viewports; unrelated input focus indicators remain unchanged.
 
 
-The header-to-search interval is 12px in both ledgers, supplied by workspace top padding rather than stacked header padding, workspace padding and an empty toolbar. An empty mobile Group AI toolbar is removed from flex layout; an available AI action remains visible. Desktop spacing is unchanged.
+The interval between the month row and what follows is 8px in both ledgers, supplied by workspace top padding rather than stacked header padding, workspace padding and an empty toolbar. An empty mobile Group AI toolbar is removed from flex layout; an available AI action remains visible. Desktop spacing is unchanged.
 
 
 ## Personal mobile row actions and edit parity
@@ -118,7 +118,9 @@ results read “3 of 8 transactions”; selection mode retains its selected coun
 Desktop summaries remain unchanged. All colors use semantic theme tokens.
 
 Totals and the result action row share a compact wrapper with no inter-row
-layout gap or extra vertical padding. Select retains its 44px minimum target.
+layout gap or extra vertical padding. The row overlaps the gaps above and below it by
+6px, so one line of text sits about 15px from the month row and the list. A summary that
+wraps grows the row and keeps 10px on each side. Select retains its 44px minimum target.
 
 ## Mobile bulk actions
 

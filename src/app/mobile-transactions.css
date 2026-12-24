@@ -92,6 +92,19 @@
     background: transparent;
     padding-inline: 0;
   }
+  /* The summary's 44px target already has clear space around its text, so it
+     reaches into the gaps on both sides instead of adding to them. */
+  [data-workspace="transactions"] .mobile-selection-bar {
+    margin-block: -6px 2px;
+  }
+  /* Group sections add their own gap below, which Personal's page does not. */
+  [data-workspace="transactions"] > .group-transactions .mobile-selection-bar {
+    margin-bottom: -6px;
+  }
+  /* A summary that wraps grows the row rather than crowding its neighbours. */
+  [data-workspace="transactions"] .mobile-selection-bar > [aria-live] {
+    padding-block: 8px;
+  }
   [data-workspace="transactions"] .record-list-connected {
     gap: 0;
   }
