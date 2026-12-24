@@ -144,6 +144,9 @@ to Personal" on that record again does.
   group and that they change by editing the record in the group. Personal
   Overview/Transactions show one-time notices (`group_personal_notices`) and a
   reminder when shares landed in Uncategorized (`GroupShareNotices`).
+  - Two or more notices of one kind share a single summary card ("10 shares were
+    removed") that lists them and clears together. Up to 50 (`MAX_NOTICES`) load at
+    once, newest first; any beyond that appear on a later visit.
   - The "added from others" notice is sent once per member and group, so it
     names the group rather than the first record: later shares are never
     mentioned, and the record's name can change after the notice is stored.

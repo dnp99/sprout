@@ -4,9 +4,13 @@ import { Tag, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { PageAlert } from "@/components/ui/PageAlert";
+import { PageAlertSummary } from "@/components/ui/PageAlertSummary";
 import type { GroupPersonalNotice } from "@/lib/group-personal/dto";
 import { groupFetch } from "@/state/groups";
 import { useStore } from "@/state/store";
+
+/** One card per kind, however many notices there are. */
+const KINDS: GroupPersonalNotice["kind"][] = ["voided", "othersAdded"];
 
 /** Plan 036 notices in Personal: one-time messages about group shares (added
  * from someone else's record, removed because the group record was voided) and
@@ -53,11 +57,13 @@ export function GroupShareNotices({
         : { webView: "transactions", webTxnType: "all", txnQuickType: "uncategorized" },
     );
   };
-  const dismiss = (id: string) => {
-    setNotices((all) => all.filter((n) => n.id !== id));
+  const dismiss = (ids: string[]) => {
+    setNotices((all) => all.filter((n) => !ids.includes(n.id)));
     // Seen state is best-effort; a failed write only means it shows once more.
-    void groupFetch("/api/group-personal/notices", { ids: [id] }).catch(() => undefined);
+    void groupFetch("/api/group-personal/notices", { ids }).catch(() => undefined);
   };
+  // A nameless record's copy borrows the group's name; don't print it twice.
+  const isNamed = (n: GroupPersonalNotice) => !!n.merchant && n.merchant !== n.groupName;
   const message = (n: GroupPersonalNotice) => {
     // "Others added" is shown once per group, so it names the group rather than
     // the first record (whose name can change later).
@@ -66,29 +72,54 @@ export function GroupShareNotices({
         title: t("noticeOthersAddedTitle"),
         detail: t("noticeOthersAdded", { group: n.groupName }),
       };
-    // A nameless record's copy borrows the group's name; don't print it twice.
-    const named = n.merchant && n.merchant !== n.groupName;
     return {
       title: t("noticeVoidedTitle"),
-      detail: named
+      detail: isNamed(n)
         ? t("noticeVoided", { merchant: n.merchant, group: n.groupName })
         : t("noticeVoidedUnnamed", { group: n.groupName }),
+    };
+  };
+  const summary = (kind: GroupPersonalNotice["kind"], rows: GroupPersonalNotice[]) => {
+    const groups = new Set(rows.map((n) => n.groupName));
+    if (kind !== "voided")
+      return {
+        title: t("noticeOthersAddedTitle"),
+        detail: t("noticeOthersAddedMany", { count: rows.length }),
+        items: rows.map((n) => ({ id: n.id, label: n.groupName })),
+      };
+    return {
+      title: t("noticeVoidedMany", { count: rows.length }),
+      detail:
+        groups.size === 1
+          ? t("noticeVoidedInGroup", { group: rows[0].groupName })
+          : t("noticeVoidedInGroups", { count: groups.size }),
+      items: rows.map((n) => ({
+        id: n.id,
+        label: isNamed(n) ? n.merchant : t("noticeUnnamed"),
+        note: groups.size > 1 ? n.groupName : undefined,
+      })),
     };
   };
   if (!notices.length && !uncategorized) return null;
   return (
     <div className={`grid gap-2 ${className}`}>
-      {notices.map((n) => {
-        const { title, detail } = message(n);
-        return (
-          <PageAlert
-            key={n.id}
-            role="status"
-            icon={Users}
-            title={title}
-            detail={detail}
-            onDismiss={() => dismiss(n.id)}
-            dismissLabel={t("dismiss")}
+      {KINDS.map((kind) => {
+        const rows = notices.filter((n) => n.kind === kind);
+        if (!rows.length) return null;
+        const shared = {
+          icon: Users,
+          onDismiss: () => dismiss(rows.map((n) => n.id)),
+          dismissLabel: t("dismiss"),
+        };
+        return rows.length === 1 ? (
+          <PageAlert key={kind} role="status" {...message(rows[0])} {...shared} />
+        ) : (
+          <PageAlertSummary
+            key={kind}
+            {...summary(kind, rows)}
+            {...shared}
+            viewLabel={t("noticeView")}
+            hideLabel={t("noticeHide")}
           />
         );
       })}

@@ -135,15 +135,15 @@ Some roles exist only in the palettes that need a distinct value. Components
 read them with a fallback **where they are used**, so any component can use
 them without checking the theme:
 
-| Token | Defined by | Consume as |
-| --- | --- | --- |
-| `--focus-ring` | none yet | `var(--focus-ring, var(--primary-outline))` for every focus outline, focus box-shadow and Tailwind `outline-primary` / `ring-primary` |
-| `--control-border` | Elegant Dark `#87988a` | `var(--control-border, var(--muted))`: empty checkbox and input edges (`border-control`) |
-| `--secondary-muted` | Vibrant `#596476` / `#b6c3d1` | `var(--secondary-muted, var(--muted))`: muted text on selected rows |
-| `--selection-fill` | Vibrant `#dfe6ef` / `#35455b` | `var(--selection-fill, var(--primary-soft))`: selected record rows |
-| `--row-hover` | Vibrant `#f3f5f8` / `#242f3e`; Cozy light Group (see below) | `var(--row-hover, var(--muted-bg))`: hovered record rows |
-| `--rail-accent` | Cozy, Elegant | Vibrant reads `var(--rail-accent, var(--rail-ink))` for rail selection |
-| `--calendar-accent` / `--calendar-accent-ink` | Elegant | `var(--calendar-accent, var(--primary))` / `var(--calendar-accent-ink, var(--add-fg))` |
+| Token                                         | Defined by                                                  | Consume as                                                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--focus-ring`                                | none yet                                                    | `var(--focus-ring, var(--primary-outline))` for every focus outline, focus box-shadow and Tailwind `outline-primary` / `ring-primary` |
+| `--control-border`                            | Elegant Dark `#87988a`                                      | `var(--control-border, var(--muted))`: empty checkbox and input edges (`border-control`)                                              |
+| `--secondary-muted`                           | Vibrant `#596476` / `#b6c3d1`                               | `var(--secondary-muted, var(--muted))`: muted text on selected rows                                                                   |
+| `--selection-fill`                            | Vibrant `#dfe6ef` / `#35455b`                               | `var(--selection-fill, var(--primary-soft))`: selected record rows                                                                    |
+| `--row-hover`                                 | Vibrant `#f3f5f8` / `#242f3e`; Cozy light Group (see below) | `var(--row-hover, var(--muted-bg))`: hovered record rows                                                                              |
+| `--rail-accent`                               | Cozy, Elegant                                               | Vibrant reads `var(--rail-accent, var(--rail-ink))` for rail selection                                                                |
+| `--calendar-accent` / `--calendar-accent-ink` | Elegant                                                     | `var(--calendar-accent, var(--primary))` / `var(--calendar-accent-ink, var(--add-fg))`                                                |
 
 Record-row hover and selection live once in `controls.css`, keyed on
 `[data-ledger-context] .record-list > .record-row`, with no palette-specific
@@ -169,19 +169,19 @@ Cozy is the only palette with separate Group colours. They live as `--group-*`
 literals in `cozy-palette.css`, and the `[data-ledger-context="group"]` rules map
 the shared roles from them instead of repeating hex values:
 
-| Token | Cozy light | Cozy dark | Maps to |
-| --- | --- | --- | --- |
-| `--group-sidebar` | `#e8b48c` | `#474640` | `--sidebar` |
-| `--group-card` | (Personal card) | `#474640` | `--card` (dark only); panel mixes |
-| `--group-fg` | `#704315` | `#f3ecde` | `--fg`; light `--sidebar-muted`, `--primary-dark` |
-| `--group-muted` | `#91633e` | `#d0cbbf` | `--muted`, `--subtle`, `--panel-muted`; dark `--sidebar-muted` |
-| `--group-primary` | `#e8b48c` | `#efcc97` | `--primary`; dark `--primary-dark`, panel mixes |
-| `--group-primary-ink` | `#925721` | `#efcc97` | `--primary-ink`, `--primary-outline`, `--rail-accent` |
-| `--group-primary-soft` | `#f3dac7` | `#70634c` | `--primary-soft` |
-| `--group-add-fg` | `#704315` | `#33312d` | `--add-fg` |
-| `--group-muted-bg` | `#f5dfbd` | `#57564f` | `--muted-bg`, `--rail-hover` |
-| `--group-rail-ink` | `#704315` | `#f3ecde` | `--rail-ink` |
-| `--group-rail-soft` | `#f3dac7` | `#70634c` | `--rail-soft` |
+| Token                  | Cozy light      | Cozy dark | Maps to                                                        |
+| ---------------------- | --------------- | --------- | -------------------------------------------------------------- |
+| `--group-sidebar`      | `#e8b48c`       | `#474640` | `--sidebar`                                                    |
+| `--group-card`         | (Personal card) | `#474640` | `--card` (dark only); panel mixes                              |
+| `--group-fg`           | `#704315`       | `#f3ecde` | `--fg`; light `--sidebar-muted`, `--primary-dark`              |
+| `--group-muted`        | `#91633e`       | `#d0cbbf` | `--muted`, `--subtle`, `--panel-muted`; dark `--sidebar-muted` |
+| `--group-primary`      | `#e8b48c`       | `#efcc97` | `--primary`; dark `--primary-dark`, panel mixes                |
+| `--group-primary-ink`  | `#925721`       | `#efcc97` | `--primary-ink`, `--primary-outline`, `--rail-accent`          |
+| `--group-primary-soft` | `#f3dac7`       | `#70634c` | `--primary-soft`                                               |
+| `--group-add-fg`       | `#704315`       | `#33312d` | `--add-fg`                                                     |
+| `--group-muted-bg`     | `#f5dfbd`       | `#57564f` | `--muted-bg`, `--rail-hover`                                   |
+| `--group-rail-ink`     | `#704315`       | `#f3ecde` | `--rail-ink`                                                   |
+| `--group-rail-soft`    | `#f3dac7`       | `#70634c` | `--rail-soft`                                                  |
 
 These replace the former `--sidebar-group` and `--rail-group-*` variables and
 render exactly as the old literals did. Vibrant and Elegant define no Group
@@ -855,6 +855,9 @@ in the page: an icon, a bold title and a detail line. It shares the toast's shap
 uses the theme accent (`src/app/page-alert.css`), since nothing failed. Use a toast to
 confirm what someone just did, and this for something they still need to know.
 
+- **Several of one kind** use [`PageAlertSummary`](../src/components/ui/PageAlertSummary.tsx):
+  one card with a count, **View** to open a scrolling list inside it, and one close
+  button for all. Never stack repeated alerts; they push the page's content down.
 - **Used by:** group share notices, shares needing a category, the reimbursement
   explanation and archived groups.
 - **Dismissible** when it is one-time news. Standing explanations have no close button.
