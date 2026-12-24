@@ -115,6 +115,13 @@ body {
   scrollbar-width: none;
 }
 
+/* For long lists that need a position cue: without this, always-on scrollbars
+   paint a white track over tinted surfaces. */
+.slim-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
+}
+
 /* Keep every modal's veil identical across desktop and mobile. `color-mix`
  * preserves the current theme's canvas colour while the shared opacity token
  * controls how much of the underlying page remains visible. */
@@ -360,8 +367,9 @@ textarea:not([readonly]):not(:disabled),
 .selection-action:hover {
   background-color: color-mix(in srgb, var(--primary) 40%, var(--card));
 }
+/* The outline comes from border-control: the fill alone disappears where peach
+   resolves to the card colour (Vibrant). */
 .selection-empty-box {
-  border-color: transparent;
   background-color: color-mix(in srgb, var(--panel-peach) 28%, var(--card));
 }
 .record-selection-checkbox:not(:checked) {

@@ -77,6 +77,11 @@
 :root[data-visual-theme="cozy"] .cozy-type-chip.bg-primary {
   box-shadow: inset 0 0 0 2px var(--primary-outline)
 }
+/* Selected chips keep their dark panel tint here, so text-onprimary (dark ink
+   for the pale primary) would be unreadable. */
+:root.dark[data-visual-theme="cozy"] .cozy-type-chip.bg-primary {
+  color: var(--fg)
+}
 :root[data-visual-theme="cozy"] .cozy-budget-edit {
   background: var(--panel-lemon)
 }

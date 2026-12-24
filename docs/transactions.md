@@ -30,7 +30,10 @@ without adding an explicit date range. Mobile starts in the selected month.
   scope; the transaction table occupies the right column. The former category
   dropdown is intentionally removed so category choices stay visible. Users
   can collapse the category rail to a compact icon rail when they want more
-  table width. Every category or income source remains selectable there; each
+  table width. Below 1280px it starts collapsed, in Personal and Group, because
+  an open rail leaves too little room for merchant names and Group amounts;
+  once someone toggles it, their choice holds until they leave the page
+  ([`useCategoryRail`](../src/hooks/useCategoryRail.ts)). Every category or income source remains selectable there; each
   icon has a label tooltip, accessible name, and the active choice retains the
   terracotta treatment.
 - Every desktop table row has a trailing actions menu: **Edit**, **Exclude from

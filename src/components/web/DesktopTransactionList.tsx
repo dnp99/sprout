@@ -73,7 +73,7 @@ export function DesktopTransactionList({
     <div
       ref={scrollRef}
       onScroll={virtualize ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
-      className="record-list min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
+      className="record-list slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
     >
       {virtualize ? (
         // Full-height spacer preserves the scrollbar; the window is offset in.

@@ -14,6 +14,7 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useCategoryRail } from "@/hooks/useCategoryRail";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { useStore } from "@/state/store";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
@@ -87,8 +88,8 @@ export function GroupTransactions({
   const paginationRef = useMobileNavHeight("--mobile-pagination-height");
   const desktop = useDesktop(),
     editedHighlight = useStore((s) => s.editedHighlight);
-  const [collapsed, setCollapsed] = useState(false),
-    [selection, setSelection] = useState<Record<string, number>>({});
+  const { collapsed, toggleCollapsed } = useCategoryRail();
+  const [selection, setSelection] = useState<Record<string, number>>({});
   const [selecting, setSelecting] = useState(false),
     [bulkBusy, setBulkBusy] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null),
@@ -282,7 +283,7 @@ export function GroupTransactions({
             changeFilters({ ...filters, category: category === "all" ? undefined : category })
           }
           collapsed={collapsed}
-          onToggleCollapsed={() => setCollapsed(!collapsed)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t(income ? "collapseIncomeSources" : "collapseCategories")}
           expandLabel={t(income ? "expandIncomeSources" : "expandCategories")}
         />
@@ -392,7 +393,7 @@ export function GroupTransactions({
               className={`group-record-viewport relative min-h-0 ${desktop ? "flex flex-1 flex-col overflow-hidden" : loading && !displayed.length ? "min-h-24" : ""}`}
             >
               <div
-                className={`record-list ${desktop ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : "record-list-connected flex flex-col"}`}
+                className={`record-list ${desktop ? "slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain" : "record-list-connected flex flex-col"}`}
                 ref={listRef}
                 inert={loading || undefined}
                 aria-busy={loading}

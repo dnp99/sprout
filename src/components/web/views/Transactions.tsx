@@ -5,6 +5,7 @@ import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
+import { useCategoryRail } from "@/hooks/useCategoryRail";
 
 import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
 import { TransactionColumns } from "@/components/web/TransactionColumns";
@@ -95,7 +96,7 @@ export function Transactions() {
 
   // Multi-select for bulk actions (ephemeral UI state).
   const [selected, setSelected] = useScopedSelection(businessId);
-  const [categoriesCollapsed, setCategoriesCollapsed] = useState(false);
+  const { collapsed: categoriesCollapsed, toggleCollapsed } = useCategoryRail();
   const [incomeSourceId, setIncomeSourceId] = useState("all");
   // Desktop starts with all dates. Choosing a month keeps browsing and search
   // on that month until the user changes the scope.
@@ -230,7 +231,7 @@ export function Transactions() {
           counts={incomeSourceCounts}
           onSelect={setIncomeSourceId}
           collapsed={categoriesCollapsed}
-          onToggleCollapsed={() => setCategoriesCollapsed((value) => !value)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t("collapseIncomeSources")}
           expandLabel={t("expandIncomeSources")}
         />
@@ -265,7 +266,7 @@ export function Transactions() {
             })
           }
           collapsed={categoriesCollapsed}
-          onToggleCollapsed={() => setCategoriesCollapsed((value) => !value)}
+          onToggleCollapsed={toggleCollapsed}
           collapseLabel={t("collapseCategories")}
           expandLabel={t("expandCategories")}
         />

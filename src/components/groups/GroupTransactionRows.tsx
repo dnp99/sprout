@@ -23,7 +23,7 @@ import { buttonClass, dangerClass, primaryClass } from "./ui";
 import { recordName } from "@/lib/record-name";
 
 export const GROUP_TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(120px,1.8fr)_minmax(100px,1.2fr)_minmax(90px,1fr)_minmax(120px,1.2fr)_122px_44px] items-center gap-2";
+  "grid grid-cols-[24px_minmax(108px,1.8fr)_minmax(84px,1.2fr)_minmax(72px,1fr)_minmax(142px,1.2fr)_122px_44px] items-center gap-2";
 export function GroupTransactionColumns({
   allSelected,
   toggleAll,

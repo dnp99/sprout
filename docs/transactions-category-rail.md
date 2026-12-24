@@ -102,6 +102,11 @@ sheet open. There is no Apply button. The portal inherits ledger context.
 
 ## Collapsed browsing and multiple category filters
 
+The collapsed rail is exactly one 44px icon wide, so its list scrolls with the
+scrollbar hidden (`no-scrollbar`); a visible one covers half of every icon. The
+open panel hides it too: with always-on scrollbars, the browser paints a white
+track over the tinted panel.
+
 Collapsed desktop rails display root category icons and active child icons in an
 independent scroller. Full paths are available as tooltips/accessibility labels;
 selected icons have a check marker and selected descendants mark their parent.

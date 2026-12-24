@@ -55,7 +55,8 @@ export function CollapsedCategoryRail({
     );
   };
   return (
-    <div ref={ref} className="category-filter-compact-list">
+    // The rail is exactly one 44px icon wide, so a visible scrollbar would cover the icons.
+    <div ref={ref} className="category-filter-compact-list no-scrollbar">
       {index.roots
         .filter((item) => view.visible.has(item.id))
         .map((root) => (

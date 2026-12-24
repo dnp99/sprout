@@ -53,7 +53,8 @@
   }
   .desktop-transaction-pagination { flex-shrink: 0; }
   /* Keep the footer at workspace width when the Group columns scroll. */
-  .group-table-scroll > * { min-width: 760px; }
+  /* 668px is the sum of GROUP_TRANSACTION_GRID's minimums, gaps and padding. */
+  .group-table-scroll > * { min-width: 668px; }
 
   /* Elegant keeps its identity in navigation and actions; ledger surfaces stay
      quiet so selection and financial state carry the meaningful colour. */
