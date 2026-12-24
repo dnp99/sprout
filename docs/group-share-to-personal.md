@@ -77,7 +77,7 @@ Nothing is back-filled for records saved before the feature shipped.
 | Refund added / edited / voided                          | Amount → share − refund share                            |
 | Date, merchant                                          | Updated                                                  |
 | Category                                                | Unchanged (the Personal category is the member's choice) |
-| Record voided                                           | Row deleted; one-time "removed — voided" notice          |
+| Record deleted                                          | Row deleted; one-time "removed — deleted" notice         |
 | Member leaves the group                                 | Link kept; no further updates                            |
 | Group deleted                                           | Row kept; link's group/entry set to null                 |
 

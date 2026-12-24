@@ -24,19 +24,14 @@ export function notificationCopy(locale: string, details?: GroupNotificationDeta
   if ("count" in details) {
     return {
       title: group,
-      body: t(details.action === "imported" ? "importedBody" : "copiedBody", {
+      body: t(`${details.action}Body`, {
         actor,
         count: details.count,
       }),
     };
   }
   const merchant = label(details.merchant, 100);
-  const action =
-    details.action === "income"
-      ? "incomeBody"
-      : details.action === "refund"
-        ? "refundBody"
-        : "expenseBody";
+  const action = `${details.action}${details.deleted ? "Deleted" : ""}Body` as const;
   return {
     title: group,
     body: t(merchant ? action : `${action}NoMerchant`, {

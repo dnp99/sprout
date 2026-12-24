@@ -110,7 +110,8 @@ function start(
   const onFiltersChange = vi.fn(),
     onEdit = vi.fn(),
     onAdd = vi.fn(),
-    onRefund = vi.fn();
+    onRefund = vi.fn(),
+    run = vi.fn().mockResolvedValue({ id: "row-0" });
   const render = (snapshot: GroupSnapshot, nextFilters = filters, nextMonth = "2026-10") =>
     act(() =>
       root.render(
@@ -124,6 +125,7 @@ function start(
           loading={loading}
           onEdit={onEdit}
           onRefund={onRefund}
+          run={run}
           onAdd={onAdd}
           refresh={vi.fn()}
           onBusyChange={vi.fn()}
@@ -131,7 +133,7 @@ function start(
       ),
     );
   render(data);
-  return { render, onFiltersChange, onEdit, onAdd, onRefund };
+  return { render, onFiltersChange, onEdit, onAdd, onRefund, run };
 }
 function click(text: string) {
   const button = [...container.querySelectorAll("button")].find((b) => b.textContent === text)!;
@@ -268,6 +270,66 @@ it("provides Edit and Refund in the row menu", () => {
   act(() => menu.click());
   click("refund");
   expect(onRefund).toHaveBeenCalledWith(data.entries[0]);
+});
+
+const dialogButton = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(
+    (b) => b.textContent === name,
+  )!;
+it.each([true, false])(
+  "confirms a row-menu delete before removing it (desktop: %s)",
+  async (desktop) => {
+    capture.desktop = desktop;
+    const { run } = start(fixture(1));
+    const openMenu = () =>
+      act(() =>
+        container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
+      );
+    openMenu();
+    click("delete");
+    expect(run).not.toHaveBeenCalled();
+    await act(async () => dialogButton("cancel").click());
+    expect(run).not.toHaveBeenCalled();
+    openMenu();
+    click("delete");
+    await act(async () => dialogButton("delete").click());
+    expect(run).toHaveBeenCalledExactlyOnceWith({
+      type: "void",
+      id: "row-0",
+      version: 0,
+      reason: "",
+    });
+  },
+);
+it("drops a deleted record from the selection but keeps it when the delete fails", async () => {
+  capture.desktop = true;
+  const { run } = start(fixture(2));
+  const boxes = container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
+  boxes.forEach((box) => act(() => box.click()));
+  const remove = async () => {
+    act(() =>
+      container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
+    );
+    click("delete");
+    await act(async () => dialogButton("delete").click());
+  };
+  run.mockRejectedValueOnce(new Error("changed"));
+  await remove();
+  expect(capture.selection).toHaveLength(2);
+  await remove();
+  const deleted = run.mock.lastCall![0].id;
+  expect(capture.selection).toHaveLength(1);
+  expect(capture.selection[0].id).not.toBe(deleted);
+});
+it("hides delete in archived groups", () => {
+  capture.desktop = true;
+  const data = fixture(1);
+  data.group.archivedAt = "2026-10-02T00:00:00Z";
+  start(data);
+  act(() => container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click());
+  expect([...container.querySelectorAll("button")].some((b) => b.textContent === "delete")).toBe(
+    false,
+  );
 });
 
 it("counts the selected month separately from all-date matching records", () => {

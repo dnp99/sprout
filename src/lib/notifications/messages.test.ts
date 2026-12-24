@@ -50,6 +50,27 @@ it("summarizes imports and copies with correct singular/plural counts", () => {
     "Taylor copied 2 transactions into this group.",
   );
 });
+it("describes deleted records and batches in every supported locale", () => {
+  const body = (extra: object) =>
+    notificationCopy("en-CA", { ...details, deleted: true, ...extra } as GroupNotificationDetails)
+      .body;
+  expect(body({})).toBe("Alex deleted an expense of $23.95 at Maple Market.");
+  expect(body({ merchant: "" })).toBe("Alex deleted an expense of $23.95.");
+  expect(body({ action: "income", amountCents: 2395 })).toBe(
+    "Alex deleted income of $23.95 · Maple Market.",
+  );
+  expect(body({ action: "refund", amountCents: 2395 })).toBe(
+    "Alex deleted a refund of $23.95 from Maple Market.",
+  );
+  const batch = { actor: "Alex", group: "Maple House", action: "deleted" as const, count: 4 };
+  expect(notificationCopy("en-CA", batch).body).toBe("Alex deleted 4 transactions.");
+  for (const locale of ["fr-CA", "zh-Hans", "zh-Hant"]) {
+    expect(notificationCopy(locale, batch).body).toMatch(/Alex.*4/);
+    const single = notificationCopy(locale, { ...details, deleted: true }).body;
+    expect(single).toContain("Maple Market");
+    expect(single).not.toBe(notificationCopy(locale, details).body);
+  }
+});
 it("handles empty merchants, long names and line breaks without changing weekly reminders", () => {
   expect(notificationCopy("en-CA", { ...details, merchant: "  " }).body).toBe(
     "Alex added an expense of $23.95.",

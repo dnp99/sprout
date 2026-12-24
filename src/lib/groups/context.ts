@@ -45,6 +45,8 @@ export async function groupContext(tx: GroupTx, userId: string, groupId: string,
   if (!group || !actor) throw new GroupError("Group unavailable or access removed.", 404);
   return { group, actor };
 }
+/** Records appearing in or leaving the ledger alert other members; edits don't. */
+const NOTIFIED_ACTIONS = new Set(["entryAdded", "bulkCopied", "entryVoided", "bulkVoided"]);
 export function owner(actor: MemberRow) {
   if (actor.role !== "owner") throw new GroupError("Only the group owner can do this.", 403);
 }
@@ -65,7 +67,7 @@ export async function activity(
     typeof detail === "object" &&
     detail !== null &&
     Number((detail as { imported?: number }).imported) > 0;
-  if (action === "entryAdded" || action === "bulkCopied" || imported)
+  if (NOTIFIED_ACTIONS.has(action) || imported)
     await queueGroupActivity(tx, groupId, actorId, event.id);
 }
 /** Dates are serialized once at the boundary, never left as driver-specific values. */

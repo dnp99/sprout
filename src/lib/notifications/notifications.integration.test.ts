@@ -149,13 +149,65 @@ describe.skipIf(!url)("push delivery in isolated PostgreSQL", () => {
         .where(and(eq(jobs.subscriptionId, b.id), eq(jobs.groupId, f.g))),
     ).toHaveLength(1);
   });
-  it("suppresses a queued notification when its entry is voided before delivery", async () => {
+  const bodies = (groupId: string) =>
+    send.mock.calls
+      .map(([, p]) => JSON.parse(p))
+      .filter((p) => p.url.includes(groupId))
+      .map((p) => p.body);
+  it("sends only the deletion when an entry is deleted before its added alert goes out", async () => {
     const f = await fixture();
     await device(f.b);
     const saved = await entry(f, {}, false);
-    await mutate(f.a, f.g, { type: "void", id: saved.id, version: 0, reason: "Duplicate" });
+    await mutate(f.a, f.g, { type: "void", id: saved.id, version: 0, reason: "" });
     await dispatchNotifications();
-    expect(send.mock.calls.some(([, p]) => JSON.parse(p).url.includes(f.g))).toBe(false);
+    expect(bodies(f.g)).toEqual(["Member deleted an expense of $120.00 at Groceries."]);
+  });
+  it("alerts other members once per deletion, never the deleter, and not for a rejected one", async () => {
+    const f = await fixture(),
+      a = await device(f.a),
+      b = await device(f.b);
+    const saved = await entry(f, {}, false);
+    await dispatchNotifications();
+    send.mockClear();
+    const operation = { type: "void" as const, id: saved.id, version: 0, reason: "" };
+    await expect(mutate(f.b, f.g, { ...operation, version: 9 })).rejects.toMatchObject({
+      status: 409,
+    });
+    await mutate(f.b, f.g, operation);
+    await expect(mutate(f.b, f.g, operation)).rejects.toMatchObject({ status: 404 });
+    const pending = await getDb()
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.groupId, f.g), isNull(jobs.completedAt)));
+    expect(pending.map((job) => job.subscriptionId)).toEqual([a.id]);
+    expect(pending.some((job) => job.subscriptionId === b.id)).toBe(false);
+    await dispatchNotifications();
+    expect(bodies(f.g)).toHaveLength(1);
+    expect(bodies(f.g)[0]).toMatch(/ deleted an expense of \$120\.00 at Groceries\.$/);
+  });
+  it("summarizes a bulk delete in one alert and does not repeat it on retry", async () => {
+    const f = await fixture();
+    await device(f.b);
+    const ids = [await entry(f, {}, false), await entry(f, {}, false), await entry(f, {}, false)];
+    await dispatchNotifications();
+    send.mockClear();
+    const { bulkGroup } = await import("@/lib/groups/bulk");
+    const request = async (rows: { id: string }[]) => ({
+      action: "delete" as const,
+      reason: "",
+      key: randomUUID(),
+      revision: (await snapshot(f.a, f.g)).group.revision,
+      entries: rows.map(({ id }) => ({ id, version: 0 })),
+    });
+    const batch = await request(ids.slice(0, 2));
+    await bulkGroup(f.a, f.g, batch);
+    await bulkGroup(f.a, f.g, batch);
+    await bulkGroup(f.a, f.g, await request(ids.slice(2)));
+    await dispatchNotifications();
+    expect(bodies(f.g).sort()).toEqual([
+      "Member deleted 2 transactions.",
+      "Member deleted an expense of $120.00 at Groceries.",
+    ]);
   });
   it("resolves existing import/copy audit events into one localized batch summary", async () => {
     const f = await fixture(),

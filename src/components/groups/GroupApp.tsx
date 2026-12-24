@@ -374,6 +374,7 @@ export function GroupApp() {
                     data={snapshot}
                     month={month}
                     refresh={refresh}
+                    run={run}
                     onBusyChange={setImportBusy}
                     selectedDate={ledgerDate}
                     onClearDate={() => setLedgerDate(undefined)}

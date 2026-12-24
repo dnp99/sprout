@@ -68,6 +68,7 @@ export function GroupDialog({
 export function useGroupMutation(refresh: () => Promise<void>) {
   const save = useStore((s) => s.saveGroup),
     t = useTranslations("groups"),
+    txns = useTranslations("txns"),
     { showToast } = useToast();
   const personalToast = usePersonalShareToast(refresh);
   const [busy, setBusy] = useState(false),
@@ -90,6 +91,7 @@ export function useGroupMutation(refresh: () => Promise<void>) {
       if (active.current) {
         await refresh();
         if (result.personalShare) personalToast(result.personalShare);
+        else if (operation.type === "void") showToast(txns("bulkDeleted", { count: 1 }));
         else showToast(t("saved"));
       }
       return result;

@@ -10,7 +10,6 @@ import {
 import { SelectionStatus } from "@/components/shared/SelectionStatus";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { IconAction } from "@/components/ui/IconAction";
-import { requiresDeleteConfirmation } from "@/lib/deletion";
 
 import { orderGroupCategories, groupCategoryLabel } from "@/lib/groups/category-tree";
 import { useRef, useState } from "react";
@@ -20,7 +19,7 @@ import { useStore } from "@/state/store";
 import { groupFetch } from "@/state/groups";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { BulkAction, GroupSelection } from "@/lib/groups/bulk-validation";
-import { GroupDialog, Field, buttonClass, inputClass, primaryClass } from "./ui";
+import { GroupDialog, Field, buttonClass, dangerClass, inputClass, primaryClass } from "./ui";
 import { useGroupBulk } from "./useGroupBulk";
 
 type Editor = "date" | "category" | "copy" | "delete";
@@ -62,7 +61,6 @@ export function GroupBulkActions({
   const records = data.reportEntries ?? data.entries;
   const incomeIds = new Set(records.filter((row) => row.kind === "income").map((row) => row.id));
   const canCategorize = !archived && !selection.some(({ id }) => incomeIds.has(id));
-  const inlineReason = !requiresDeleteConfirmation(selection.length);
   async function loadTarget(id: string) {
     const seq = ++generation.current;
     setTargetId(id);
@@ -137,11 +135,8 @@ export function GroupBulkActions({
             className="rounded-[10px] border border-edge bg-card text-danger hover:bg-track"
             label={txns("delete")}
             type="button"
-            disabled={busy || (!compact && inlineReason && !reason.trim())}
-            onClick={() => {
-              if (compact || requiresDeleteConfirmation(selection.length)) openEditor("delete");
-              else void apply({ action: "delete", reason: reason || txns("delete") });
-            }}
+            disabled={busy}
+            onClick={() => openEditor("delete")}
           />
         </>
       )}
@@ -193,17 +188,6 @@ export function GroupBulkActions({
             </div>
             {actionButtons}
           </>
-        )}
-        {!compact && inlineReason && !archived && (
-          <Field label={t("voidReason")}>
-            <input
-              value={reason}
-              maxLength={300}
-              disabled={busy}
-              className={inputClass}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </Field>
         )}
         {error && !actionsOpen && !editor && (
           <p role="alert" className="text-sm text-danger">
@@ -303,9 +287,8 @@ export function GroupBulkActions({
               {editor === "delete" && (
                 <>
                   <p className="text-sm text-danger">{t("bulkDeleteHint")}</p>
-                  <Field label={t("voidReason")}>
+                  <Field label={t("deleteReason")}>
                     <input
-                      required
                       maxLength={300}
                       className={inputClass}
                       value={reason}
@@ -385,9 +368,7 @@ export function GroupBulkActions({
                         ? categoryId === "choose"
                         : false
                   }
-                  className={
-                    editor === "delete" ? `${buttonClass} border-danger text-danger` : primaryClass
-                  }
+                  className={editor === "delete" ? dangerClass : primaryClass}
                 >
                   {t(
                     editor === "copy"

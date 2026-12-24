@@ -42,6 +42,7 @@ import {
 } from "./GroupTransactionRows";
 import { GroupBulkActions } from "./GroupBulkActions";
 import { buttonClass, primaryClass } from "./ui";
+import { useDeleteEntry } from "./useDeleteEntry";
 /** Personal's table/card hierarchy with Group accounting and versioned selection. */
 export function GroupTransactions({
   data,
@@ -57,6 +58,7 @@ export function GroupTransactions({
   onBusyChange,
   onEdit,
   onRefund,
+  run,
   onAdd,
 }: {
   data: GroupSnapshot;
@@ -72,6 +74,7 @@ export function GroupTransactions({
   onBusyChange: (busy: boolean) => void;
   onEdit: (entry: GroupEntry) => void;
   onRefund: (entry: GroupEntry) => void;
+  run: Parameters<typeof useDeleteEntry>[0];
   onAdd?: () => void;
 }) {
   const g = useTranslations("groups"),
@@ -132,6 +135,12 @@ export function GroupTransactions({
           next[entry.id] = entry.version;
       return next;
     });
+  const { deleteEntry, confirmation } = useDeleteEntry(run);
+  const remove = async (entry: GroupEntry) => {
+    if (!(await deleteEntry(entry))) return;
+    // A deleted record left in the selection would make the next batch fail.
+    setSelection(({ [entry.id]: _deleted, ...rest }) => rest);
+  };
   const toggle = (entry: GroupEntry) => {
     if (loading || bulkBusy) return;
     setSelection((current) => {
@@ -402,6 +411,7 @@ export function GroupTransactions({
                         onOpen={() => setDetailId(entry.id)}
                         onEdit={() => onEdit(entry)}
                         onRefund={() => onRefund(entry)}
+                        onDelete={() => void remove(entry)}
                         recentlyEdited={
                           !!editedHighlight &&
                           entry.version > 0 &&
@@ -472,6 +482,7 @@ export function GroupTransactions({
           )}
         </div>
       </section>
+      {confirmation}
       {detail && (
         <GroupTransactionDetail
           entry={detail}
@@ -485,6 +496,7 @@ export function GroupTransactions({
             setDetailId(null);
             onRefund(detail);
           }}
+          onDelete={() => void remove(detail)}
         />
       )}
     </div>

@@ -43,7 +43,7 @@ export function parseGroupBulk(value: unknown): GroupBulkInput {
     case "export":
       return { ...base, action: "export" };
     case "delete":
-      return { ...base, action: "delete", reason: text(body.reason, 300) };
+      return { ...base, action: "delete", reason: text(body.reason, 300, false) };
     case "date":
       return { ...base, action: "date", occurredOn: date(body.occurredOn) };
     case "category":
