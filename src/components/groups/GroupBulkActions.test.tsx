@@ -48,6 +48,15 @@ it("keeps desktop selection compact and opens one focused action dialog without 
   expect(container.querySelector("input")).toBeNull();
   expect(container.textContent).not.toContain("bulkExport");
   click("more");
+  const actions = [...document.querySelectorAll('[role="dialog"] .modal-body button')];
+  expect(actions.map((button) => button.textContent)).toEqual([
+    "bulkSelectMatches",
+    "setCategory",
+    "bulkDate",
+    "bulkCopy",
+    "bulkExport",
+    "delete",
+  ]);
   click("bulkSelectMatches");
   expect(matches).toHaveBeenCalledOnce();
 
@@ -78,7 +87,7 @@ it.each([true, false])("always confirms a small bulk delete (compact: %s)", asyn
   const press = (find: (b: HTMLButtonElement) => boolean) =>
     act(async () => [...document.querySelectorAll("button")].find(find)!.click());
   if (compact) await press((b) => b.textContent?.trim() === "more");
-  await press((b) => b.getAttribute("aria-label") === "delete");
+  await press((b) => b.textContent?.trim() === "delete");
   expect(run).not.toHaveBeenCalled();
   await press((b) => b.textContent === "bulkConfirmDelete");
   expect(run).toHaveBeenCalledExactlyOnceWith({ action: "delete", reason: "" }, [

@@ -20,8 +20,11 @@ import { groupFetch } from "@/state/groups";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { BulkAction, GroupSelection } from "@/lib/groups/bulk-validation";
 import { GroupDialog, Field, buttonClass, dangerClass, inputClass, primaryClass } from "./ui";
+import { GroupBulkMenu } from "./GroupBulkMenu";
 import { useGroupBulk } from "./useGroupBulk";
 
+/** Filled: Cozy and light Elegant have no visible outline to mark the box. */
+const filledInputClass = inputClass.replace("bg-card", "bg-track");
 type Editor = "date" | "category" | "copy" | "delete";
 /** A wrapping action bar and focused dialog keep large selections usable on phones. */
 export function GroupBulkActions({
@@ -106,55 +109,17 @@ export function GroupBulkActions({
     setActionsOpen(false);
     setEditor(next);
   }
-  const actionButtons = (
-    <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
-        disabled={busy}
-        className={buttonClass}
-        onClick={() => void apply({ action: "export" })}
-      >
-        {t("bulkExport")}
-      </button>
-      {!archived && (
-        <>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={() => openEditor("copy")}
-          >
-            {t("bulkCopy")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={() => openEditor("date")}
-          >
-            {t("bulkDate")}
-          </button>
-          {canCategorize && (
-            <button
-              type="button"
-              disabled={busy}
-              className={buttonClass}
-              onClick={() => openEditor("category")}
-            >
-              {txns("setCategory")}
-            </button>
-          )}
-          <IconAction
-            action="delete"
-            className="rounded-[10px] border border-edge bg-card text-danger hover:bg-track"
-            label={txns("delete")}
-            type="button"
-            disabled={busy}
-            onClick={() => openEditor("delete")}
-          />
-        </>
-      )}
-    </div>
+  const menu = (
+    <GroupBulkMenu
+      disabled={busy}
+      // The phone selection bar has its own Select all.
+      onSelectMatches={compact ? onSelectMatches : undefined}
+      onCategory={canCategorize ? () => openEditor("category") : undefined}
+      onDate={archived ? undefined : () => openEditor("date")}
+      onCopy={archived ? undefined : () => openEditor("copy")}
+      onExport={() => void apply({ action: "export" })}
+      onDelete={archived ? undefined : () => openEditor("delete")}
+    />
   );
   if (deleting) return null;
   return (
@@ -201,7 +166,7 @@ export function GroupBulkActions({
                 {txns("clearSelection")}
               </button>
             </div>
-            {actionButtons}
+            {menu}
           </>
         )}
         {error && !actionsOpen && !editor && (
@@ -217,17 +182,7 @@ export function GroupBulkActions({
             if (!busy) setActionsOpen(false);
           }}
         >
-          {onSelectMatches && (
-            <button
-              type="button"
-              disabled={busy}
-              className={`${buttonClass} mb-2`}
-              onClick={onSelectMatches}
-            >
-              {t("bulkSelectMatches")}
-            </button>
-          )}
-          {actionButtons}
+          {menu}
           {error && (
             <p role="alert" className="mt-3 text-sm text-danger">
               {error}
@@ -271,7 +226,7 @@ export function GroupBulkActions({
                   <DatePicker
                     aria-label={t("date")}
                     required
-                    className={inputClass}
+                    className={filledInputClass}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                   />
@@ -305,7 +260,7 @@ export function GroupBulkActions({
                   <Field label={t("deleteReason")}>
                     <input
                       maxLength={300}
-                      className={inputClass}
+                      className={filledInputClass}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
