@@ -17,7 +17,7 @@ export function CategoryBranchTrigger({
   label: string;
   accessibleLabel?: string;
   icon: ReactNode;
-  count: number;
+  count?: number;
   expanded: boolean;
   selected?: boolean;
   activeDescendant?: string;

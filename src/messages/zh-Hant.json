@@ -998,8 +998,8 @@
     "invalidFilterRange": "請輸入非負金額，最多保留兩位小數。最低金額不得超過最高金額，開始日期不得晚於結束日期。",
     "pickStartDate": "選擇開始日期",
     "pickEndDate": "選擇結束日期",
-    "dateScopeHint": "日期範圍：{scope}。指定日期將覆蓋所選月份；月份選擇器保持不變。",
-    "moreCategoriesBelow": "下方還有更多分類",
+    "dateScopeHint": "顯示範圍：{scope}",
+    "backToFilters": "返回篩選",
     "moreFiltersBelow": "向下捲動查看更多篩選條件"
   },
   "addFlow": {

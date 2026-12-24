@@ -1,10 +1,13 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
+import { FilterDialogHeader } from "./FilterDialogHeader";
 import { useModalFocus } from "@/hooks/useModalFocus";
+
+/** Room for the editor's two columns; the desktop layout starts at 1024px. */
+const desktopWidth = 640;
 
 /** Reuses the app's modal focus/scroll/back boundary. Select portals target the
  * dialog itself, so nested choices belong to its outside-click boundary. */
@@ -28,7 +31,10 @@ export function TransactionFilterOverlay({
       if (!rect) return;
       const top = Math.min(rect.bottom + 8, Math.max(12, window.innerHeight - 320));
       setGeometry({
-        left: Math.max(12, Math.min(rect.right - 400, window.innerWidth - 412)),
+        left: Math.max(
+          12,
+          Math.min(rect.right - desktopWidth, window.innerWidth - desktopWidth - 12),
+        ),
         top,
         maxHeight: Math.max(180, window.innerHeight - top - 12),
       });
@@ -57,21 +63,12 @@ export function TransactionFilterOverlay({
         aria-modal="true"
         aria-label={t("filters")}
         className="transaction-filter-dialog rounded-[14px] border border-edge bg-card text-ink shadow-2xl"
-        style={desktop ? { position: "fixed", width: 400, ...geometry } : undefined}
+        style={desktop ? { position: "fixed", width: desktopWidth, ...geometry } : undefined}
       >
-        <header className="modal-header flex shrink-0 items-center justify-between bg-track px-4 py-3">
-          <h2 className="text-[17px] font-bold text-ink">
-            {desktop ? t("filters") : t("filterTransactions")}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("close")}
-            className="-mr-2.5 flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted transition hover:bg-card hover:text-ink"
-          >
-            <X size={18} strokeWidth={2} />
-          </button>
-        </header>
+        <FilterDialogHeader
+          title={desktop ? t("filters") : t("filterTransactions")}
+          onClose={onClose}
+        />
         {children}
       </div>
     </div>,

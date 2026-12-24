@@ -98,16 +98,29 @@ const escape = () =>
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
     ),
   );
+/** The category row states the draft; its choices open in a list of their own. */
+const categoryRow = () =>
+  dialog().querySelector<HTMLButtonElement>('form [aria-label^="category:"]')!;
+const pick = (label: string) => {
+  act(() => categoryRow().click());
+  act(() =>
+    dialog()
+      .querySelector<HTMLButtonElement>(`.transaction-filter-picker [title="${label}"]`)!
+      .click(),
+  );
+  act(() => dialog().querySelector<HTMLButtonElement>('[aria-label="backToFilters"]')!.click());
+};
 it("discards edits on Escape, restores focus, and resets only on Apply", () => {
   open();
   expect(dialog().querySelector('[aria-label="paidBy"]')).toBeNull();
-  act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  pick("Housing");
+  expect(categoryRow().textContent).toBe("allCategories");
   expect(committed).not.toHaveBeenCalled();
   escape();
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(document.activeElement).toBe(container.querySelector('[aria-haspopup="dialog"]'));
   open();
-  expect(dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+  expect(categoryRow().textContent).toBe("Housing");
   const reset = [...dialog().querySelectorAll("button")].find(
     (b) => b.textContent === "resetFilters",
   )!;
@@ -122,7 +135,8 @@ it("discards edits on Escape, restores focus, and resets only on Apply", () => {
 });
 it("commits multiple edits once and removes applied chips immediately", () => {
   open();
-  act(() => dialog().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].click());
+  pick("Food");
+  expect(categoryRow().textContent).toBe("Housing, Food");
   act(() => dialog().querySelector<HTMLInputElement>('[role="switch"]')!.click());
   expect(committed).not.toHaveBeenCalled();
   apply();
@@ -189,7 +203,8 @@ it("prevents invalid amount bounds from reaching the applied ledger", () => {
 
 it("traps Tab and discards edits on an outside click", () => {
   open();
-  act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  pick("Housing");
+  expect(categoryRow().textContent).toBe("allCategories");
   const submit = dialog().querySelector<HTMLButtonElement>('button[type="submit"]')!;
   act(() => submit.focus());
   act(() =>
@@ -202,5 +217,39 @@ it("traps Tab and discards edits on an outside click", () => {
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(committed).not.toHaveBeenCalled();
   open();
-  expect(dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+  expect(categoryRow().textContent).toBe("Housing");
+});
+
+it("opens categories in their own list, where Escape returns to the form first", () => {
+  open();
+  act(() => categoryRow().click());
+  const picker = () => dialog().querySelector<HTMLElement>(".transaction-filter-picker");
+  expect(dialog().querySelector("form")!.hidden).toBe(true);
+  expect(document.activeElement).toBe(picker()!.querySelector('input[type="search"]'));
+  const search = picker()!.querySelector<HTMLInputElement>("input")!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, "foo");
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(picker()!.querySelector('[title="Food"]')).not.toBeNull();
+  expect(picker()!.querySelector('[title="Housing"]')).toBeNull();
+  escape();
+  expect(picker()).toBeNull();
+  expect(dialog().querySelector("form")!.hidden).toBe(false);
+  expect(document.activeElement).toBe(categoryRow());
+  escape();
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(committed).not.toHaveBeenCalled();
+});
+
+it("puts the shared fields in the same desktop column in both ledgers", () => {
+  for (const ledger of ["personal", "group"]) {
+    open(ledger);
+    const [match, list] = dialog().querySelectorAll(".grid-cols-2.items-start > div");
+    expect(match.querySelector('[aria-label^="category:"]')).not.toBeNull();
+    expect(match.querySelector('[aria-label="min"]')).not.toBeNull();
+    expect(list.querySelector('[aria-label="searchScope"]')).not.toBeNull();
+    expect(list.querySelector('[aria-label="sortLabel"]')).not.toBeNull();
+    escape();
+  }
 });

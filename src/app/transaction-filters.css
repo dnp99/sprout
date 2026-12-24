@@ -47,12 +47,28 @@
   padding: 12px 16px;
   border-top: 1px solid var(--border);
 }
+.transaction-filter-footer > button {
+  flex: 1;
+}
+/* Full-width buttons would stretch across both desktop columns. */
+.is-desktop .transaction-filter-footer {
+  justify-content: flex-end;
+}
+.is-desktop .transaction-filter-footer > button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 128px;
+}
 .transaction-filter-dialog :is(button, input):focus-visible {
   outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
 }
 .transaction-filter-dialog input {
   min-width: 0;
+}
+/* Cozy's dark Group select tint matches the dialog card, hiding the control. */
+:root.dark[data-visual-theme="cozy"] .transaction-filter-dialog .themed-select-trigger.bg-card {
+  background: var(--muted-bg);
 }
 
 .transaction-date-cell[aria-current="date"]:not([aria-pressed="true"]) {
@@ -93,14 +109,24 @@
   }
 }
 
-/* Phone categories scroll independently; keep their boundary and continuation
-   visible even when the operating system hides native scrollbars. */
-.transaction-filter-category-list {
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) var(--card);
+/* Category list that replaces the form (FilterCategoryPicker). The height keeps
+   the dialog one height, however few categories the ledger or search leaves. */
+.transaction-filter-form[hidden],
+.transaction-filter-dialog:has(> .transaction-filter-picker) > .modal-header {
+  display: none;
 }
-.transaction-filter-category-more {
-  pointer-events: auto;
+.transaction-filter-picker.category-filter-panel {
+  flex: 0 1 auto;
+  height: 620px;
 }
-
+.transaction-filter-picker-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px 12px 8px;
+}
+.transaction-filter-picker .category-filter-search {
+  flex: 0 0 44px;
+}

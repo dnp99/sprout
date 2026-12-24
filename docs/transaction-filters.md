@@ -2,7 +2,7 @@
 
 Personal and Group Transactions share `TransactionFilterControl`,
 `TransactionFilterEditor`, `TransactionFilterOverlay`, and applied-filter chips.
-Search remains live. Advanced controls open in a fixed, trigger-anchored 400px
+Search remains live. Advanced controls open in a fixed, trigger-anchored 640px
 popover at the shared desktop breakpoint (1024px), or a bottom sheet below it.
 Opening never inserts a panel into the results layout.
 
@@ -56,9 +56,31 @@ those fields are absent. Desktop uses its toolbar Saved control.
 Refunds preserve each ledger's existing classification, including Personal's
 reimbursement distinction. Quick filters remain mutually exclusive and intersect
 with the primary type and category. An incompatible combination can correctly
-return no matches. Personal keeps multiple categories ORed together; Group keeps
-one category. Category IDs, labels, parent/child selection and matching semantics
+return no matches. Both ledgers keep multiple categories ORed
+together. Category IDs, labels, parent/child selection and matching semantics
 are unchanged. Sidebar and editor write the same category state.
+
+## Layout
+
+Desktop shows two columns so every filter is visible at once: Category, Paid by
+(Group), Income source or Business (Personal) and Amount on the left; Date range,
+Sort by and the quick switches on the right. Shared fields keep the same place in
+both ledgers. Short windows, or an open date picker, still scroll the form. The
+phone sheet keeps one column.
+
+## Choosing categories
+
+Category is one row in the form, stating the draft selection. It opens
+`FilterCategoryPicker`, which takes over the dialog (desktop) or sheet (phone)
+with search, icons and subcategories under their parent. A long list therefore
+never scrolls inside the scrolling form. The list is the Categories panel's own
+`CategoryFilterTree`, without counts. Choices edit the same draft, so nothing
+applies until Apply filters.
+
+The back button, Escape and mobile Back return to the form; Close discards the
+draft as usual. The form stays mounted but hidden, since the date control holds
+unsaved state. Desktop focuses the search box; phones focus Back so the keyboard
+stays closed.
 
 Sort controls read/write the table's existing key and direction, including both
 directions for merchant/category (and Group payer). Applying unrelated edits
@@ -152,6 +174,13 @@ fields fit. Scroll/resize observation tracks the viewport and inner content,
 including date fields, validation and keyboard-driven size changes. The hint
 is shared across Personal/Group and desktop/mobile, uses semantic tokens, has
 no animation or focus target, and does not alter filter state.
+
+The Min and Max boxes use a `bg-track` fill, since Cozy and light Elegant draw
+`border-edge` transparent and an unfilled box would disappear into the dialog.
+In dark Cozy the dialog's selects use the same fill.
+
+The form, the category list and both desktop transaction lists use `slim-scrollbar`: a thin, theme-coloured bar
+with no track. Browsers set to always show scrollbars otherwise paint a white one.
 
 Mobile sheets also restrict browser panning to the vertical axis while retaining
 pinch zoom. The field viewport cannot scroll horizontally, intrinsic control
