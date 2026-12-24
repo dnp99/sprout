@@ -232,6 +232,7 @@ export interface ProfileInput {
   currency: string;
   budgetCycle: User["budgetCycle"];
   budgetPoolCents?: number;
+  personalEmoji?: string | null;
 }
 
 async function patchMe(body: Record<string, unknown>): Promise<User> {

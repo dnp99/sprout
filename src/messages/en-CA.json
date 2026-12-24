@@ -489,6 +489,7 @@
       "learnedNarrow": "Showing the first 10. Type more to narrow it down."
     },
     "profile": {
+      "chooseEmoji": "Choose Personal emoji",
       "name": "Name",
       "email": "Email",
       "currency": "Currency",
@@ -1149,7 +1150,7 @@
     "googleLinkConflict": "That Google account is already linked, or this account has a different Google login."
   },
   "groups": {
-    "addEmoji": "Add emoji",
+    "chooseEmoji": "Choose group emoji",
     "pagination": "Transaction pages",
     "addDefaults": "Apply default categories",
     "categoryDropAfter": "Place after {name}",

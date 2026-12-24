@@ -1,9 +1,18 @@
-/** Counted in UTF-16 units, like the server check and the input's `maxLength`. */
-export const GROUP_NAME_MAX_LENGTH = 50;
+import { firstGrapheme, isEmoji } from "@/lib/emoji";
 
-/** Suggestions for naming a shared ledger. This is not a whitelist: any emoji typed
- * from a keyboard is equally valid, because the emoji is ordinary name text. */
-export const GROUP_NAME_EMOJIS = [
+/** Limit for the words of a group name, counted in UTF-16 units like `maxLength`. */
+export const GROUP_NAME_MAX_LENGTH = 50;
+/** The stored value also carries the icon and a space; the allowance fits long joined
+ * emojis such as families, so choosing an icon never shortens the name. */
+export const GROUP_STORED_NAME_MAX_LENGTH = GROUP_NAME_MAX_LENGTH + 17;
+
+/** Shown for groups without an emoji. Never stored, so such names stay untouched. */
+export const DEFAULT_GROUP_EMOJI = "👥";
+
+/** Suggestions for a group's icon. This is not a whitelist: a name that starts with
+ * any other emoji, typed from a keyboard, uses that one. */
+export const GROUP_EMOJIS = [
+  DEFAULT_GROUP_EMOJI,
   // Home and people
   ..."🏠 🏡 🏢 🛋️ 🔑 🤝 👫 👯 💑 💍 👶 🎓".split(" "),
   // Travel and outdoors
@@ -18,10 +27,17 @@ export const GROUP_NAME_EMOJIS = [
   ..."💰 💼 🎯 🚀 🔥 ⭐ ✨ 🍀 ❤️ 💙 💚 💜".split(" "),
 ];
 
-/** Replace the selected range, as typing would. Returns null when the result would
- * exceed the limit, since `maxLength` does not guard changes made from code. */
-export function insertIntoGroupName(name: string, emoji: string, start: number, end: number) {
-  const next = name.slice(0, start) + emoji + name.slice(end);
-  if (next.length > GROUP_NAME_MAX_LENGTH) return null;
-  return { name: next, caret: start + emoji.length };
+/** A leading emoji is the group's icon; the rest is its name. Both live in
+ * `groups.name`, so invitations and notifications carry the icon too. An emoji with
+ * nothing after it stays the name, because a group must have one to be read out. */
+export function splitGroupName(stored: string): { emoji: string | null; label: string } {
+  const name = stored.trim();
+  const first = firstGrapheme(name);
+  const label = name.slice(first.length).trim();
+  return isEmoji(first) && label ? { emoji: first, label } : { emoji: null, label: name };
+}
+
+/** Inverse of `splitGroupName`. A blank label stays blank so it is still rejected. */
+export function joinGroupName(emoji: string | null, label: string): string {
+  return emoji && label.trim() ? `${emoji} ${label}` : label;
 }

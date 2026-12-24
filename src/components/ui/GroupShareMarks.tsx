@@ -2,6 +2,8 @@
 
 import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { splitGroupName } from "@/lib/groups/group-name";
+import { GroupEmoji } from "./LedgerEmoji";
 import type { ReactNode } from "react";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { TransactionGroupLink } from "@/lib/group-personal/dto";
@@ -67,7 +69,7 @@ export function GroupShareTag({ txn }: { txn: Transaction }) {
   const percent = useSharePercent();
   const link = txn.groupLink;
   if (!link) return null;
-  const group = link.groupName ?? t("formerGroup");
+  const group = link.groupName ? splitGroupName(link.groupName).label : t("formerGroup");
   const label = t("shareTag", { group, percent: percent(link) });
   return (
     <span
@@ -75,7 +77,7 @@ export function GroupShareTag({ txn }: { txn: Transaction }) {
       title={label}
       className="inline-flex min-w-0 max-w-[11rem] flex-none items-center gap-1 rounded-full bg-primary-soft px-1.5 py-px text-[10.5px] font-medium text-primary"
     >
-      <Users size={11} strokeWidth={2} aria-hidden="true" className="flex-none" />
+      <GroupEmoji name={link.groupName} size={12} />
       <span className="truncate">{label}</span>
     </span>
   );

@@ -4,13 +4,15 @@ import { Select } from "@/components/ui/Select";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { EmojiChoice } from "@/components/ui/EmojiChoice";
+import { DEFAULT_PERSONAL_EMOJI, PERSONAL_EMOJIS } from "@/lib/user/personal-emoji";
 import type { User } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 
 const CYCLES: User["budgetCycle"][] = ["monthly", "weekly", "biweekly"];
 
-/** Edit the signed-in user's name, monthly budget, and budget cycle. Email and
+/** Edit the signed-in user's name, Personal space emoji, and budget cycle. Email and
  *  currency are shown read-only (email is the login identity; currency is fixed
  *  to CAD for all users for now). Shared by web + mobile. */
 export function EditProfileForm({ onDone }: { onDone: () => void }) {
@@ -20,6 +22,7 @@ export function EditProfileForm({ onDone }: { onDone: () => void }) {
   const t = useTranslations("settingsPage");
 
   const [name, setName] = useState(user.name);
+  const [emoji, setEmoji] = useState(user.personalEmoji ?? DEFAULT_PERSONAL_EMOJI);
   const [budgetCycle, setBudgetCycle] = useState<User["budgetCycle"]>(user.budgetCycle);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +34,12 @@ export function EditProfileForm({ onDone }: { onDone: () => void }) {
     try {
       // Budget lives in the Edit budget editor now (pool + allocation), not here —
       // this form is identity/preferences only. See plans/007.
-      await updateProfile({ name: name.trim(), currency: "CAD", budgetCycle });
+      await updateProfile({
+        name: name.trim(),
+        currency: "CAD",
+        budgetCycle,
+        personalEmoji: emoji === DEFAULT_PERSONAL_EMOJI ? null : emoji,
+      });
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : t("profile.errSave"));
@@ -41,9 +49,17 @@ export function EditProfileForm({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Field label={t("profile.name")}>
-        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-      </Field>
+      <div className="flex items-end gap-2">
+        <EmojiChoice
+          value={emoji}
+          options={PERSONAL_EMOJIS}
+          label={t("profile.chooseEmoji")}
+          onChange={setEmoji}
+        />
+        <Field label={t("profile.name")} className="min-w-0 flex-1">
+          <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        </Field>
+      </div>
 
       <Field label={t("profile.email")}>
         <input value={user.email} disabled className={`${inputClass} text-muted`} />

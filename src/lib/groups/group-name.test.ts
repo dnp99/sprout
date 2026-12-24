@@ -1,20 +1,39 @@
 import { expect, it } from "vitest";
-import { GROUP_NAME_EMOJIS, GROUP_NAME_MAX_LENGTH, insertIntoGroupName } from "./group-name";
+import {
+  GROUP_EMOJIS,
+  GROUP_NAME_MAX_LENGTH,
+  GROUP_STORED_NAME_MAX_LENGTH,
+  joinGroupName,
+  splitGroupName,
+} from "./group-name";
 
-it("inserts at the caret and replaces a selection", () => {
-  expect(insertIntoGroupName("Maple House", "🏠", 5, 5)).toEqual({
-    name: "Maple🏠 House",
-    caret: 7,
+it.each([
+  ["🏠 Maple House", "🏠", "Maple House"],
+  ["🏖️Beach Trip", "🏖️", "Beach Trip"],
+  ["👨‍👩‍👧 Family", "👨‍👩‍👧", "Family"],
+  ["🇨🇦 Canada", "🇨🇦", "Canada"],
+  ["Maple House 🎉", null, "Maple House 🎉"],
+  ["2026 Trip", null, "2026 Trip"],
+  ["🏠", null, "🏠"],
+  ["", null, ""],
+])("reads the icon and name from %j", (stored, emoji, label) => {
+  expect(splitGroupName(stored)).toEqual({ emoji, label });
+});
+
+it("restores what it joined and keeps a blank name blank", () => {
+  expect(splitGroupName(joinGroupName("🏖️", "Beach Trip"))).toEqual({
+    emoji: "🏖️",
+    label: "Beach Trip",
   });
-  expect(insertIntoGroupName("Maple House", "🏠", 0, 5)).toEqual({ name: "🏠 House", caret: 2 });
+  expect(joinGroupName(null, "Maple House")).toBe("Maple House");
+  expect(joinGroupName("🏠", "  ").trim()).toBe("");
 });
 
-it("refuses an emoji that would pass the limit", () => {
-  const full = "a".repeat(GROUP_NAME_MAX_LENGTH - 1);
-  expect(insertIntoGroupName(full, "🏠", 0, 0)).toBeNull();
-  expect(insertIntoGroupName(full, "🏠", 0, 1)?.name).toHaveLength(GROUP_NAME_MAX_LENGTH);
-});
-
-it("offers no duplicate emojis", () => {
-  expect(new Set(GROUP_NAME_EMOJIS).size).toBe(GROUP_NAME_EMOJIS.length);
+it("offers unique icons that all read back and fit beside the longest name", () => {
+  expect(new Set(GROUP_EMOJIS).size).toBe(GROUP_EMOJIS.length);
+  for (const emoji of GROUP_EMOJIS) {
+    const stored = joinGroupName(emoji, "a".repeat(GROUP_NAME_MAX_LENGTH));
+    expect(splitGroupName(stored).emoji).toBe(emoji);
+    expect(stored.length).toBeLessThanOrEqual(GROUP_STORED_NAME_MAX_LENGTH);
+  }
 });

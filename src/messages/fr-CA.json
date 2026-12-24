@@ -489,6 +489,7 @@
       "learnedNarrow": "Voici les 10 premiers. Précisez votre recherche."
     },
     "profile": {
+      "chooseEmoji": "Choisir l’émoji de l’espace personnel",
       "name": "Nom",
       "email": "Courriel",
       "currency": "Devise",
@@ -1149,7 +1150,7 @@
     "googleLinkConflict": "Ce compte Google est déjà associé, ou ce compte utilise une autre connexion Google."
   },
   "groups": {
-    "addEmoji": "Ajouter un émoji",
+    "chooseEmoji": "Choisir l’émoji du groupe",
     "pagination": "Pages des opérations",
     "addDefaults": "Appliquer les catégories par défaut",
     "categoryDropAfter": "Placer après {name}",

@@ -489,6 +489,7 @@
       "learnedNarrow": "仅显示前 10 个。请输入更多内容以缩小范围。"
     },
     "profile": {
+      "chooseEmoji": "选择个人空间表情符号",
       "name": "姓名",
       "email": "电子邮箱",
       "currency": "货币",
@@ -1149,7 +1150,7 @@
     "googleLinkConflict": "该 Google 账户已关联，或此账户已关联其他 Google 登录。"
   },
   "groups": {
-    "addEmoji": "添加表情符号",
+    "chooseEmoji": "选择群组表情符号",
     "pagination": "交易分页",
     "addDefaults": "替换旧默认分类",
     "categoryDropAfter": "放到{name}后面",

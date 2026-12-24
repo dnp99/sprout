@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   ],
   push: vi.fn(),
   ready: true,
+  emoji: null as string | null,
   load: vi.fn(async () => {}),
 }));
 vi.mock("next/navigation", () => ({
@@ -31,15 +32,26 @@ vi.mock("next-intl", () => ({
 }));
 vi.mock("@/state/store", () => ({
   useStore: (selector: (state: unknown) => unknown) =>
-    selector({ groupList: mocks.list, groupListReady: mocks.ready, loadGroupList: mocks.load }),
+    selector({
+      user: { personalEmoji: mocks.emoji },
+      groupList: mocks.list,
+      groupListReady: mocks.ready,
+      loadGroupList: mocks.load,
+    }),
 }));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 const trigger = () => container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!;
+/** What a reader hears: the group emoji beside a name is decorative. */
+const words = (node: Element | null | undefined) => {
+  const copy = node?.cloneNode(true) as Element | undefined;
+  copy?.querySelectorAll("[data-ledger-emoji]").forEach((emoji) => emoji.remove());
+  return copy?.textContent;
+};
 const menu = () => document.querySelector('[role="menu"]');
 const item = (label: string) =>
   [...document.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')].find(
-    (link) => link.textContent === label,
+    (link) => words(link) === label,
   )!;
 const click = (node: HTMLElement) => act(async () => node.click());
 const press = (node: Element, key: string) =>
@@ -53,6 +65,7 @@ beforeEach(() => {
   mocks.path = "/transactions";
   mocks.query = "";
   mocks.ready = true;
+  mocks.emoji = null;
   mocks.list = [
     { id: "maple", name: "Maple House" },
     { id: "cedar", name: "Cedar House" },
@@ -86,19 +99,19 @@ it("names the group on the mobile trigger and keeps the full name accessible", (
   mocks.path = "/groups/maple/budget";
   const name = "Maple House with a very long shared ledger name";
   act(() => root.render(<ContextSwitch group groupName={name} />));
-  expect(trigger().textContent).toBe(name);
+  expect(words(trigger())).toBe(name);
   expect(trigger().getAttribute("aria-label")).toBe(`Group · ${name}`);
 });
 
 it("names the current space with its kind in the desktop rail", async () => {
   mocks.path = "/groups/maple/budget";
   act(() => root.render(<ContextSwitch group groupName="Maple House" desktop />));
-  expect(trigger().textContent).toBe("groupSpaceMaple House");
+  expect(words(trigger())).toBe("groupSpaceMaple House");
   act(() => root.unmount());
   root = createRoot(container);
   mocks.path = "/budget";
   act(() => root.render(<ContextSwitch desktop />));
-  expect(trigger().textContent).toBe("personalSpacepersonal");
+  expect(words(trigger())).toBe("personalSpacepersonal");
 });
 
 it("shows the current group in a collapsed desktop rail before its list arrives", async () => {
@@ -212,9 +225,9 @@ it("selects an Add destination in place without offering management or route nav
     root.render(<ContextSwitch selection={{ id: "maple", name: "Maple House", onSelect }} />),
   );
   await click(trigger());
-  expect(menu()?.querySelector('[aria-current="true"]')?.textContent).toBe("Maple House");
+  expect(words(menu()?.querySelector('[aria-current="true"]'))).toBe("Maple House");
   const options = Array.from(menu()?.querySelectorAll("button") ?? []);
-  expect(options.map((option) => option.textContent)).toEqual([
+  expect(options.map((option) => words(option))).toEqual([
     "personal",
     "Maple House",
     "Cedar House",
@@ -223,4 +236,35 @@ it("selects an Add destination in place without offering management or route nav
   expect(onSelect).toHaveBeenCalledWith("cedar", "Cedar House");
   expect(mocks.push).not.toHaveBeenCalled();
   expect(menu()).toBeNull();
+});
+
+it("shows each group's emoji as its icon, with a default for groups without one", async () => {
+  mocks.path = "/groups/maple/budget";
+  mocks.list = [
+    { id: "maple", name: "🏖️ Maple House" },
+    { id: "cedar", name: "Cedar House" },
+  ];
+  const icon = (node: Element) => node.querySelector("[data-ledger-emoji]")?.textContent;
+  act(() => root.render(<ContextSwitch group />));
+  expect(icon(trigger())).toBe("🏖️");
+  expect(words(trigger())).toBe("Maple House");
+  await click(trigger());
+  expect(icon(item("Maple House"))).toBe("🏖️");
+  expect(icon(item("Cedar House"))).toBe("👥");
+  expect(icon(item("personal"))).toBe("👤");
+});
+
+it("hands a dialog the stored name, emoji included", async () => {
+  mocks.list = [{ id: "maple", name: "🏖️ Maple House" }];
+  const onSelect = vi.fn();
+  act(() => root.render(<ContextSwitch selection={{ id: null, onSelect }} />));
+  await click(trigger());
+  await click(item("Maple House"));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith("maple", "🏖️ Maple House");
+});
+
+it("shows the person's own emoji on Personal", () => {
+  mocks.emoji = "👩";
+  act(() => root.render(<ContextSwitch />));
+  expect(trigger().querySelector("[data-ledger-emoji]")?.textContent).toBe("👩");
 });

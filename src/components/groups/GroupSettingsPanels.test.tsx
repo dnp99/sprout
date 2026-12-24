@@ -148,31 +148,22 @@ it("shows a new link only while it still works", async () => {
   expect(host.textContent).not.toContain("Send invite link");
 });
 
-it("adds chosen emojis to the group name and saves them with it", async () => {
+it("changes the group's emoji apart from its name and saves them together", async () => {
   render(snapshot("owner"));
-  const name = host.querySelector("input")!;
+  const trigger = () => host.querySelector('[aria-label="Choose group emoji"]')!;
   const pick = async (emoji: string) => {
-    await click("Add emoji");
+    await click("Choose group emoji");
     await click(emoji, document.querySelector('[role="dialog"]')!);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    // Focus returns to the name on the frame after the dialog closes.
-    await act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
-    expect(document.activeElement).toBe(name);
+    expect(trigger().textContent).toBe(emoji);
+    expect(host.querySelector("input")!.value).toBe("Maple House");
+    await click("Save");
   };
+  expect(trigger().textContent).toBe("👥");
   await pick("🏠");
-  await pick("🎉");
-  expect(name.value).toBe("Maple House🏠🎉");
-  act(() => {
-    name.focus();
-    name.setSelectionRange(0, 0);
-    name.blur();
-  });
-  await pick("🌱");
-  expect(name.value).toBe("🌱Maple House🏠🎉");
-  await click("Save");
-  expect(act$).toHaveBeenCalledExactlyOnceWith({
-    type: "settings",
-    name: "🌱Maple House🏠🎉",
-    archived: false,
-  });
+  await pick("👥");
+  expect(act$.mock.calls.map(([op]) => op)).toEqual([
+    { type: "settings", name: "🏠 Maple House", archived: false },
+    { type: "settings", name: "Maple House", archived: false },
+  ]);
 });

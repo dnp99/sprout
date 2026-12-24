@@ -3,7 +3,7 @@ import { parseFeatureOperation, type FeatureOperation } from "./feature-validati
 import { parseCategoryTree } from "./category-tree-validation";
 import type { CategoryTreeDraft } from "./category-tree";
 import type { CustomSplit } from "./dto";
-import { GROUP_NAME_MAX_LENGTH } from "./group-name";
+import { GROUP_STORED_NAME_MAX_LENGTH } from "./group-name";
 import { parseCustomSplit } from "./custom-split-validation";
 /** Domain errors carry safe public messages and HTTP status without leaking SQL. */
 export class GroupError extends Error {
@@ -367,7 +367,7 @@ export function parseOperation(value: unknown): {
     case "settings":
       operation = {
         type: "settings",
-        name: text(o.name, GROUP_NAME_MAX_LENGTH),
+        name: text(o.name, GROUP_STORED_NAME_MAX_LENGTH),
         archived: bool(o.archived),
       };
       break;

@@ -1,13 +1,14 @@
 "use client";
-import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PersonalEmoji } from "@/components/ui/LedgerEmoji";
+import { firstGrapheme } from "@/lib/emoji";
+import { splitGroupName } from "@/lib/groups/group-name";
 
 /** First visible character of a group name, for its badge. Falls back to "?"
  * so an empty or emoji-only-whitespace name still renders a stable badge.
- * Segments by grapheme: emojis such as 🏖️ span several code points, and taking only
- * the first would show a different or monochrome symbol. */
+ * A group's emoji is its first character, so it becomes the badge. */
 export function ledgerInitial(name: string) {
-  const first = new Intl.Segmenter().segment(name.trim())[Symbol.iterator]().next().value?.segment;
+  const first = firstGrapheme(name.trim());
   return first ? first.toLocaleUpperCase() : "?";
 }
 
@@ -19,15 +20,13 @@ export function ledgerInitial(name: string) {
  */
 export function DesktopLedgerEyebrow({ group = false, name }: { group?: boolean; name?: string }) {
   const t = useTranslations("groups");
-  const label = group ? name || t("groupSpace") : t("personal");
+  const stored = name || t("groupSpace");
+  // The badge already shows a group's emoji, so the text beside it does not repeat it.
+  const label = group ? splitGroupName(stored).label : t("personal");
   return (
     <p className="ledger-eyebrow hidden min-w-0 items-center gap-2 lg:flex">
       <span className="ledger-eyebrow-badge" aria-hidden="true">
-        {group ? (
-          ledgerInitial(label)
-        ) : (
-          <UserRound size={12} strokeWidth={2.25} fill="currentColor" />
-        )}
+        {group ? ledgerInitial(stored) : <PersonalEmoji size={12} />}
       </span>
       <span className="sr-only">{t(group ? "groupSpace" : "personalSpace")}: </span>
       <span className="ledger-name min-w-0 truncate" title={label}>

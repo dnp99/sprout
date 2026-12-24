@@ -298,9 +298,9 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 ## Desktop header eyebrow
 
 Desktop page headers show the ledger above the page title: a small badge and
-name (`DesktopLedgerEyebrow`). Groups use the name's first character in a
-primary-filled circle and the name exactly as typed; Personal uses the person
-icon and "Personal". The eyebrow replaces the old icon beside the title and the
+name (`DesktopLedgerEyebrow`). Groups use their emoji, or the name's first character
+if they have none, in a primary-filled circle beside the name; Personal uses the
+person's emoji and "Personal". The eyebrow replaces the old icon beside the title and the
 group name line under it. It stays in the header because the sidebar can
 collapse to icons.
 
@@ -309,7 +309,14 @@ collapse to icons.
 The desktop sidebar trigger shows two lines: a small **Personal space** or
 **Group** caption and the current space name (truncated, full name in its
 accessible label). Its menu lists Personal first, then a **Groups** heading
-above the group ledgers, then **Create / join group**.
+above the group ledgers, then **Create / join group**. Each group shows its
+[emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
+person's own emoji, or 👤.
+
+People choose the Personal emoji beside their name in Account → Profile. It is
+stored in `users.personal_emoji`; null means the default, as for every account that
+has not chosen one. It is an icon for the person's own space and is not sent to group
+members. `PATCH /api/auth/me` accepts exactly one emoji or null.
 
 The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
 On mobile, the badge shows **Personal** or the current group name. Both open the
