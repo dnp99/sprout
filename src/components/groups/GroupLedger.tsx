@@ -163,6 +163,16 @@ export function GroupTransactions({
       );
     else chooseRows(displayed);
   };
+  /** At the selection limit a partly selected day can only be cleared. */
+  const toggleDay = (ids: string[]) => {
+    if (loading || bulkBusy) return;
+    const full = selected.length >= MAX_GROUP_BULK;
+    if (full || ids.every((id) => id in selection))
+      setSelection((current) =>
+        Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
+      );
+    else chooseRows(matches.filter((entry) => ids.includes(entry.id)));
+  };
   useEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
@@ -178,12 +188,14 @@ export function GroupTransactions({
   }
   const totalCents = matches.reduce((sum, entry) => sum + entry.amountCents, 0);
   const dayRows = matches.map(groupDayRow);
+  const busy = bulkBusy || loading;
   const days = useLedgerDays(displayed.map(groupDayRow), dayRows, {
     byDate: (filters.sort ?? "date") === "date",
     selecting,
     isSelected: (id) => id in selection,
+    selection:
+      desktop || selecting ? { onToggle: toggleDay, disabled: busy, wide: !desktop } : undefined,
   });
-  const busy = bulkBusy || loading;
   const filterProps = { data, filters, disabled: bulkBusy, onChange: changeFilters };
   const detail = source.find((entry) => entry.id === detailId);
   const bulk = selected.length > 0 && (

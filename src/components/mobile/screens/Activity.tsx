@@ -4,7 +4,7 @@ import {
   MobileTransactionTotals,
   MobileTransactionCount,
 } from "@/components/shared/MobileTransactionSummary";
-import { hiddenSelectionCount } from "@/lib/transactions/selection";
+import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { MobileSelectionBar } from "@/components/shared/MobileSelectionBar";
 import { categoryLabel } from "@/lib/categories/labels";
 import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
@@ -144,6 +144,13 @@ export function Activity() {
     byDate: sortMeta.key === "date",
     selecting: selectMode,
     isSelected: (id) => selected.has(id),
+    selection: selectMode
+      ? {
+          onToggle: (ids) => setSelected((previous) => toggleSelection(previous, ids)),
+          wide: true,
+          round: true,
+        }
+      : undefined,
   });
   const viewIdentity = useStore(personalLedgerViewIdentity);
   const listScope = JSON.stringify([viewIdentity, sort, incomeSourceFilter]);

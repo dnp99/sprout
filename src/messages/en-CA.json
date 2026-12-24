@@ -968,6 +968,7 @@
     "excludeSelected": "Exclude from budget",
     "excluding": "Excluding…",
     "selectAll": "Select all",
+    "selectDay": "Select {date}, {count, plural, one {# transaction} other {# transactions}}",
     "selectNone": "Select none",
     "cancel": "Cancel",
     "done": "Done",

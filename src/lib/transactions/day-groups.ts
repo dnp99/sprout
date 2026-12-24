@@ -16,6 +16,8 @@ export interface DayHeading {
   day: string;
   /** Records under the heading, stated when they are collapsed. */
   count: number;
+  /** Every record of the day in the full list, including other pages. */
+  ids: string[];
   spentCents: number;
   incomeCents: number;
 }
@@ -42,6 +44,14 @@ export function dayRowTotals(rows: DayRow[]) {
   return totals;
 }
 
+const emptyHeading = (day: string): DayHeading => ({
+  day,
+  count: 0,
+  ids: [],
+  spentCents: 0,
+  incomeCents: 0,
+});
+
 /** Headings keyed by the record they precede. `shown` must be in date order.
  * Totals come from `all`, so a day split across two pages states the same,
  * complete amount on both. */
@@ -54,8 +64,9 @@ export function dayHeadings(
   const days = new Map<string, DayHeading>();
   for (const row of all) {
     const day = dayOf(row);
-    const heading = days.get(day) ?? { day, count: 0, spentCents: 0, incomeCents: 0 };
+    const heading = days.get(day) ?? emptyHeading(day);
     heading.count += 1;
+    heading.ids.push(row.id);
     heading.spentCents += row.spentCents;
     heading.incomeCents += row.incomeCents;
     days.set(day, heading);
@@ -64,7 +75,7 @@ export function dayHeadings(
   shown.forEach((row, index) => {
     const day = dayOf(row);
     if (index > 0 && dayOf(shown[index - 1]) === day) return;
-    headings.set(row.id, days.get(day) ?? { day, count: 0, spentCents: 0, incomeCents: 0 });
+    headings.set(row.id, days.get(day) ?? emptyHeading(day));
   });
   return headings;
 }

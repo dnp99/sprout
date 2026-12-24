@@ -23,6 +23,7 @@ export function DesktopTransactionList({
   resetKey,
   selected,
   toggleOne,
+  toggleDay,
   searchingAllDates,
 }: {
   rows: Transaction[];
@@ -31,6 +32,7 @@ export function DesktopTransactionList({
   resetKey: string;
   selected: Set<string>;
   toggleOne: (id: string) => void;
+  toggleDay: (ids: string[]) => void;
   searchingAllDates: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -41,7 +43,11 @@ export function DesktopTransactionList({
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [resetKey]);
   const dayRows = useMemo(() => rows.map(personalDayRow), [rows]);
-  const days = useLedgerDays(dayRows, dayRows, { byDate, isSelected: (id) => selected.has(id) });
+  const days = useLedgerDays(dayRows, dayRows, {
+    byDate,
+    isSelected: (id) => selected.has(id),
+    selection: { onToggle: toggleDay },
+  });
 
   const lines: Line[] = rows.flatMap((txn, index) => {
     const heading = days?.headings.get(txn.id);

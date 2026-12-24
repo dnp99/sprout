@@ -52,8 +52,15 @@ including each light/dark variant. No accounting, API or permission rules change
   total in ink: in light themes the primary ink alone is too close to body text
   to stand out. A closed Upcoming row has no band, so it doesn't merge with the
   day beneath it.
+- While selecting, each day heading has a checkbox that selects the whole day, on
+  desktop at any time. It covers the same records as the heading's total, so in a
+  Group that includes any on the next page. A dash means part of the day is
+  selected; pressing it completes the day, and pressing again clears it. At the
+  Group limit of 200 it can only clear. Upcoming spans many dates and has none.
 - `MobileSelectionBar` becomes a plain count/action row when idle; active bulk
   selection retains its toolbar and full action disclosure.
+  Its Actions menu may use 60% of the screen height, so every action shows without
+  scrolling except on very short screens.
 - Existing row/detail/menu components remain in use. Transactions rows have a
   56px minimum under day headings (64px otherwise), bounded amounts, truncated merchant metadata and 44px menu targets;
   Group retains payer/split information and can grow taller. Positive Personal

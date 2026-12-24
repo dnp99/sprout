@@ -3,7 +3,7 @@ import { Pill } from "@/components/ui/Pill";
 import { categoryLabel } from "@/lib/categories/labels";
 import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
-import { hiddenSelectionCount } from "@/lib/transactions/selection";
+import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
 import { useCategoryRail } from "@/hooks/useCategoryRail";
 
@@ -168,15 +168,8 @@ export function Transactions() {
       else next.add(id);
       return next;
     });
-  const toggleAll = () =>
-    setSelected((prev) => {
-      if (rows.every((t) => prev.has(t.id))) {
-        const next = new Set(prev);
-        rows.forEach((t) => next.delete(t.id));
-        return next;
-      }
-      return new Set([...prev, ...rows.map((t) => t.id)]);
-    });
+  const toggleMany = (ids: string[]) => setSelected((prev) => toggleSelection(prev, ids));
+  const toggleAll = () => toggleMany(rows.map((t) => t.id));
   const clearSelection = () => {
     setSelected(new Set());
   };
@@ -426,6 +419,7 @@ export function Transactions() {
               ])}
               selected={selected}
               toggleOne={toggleOne}
+              toggleDay={toggleMany}
               searchingAllDates={searchingAllDates}
             />
 

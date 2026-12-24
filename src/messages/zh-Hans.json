@@ -968,6 +968,7 @@
     "excludeSelected": "不计入预算",
     "excluding": "正在排除…",
     "selectAll": "全选",
+    "selectDay": "选择 {date}，{count} 笔交易",
     "selectNone": "取消全选",
     "cancel": "取消",
     "done": "完成",

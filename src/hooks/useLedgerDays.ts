@@ -3,12 +3,24 @@ import { useState } from "react";
 import { localCalendarDate } from "@/lib/calendar";
 import { dayHeadings, UPCOMING, type DayHeading, type DayRow } from "@/lib/transactions/day-groups";
 
+/** Lets a day heading select its records; omit it where rows show no checkbox. */
+export interface DaySelection {
+  onToggle: (ids: string[]) => void;
+  disabled?: boolean;
+  /** Phones: the whole heading is the target. */
+  wide?: boolean;
+  /** Matches the round marks on Personal's phone rows. */
+  round?: boolean;
+}
+
 export interface LedgerDays {
   today: string;
   headings: Map<string, DayHeading>;
   upcomingOpen: boolean;
   /** Absent while Upcoming has to stay open. */
   toggleUpcoming?: () => void;
+  isSelected: (id: string) => boolean;
+  selection?: DaySelection;
 }
 
 /** Day headings for a transaction list, or null when it isn't in date
@@ -22,7 +34,13 @@ export function useLedgerDays(
     byDate,
     selecting = false,
     isSelected,
-  }: { byDate: boolean; selecting?: boolean; isSelected: (id: string) => boolean },
+    selection,
+  }: {
+    byDate: boolean;
+    selecting?: boolean;
+    isSelected: (id: string) => boolean;
+    selection?: DaySelection;
+  },
 ): LedgerDays | null {
   const [open, setOpen] = useState(false);
   if (!byDate) return null;
@@ -36,5 +54,7 @@ export function useLedgerDays(
     headings,
     upcomingOpen: forced || open,
     toggleUpcoming: forced ? undefined : () => setOpen((value) => !value),
+    isSelected,
+    selection,
   };
 }

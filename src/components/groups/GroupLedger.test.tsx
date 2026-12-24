@@ -145,7 +145,7 @@ it("adds pages to the selection and retains reviewed versions through refreshes"
   click("select");
   act(() => {
     container
-      .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+      .querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')
       .forEach((input) => input.click());
   });
   expect(capture.selection).toHaveLength(50);
@@ -376,9 +376,7 @@ it.each([false, true])(
     const { render } = start(data);
     if (!desktop) click("select");
     act(() =>
-      container
-        .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
-        [desktop ? 1 : 0]!.click(),
+      container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')[0]!.click(),
     );
     const reviewed = [...capture.selection];
     expect(reviewed).toHaveLength(1);
@@ -478,10 +476,52 @@ it("opens Upcoming on desktop once it holds a selected record", () => {
   start(data, { scope: "all" });
   const boxes = () => container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
   expect(container.querySelectorAll(".record-row")).toHaveLength(2);
-  act(() => boxes()[1].click());
+  act(() => boxes()[2].click());
   expect(capture.selection).toHaveLength(1);
   expect(container.querySelectorAll(".record-row")).toHaveLength(2);
   click("bulkSelectMatches");
   expect(capture.selection).toHaveLength(3);
   expect(container.querySelectorAll(".record-row")).toHaveLength(3);
+});
+
+const dayBox = (index = 0) =>
+  container.querySelectorAll<HTMLInputElement>('.record-day-heading input[type="checkbox"]')[index];
+
+it("selects a day from its heading, completing a partly selected one first", () => {
+  capture.desktop = true;
+  const data = fixture(3);
+  data.reportEntries![2].occurredOn = "2026-09-30";
+  start(data, { scope: "all" });
+  const recordBoxes = () =>
+    container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
+  act(() => recordBoxes()[0].click());
+  expect(dayBox().indeterminate).toBe(true);
+  expect(dayBox().checked).toBe(false);
+  act(() => dayBox().click());
+  expect(capture.selection.map((row) => row.id).sort()).toEqual(["row-0", "row-1"]);
+  expect(dayBox().checked).toBe(true);
+  expect(dayBox().indeterminate).toBe(false);
+  expect(dayBox(1).checked).toBe(false);
+  act(() => dayBox(1).click());
+  act(() => dayBox().click());
+  expect(capture.selection.map((row) => row.id)).toEqual(["row-2"]);
+});
+
+it("selects a day across pages up to the limit, then only clears it", () => {
+  capture.desktop = true;
+  start(fixture(201), { scope: "all" });
+  act(() => dayBox().click());
+  expect(capture.selection).toHaveLength(200);
+  expect(dayBox().indeterminate).toBe(true);
+  act(() => dayBox().click());
+  expect(dayBox().indeterminate).toBe(false);
+  expect(dayBox().checked).toBe(false);
+});
+
+it("offers day selection on phones only while selecting", () => {
+  start(fixture(2), { scope: "all" });
+  expect(dayBox()).toBeUndefined();
+  click("select");
+  act(() => dayBox().click());
+  expect(capture.selection).toHaveLength(2);
 });

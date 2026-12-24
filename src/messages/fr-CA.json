@@ -968,6 +968,7 @@
     "excludeSelected": "Exclure du budget",
     "excluding": "Exclusion…",
     "selectAll": "Tout sélectionner",
+    "selectDay": "Sélectionner le {date}, {count, plural, one {# transaction} other {# transactions}}",
     "selectNone": "Tout désélectionner",
     "cancel": "Annuler",
     "done": "Terminé",
