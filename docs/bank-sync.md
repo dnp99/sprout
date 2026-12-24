@@ -3,23 +3,22 @@
 Optional bank sync for the **Personal** ledger, through Plaid. Design and phases:
 [`../plans/040-bank-sync-plaid.md`](../plans/040-bank-sync-plaid.md).
 
-**Built so far: the foundation only.** The tables, token encryption, beta gate
-and Plaid client exist and are tested. No route or screen uses them yet, so
+**Built so far: the foundation only.** The tables, token encryption, feature
+flag and Plaid client exist and are tested. No route or screen uses them yet, so
 nobody can connect a bank.
 
 ## Configuration
 
 All values are server-only. Never give them a `NEXT_PUBLIC_` name.
 
-| Variable                  | Meaning                                                |
-| ------------------------- | ------------------------------------------------------ |
-| `PLAID_CLIENT_ID`         | From the Plaid dashboard                               |
-| `PLAID_SECRET`            | The secret for the environment below                   |
-| `PLAID_ENV`               | `sandbox` or `production`                              |
-| `BANK_TOKEN_KEYS`         | Encryption keys, `version:base64`, separated by commas |
-| `BANK_SYNC_BETA_USER_IDS` | User ids allowed to use bank sync, separated by commas |
+| Variable          | Meaning                                                |
+| ----------------- | ------------------------------------------------------ |
+| `PLAID_CLIENT_ID` | From the Plaid dashboard                               |
+| `PLAID_SECRET`    | The secret for the environment below                   |
+| `PLAID_ENV`       | `sandbox` or `production`                              |
+| `BANK_TOKEN_KEYS` | Encryption keys, `version:base64`, separated by commas |
 
-- If any of the first four is missing, bank sync is off for everyone. A value that
+- If any of these is missing, bank sync is off for everyone. A value that
   is present but invalid throws, so a typo is not mistaken for "off".
 - `PLAID_ENV=production` throws outside a production build. Plaid's Trial plan
   allows ten real connections in total and never frees a slot, so development
@@ -30,14 +29,20 @@ All values are server-only. Never give them a `NEXT_PUBLIC_` name.
 openssl rand -base64 32
 ```
 
-## Beta access
+## Who has it
+
+The `bank_sync` [feature flag](feature-flags.md) decides, on top of the settings
+above. Use `invited` for the beta and `everyone` for the launch.
 
 `bankSyncFor(userId)` in `src/lib/bank-sync/access.ts` returns the configuration
-for an invited person and `null` for anyone else. Every bank sync route must get
-its configuration this way, never from `bankSyncConfig()` directly.
+when the flag is on for that person and `null` otherwise. Connecting and syncing
+must get their configuration this way.
 
-People are listed by user id because Sprout does not verify email addresses:
-anyone could sign up with an invited one. An empty list invites nobody.
+Disconnecting and account deletion use `bankSyncConfig()` instead, so switching
+the flag off never traps someone with a connected bank. While it is off, syncing
+pauses and existing transactions stay; switching it on resumes from the saved
+position. Connected banks may still cost money on a paid Plaid plan until they are
+disconnected.
 
 ## Access tokens
 

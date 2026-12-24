@@ -167,7 +167,7 @@ Uses Plaid's free Trial plan: 10 production connections in total, and removing o
 does **not** free its slot. All development therefore uses Sandbox. Trial is only
 for new US/Canada Plaid teams without existing production access.
 
-1. **Foundation (built).** Schema, encryption, Plaid client, beta allowlist, environment
+1. **Foundation (built).** Schema, encryption, Plaid client, a `bank_sync` feature flag, environment
    variables. With no Plaid keys the feature is absent, as with Google sign-in.
 2. **Connect and disconnect.** Link flow, bank redirect, account choice, start
    date, account deletion. Test in the installed phone app early: Plaid documents
@@ -208,7 +208,7 @@ Over at least one full month with real accounts:
   optional. `legal-pages.ts` needs updated privacy, security and deletion copy;
   get it reviewed. None of this changes during the beta.
 - **Operations.** Failure alerts, per-person connection limits, encryption key
-  rotation, and a gradual rollout with an off switch.
+  rotation, and launch by setting the `bank_sync` flag to `everyone`.
 
 ## Not included
 

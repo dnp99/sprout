@@ -467,3 +467,24 @@ erDiagram
 The tables live in `src/db/bank-schema.ts`, re-exported by `schema.ts`, and are
 personal data. `bank_token_revocations` deliberately references no one. See
 [bank-sync.md](bank-sync.md).
+
+## Feature flags
+
+```mermaid
+erDiagram
+  feature_flags ||--o{ feature_flag_users : invites
+  users ||--o{ feature_flag_users : "is invited"
+  feature_flags {
+    text key PK
+    text mode "off | invited | everyone (checked)"
+    text description
+  }
+  feature_flag_users {
+    text flag_key PK "FK feature_flags, cascade"
+    uuid user_id PK "FK users, cascade"
+    timestamptz created_at
+  }
+```
+
+The tables live in `src/db/feature-flag-schema.ts` and are edited by hand in Neon.
+See [feature-flags.md](feature-flags.md).

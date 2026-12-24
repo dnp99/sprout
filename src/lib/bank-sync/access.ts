@@ -1,17 +1,15 @@
+import { hasFeature } from "@/lib/feature-flags/repository";
 import { bankSyncConfig, type BankSyncConfig } from "./config";
 
 /**
- * The private beta gate. Returns the config only for an invited person, so a
- * caller cannot reach Plaid without passing this check.
+ * The gate for connecting and syncing. Returns the config only when the
+ * `bank_sync` flag is on for this person, so a caller cannot reach Plaid without
+ * passing it.
  *
- * People are listed by user id, not email: Sprout does not verify email
- * addresses, so anyone could sign up with, or switch to, an invited address.
- * An empty list means nobody, never everybody.
+ * Ending access is the exception: disconnecting and account deletion use
+ * `bankSyncConfig()` directly, because switching the feature off must not trap
+ * someone with a connected bank.
  */
-export function bankSyncFor(userId: string): BankSyncConfig | null {
-  const invited = (process.env.BANK_SYNC_BETA_USER_IDS ?? "")
-    .split(",")
-    .map((id) => id.trim().toLowerCase())
-    .filter(Boolean);
-  return invited.includes(userId.toLowerCase()) ? bankSyncConfig() : null;
+export async function bankSyncFor(userId: string): Promise<BankSyncConfig | null> {
+  return (await hasFeature("bank_sync", userId)) ? bankSyncConfig() : null;
 }

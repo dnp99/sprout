@@ -88,6 +88,7 @@ plans/              # design/implementation plans and roadmap
 - [`docs/database-migrations.md`](docs/database-migrations.md) — migration workflow
 - [`docs/csv-import.md`](docs/csv-import.md) — CSV import pipeline (mapping, dedupe, AI categorization)
 - [`docs/bank-sync.md`](docs/bank-sync.md) — optional bank sync through Plaid (in development)
+- [`docs/feature-flags.md`](docs/feature-flags.md) — switching features on and off in the database
 - [`docs/category-rules.md`](docs/category-rules.md) — category rules and learning from past transactions
 - [`docs/capture-api.md`](docs/capture-api.md) — external capture API + Siri/WhatsApp channels
 - [`docs/landing-page.md`](docs/landing-page.md) — public landing page + entry routing

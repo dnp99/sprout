@@ -423,3 +423,5 @@ export * from "./group-rule-schema";
 export * from "./group-personal-schema";
 
 export * from "./bank-schema";
+
+export * from "./feature-flag-schema";
