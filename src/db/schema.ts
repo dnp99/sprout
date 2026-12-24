@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { bankConnections } from "./bank-schema";
 
 /**
  * Sprout data model.
@@ -160,7 +161,8 @@ export const categories = pgTable("categories", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-// Bank/card/loan accounts a transaction can belong to (populated by import).
+// Bank/card/loan accounts a transaction can belong to (populated by CSV import,
+// which matches by name, or by bank sync, which matches by Plaid account id).
 export const accounts = pgTable("accounts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id")
@@ -172,6 +174,12 @@ export const accounts = pgTable("accounts", {
   mask: text("mask"),
   institution: text("institution"),
   currentBalanceCents: integer("current_balance_cents"),
+  // Set only for synced accounts. Disconnecting clears the link and keeps the
+  // account, so its past transactions stay where they are.
+  bankConnectionId: uuid("bank_connection_id").references((): AnyPgColumn => bankConnections.id, {
+    onDelete: "set null",
+  }),
+  plaidAccountId: text("plaid_account_id").unique(),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -413,3 +421,5 @@ export * from "./notification-schema";
 export * from "./group-rule-schema";
 
 export * from "./group-personal-schema";
+
+export * from "./bank-schema";
