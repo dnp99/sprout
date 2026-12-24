@@ -799,6 +799,11 @@ With a mouse, the Transactions and category search boxes strengthen their edge,
 and Filters also takes the muted fill and full ink. An open Filters button and a
 focused search box keep their own states. Touch screens show no hover.
 
+On desktop the search box and Filters button sit inside the toolbar card, so both take
+the canvas fill (`bg-bg`), like the category search. Cozy and light Elegant have no
+visible hairline, and card-coloured controls disappear there. On phones they sit on the
+canvas and keep `bg-card`.
+
 ### Confirmation button hover
 
 With a mouse, both buttons in the shared `ConfirmDialog` take a soft tint: Cancel

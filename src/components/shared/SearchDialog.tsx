@@ -71,8 +71,13 @@ export function SearchDialog({
     window.addEventListener("keydown", focus);
     return () => window.removeEventListener("keydown", focus);
   }, [shortcut, disabled]);
+  // The desktop toolbar is itself a card, so card-coloured controls would vanish
+  // in the palettes without hairlines; phones place them straight on the canvas.
+  const controlFill = desktopToolbar ? "bg-bg" : "bg-card";
   const field = (
-    <div className="ledger-search-field flex transition-colors min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-edge bg-card px-3 focus-within:border-primary">
+    <div
+      className={`ledger-search-field flex transition-colors min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-edge ${controlFill} px-3 focus-within:border-primary`}
+    >
       <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
       <input
         ref={input}
@@ -145,7 +150,7 @@ export function SearchDialog({
                 if (!filtersOpen) onOpenFilters?.();
                 setFiltersOpen(!filtersOpen);
               }}
-              className={`ledger-tool-button relative flex h-11 shrink-0 transition-colors ${desktopToolbar ? "gap-2 px-3 text-[12px] font-semibold" : "w-11"} items-center justify-center rounded-[10px] border border-edge ${filtersOpen ? "bg-primary-soft text-primary" : "bg-card text-muted"}`}
+              className={`ledger-tool-button relative flex h-11 shrink-0 transition-colors ${desktopToolbar ? "gap-2 px-3 text-[12px] font-semibold" : "w-11"} items-center justify-center rounded-[10px] border border-edge ${filtersOpen ? "bg-primary-soft text-primary" : `${controlFill} text-muted`}`}
             >
               <SlidersHorizontal size={17} aria-hidden="true" />
               {desktopToolbar && t("filters")}
