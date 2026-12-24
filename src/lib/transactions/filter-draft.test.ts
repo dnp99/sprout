@@ -32,6 +32,7 @@ describe("shared filter drafts", () => {
         month: "2026-10",
       },
       {
+        kinds: { expense: "Expenses", income: "Income" },
         category: "Category",
         categoryWithChildren: (label) => `${label} (all)`,
         min: "Minimum",

@@ -454,17 +454,16 @@
   [data-workspace="transactions"] > .group-transactions > section { gap: 6px; }
   [data-workspace="transactions"] .mobile-selection-bar { padding-block: 0; }
   [data-workspace="transactions"] .transaction-recorded-time { display: none; }
-  [data-workspace="transactions"] .calendar-segments { margin-bottom: 6px; }
-  [data-workspace="transactions"] .record-list-connected { margin-top: 4px; }
+  [data-workspace="transactions"] .record-list-connected { margin-top: 0; }
   [data-workspace="transactions"] .record-list-connected > .record-row { min-height: 64px; }
 }
 
-/* One 12px header-to-search interval in both phone ledgers. Empty Group AI
+/* One 8px header-to-content interval in both phone ledgers. Empty Group AI
    toolbars must not contribute a phantom flex gap above the search field. */
 @media (max-width: 1023px) {
   .mobile-transaction-header { padding-bottom: 0; }
   [data-ledger-context="personal"] [data-workspace="transactions"],
-  .group-page-content > main[data-workspace="transactions"] { padding-top: 12px; }
+  .group-page-content > main[data-workspace="transactions"] { padding-top: 8px; }
   .group-transactions .desktop-ledger-toolbar:not(:has(button)) { display: none; }
 }
 

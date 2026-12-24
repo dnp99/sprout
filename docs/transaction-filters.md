@@ -91,7 +91,8 @@ All dates, month, day and custom inclusive date bounds remain available through
 bounds, the existing ledger scope applies: desktop Personal defaults to all dates,
 mobile Personal retains its current month/all-dates flag, and Group defaults to
 the selected month. The editor states its effective scope. Reset/Clear do not
-change the month selector or primary type. Search remains independent of Reset.
+change the month selector. On phones they also return the type to All, because it is
+chosen in this panel; on desktop the toolbar owns the type and it stays. Search remains independent of Reset.
 Business period behavior and Group search's all-date scope remain intact.
 
 Bounds reject negative amounts, exponent notation, excessive precision,
@@ -135,7 +136,6 @@ iOS/Android keyboard/PWA behavior still require device acceptance testing.
 - `src/components/groups/GroupLedger.tsx`
 - `src/components/groups/GroupSearch.tsx`
 - `src/components/groups/GroupTransactionFilters.tsx`
-- `src/components/mobile/ActivityFilters.tsx`
 - `src/components/mobile/screens/Activity.tsx`
 - `src/components/shared/PersonalCalendar.tsx`
 - `src/components/shared/SearchDialog.test.tsx`

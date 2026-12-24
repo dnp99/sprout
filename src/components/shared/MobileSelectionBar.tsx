@@ -45,13 +45,16 @@ export function MobileSelectionBar({
       aria-label={active ? t("bulkActions") : undefined}
       className={`mobile-selection-bar flex min-h-11 shrink-0 items-center gap-1 rounded-[14px] border border-edge px-2 py-0 bg-card ${active ? "sticky top-0 z-30" : ""}`}
     >
-      <span aria-live="polite" className="min-w-0 flex-1 text-[12px] text-muted">
+      <div
+        aria-live="polite"
+        className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 text-[12px] text-muted"
+      >
         {active ? (
           <SelectionStatus count={selectedCount} hidden={hiddenCount} />
         ) : (
           (summary ?? t("summaryCount", { count }))
         )}
-      </span>
+      </div>
       {active && (
         <button
           type="button"

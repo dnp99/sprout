@@ -2,7 +2,8 @@
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 
-/** Both mobile ledgers keep totals on one line above the record count. */
+/** Both mobile ledgers keep totals on one line with the record count, wrapping
+ * the count beneath when amounts or translations need the room. */
 export function MobileTransactionTotals({
   spentCents,
   incomeCents,
@@ -13,7 +14,7 @@ export function MobileTransactionTotals({
   const t = useTranslations("txns");
   const fmt = useFormatters();
   return (
-    <dl className="mobile-transaction-totals flex flex-wrap gap-x-3 text-muted">
+    <dl className="mobile-transaction-totals flex flex-wrap gap-x-2.5 text-muted">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-1">
         <dt className="text-meta">{t("spentLabel")}</dt>
         <dd className="text-body font-semibold tabular-nums text-ink">{fmt.money(spentCents)}</dd>

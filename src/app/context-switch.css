@@ -10,8 +10,8 @@
   color: var(--fg);
 }
 
-/* Width is independent of the ledger name. Narrow headers can cap the wrapper
-   while retaining the full label in the tooltip and accessible trigger name. */
+/* A steady resting width. Page headers let it grow with the name (see
+   mobile-transactions.css); a cut name stays in the tooltip and accessible name. */
 .ledger-switch-mobile {
   flex: 0 0 auto;
   width: 124px;

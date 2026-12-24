@@ -10,10 +10,13 @@ import { FilterScrollHint } from "./FilterScrollHint";
 import { Toggle } from "@/components/ui/controls";
 import { Select } from "@/components/ui/Select";
 import { SearchDateScope } from "./SearchDateScope";
+import { TransactionScopeSwitch } from "./TransactionScopeSwitch";
+import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import { useFormatters } from "@/i18n/useFormatters";
 import {
   resetFilterDraft,
   validFilterDraft,
+  withDraftKind,
   type FilterDraft,
 } from "@/lib/transactions/filter-draft";
 
@@ -38,6 +41,9 @@ export interface FilterConfig {
   sources?: FilterOption[];
   month: string;
   defaultMonth?: boolean;
+  /** Present where the panel chooses the type (phones). Returns the options for a
+   * type, so the fields follow the draft before it is applied. */
+  forKind?: (kind: TransactionScope) => FilterConfig;
 }
 export const filterField =
   "min-h-11 w-full rounded-[8px] border border-edge bg-card px-3 text-control text-ink";
@@ -47,7 +53,7 @@ const filterInput = filterField.replace("bg-card", "bg-track");
 /** One mounted draft per open session; adapters commit only on valid submission. */
 export function TransactionFilterEditor({
   applied,
-  config,
+  config: appliedConfig,
   onApply,
   onClose,
   savedViewList,
@@ -70,6 +76,7 @@ export function TransactionFilterEditor({
   const [pickingCategory, setPickingCategory] = useState(false);
   useTransactionFieldVisibility(scrollRef, !desktop);
   const [draft, setDraft] = useState(applied);
+  const config = appliedConfig.forKind?.(draft.kind) ?? appliedConfig;
   const [dateRevision, setDateRevision] = useState(0);
   const patch = (value: Partial<FilterDraft>) => setDraft((old) => ({ ...old, ...value }));
   const valid = validFilterDraft(draft, fmt.locale);
@@ -120,6 +127,15 @@ export function TransactionFilterEditor({
         <ChevronRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
       </button>
     </div>
+  );
+  const kindField = config.forKind && (
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-label text-muted">{t("transactionScope")}</legend>
+      <TransactionScopeSwitch
+        value={draft.kind}
+        onChange={(kind) => setDraft((old) => withDraftKind(old, kind))}
+      />
+    </fieldset>
   );
   const amountFields = (
     <fieldset>
@@ -251,6 +267,7 @@ export function TransactionFilterEditor({
       >
         <div ref={scrollRef} className="transaction-filter-fields slim-scrollbar">
           <div className="space-y-4">
+            {kindField}
             {savedViewList}
             {fields}
             {!valid && (

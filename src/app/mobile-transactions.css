@@ -14,12 +14,17 @@
   }
   .transaction-page-identity h1 {
     min-width: 0;
-    max-width: 100%;
+    max-width: 54%;
+    flex-shrink: 0;
     overflow-wrap: break-word;
     font-size: 20px;
   }
+  /* The switcher grows into whatever the title leaves, so a longer group name is
+     only cut once the row is full. Short names keep the resting width. */
   .transaction-page-identity > .ledger-switch-mobile {
-    max-width: 46%;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: min(124px, 46%);
     margin-inline-start: auto;
   }
 
@@ -42,17 +47,27 @@
   .mobile-transaction-header > span {
     order: 1;
   }
-  [data-workspace="transactions"] .calendar-segments {
-    padding: 1px;
+  /* The month sits in a row of plain bordered buttons, so it takes their edge. */
+  .mobile-transaction-header[data-ledger-controls] .month-selector {
+    border-color: var(--border);
+  }
+  /* Below 360px the month label gives way first; every target stays 44px. */
+  .mobile-transaction-header[data-ledger-controls] > :first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .mobile-transaction-header[data-ledger-controls] .month-selector-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: 0;
+  }
+  /* Search and filters live in the month row; this area holds only an open search
+     field and applied filters, and takes no space without them. */
+  [data-workspace="transactions"] .ledger-inline-search:empty {
+    display: none;
+  }
+  .mobile-ledger-filters:has(.ledger-inline-search:not(:empty)) {
     margin-bottom: 8px;
-  }
-  [data-workspace="transactions"] .calendar-segments > .choice-item {
-    flex: 1 0 0;
-    min-width: max-content;
-  }
-  /* Type, search and filters share this row, whose own gap sets the spacing. */
-  [data-workspace="transactions"] .ledger-inline-search .calendar-segments {
-    margin-bottom: 0;
   }
   [data-workspace="transactions"] .ledger-search-field {
     padding-inline: 10px;
@@ -76,6 +91,19 @@
     border-radius: 0;
     background: transparent;
     padding-inline: 0;
+  }
+  /* The summary's 44px target already has clear space around its text, so it
+     reaches into the gaps on both sides instead of adding to them. */
+  [data-workspace="transactions"] .mobile-selection-bar {
+    margin-block: -6px 2px;
+  }
+  /* Group sections add their own gap below, which Personal's page does not. */
+  [data-workspace="transactions"] > .group-transactions .mobile-selection-bar {
+    margin-bottom: -6px;
+  }
+  /* A summary that wraps grows the row rather than crowding its neighbours. */
+  [data-workspace="transactions"] .mobile-selection-bar > [aria-live] {
+    padding-block: 8px;
   }
   [data-workspace="transactions"] .record-list-connected {
     gap: 0;
@@ -117,13 +145,26 @@
   .mobile-page-scroll:has(.mobile-transaction-pagination) > .group-page-content {
     padding-bottom: 144px;
   }
+}
 
+/* The smallest phones trade side margin and gaps for a readable month. */
+@media (max-width: 341px) {
+  .mobile-transaction-header[data-ledger-controls] {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .mobile-transaction-header[data-ledger-controls] > div,
+  .mobile-transaction-header[data-ledger-controls] #phone-ledger-actions {
+    gap: 2px;
+  }
 }
 
 /* The resting Add button would otherwise cover one row's menu. Fading the rows
    out from just above it down to the screen edge keeps every visible menu clear;
    it leaves with the button on scrolling down. It sits below the bar and pager. */
-.record-action-fade { display: none; }
+.record-action-fade {
+  display: none;
+}
 @media (max-width: 1023px) {
   .mobile-app-frame:has([data-workspace="transactions"]) .record-action-fade {
     position: fixed;
@@ -131,18 +172,27 @@
     bottom: 0;
     z-index: 30;
     display: block;
-    height: calc(var(--mobile-nav-height, 80px) + var(--mobile-pager-clearance, 0px) + var(--mobile-action-gap, 12px) + var(--mobile-record-action-height, 44px) + 28px);
+    height: calc(
+      var(--mobile-nav-height, 80px) + var(--mobile-pager-clearance, 0px) +
+        var(--mobile-action-gap, 12px) + var(--mobile-record-action-height, 44px) + 28px
+    );
     margin-inline: auto;
     max-width: 440px;
     background: linear-gradient(to bottom, transparent, var(--bg) 24px);
     pointer-events: none;
     transition: opacity 180ms ease-out;
   }
-  .mobile-app-frame .record-action-fade[data-scroll-hidden="true"] { opacity: 0; }
-  :root[data-app-keyboard-open="true"] .mobile-app-frame .record-action-fade { display: none; }
+  .mobile-app-frame .record-action-fade[data-scroll-hidden="true"] {
+    opacity: 0;
+  }
+  :root[data-app-keyboard-open="true"] .mobile-app-frame .record-action-fade {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-app-frame .record-action-fade { transition: none; }
+  .mobile-app-frame .record-action-fade {
+    transition: none;
+  }
 }
 
 /* Day headings sit inside the connected phone list. The connected-list rules
@@ -173,7 +223,10 @@
     min-height: 56px;
     padding-block: 4px;
   }
-  [data-workspace="transactions"] .record-list-connected:has(> .record-day-heading) > .record-row > button {
+  [data-workspace="transactions"]
+    .record-list-connected:has(> .record-day-heading)
+    > .record-row
+    > button {
     min-height: 48px;
   }
 }

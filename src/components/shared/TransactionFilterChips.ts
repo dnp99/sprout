@@ -1,5 +1,5 @@
 import type { FilterDraft } from "@/lib/transactions/filter-draft";
-import { emptyFilterDraft } from "@/lib/transactions/filter-draft";
+import { emptyFilterDraft, withDraftKind } from "@/lib/transactions/filter-draft";
 import { groupCategoryChips, withoutCategoryChip } from "@/lib/transactions/filter-category-chips";
 import type { FilterConfig } from "./TransactionFilterEditor";
 
@@ -18,6 +18,7 @@ export function transactionFilterChips(
   applied: FilterDraft,
   config: FilterConfig,
   labels: {
+    kinds: { expense: string; income: string };
     category: string;
     /** Wraps a collapsed parent's name, e.g. "{label} (all subcategories)". */
     categoryWithChildren: (label: string) => string;
@@ -36,6 +37,13 @@ export function transactionFilterChips(
   const chips: ActiveFilterChip[] = [];
   const add = (id: string, label: string, patch: Partial<FilterDraft>) =>
     chips.push({ id, label, onClear: () => onApply({ ...applied, ...patch }) });
+  // Only where the panel owns the type; desktop's type chips are always in view.
+  if (config.forKind && applied.kind !== "all")
+    chips.push({
+      id: "kind",
+      label: labels.kinds[applied.kind],
+      onClear: () => onApply(withDraftKind(applied, "all")),
+    });
   const groups = groupCategoryChips(
     applied.categories,
     config.categories.map((o) => ({

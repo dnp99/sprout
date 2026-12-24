@@ -20,7 +20,7 @@ export function TransactionFilterControl({
   shortcut = true,
   savedViews,
   desktopToolbar,
-  lead,
+  compact,
 }: {
   applied: FilterDraft;
   config: FilterConfig;
@@ -30,7 +30,8 @@ export function TransactionFilterControl({
   disabled?: boolean;
   shortcut?: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
-  lead?: ReactNode;
+  /** Phones: search and filters are icons beside the month. */
+  compact?: boolean;
   savedViews?: {
     onOpen: () => void;
     list: (onClose: () => void) => ReactNode;
@@ -46,6 +47,7 @@ export function TransactionFilterControl({
     applied,
     config,
     {
+      kinds: { expense: t("chipExpense"), income: t("chipIncome") },
       category: config.categoryLabel ?? t("category"),
       categoryWithChildren: (label) => t("categoryWithChildren", { label }),
       payer: g("paidBy"),
@@ -73,7 +75,7 @@ export function TransactionFilterControl({
   return (
     <SearchDialog
       desktopToolbar={desktopToolbar}
-      lead={lead}
+      compact={compact}
       query={query}
       onQueryChange={onQueryChange}
       shortcut={shortcut}

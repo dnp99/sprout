@@ -1,9 +1,11 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "@/state/store";
 import { ReimbursementInfo } from "@/components/shared/ReimbursementInfo";
+import type { FilterConfig } from "@/components/shared/TransactionFilterEditor";
+import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import { TransactionFilterControl } from "@/components/shared/TransactionFilterControl";
 import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog";
 import { SavedViews } from "./SavedViews";
@@ -11,7 +13,6 @@ import { SavedViewList, SaveViewFields } from "./SavedViewFields";
 import { useSavedViews } from "./useSavedViews";
 import { mobileViewFilters, readMobileView } from "@/lib/views/mobile";
 import type { SavedView } from "@/lib/views/types";
-import type { TransactionScope } from "@/lib/transactions/scoped-filter";
 import { resolveViewMonth } from "@/lib/trends";
 import { categoryLabel } from "@/lib/categories/labels";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -34,9 +35,7 @@ export function TransactionFilters({
   onSort,
   incomeSourceFilter = "all",
   onIncomeSourceChange,
-  income = false,
   desktopToolbar,
-  lead,
 }: {
   mobile?: boolean;
   desktopToolbar?: DesktopTransactionToolbar;
@@ -44,8 +43,6 @@ export function TransactionFilters({
   onSort?: (sort: TxnSort) => void;
   incomeSourceFilter?: string;
   onIncomeSourceChange?: (value: string) => void;
-  income?: boolean;
-  lead?: ReactNode;
 }) {
   const t = useTranslations("txns"),
     b = useTranslations("businessActivity");
@@ -81,8 +78,12 @@ export function TransactionFilters({
   const [recalled, setRecalled] = useState<{ id: string; signature: string } | null>(null);
   const month = resolveViewMonth(s.month, s.transactions);
   const meta = TXN_SORTS.find((o) => o.value === sort) ?? TXN_SORTS[0];
+  // The phone panel owns the type. Desktop's toolbar does, and its rail (not this
+  // panel) offers income sources, so the panel there always lists categories.
+  const income = mobile && s.mobileScope === "income";
   const applied: FilterDraft = {
     ...emptyFilterDraft,
+    kind: mobile ? s.mobileScope : "all",
     categories: income
       ? []
       : s.categoryIds.length
@@ -103,15 +104,15 @@ export function TransactionFilters({
   };
   // Relative saved month filters follow the month selector. Its next manual
   // change ends the active view just as a direct filter edit does.
-  const signature = (draft: FilterDraft, query: string, scope: TransactionScope) =>
-    JSON.stringify([mobileViewFilters(draft, query, scope), month]);
-  const stillApplied = recalled?.signature === signature(applied, s.query, s.mobileScope);
+  const signature = (draft: FilterDraft, query: string) =>
+    JSON.stringify([mobileViewFilters(draft, query), month]);
+  const stillApplied = recalled?.signature === signature(applied, s.query);
   const active = stillApplied
     ? collection.views.find((view) => view.id === recalled.id)
     : undefined;
   if (recalled && !stillApplied) setRecalled(null);
 
-  const apply = (draft: FilterDraft, options?: { query: string; scope: TransactionScope }) => {
+  const apply = (draft: FilterDraft, options?: { query: string }) => {
     const [key, dir] = draft.sort.split(":");
     s.set({
       txnBusinessId: draft.business,
@@ -126,7 +127,8 @@ export function TransactionFilters({
       txnQuickType: (draft.quick || "all") as TxnFilter,
       ...(mobile
         ? {
-            ...(options && { txnQuery: options.query, mobileTxnScope: options.scope }),
+            ...(options && { txnQuery: options.query }),
+            mobileTxnScope: draft.kind,
             searchDateFrom: draft.from,
             searchDateTo: draft.to,
             mobileTxnAllDates: draft.scope === "all",
@@ -142,12 +144,59 @@ export function TransactionFilters({
     onIncomeSourceChange?.(draft.source);
   };
   const recall = (view: SavedView, onClose: () => void) => {
-    const { draft, query, scope } = readMobileView(view.filters, applied.sort);
-    apply(draft, { query, scope });
-    setRecalled({ id: view.id, signature: signature(draft, query, scope) });
+    const { draft, query } = readMobileView(view.filters, applied.sort);
+    apply(draft, { query });
+    setRecalled({ id: view.id, signature: signature(draft, query) });
     onClose();
   };
   const sortKeys = mobile ? ["date", "amount"] : ["date", "amount", "merchant", "category"];
+  const configFor = (kind: TransactionScope): FilterConfig => {
+    const income = kind === "income";
+    return {
+      forKind: mobile ? configFor : undefined,
+      multipleCategories: true,
+      defaultMonth: mobile || s.selectedMonth,
+      month,
+      categories: income
+        ? []
+        : s.categories.map((c) => ({
+            value: c.id,
+            label: categoryLabel(s.categories, c),
+            name: c.name,
+            parentId: c.parentId,
+            emoji: c.emoji,
+            color: c.color,
+          })),
+      sorts: sortKeys.flatMap((key) =>
+        (["desc", "asc"] as const).map((dir) => ({
+          value: `${key}:${dir}`,
+          label:
+            key === "date"
+              ? t(dir === "desc" ? "newest" : "oldest")
+              : key === "amount"
+                ? t(dir === "desc" ? "highest" : "lowest")
+                : `${t(key === "merchant" ? "colMerchant" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
+        })),
+      ),
+      quick: [
+        { value: "reimbursement", label: t("chipRefunds") },
+        { value: "uncategorized", label: t("chipUncategorized") },
+        { value: "excluded", label: t("chipExcluded") },
+      ],
+      businesses: [
+        { value: "all", label: b("allBusinesses") },
+        { value: NO_BUSINESS, label: b("noBusiness") },
+        ...s.businesses.map((o) => ({ value: o.id, label: o.name })),
+      ],
+      sources: income
+        ? [
+            { value: "all", label: t("allIncomeSources") },
+            { value: UNASSIGNED_INCOME_SOURCE, label: t("unassignedIncome") },
+            ...s.incomeSources.map((o) => ({ value: o.id, label: o.name })),
+          ]
+        : undefined,
+    };
+  };
   return (
     <div className={desktopToolbar ? "min-w-0 shrink-0" : "min-w-0 flex-1"}>
       <TransactionFilterControl
@@ -162,7 +211,7 @@ export function TransactionFilters({
             ),
           }
         }
-        lead={lead}
+        compact={mobile}
         applied={applied}
         onApply={apply}
         savedViews={
@@ -179,7 +228,7 @@ export function TransactionFilters({
                 save: (draft, valid) => (
                   <SaveViewFields
                     collection={collection}
-                    filters={() => mobileViewFilters(draft, s.query, s.mobileScope)}
+                    filters={() => mobileViewFilters(draft, s.query)}
                     valid={valid}
                     mobile
                   />
@@ -190,7 +239,7 @@ export function TransactionFilters({
                       label: active.name,
                       onClear: () => {
                         setRecalled(null);
-                        apply({ ...emptyFilterDraft, scope: "month" }, { query: "", scope: "all" });
+                        apply({ ...emptyFilterDraft, scope: "month" }, { query: "" });
                       },
                     }
                   : undefined,
@@ -200,49 +249,7 @@ export function TransactionFilters({
         query={s.query}
         shortcut={!mobile}
         onQueryChange={(value) => s.set({ txnQuery: value })}
-        config={{
-          multipleCategories: true,
-          defaultMonth: mobile || s.selectedMonth,
-          month,
-          categories: income
-            ? []
-            : s.categories.map((c) => ({
-                value: c.id,
-                label: categoryLabel(s.categories, c),
-                name: c.name,
-                parentId: c.parentId,
-                emoji: c.emoji,
-                color: c.color,
-              })),
-          sorts: sortKeys.flatMap((key) =>
-            (["desc", "asc"] as const).map((dir) => ({
-              value: `${key}:${dir}`,
-              label:
-                key === "date"
-                  ? t(dir === "desc" ? "newest" : "oldest")
-                  : key === "amount"
-                    ? t(dir === "desc" ? "highest" : "lowest")
-                    : `${t(key === "merchant" ? "colMerchant" : "colCategory")} · ${t(dir === "asc" ? "ascending" : "descending")}`,
-            })),
-          ),
-          quick: [
-            { value: "reimbursement", label: t("chipRefunds") },
-            { value: "uncategorized", label: t("chipUncategorized") },
-            { value: "excluded", label: t("chipExcluded") },
-          ],
-          businesses: [
-            { value: "all", label: b("allBusinesses") },
-            { value: NO_BUSINESS, label: b("noBusiness") },
-            ...s.businesses.map((o) => ({ value: o.id, label: o.name })),
-          ],
-          sources: income
-            ? [
-                { value: "all", label: t("allIncomeSources") },
-                { value: UNASSIGNED_INCOME_SOURCE, label: t("unassignedIncome") },
-                ...s.incomeSources.map((o) => ({ value: o.id, label: o.name })),
-              ]
-            : undefined,
-        }}
+        config={configFor(applied.kind)}
       />
       {!mobile && !desktopToolbar && (
         <div className="mt-2">

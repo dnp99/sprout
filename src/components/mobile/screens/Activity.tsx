@@ -13,13 +13,11 @@ import { useScopedSelection } from "@/hooks/useScopedSelection";
 import { resolveViewMonth } from "@/lib/trends";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { PersonalCategoryFilter } from "../PersonalCategoryFilter";
-import { ActivityFilters } from "../ActivityFilters";
 import { IconAction } from "@/components/ui/IconAction";
-import { TransactionScopeSwitch } from "@/components/shared/TransactionScopeSwitch";
 import { filterScopedTransactions, ledgerMonthScope } from "@/lib/transactions/scoped-filter";
 import { requiresDeleteConfirmation } from "@/lib/deletion";
 
-import { amountBoundToCents } from "@/components/web/TransactionFilters";
+import { TransactionFilters, amountBoundToCents } from "@/components/web/TransactionFilters";
 
 import { Select } from "@/components/ui/Select";
 
@@ -158,19 +156,6 @@ export function Activity() {
   const monthlyCount = sourceRows.filter(
     (row) => row.occurredAt.slice(0, 7) === selectedMonth,
   ).length;
-  const uncategorizedCount = filterScopedTransactions(sourceRows, mobileTxnScope, {
-    businessId,
-    monthKey: ledgerMonthScope(
-      resolveViewMonth(month, transactions),
-      businessId,
-      period,
-      search.allDates || !!search.from || !!search.to,
-    ),
-    type: "uncategorized",
-    query: search.query,
-    dateFrom: search.from || undefined,
-    dateTo: search.to || undefined,
-  }).length;
   const selectedIncomeCount = sourceRows.filter(
     (transaction) => selected.has(transaction.id) && transaction.isIncome,
   ).length;
@@ -255,31 +240,14 @@ export function Activity() {
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
       <GroupShareNotices className="mb-2" mobile />
-      <div className="mb-2 flex flex-col gap-2">
-        <div className="flex w-full items-start gap-2">
-          <ActivityFilters
-            mobileTxnScope={mobileTxnScope}
-            uncategorizedCount={uncategorizedCount}
-            incomeSourceFilter={incomeSourceFilter}
-            onIncomeSourceChange={setIncomeSourceFilter}
-            sort={sort}
-            onSort={setSort}
-            lead={
-              <TransactionScopeSwitch
-                value={mobileTxnScope}
-                onChange={(scope) => {
-                  setIncomeSourceFilter("all");
-                  set({
-                    mobileTxnScope: scope,
-                    txnQuickType: "all",
-                    txnCategory: "all",
-                    txnCategoryIds: [],
-                  });
-                }}
-              />
-            }
-          />
-        </div>
+      <div className="mobile-ledger-filters">
+        <TransactionFilters
+          mobile
+          incomeSourceFilter={incomeSourceFilter}
+          onIncomeSourceChange={setIncomeSourceFilter}
+          sort={sort}
+          onSort={setSort}
+        />
       </div>
       {mobileTxnScope === "income" && (
         <div className="mb-2 min-w-0">
@@ -442,7 +410,7 @@ export function Activity() {
             onClick={() => {
               setIncomeSourceFilter("all");
               setSort("newest");
-              set(personalAdvancedReset(true));
+              set({ ...personalAdvancedReset(true), mobileTxnScope: "all" });
             }}
           >
             {t("clearFilters")}

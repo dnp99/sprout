@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { PhoneLedgerActionsSlot } from "./PhoneLedgerActions";
 import { TransactionTools } from "./TransactionTools";
 
-/** Keep the month and ledger tools in the same row beneath account identity. */
+/** One row beneath account identity: the month, what narrows the list (search and
+ * filters), then the ledger's occasional tools. */
 export function MobileTransactionControls({
   monthControl,
   groupId,
@@ -12,9 +14,12 @@ export function MobileTransactionControls({
   disabled?: boolean;
 }) {
   return (
-    <header className="mobile-transaction-header px-4">
+    <header data-ledger-controls className="mobile-transaction-header px-4">
       {monthControl}
-      <TransactionTools mobile groupId={groupId} disabled={disabled} />
+      <div className="flex shrink-0 items-center gap-1">
+        <PhoneLedgerActionsSlot />
+        <TransactionTools mobile groupId={groupId} disabled={disabled} />
+      </div>
     </header>
   );
 }

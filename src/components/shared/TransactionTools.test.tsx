@@ -39,16 +39,28 @@ it("omits the personal desktop import action now provided by the sidebar", () =>
   const buttons = render({});
   expect(buttons).toHaveLength(0);
 });
-it("keeps both mobile icon actions and tooltips inside their group context", () => {
-  const buttons = render({ groupId: "maple-house", mobile: true });
-  expect(buttons).toHaveLength(2);
-  expect(buttons.map((button) => button.getAttribute("title"))).toEqual(["import", "settlements"]);
-  expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
-    "import",
-    "settlements",
-  ]);
-  expect(buttons.every((button) => button.textContent === "")).toBe(true);
-  act(() => buttons.forEach((button) => button.click()));
+it("gathers the phone group's actions in one labelled menu", () => {
+  const [more, ...others] = render({ groupId: "maple-house", mobile: true });
+  expect(others).toHaveLength(0);
+  expect(more.getAttribute("aria-label")).toBe("more");
+  const items = () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  const press = (key: string) =>
+    act(() => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+  act(() => more.click());
+  expect(items().map((item) => item.textContent)).toEqual(["import", "settlements"]);
+  expect(document.activeElement).toBe(items()[0]);
+  press("ArrowDown");
+  expect(document.activeElement).toBe(items()[1]);
+  press("Escape");
+  expect(items()).toHaveLength(0);
+  expect(document.activeElement).toBe(more);
+  for (const index of [0, 1]) {
+    act(() => more.click());
+    act(() => items()[index].click());
+    expect(items()).toHaveLength(0);
+  }
   expect(mocks.push.mock.calls).toEqual([
     ["/groups/maple-house/import"],
     ["/groups/maple-house/settlements"],

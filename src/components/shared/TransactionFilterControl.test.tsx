@@ -1,6 +1,7 @@
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { FilterConfig } from "./TransactionFilterEditor";
 import { TransactionFilterControl } from "./TransactionFilterControl";
 import { emptyFilterDraft, type FilterDraft } from "@/lib/transactions/filter-draft";
 
@@ -252,4 +253,69 @@ it("puts the shared fields in the same desktop column in both ledgers", () => {
     expect(list.querySelector('[aria-label="sortLabel"]')).not.toBeNull();
     escape();
   }
+});
+
+it("chooses the type in the panel where it owns it, with a removable chip", () => {
+  const configFor = (kind: FilterDraft["kind"]): FilterConfig => ({
+    forKind: configFor,
+    month: "2026-10",
+    defaultMonth: true,
+    categoryLabel: kind === "income" ? "source" : undefined,
+    categories:
+      kind === "income"
+        ? [{ value: "salary", label: "Salary" }]
+        : [{ value: "food", label: "Food" }],
+    sorts: [{ value: "date:desc", label: "Newest" }],
+    quick: [],
+  });
+  function Phone() {
+    const [applied, setApplied] = useState<FilterDraft>({
+      ...emptyFilterDraft,
+      scope: "month",
+      categories: ["food"],
+    });
+    return (
+      <section data-ledger-context="phone">
+        <TransactionFilterControl
+          compact
+          query=""
+          onQueryChange={vi.fn()}
+          applied={applied}
+          onApply={(draft) => {
+            committed(draft);
+            setApplied(draft);
+          }}
+          config={configFor(applied.kind)}
+        />
+      </section>
+    );
+  }
+  act(() => root.render(<Phone />));
+  const type = (label: string) =>
+    act(() =>
+      [...dialog().querySelectorAll<HTMLButtonElement>("form button")]
+        .find((button) => button.textContent === label)!
+        .click(),
+    );
+  const chips = () => container.querySelector(".pill-row")?.textContent ?? "";
+  open("phone");
+  type("chipExpense");
+  // Expenses share All's categories, so the choice stays; nothing applies yet.
+  expect(categoryRow().textContent).toContain("Food");
+  expect(committed).not.toHaveBeenCalled();
+  type("chipIncome");
+  expect(dialog().querySelector('form [aria-label="source: allIncomeSources"]')).not.toBeNull();
+  apply();
+  expect(committed.mock.calls[0][0]).toMatchObject({ kind: "income", categories: [] });
+  expect(chips()).toBe("chipIncome");
+  open("phone");
+  type("resetFilters");
+  apply();
+  expect(committed.mock.calls[1][0]).toMatchObject({ kind: "all" });
+  expect(chips()).toBe("");
+  open("phone");
+  type("chipExpense");
+  apply();
+  act(() => container.querySelector<HTMLButtonElement>(".pill-row button")!.click());
+  expect(committed.mock.lastCall![0]).toMatchObject({ kind: "all" });
 });
