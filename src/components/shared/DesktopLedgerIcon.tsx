@@ -3,9 +3,11 @@ import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 /** First visible character of a group name, for its badge. Falls back to "?"
- * so an empty or emoji-only-whitespace name still renders a stable badge. */
+ * so an empty or emoji-only-whitespace name still renders a stable badge.
+ * Segments by grapheme: emojis such as 🏖️ span several code points, and taking only
+ * the first would show a different or monochrome symbol. */
 export function ledgerInitial(name: string) {
-  const first = Array.from(name.trim())[0];
+  const first = new Intl.Segmenter().segment(name.trim())[Symbol.iterator]().next().value?.segment;
   return first ? first.toLocaleUpperCase() : "?";
 }
 
