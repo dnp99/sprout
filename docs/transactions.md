@@ -35,7 +35,9 @@ without adding an explicit date range. Mobile starts in the selected month.
   terracotta treatment.
 - Every desktop table row has a trailing actions menu: **Edit**, **Exclude from
   budget**, and **Delete**. Exclusion is reversible from the edit form; Delete
-  always asks for confirmation before permanently removing the transaction.
+  always asks for confirmation before permanently removing the transaction. The row
+  disappears on confirmation and returns if the delete fails
+  ([details](state-management.md#deletes)).
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It
   supports All income sources, each saved source, and Unassigned income; the

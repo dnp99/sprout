@@ -28,6 +28,7 @@ export function GroupBulkActions({
   data,
   selection,
   hiddenCount = 0,
+  paused = false,
   refresh,
   onBusyChange,
   onClear,
@@ -39,14 +40,16 @@ export function GroupBulkActions({
   data: GroupSnapshot;
   selection: GroupSelection;
   hiddenCount?: number;
-  refresh: () => Promise<void>;
+  paused?: boolean;
+  refresh: (background?: boolean) => Promise<void>;
   onBusyChange: (busy: boolean) => void;
   onClear: () => void;
 }) {
   const txns = useTranslations("txns");
   const t = useTranslations("groups"),
     list = useStore((s) => s.groupList);
-  const { run, busy, error } = useGroupBulk(data, refresh, onBusyChange);
+  const { run, busy: running, error } = useGroupBulk(data, refresh, onBusyChange);
+  const busy = running || paused;
   const [editor, setEditor] = useState<Editor | null>(null);
   const [date, setDate] = useState(""),
     [categoryId, setCategoryId] = useState("choose"),
@@ -80,7 +83,18 @@ export function GroupBulkActions({
       if (generation.current === seq) setTargetLoading(false);
     }
   }
+  const [deleting, setDeleting] = useState(false);
   async function apply(action: BulkAction) {
+    if (action.action === "delete") {
+      // The rows are already gone from the list, so the dialog and bar go too.
+      // Both return with the selection if the delete fails.
+      setEditor(null);
+      setActionsOpen(false);
+      setDeleting(true);
+      if (await run(action, selection)) onClear();
+      setDeleting(false);
+      return;
+    }
     if (await run(action, selection)) {
       setEditor(null);
       setActionsOpen(false);
@@ -142,6 +156,7 @@ export function GroupBulkActions({
       )}
     </div>
   );
+  if (deleting) return null;
   return (
     <>
       <div

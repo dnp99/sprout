@@ -155,16 +155,14 @@ export function EditTransactionForm({
   }
 
   async function remove() {
-    setBusy(true);
-    setError("");
+    // The record leaves the screen at once, so its editor closes with it; the
+    // toast reports the outcome, and a failure puts the row back in the list.
+    onDone();
     try {
       await deleteTransaction(txn.id);
       toast.deleted(txn);
-      onDone();
-    } catch (e) {
+    } catch {
       showToast(tTxns("transactionDeleteFailed"), "error");
-      setError(e instanceof Error ? e.message : t("deleteError"));
-      setBusy(false);
     }
   }
 

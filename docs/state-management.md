@@ -51,6 +51,22 @@ the same normalized merchant receives the new category at once; the subsequent
 server reload remains authoritative and catches any rows outside the loaded
 window.
 
+### Deletes
+
+Deletes are optimistic in both ledgers. Rows leave the screen on confirmation, the
+toast follows the server's answer, and totals refresh in the background. A failure
+puts the rows back and shows an error toast.
+
+- **Personal:** [`remove-transactions.ts`](../src/state/remove-transactions.ts) removes the
+  rows and restores them on failure. Deleted ids are shared with the loaders, so a
+  response already on its way cannot bring a row back. Reloading the open business
+  view keeps its rows rather than blanking the list.
+- **Group:** `groupHiddenIds` hides entries from the snapshot through
+  [`withoutEntries`](../src/lib/groups/hidden-entries.ts); balances stay as the server
+  computed them until the refresh. Group writes check the group revision, so
+  `useGroupMutation` runs them one at a time, and `deleting` pauses Add and bulk
+  writes until the refresh brings the new revision.
+
 Personal reads share an abort signal and generation. A newer load, logout or
 account change invalidates both phases, so a late transaction response cannot
 replace a newer session's records. A revoked session clears both Personal and

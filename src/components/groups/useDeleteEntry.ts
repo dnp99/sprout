@@ -15,13 +15,15 @@ export function useDeleteEntry(run: (operation: GroupOperation) => Promise<unkno
     txns = useTranslations("txns"),
     fmt = useFormatters();
   const { confirm, confirmation } = useGroupConfirmation();
-  const deleteEntry = async (entry: GroupEntry) => {
+  /** `onConfirmed` runs before the request, for an editor that closes with its record. */
+  const deleteEntry = async (entry: GroupEntry, onConfirmed?: () => void) => {
     const message = t("deleteRecordMessage", {
       name: recordName(entry.merchant || t(entry.kind)),
       amount: fmt.money(Math.abs(entry.amountCents)),
     });
     const wording = { title: t("deleteRecord"), confirmLabel: txns("delete") };
     if (!(await confirm(message, wording))) return false;
+    onConfirmed?.();
     try {
       return !!(await run({ type: "void", id: entry.id, version: entry.version, reason: "" }));
     } catch {

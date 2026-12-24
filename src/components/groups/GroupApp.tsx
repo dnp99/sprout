@@ -20,12 +20,13 @@ import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { Sprout, Home, TrendingUp, LayoutGrid, FileUp, Target } from "lucide-react";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
+import { withoutEntries } from "@/lib/groups/hidden-entries";
 import { groupToday } from "@/lib/groups/navigation";
 import { GroupHeaderReportControls } from "./GroupHeaderReportControls";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDesktop } from "@/hooks/useDesktop";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Settings } from "lucide-react";
 import { useStore } from "@/state/store";
@@ -123,7 +124,7 @@ export function GroupApp() {
   );
   const [importBusy, setImportBusy] = useState(false);
   const settlementGuard = useSettlementLeaveGuard(importBusy);
-  const { run, busy: mutationBusy } = useGroupMutation(refresh);
+  const { run, busy: mutationBusy, deleting } = useGroupMutation(refresh);
   const busy = mutationBusy || importBusy;
   useEffect(() => {
     // Section changes need ledger data, not another membership-list request.
@@ -153,7 +154,11 @@ export function GroupApp() {
       clearInterval(timer);
     };
   }, [refresh, editing, busy, tab]);
-  const snapshot = data?.group.id === id ? data : null;
+  const hiddenIds = useStore((s) => s.groupHiddenIds);
+  const snapshot = useMemo(
+    () => (data && data.group.id === id ? withoutEntries(data, hiddenIds) : null),
+    [data, id, hiddenIds],
+  );
   const groupName = id ? snapshot?.group.name || listedGroupName : undefined;
   // Never show or edit a new month with the previous month's snapshot.
   const budgetLoading = tab === "budget" && (rememberedMonth !== month || (loading && !busy));
@@ -201,7 +206,7 @@ export function GroupApp() {
     }
     setPage(0);
   };
-  const addDisabled = !snapshot || busy || loading || !!snapshot.group.archivedAt;
+  const addDisabled = !snapshot || busy || deleting || loading || !!snapshot.group.archivedAt;
   const mobileTransactions = tab === "transactions" && !desktop;
   const headerReportControls = (
     <GroupHeaderReportControls
@@ -375,6 +380,7 @@ export function GroupApp() {
                     month={month}
                     refresh={refresh}
                     run={run}
+                    writesPaused={deleting}
                     onBusyChange={setImportBusy}
                     selectedDate={ledgerDate}
                     onClearDate={() => setLedgerDate(undefined)}

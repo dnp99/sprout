@@ -55,6 +55,7 @@ export function GroupTransactions({
   loading,
   month,
   refresh,
+  writesPaused = false,
   onBusyChange,
   onEdit,
   onRefund,
@@ -70,7 +71,9 @@ export function GroupTransactions({
   onFiltersChange: (filters: GroupLedgerFilters) => void;
   loading: boolean;
   month: string;
-  refresh: () => Promise<void>;
+  refresh: (background?: boolean) => Promise<void>;
+  /** A delete is settling, so bulk writes would carry an outdated revision. */
+  writesPaused?: boolean;
   onBusyChange: (busy: boolean) => void;
   onEdit: (entry: GroupEntry) => void;
   onRefund: (entry: GroupEntry) => void;
@@ -189,6 +192,7 @@ export function GroupTransactions({
       data={data}
       selection={selected}
       hiddenCount={hiddenCount}
+      paused={writesPaused}
       refresh={refresh}
       onClear={clear}
       onBusyChange={(value) => {
@@ -225,7 +229,7 @@ export function GroupTransactions({
     <GroupCategorizeButton
       data={data}
       refresh={refresh}
-      disabled={busy}
+      disabled={busy || writesPaused}
       onBusyChange={(value) => {
         setBulkBusy(value);
         onBusyChange(value);

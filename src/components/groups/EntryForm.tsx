@@ -233,9 +233,7 @@ export function EntryForm({
               disabled={busy || !!data.group.archivedAt}
               data-destructive-action=""
               className={dangerClass}
-              onClick={async () => {
-                if (await deleteEntry(existing)) onDone();
-              }}
+              onClick={() => void deleteEntry(existing, onDone)}
             >
               {txns("delete")}
             </button>

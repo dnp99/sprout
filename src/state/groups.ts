@@ -14,6 +14,11 @@ export interface GroupState {
   groupData: GroupSnapshot | null;
   groupLoading: boolean;
   groupError: string | null;
+  /** Records being deleted, or deleted since the last snapshot. */
+  groupHiddenIds: string[];
+  hideGroupEntries: (ids: string[]) => void;
+  /** Bring records back after their deletion failed. */
+  showGroupEntries: (ids: string[]) => void;
   loadGroupList: () => Promise<void>;
   loadGroup: (
     id: string,
@@ -25,7 +30,8 @@ export interface GroupState {
   clearGroup: () => void;
   saveGroup: (
     operation: GroupOperation,
-    destination?: GroupWriteTarget,
+    /** A group id means its newest known revision when the request is sent. */
+    destination?: GroupWriteTarget | string,
   ) => Promise<GroupSaveResult>;
 }
 /** What a group write returns; personalShare reports plan-036 effects on the
@@ -78,6 +84,11 @@ export function groupSlice(
     groupData: null,
     groupLoading: false,
     groupError: null,
+    groupHiddenIds: [],
+    hideGroupEntries: (ids) =>
+      set({ groupHiddenIds: [...new Set([...get().groupHiddenIds, ...ids])] }),
+    showGroupEntries: (ids) =>
+      set({ groupHiddenIds: get().groupHiddenIds.filter((id) => !ids.includes(id)) }),
     clearGroup: () => {
       generation++;
       loadedScope = undefined;
@@ -92,6 +103,7 @@ export function groupSlice(
         groupList: [],
         groupListReady: false,
         groupMonths: {},
+        groupHiddenIds: [],
       });
     },
     loadGroupList: () => {
@@ -166,7 +178,14 @@ export function groupSlice(
         });
       }
     },
-    saveGroup: async (operation, destination = get().groupData?.group) => {
+    saveGroup: async (operation, target = get().groupData?.group) => {
+      const visible = get().groupData?.group;
+      const destination =
+        typeof target !== "string"
+          ? target
+          : visible?.id === target
+            ? visible
+            : get().groupList.find((group) => group.id === target);
       // A composer can target a group without replacing the visible workspace snapshot.
       if (!destination || get().flowStep !== "done") throw new Error("Reload the selected group.");
       const user = get().user.id,
