@@ -79,7 +79,7 @@ export function MobileSelectionBar({
             {t("mobileActions")}{" "}
             <ChevronDown size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
           </summary>
-          <div className="absolute right-0 top-full z-50 max-h-[45dvh] w-[min(85vw,24rem)] overflow-y-auto rounded-[14px] border border-edge bg-card p-3 shadow-lg">
+          <div className="absolute right-0 top-full z-50 slim-scrollbar max-h-[60dvh] w-[min(85vw,24rem)] overflow-y-auto rounded-[14px] border border-edge bg-card p-3 shadow-lg">
             {actions}
           </div>
         </details>
