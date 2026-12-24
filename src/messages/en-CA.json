@@ -1149,6 +1149,7 @@
     "googleLinkConflict": "That Google account is already linked, or this account has a different Google login."
   },
   "groups": {
+    "addEmoji": "Add emoji",
     "pagination": "Transaction pages",
     "addDefaults": "Apply default categories",
     "categoryDropAfter": "Place after {name}",

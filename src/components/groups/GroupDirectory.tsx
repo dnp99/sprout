@@ -11,6 +11,7 @@ import {
   soleGroupDestination,
 } from "@/lib/groups/context-navigation";
 import { useSearchParams, useRouter } from "next/navigation";
+import { GroupNameField } from "./GroupNameField";
 import { primaryClass, buttonClass, inputClass, Field, Panel } from "./ui";
 
 /** Preview and explicit acceptance make the scope of shared history clear before joining. */
@@ -163,15 +164,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
                   }}
                 >
                   <h2 className="font-bold">{t("create")}</h2>
-                  <Field label={t("name")}>
-                    <input
-                      required
-                      maxLength={50}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={inputClass}
-                    />
-                  </Field>
+                  <GroupNameField value={name} onChange={setName} />
                   <p className="text-xs text-muted">{t("cadOnly")}</p>
                   <button disabled={busy} className={primaryClass}>
                     {t("create")}

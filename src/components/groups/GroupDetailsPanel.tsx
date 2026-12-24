@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
+import { GroupNameField } from "./GroupNameField";
 import { OwnerOnlyNote } from "./OwnerOnlyNote";
-import { Field, Panel, inputClass, primaryClass } from "./ui";
+import { Panel, primaryClass } from "./ui";
 
 export function GroupDetailsPanel({
   data,
@@ -32,15 +33,7 @@ export function GroupDetailsPanel({
             void act({ type: "settings", name, archived: !!data.group.archivedAt });
           }}
         >
-          <Field label={t("name")}>
-            <input
-              required
-              maxLength={50}
-              value={name}
-              className={inputClass}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Field>
+          <GroupNameField value={name} onChange={setName} />
           <button className={primaryClass} disabled={busy}>
             {t("save")}
           </button>

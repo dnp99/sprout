@@ -147,3 +147,32 @@ it("shows a new link only while it still works", async () => {
   render(snapshot("owner", { invites: [{ ...invites[0], revoked: true }] }));
   expect(host.textContent).not.toContain("Send invite link");
 });
+
+it("adds chosen emojis to the group name and saves them with it", async () => {
+  render(snapshot("owner"));
+  const name = host.querySelector("input")!;
+  const pick = async (emoji: string) => {
+    await click("Add emoji");
+    await click(emoji, document.querySelector('[role="dialog"]')!);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    // Focus returns to the name on the frame after the dialog closes.
+    await act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+    expect(document.activeElement).toBe(name);
+  };
+  await pick("🏠");
+  await pick("🎉");
+  expect(name.value).toBe("Maple House🏠🎉");
+  act(() => {
+    name.focus();
+    name.setSelectionRange(0, 0);
+    name.blur();
+  });
+  await pick("🌱");
+  expect(name.value).toBe("🌱Maple House🏠🎉");
+  await click("Save");
+  expect(act$).toHaveBeenCalledExactlyOnceWith({
+    type: "settings",
+    name: "🌱Maple House🏠🎉",
+    archived: false,
+  });
+});

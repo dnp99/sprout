@@ -1149,6 +1149,7 @@
     "googleLinkConflict": "Ce compte Google est déjà associé, ou ce compte utilise une autre connexion Google."
   },
   "groups": {
+    "addEmoji": "Ajouter un émoji",
     "pagination": "Pages des opérations",
     "addDefaults": "Appliquer les catégories par défaut",
     "categoryDropAfter": "Placer après {name}",

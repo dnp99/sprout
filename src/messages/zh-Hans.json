@@ -1149,6 +1149,7 @@
     "googleLinkConflict": "该 Google 账户已关联，或此账户已关联其他 Google 登录。"
   },
   "groups": {
+    "addEmoji": "添加表情符号",
     "pagination": "交易分页",
     "addDefaults": "替换旧默认分类",
     "categoryDropAfter": "放到{name}后面",
