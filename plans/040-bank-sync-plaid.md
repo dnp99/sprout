@@ -1,6 +1,6 @@
 # 040 — Bank sync with Plaid
 
-**Status:** draft for review, nothing built · **Created:** 2026-12-24
+**Status:** approved; phase 1 step 1 built · **Created:** 2026-12-24
 
 ## Goal
 
@@ -22,7 +22,7 @@ CSV import keep working exactly as they do now.
 | Disconnecting    | Past transactions stay; Plaid access is revoked                  |
 | Currency         | CAD accounts only, because Sprout displays CAD only              |
 
-Everything except the audience is a proposal until this plan is approved.
+Approved 2026-12-24. The open questions at the end are still open.
 
 ## What people see
 
@@ -47,7 +47,8 @@ section covers phone and desktop and all three appearances.
 
 ## Data model
 
-Two new tables; `accounts` gains two nullable columns. Migrations are generated
+Two main tables and a small revocation queue; `accounts` gains two nullable
+columns. Migrations are generated
 with `npm run db:generate`, never written by hand.
 
 **`bank_connections`**: one row per Plaid Item.
@@ -166,7 +167,7 @@ Uses Plaid's free Trial plan: 10 production connections in total, and removing o
 does **not** free its slot. All development therefore uses Sandbox. Trial is only
 for new US/Canada Plaid teams without existing production access.
 
-1. **Foundation.** Schema, encryption, Plaid client, beta allowlist, environment
+1. **Foundation (built).** Schema, encryption, Plaid client, beta allowlist, environment
    variables. With no Plaid keys the feature is absent, as with Google sign-in.
 2. **Connect and disconnect.** Link flow, bank redirect, account choice, start
    date, account deletion. Test in the installed phone app early: Plaid documents
