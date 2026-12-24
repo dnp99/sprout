@@ -49,6 +49,9 @@
   --primary: #d9714e; /* brand terracotta */
   --primary-dark: #c25b3a; /* pressed / over-budget */
   --primary-soft: #fbeee8; /* primary tint (active nav, banners) */
+  /* Day headings: the canvas, never the primary tint, which means selected. The
+     touch of ink keeps the band visible where canvas and card are nearly alike. */
+  --day-heading-bg: color-mix(in srgb, var(--fg) 3%, var(--bg));
   --pos: #5f8a52; /* income / positive */
   --warning: #c88724; /* approaching a budget limit */
   --danger: #c25044; /* over a budget limit / destructive status */
@@ -92,6 +95,7 @@
   --primary: #c97553;
   --primary-dark: #b86544;
   --primary-soft: #2a1a12;
+  --day-heading-bg: var(--bg);
   --pos: #7fae6a;
   --warning: #d6a54a;
   --danger: #df7568;

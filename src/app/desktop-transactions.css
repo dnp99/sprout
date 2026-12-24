@@ -133,7 +133,7 @@
     align-items: center;
     padding-inline: 12px 64px;
     border-top: 1px solid var(--border);
-    background: var(--day-heading-bg, var(--primary-soft));
+    background: var(--day-heading-bg);
   }
   /* A box on every day is too busy, so it shows only in use. Its space stays
      reserved so the date never moves; touch screens can't hover and keep it. */

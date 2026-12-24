@@ -11,7 +11,6 @@
   --row-hover: #f3f5f8;
   --transaction-total-bg: var(--vibrant-secondary);
   /* Its soft primary is nearly white; day bands need the blue to be seen. */
-  --day-heading-bg: color-mix(in srgb, var(--cta) 20%, var(--card));
   --record-stripe-odd: 0%;
   --record-stripe-even: 0%;
   --calendar-circle-fill: var(--vibrant-secondary);
