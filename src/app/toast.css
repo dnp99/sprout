@@ -7,7 +7,8 @@
   /* Pulled towards the text colour: darker in light mode, lighter in dark, so
      button text stays readable where the plain hue would be too pale. */
   --toast-strong: color-mix(in srgb, var(--toast-hue) 65%, var(--fg));
-  width: min(480px, calc(100% - 2rem));
+  /* Matches the content column (max-w-app less its gutters), never wider. */
+  width: min(408px, calc(100% - 2rem));
   min-height: 68px;
   gap: 12px;
   padding: 10px 8px 10px 14px;
@@ -66,6 +67,7 @@
 }
 @media (min-width: 1024px) {
   .toast {
+    width: 480px;
     top: 1.5rem;
   }
 }

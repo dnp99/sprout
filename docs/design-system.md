@@ -823,16 +823,17 @@ is shared by all three appearances, light/dark, both ledgers and screen sizes.
 ### Toast feedback
 
 Shared toasts sit top center on every screen, below the safe area on phones, where
-the bottom is already taken by tabs, the record button and the pager. They are 480px
-wide and at least 68px tall, or the screen width less a 16px gutter on phones.
+the bottom is already taken by tabs, the record button and the pager. They are
+at least 68px tall and 480px wide on desktop. Below 1024px they match the page column:
+408px, or the screen width less a 16px gutter on phones.
 
 - **Colour:** a tinted card with a matching outline and filled icon, green for success
   and red for errors. Everything derives from `--pos` or `--danger` mixed with `--card`
   and `--fg` in `src/app/toast.css`, so palettes and dark mode need no overrides.
 - **Content:** pass a sentence, or `{ title, detail }` when there are specifics: the
   outcome on the first line ("Expense added"), names and amounts on the second.
-- **One Personal transaction:** use `useTransactionToast` for added, saved and deleted.
-  Adding offers Undo, which deletes the new record.
+- **One transaction:** use `useTransactionToast` for Personal added, saved and deleted,
+  and for a deleted Group record. Adding offers Undo, which deletes the new record.
 - **Actions:** at most two. The last is filled, so put Undo there; the first stays
   plain. Fills are 36px tall inside 44px targets.
 - **Dismissal:** swipe up on touch (`useSwipeUp`), or the close button. Touch phones
