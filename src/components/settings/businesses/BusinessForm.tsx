@@ -64,7 +64,7 @@ export function BusinessForm({ business, onDone }: { business?: Business; onDone
         <button
           type="submit"
           disabled={busy || !name.trim()}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
+          className="action-button inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
         >
           {busy && <LoadingIndicator size={14} />}
           {business ? t("save") : t("add")}
@@ -73,7 +73,7 @@ export function BusinessForm({ business, onDone }: { business?: Business; onDone
           type="button"
           disabled={busy}
           onClick={onDone}
-          className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-edge bg-card px-4 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:opacity-50"
+          className="action-button inline-flex min-h-11 items-center justify-center rounded-[10px] border border-edge bg-card px-4 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:opacity-50"
         >
           {t("cancel")}
         </button>

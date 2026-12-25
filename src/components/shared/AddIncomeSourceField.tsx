@@ -68,7 +68,7 @@ export function AddIncomeSourceField({
           type="button"
           disabled={busy || disabled || !name.trim()}
           onClick={() => void save()}
-          className="min-h-11 rounded-[8px] bg-primary px-3 text-control font-semibold text-onprimary disabled:opacity-50"
+          className="action-button min-h-11 rounded-[8px] bg-primary px-3 text-control font-semibold text-onprimary disabled:opacity-50"
         >
           {t("add")}
         </button>
@@ -79,7 +79,7 @@ export function AddIncomeSourceField({
             setOpen(false);
             setError("");
           }}
-          className="min-h-11 rounded-[8px] border border-edge px-3 text-control"
+          className="action-button min-h-11 rounded-[8px] border border-edge px-3 text-control"
         >
           {common("cancel")}
         </button>

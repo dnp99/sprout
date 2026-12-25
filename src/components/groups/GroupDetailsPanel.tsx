@@ -41,7 +41,7 @@ export function GroupDetailsPanel({
         >
           <GroupNameField value={name} onChange={setName} />
           <button
-            className={`${primaryClass} min-h-12 w-full text-control`}
+            className={`action-button ${primaryClass} min-h-12 w-full text-control`}
             disabled={busy || !changed}
           >
             {t("save")}

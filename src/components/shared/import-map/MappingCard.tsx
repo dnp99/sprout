@@ -174,7 +174,7 @@ export function MappingCard({
           type="button"
           onClick={onContinue}
           disabled={ctaDisabled}
-          className={`min-h-11 rounded-[12px] bg-primary px-5 py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50 ${
+          className={`action-button min-h-11 rounded-[12px] bg-primary px-5 py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50 ${
             compact ? "w-full" : ""
           }`}
         >

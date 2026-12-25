@@ -111,7 +111,7 @@ function ChangePassword() {
         type="button"
         onClick={submit}
         disabled={busy || !current || !next || !confirm}
-        className="mt-3 min-h-11 flex items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
+        className="action-button mt-3 min-h-11 flex items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
       >
         {busy && <LoadingIndicator size={14} />}
         {busy ? t("saving") : t("updatePassword")}
@@ -154,7 +154,7 @@ function SignOutOthers() {
         aria-label={t("signOutOthers")}
         onClick={run}
         disabled={busy}
-        className="flex min-h-11 flex-none items-center gap-1.5 rounded-[10px] border border-edge px-3.5 py-2 text-[12.5px] font-semibold text-ink transition hover:border-soft-border disabled:opacity-50"
+        className="action-button flex min-h-11 flex-none items-center gap-1.5 rounded-[10px] border border-danger px-3.5 py-2 text-[12.5px] font-semibold text-danger transition disabled:opacity-50"
       >
         <LogOut size={14} strokeWidth={2} />
         {busy ? t("signingOut") : t("signOutOthers")}
@@ -248,7 +248,7 @@ function DeleteAccount() {
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={busy}
-                className="rounded-[10px] px-3.5 py-2 text-[12.5px] font-semibold text-muted transition hover:text-ink disabled:opacity-50"
+                className="action-button rounded-[10px] px-3.5 py-2 text-[12.5px] font-semibold text-muted transition hover:text-ink disabled:opacity-50"
               >
                 {t("cancel")}
               </button>
@@ -257,7 +257,7 @@ function DeleteAccount() {
                 onClick={run}
                 disabled={!ready}
                 data-destructive-action=""
-                className="flex items-center gap-1.5 rounded-[10px] border border-danger bg-card px-4 py-2 text-[12.5px] font-semibold text-danger disabled:opacity-40"
+                className="action-button flex items-center gap-1.5 rounded-[10px] border border-danger bg-card px-4 py-2 text-[12.5px] font-semibold text-danger disabled:opacity-40"
               >
                 {busy && <LoadingIndicator size={14} />}
                 {busy ? t("deleting") : t("deleteConfirmCta")}

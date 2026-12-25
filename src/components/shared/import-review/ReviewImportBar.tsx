@@ -45,7 +45,7 @@ export function ReviewImportBar({
       type="button"
       onClick={onImport}
       disabled={busy || rows.length === 0}
-      className={`min-h-11 rounded-[12px] bg-primary px-5 text-[14px] font-semibold text-onprimary disabled:opacity-50 ${
+      className={`action-button min-h-11 rounded-[12px] bg-primary px-5 text-[14px] font-semibold text-onprimary disabled:opacity-50 ${
         compact ? "flex-1" : ""
       }`}
     >
@@ -57,7 +57,7 @@ export function ReviewImportBar({
       type="button"
       onClick={onBack}
       disabled={busy}
-      className="min-h-11 rounded-[12px] border border-edge bg-card px-4 text-[14px] font-semibold text-muted transition hover:bg-track hover:text-ink disabled:opacity-50"
+      className="action-button min-h-11 rounded-[12px] border border-edge bg-card px-4 text-[14px] font-semibold text-muted transition hover:bg-track hover:text-ink disabled:opacity-50"
     >
       {t("back")}
     </button>

@@ -66,7 +66,7 @@ export function BusinessesPanel() {
               type="button"
               autoFocus={closed}
               onClick={() => setAdding(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary"
+              className="action-button inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary"
             >
               <Plus size={15} strokeWidth={2} aria-hidden="true" /> {t("add")}
             </button>

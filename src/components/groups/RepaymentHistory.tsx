@@ -175,7 +175,7 @@ export function RepaymentHistory({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className={buttonClass}
+                className={`action-button ${buttonClass}`}
                 disabled={busy}
                 onClick={() => {
                   void close();
@@ -183,7 +183,7 @@ export function RepaymentHistory({
               >
                 {t("cancel")}
               </button>
-              <button className={primaryClass} disabled={busy || !reason.trim()}>
+              <button className={`action-button ${primaryClass}`} disabled={busy || !reason.trim()}>
                 {t("reverse")}
               </button>
             </div>

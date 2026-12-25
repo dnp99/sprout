@@ -137,7 +137,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
               disabled={busy}
               aria-expanded={action === "create"}
               onClick={() => setAction(action === "create" ? null : "create")}
-              className={buttonClass}
+              className={`action-button ${buttonClass}`}
             >
               <Plus size={16} strokeWidth={2} />
               {t("create")}
@@ -147,7 +147,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
               disabled={busy}
               aria-expanded={action === "join" || (!!token && action !== "create")}
               onClick={() => setAction(action === "join" ? null : "join")}
-              className={buttonClass}
+              className={`action-button ${buttonClass}`}
             >
               <UserPlus size={16} strokeWidth={2} />
               {t("join")}
@@ -166,7 +166,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
                   <h2 className="font-bold">{t("create")}</h2>
                   <GroupNameField value={name} onChange={setName} />
                   <p className="text-xs text-muted">{t("cadOnly")}</p>
-                  <button disabled={busy} className={primaryClass}>
+                  <button disabled={busy} className={`action-button ${primaryClass}`}>
                     {t("create")}
                   </button>
                 </form>
@@ -213,7 +213,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
                   <button
                     ref={invitationAction}
                     disabled={busy || !token.trim()}
-                    className={`${primaryClass} w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+                    className={`action-button ${primaryClass} w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
                   >
                     <UserPlus size={18} strokeWidth={2} />
                     {t(busy ? "inviteWorking" : preview ? "acceptInvite" : "reviewInvite")}

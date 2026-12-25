@@ -81,7 +81,7 @@ export function MobileAccountMenu({ space }: { space?: SpaceSettingsLinks }) {
           ))}
         </div>
         <div className="sticky -bottom-1.5 -mb-1.5 mt-1 border-t border-edge bg-card pb-1.5 pt-1">
-          <LogoutAction menuItemClassName="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-2 text-label font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
+          <LogoutAction menuItemClassName="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-2 text-label font-medium hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
         </div>
       </HeaderMenu>
       {section && (

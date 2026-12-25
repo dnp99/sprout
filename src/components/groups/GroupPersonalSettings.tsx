@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_PERSONAL_PREFS, type PersonalPrefs } from "@/lib/group-personal/dto";
 import { groupFetch } from "@/state/groups";
 import { useStore } from "@/state/store";
-import { Panel, buttonClass, inputClass } from "./ui";
+import { Panel, dangerClass, inputClass } from "./ui";
 
 type Summary = { prefs: PersonalPrefs; linkedCount: number };
 
@@ -125,7 +125,7 @@ export function GroupPersonalSettings({
         </span>
         {!!summary?.linkedCount && (
           <ConfirmAction
-            className={`${buttonClass} text-danger`}
+            className={`action-button ${dangerClass}`}
             disabled={busy}
             aria-label={t("removeLinked")}
             onClick={async () => {

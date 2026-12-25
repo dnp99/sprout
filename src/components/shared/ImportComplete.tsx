@@ -104,7 +104,7 @@ export function ImportComplete({
             <button
               type="button"
               onClick={onViewUncategorized}
-              className={`min-h-11 rounded-[10px] bg-card px-4 text-[13.5px] font-semibold text-primary transition hover:bg-bg ${
+              className={`action-button min-h-11 rounded-[10px] bg-card px-4 text-[13.5px] font-semibold text-primary transition hover:bg-bg ${
                 compact ? "w-full" : ""
               }`}
             >
@@ -123,7 +123,7 @@ export function ImportComplete({
         <button
           type="button"
           onClick={onImportAnother}
-          className={`min-h-11 rounded-[12px] border border-edge bg-card px-5 text-[14px] font-semibold text-muted transition hover:bg-track hover:text-ink ${
+          className={`action-button min-h-11 rounded-[12px] border border-edge bg-card px-5 text-[14px] font-semibold text-muted transition hover:bg-track hover:text-ink ${
             compact ? "order-2" : ""
           }`}
         >
@@ -132,7 +132,7 @@ export function ImportComplete({
         <button
           type="button"
           onClick={onViewTransactions}
-          className="min-h-11 rounded-[12px] bg-primary px-5 text-[14px] font-semibold text-onprimary"
+          className="action-button min-h-11 rounded-[12px] bg-primary px-5 text-[14px] font-semibold text-onprimary"
         >
           {t("viewTransactions")}
         </button>

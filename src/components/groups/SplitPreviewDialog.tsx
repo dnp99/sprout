@@ -89,10 +89,20 @@ export function SplitPreviewDialog({
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2 border-t border-edge pt-4">
-          <button type="button" className={buttonClass} disabled={busy} onClick={onClose}>
+          <button
+            type="button"
+            className={`action-button ${buttonClass}`}
+            disabled={busy}
+            onClick={onClose}
+          >
             {t("splitBackToRecords")}
           </button>
-          <button type="button" className={primaryClass} disabled={busy} onClick={onApply}>
+          <button
+            type="button"
+            className={`action-button ${primaryClass}`}
+            disabled={busy}
+            onClick={onApply}
+          >
             {t("splitApply", { count })}
           </button>
         </div>

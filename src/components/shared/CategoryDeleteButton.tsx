@@ -18,7 +18,7 @@ export function CategoryDeleteButton({
         type="button"
         disabled={disabled}
         onClick={onDelete}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-danger px-4 py-2 text-sm font-semibold text-danger hover:bg-track disabled:opacity-50"
+        className="action-button inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-danger px-4 py-2 text-sm font-semibold text-danger hover:bg-track disabled:opacity-50"
       >
         <Trash2 size={15} />
         {t("deleteCategory")}

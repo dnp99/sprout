@@ -91,7 +91,7 @@ export function EditProfileForm({ onDone }: { onDone: () => void }) {
         type="button"
         onClick={save}
         disabled={busy}
-        className="mt-1 w-full rounded-2xl bg-primary py-3 text-[14px] font-extrabold text-white disabled:opacity-50"
+        className="action-button mt-1 w-full rounded-2xl bg-primary py-3 text-[14px] font-extrabold text-white disabled:opacity-50"
       >
         {busy ? t("profile.saving") : t("profile.saveChanges")}
       </button>

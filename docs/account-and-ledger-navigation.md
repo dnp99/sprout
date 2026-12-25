@@ -152,10 +152,11 @@ apply to mobile and desktop and both appearance palettes.
 
 ## Logout control
 
-Account, Personal and Group settings share `LogoutAction`: a 16px Lucide LogOut
-icon and translated label using `text-primary`, so both follow the active
-Cozy/Vibrant, light/dark and ledger palette. The existing border, rounded corners,
-44px minimum target and `/logout` destination are preserved.
+Every sign-out control is `LogoutAction`: a 16px Lucide LogOut icon and translated
+label in `--danger`, linking to `/logout`. In the account dialog it is an
+`action-button` with the same red outline and hover wash as Delete, filling the
+phone's bottom bar and the desktop section list. In the account menus it is a menu
+row and takes the hover fill of the rows above it.
 
 ## Page-specific header controls
 

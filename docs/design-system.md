@@ -694,6 +694,21 @@ so switching Personal/Groups cannot inherit rail-local colors. The static SVG
 is a current Vibrant fallback with OS dark-mode support until runtime starts.
 Manifest and installed home-screen icons remain independent OS-cached assets.
 
+### Action buttons on phones
+
+Every labelled action in a form, dialog, settings panel or record detail uses the
+shared `action-button` class (`src/app/action-button.css`). Below 1024px it is full
+width, at least 48px tall, with 10px corners and semibold control-size text, so
+Save, Delete, Refund, Cancel and Invite share one shape. Colour alone separates
+them: filled primary, red outline for destructive, neutral outline for the rest
+(a muted fill in Cozy and Elegant, which have no visible hairline).
+
+- Several actions stack, one per line. A confirmation dialog's two answers share
+  one row equally, and so do the lesser actions of a bar that floats over a list.
+- Icon buttons, pills, tabs, menu items, toolbar tools, actions inside a list row
+  or beside an input, and empty-state links are not action buttons.
+- Desktop is unaffected: each screen's own classes still size the button there.
+
 ### Delete and logout controls
 
 Delete and Log out labels and icons always use `--danger`, including idle,
@@ -808,11 +823,13 @@ desktop, because they draw no border there. Cozy has no colour per type in this 
 pastels stood out more than the selected type. The selected type is a solid primary
 fill without an outline in every appearance and on every screen size.
 
-### Confirmation button hover
+### Action button hover
 
-With a mouse, both buttons in the shared `ConfirmDialog` take a soft tint: Cancel
-gets the muted fill and full ink, and the confirm button an 8% `--danger` wash
-under its red label. The rules live in `hover.css`, so every confirmation shares them.
+With a mouse, every labelled action responds: primary buttons lighten, neutral ones
+such as Cancel take the muted fill and full ink, and red-outlined ones such as
+Delete take an 8% `--danger` wash under their label. The rules live in `hover.css`
+and match the shared `action-button` class and the red outline, so a new button gets
+them without its own hover classes. Disabled buttons and touch screens show none.
 
 ### Text field focus
 

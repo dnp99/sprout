@@ -125,7 +125,7 @@ export function GoogleAccountLink() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-control font-semibold text-onprimary disabled:opacity-50"
+            className="action-button mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-control font-semibold text-onprimary disabled:opacity-50"
           >
             {busy ? t("googleLinkOpening") : t("googleLinkAction")}
           </button>

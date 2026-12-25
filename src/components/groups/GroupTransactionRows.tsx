@@ -417,18 +417,18 @@ export function GroupTransactionDetail({
         )}
         {!data.group.archivedAt && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={primaryClass} onClick={onEdit}>
+            <button type="button" className={`action-button ${primaryClass}`} onClick={onEdit}>
               {t("edit")}
             </button>
             {entry.kind === "expense" && (
-              <button type="button" className={buttonClass} onClick={onRefund}>
+              <button type="button" className={`action-button ${buttonClass}`} onClick={onRefund}>
                 {t("refund")}
               </button>
             )}
             <button
               type="button"
               data-destructive-action=""
-              className={dangerClass}
+              className={`action-button ${dangerClass}`}
               onClick={onDelete}
             >
               {txns("delete")}

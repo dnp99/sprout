@@ -54,7 +54,7 @@ export function GroupLeavePanel({
           <button
             type="button"
             disabled={busy}
-            className={buttonClass}
+            className={`action-button ${buttonClass}`}
             onClick={async () => {
               if (archived || (await confirm(t("archiveConfirm"), { confirmLabel: t("archive") })))
                 void act({ type: "settings", name: group.name, archived: !archived });
@@ -63,7 +63,12 @@ export function GroupLeavePanel({
             {t(archived ? "reopen" : "archive")}
           </button>
         )}
-        <button type="button" disabled={busy} className={dangerClass} onClick={() => void leave()}>
+        <button
+          type="button"
+          disabled={busy}
+          className={`action-button ${dangerClass}`}
+          onClick={() => void leave()}
+        >
           {t("leave")}
         </button>
       </div>
