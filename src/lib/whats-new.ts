@@ -1,12 +1,7 @@
 /** Increment only for a curated, user-facing release, never for every deployment. */
 export const CURRENT_RELEASE = {
-  version: 2,
-  publishedOn: "2026-12-20",
-  highlights: [
-    { key: "navigation", href: "/settings" },
-    { key: "home", href: "/home" },
-    { key: "trends", href: "/trends" },
-  ],
+  version: 3,
+  publishedOn: "2026-12-25",
 } as const;
 
 /** Missing acknowledgements include existing accounts created before release announcements. */

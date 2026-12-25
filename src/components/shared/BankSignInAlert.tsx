@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Landmark } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { openBanks } from "@/components/settings/banks/open-banks";
 import { PageAlert } from "@/components/ui/PageAlert";
 import { useDesktop } from "@/hooks/useDesktop";
 import { fetchBankSync } from "@/lib/bank-sync/client";
-import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { useStore } from "@/state/store";
 
 /** Says on Personal's Home and Transactions that a bank stopped syncing, and opens
@@ -60,12 +60,7 @@ export function BankSignInAlert({
         }
         detail={t("detail")}
         action={t("action")}
-        onClick={() => {
-          // Assigning `location.hash` instead would fire `popstate`, and route
-          // sync would answer it by returning to the page the alert is on.
-          abandonMobileHistoryLayers();
-          router.push("/settings#settings-connected-apps", { scroll: false });
-        }}
+        onClick={() => openBanks(router.push)}
       />
     </div>
   );
