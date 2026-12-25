@@ -1812,6 +1812,12 @@
     "cancel": "取消",
     "today": "今天"
   },
+  "bankSignIn": {
+    "one": "{bank} 需要重新登录",
+    "many": "{count, plural, other {# 家银行需要重新登录}}",
+    "detail": "新的消费未被添加。",
+    "action": "重新连接"
+  },
   "bankReview": {
     "title": "请核对",
     "waiting": "{count, plural, other {# 笔银行交易需要确认}}",

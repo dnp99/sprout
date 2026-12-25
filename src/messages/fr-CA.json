@@ -1812,6 +1812,12 @@
     "cancel": "Annuler",
     "today": "Aujourd’hui"
   },
+  "bankSignIn": {
+    "one": "{bank} demande une nouvelle connexion",
+    "many": "{count, plural, one {# banque demande une nouvelle connexion} other {# banques demandent une nouvelle connexion}}",
+    "detail": "Les nouveaux achats ne sont pas ajoutés.",
+    "action": "Reconnecter"
+  },
   "bankReview": {
     "title": "À vérifier",
     "waiting": "{count, plural, one {# transaction bancaire attend} other {# transactions bancaires attendent}} une réponse",

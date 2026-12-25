@@ -1812,6 +1812,12 @@
     "cancel": "Cancel",
     "today": "Today"
   },
+  "bankSignIn": {
+    "one": "{bank} needs a new sign-in",
+    "many": "{count, plural, one {# bank needs a new sign-in} other {# banks need a new sign-in}}",
+    "detail": "New purchases aren't being added.",
+    "action": "Reconnect"
+  },
   "bankReview": {
     "title": "Check these",
     "waiting": "{count, plural, one {# bank transaction needs} other {# bank transactions need}} an answer",
