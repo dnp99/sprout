@@ -23,6 +23,8 @@ lives in [`../docs/`](../docs/) instead.
   Steps 1 to 5 (foundation, connect and disconnect, syncing, duplicates, reconnect) built.
   Standing doc: [`../docs/bank-sync.md`](../docs/bank-sync.md).
   **Remaining:** step 6 of the beta, then the public launch.
+- [`041-bank-sync-landing-page.md`](041-bank-sync-landing-page.md) — draft landing page
+  wording for when bank sync opens to everyone.
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
   Steps 1 to 4 built. Standing doc:
