@@ -3,6 +3,7 @@ import english from "@/messages/en-CA.json";
 import { frequentSpots, recentWindow } from "../places";
 import type { Category, Transaction } from "../types";
 import { noteFacts, type NoteInput, type NoteKind } from "./facts";
+import { groupNoteFacts } from "./group-facts";
 import { chooseNote, emptyHistory, recordNote, type NoteHistory } from "./history";
 import { isFixedCost, isSensitive } from "./sensitive";
 
@@ -175,6 +176,28 @@ it("has wording for every line a fact can use, and no spare lines", () => {
   const spot = days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6));
   for (const fact of facts({ transactions: [...lastMonth, ...thisMonth, ...spot] }))
     for (const line of fact.lines) expect(source).toContain(line);
+});
+
+it("gives groups their own jokes, and only ones their data can back up", () => {
+  const spots = days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6));
+  const input = {
+    categories: [dining, groceries, health],
+    budgetCents: 100000,
+    today: "2026-06-20",
+    visits: ["2026-06-01"],
+  };
+  const june = groupNoteFacts({ ...input, transactions: [...lastMonth, ...thisMonth, ...spots] });
+  expect(june.map((fact) => fact.kind).sort()).toEqual(["categoryDown", "spot", "totalDown"]);
+  const lines = Object.keys(english.homeNotes.groupLines);
+  expect(lines).toHaveLength(30);
+  for (const fact of june) for (const line of fact.lines) expect(lines).toContain(line);
+  // Group budgets are saved per month, so a finished month can't be judged by this one's.
+  const start = { ...input, transactions: lastMonth, today: "2026-06-03" };
+  expect(noteFacts(start).map((fact) => fact.kind)).toContain("budgetKept");
+  expect(groupNoteFacts(start).map((fact) => fact.kind)).not.toContain("budgetKept");
+  // Over budget, spending jokes stop here too.
+  const over = { ...input, budgetCents: 100, transactions: [...lastMonth, ...spots] };
+  expect(groupNoteFacts(over)).toEqual([]);
 });
 
 const spot = { kind: "spot" as const, lines: ["spot1", "spot2"], place: "A", count: 4 };

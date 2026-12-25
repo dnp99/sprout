@@ -5,42 +5,60 @@ import { useShallow } from "zustand/react/shallow";
 import { Sprout, X } from "lucide-react";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
-import { noteFacts } from "@/lib/home-notes/facts";
+import { noteFacts, type NoteInput } from "@/lib/home-notes/facts";
+import { groupNoteFacts } from "@/lib/home-notes/group-facts";
 import { chooseNote, recordNote } from "@/lib/home-notes/history";
 import { persistNoteHistory, readNoteHistory } from "@/lib/home-notes/storage";
 
-/** One friendly line about recorded history, at most once a day. Everything is
- * worked out on this device, and nothing about the spending is sent anywhere. */
+type NoteSource = Omit<NoteInput, "visits"> & { loading: boolean };
+
+/** Personal Home's note, from the signed-in person's own records. */
 export function HomeNote({ today }: { today: string }) {
-  const s = useStore(
+  const source = useStore(
     useShallow((s) => ({
-      enabled: s.homeNotes,
-      userId: s.user?.id,
       budgetCents: s.summary.budgetCents,
       transactions: s.transactions,
       loading: s.transactionsLoading,
       categories: s.categories,
     })),
   );
+  return <DailyNote {...source} today={today} />;
+}
+
+/** One friendly line about recorded history, at most once a day per ledger.
+ * Everything is worked out on this device, and nothing about the spending is sent
+ * anywhere. With a `groupId` it uses the group's own jokes and history. */
+export function DailyNote({
+  groupId,
+  loading,
+  transactions,
+  categories,
+  budgetCents,
+  today,
+}: NoteSource & { groupId?: string }) {
+  const { enabled, userId } = useStore(
+    useShallow((s) => ({ enabled: s.homeNotes, userId: s.user?.id })),
+  );
   const t = useTranslations("homeNotes");
   const fmt = useFormatters();
   const [dismissed, setDismissed] = useState("");
-  const ready = s.enabled && !!s.userId && !s.loading;
+  const ready = enabled && !!userId && !loading;
+  const ledger = groupId ? `${userId}:${groupId}` : `${userId}`;
   const note = useMemo(() => {
     if (!ready) return null;
-    const history = readNoteHistory(s.userId);
-    const facts = noteFacts({
-      transactions: s.transactions,
-      categories: s.categories,
-      budgetCents: s.budgetCents,
+    const history = readNoteHistory(ledger);
+    const facts = (groupId ? groupNoteFacts : noteFacts)({
+      transactions,
+      categories,
+      budgetCents,
       today,
       visits: history.visits,
     });
-    return chooseNote(facts, history, today, s.userId);
-  }, [ready, s.userId, s.transactions, s.categories, s.budgetCents, today]);
+    return chooseNote(facts, history, today, ledger);
+  }, [ready, ledger, groupId, transactions, categories, budgetCents, today]);
   useEffect(() => {
-    if (ready) persistNoteHistory(s.userId, recordNote(readNoteHistory(s.userId), today, note));
-  }, [ready, s.userId, today, note]);
+    if (ready) persistNoteHistory(ledger, recordNote(readNoteHistory(ledger), today, note));
+  }, [ready, ledger, today, note]);
 
   if (!note || dismissed === today) return null;
   const { place = "", category = "", count = 0, amountCents = 0 } = note.fact;
@@ -50,14 +68,19 @@ export function HomeNote({ today }: { today: string }) {
         <Sprout size={17} strokeWidth={2} />
       </span>
       <p className="min-w-0 flex-1 text-body font-medium text-ink">
-        {t(`lines.${note.line}`, { place, category, count, amount: fmt.money(amountCents) })}
+        {t(`${groupId ? "groupLines" : "lines"}.${note.line}`, {
+          place,
+          category,
+          count,
+          amount: fmt.money(amountCents),
+        })}
       </p>
       <button
         type="button"
         aria-label={t("dismiss")}
         onClick={() => {
           setDismissed(today);
-          persistNoteHistory(s.userId, { ...readNoteHistory(s.userId), dismissed: today });
+          persistNoteHistory(ledger, { ...readNoteHistory(ledger), dismissed: today });
         }}
         className="home-note-dismiss"
       >

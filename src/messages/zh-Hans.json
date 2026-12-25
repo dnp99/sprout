@@ -1906,7 +1906,7 @@
   },
   "homeNotes": {
     "setting": "首页每日一句",
-    "settingHint": "根据你自己的习惯说句轻松话，每天最多一次，只在此设备上计算。",
+    "settingHint": "根据你或群组的习惯说句轻松话，每个首页每天最多一次，只在此设备上计算。",
     "title": "Sprout 的小纸条",
     "dismiss": "今天不再显示",
     "lines": {
@@ -1950,6 +1950,38 @@
       "away1": "你回来啦！我们什么都没动。",
       "away2": "离开了 {count} 天。不说教，加号按钮在这儿等你。",
       "away3": "看看是谁来了。你的预算一直给你留着座。"
+    },
+    "groupLines": {
+      "spot1": "{place}，30 天去了 {count} 次。粉丝团都是这么成立的。",
+      "spot2": "去了 {place} {count} 次。你们已经不是顾客，是人家的营收。",
+      "spot3": "又是 {place}？第 {count} 次了。这个群里就没一个清醒的。",
+      "spot4": "去了 {place} {count} 次。你们最狼狈的样子人家都见过，钱照收。",
+      "spot5": "{place}：{count} 次。比团体心理咨询便宜，便宜一点点。",
+      "spot6": "{place}，30 天 {count} 次。老板大概在看游艇了。🛥️",
+      "spot7": "去了 {place} {count} 次。就没人提议换一家吗？",
+      "spot8": "{place} 30 天见了你们 {count} 次。你们的家人也想排个队。",
+      "categoryDown1": "{category}比上月同期少了 {amount}。终于有人找到厨房了，无人伤亡。",
+      "categoryDown2": "{category}比上月同期少花 {amount}。某位外卖小哥刚取消了度假。",
+      "categoryDown3": "{category}比上月同期少了 {amount}。请问你们是谁？",
+      "categoryDown4": "{category}比上月同期少花 {amount}。被威胁了？打赌了？我们不想知道。",
+      "categoryDown5": "{category}：比上月同期少 {amount}。成熟得有点可疑。",
+      "categoryDown6": "{category}比上月同期少了 {amount}。快截图，趁还没人搞砸。",
+      "totalDown1": "群组比上月同期少花了 {amount}。都别动。",
+      "totalDown2": "比上月同期少了 {amount}。同伴压力总算用对了地方。",
+      "totalDown3": "比上月同期少 {amount}。不管是谁把信用卡藏起来了，干得漂亮。",
+      "totalDown4": "群组支出比上月同期少了 {amount}。不许聚餐庆祝。",
+      "totalDown5": "比上月同期少了 {amount}。原来你们也能乖乖的。",
+      "quiet1": "群组 {count} 天没花钱。大家还在说话吧？",
+      "quiet2": "{count} 天没有共同支出。要么在省钱，要么有人在藏小票。👀",
+      "quiet3": "{count} 天，群组零支出。很安静，太安静了。",
+      "quiet4": "{count} 天没一起花钱了。你们的钱开始约会别人了。",
+      "streak1": "连续记账 {count} 天。别的群只会为钱吵架。",
+      "streak2": "连续 {count} 天有账可查。谁也别想蒙混过关。",
+      "streak3": "连续记账 {count} 天。再加个标志就能开公司了。",
+      "streak4": "记账第 {count} 天。谁先断，谁请客。",
+      "records100": "100 笔共同交易。证据相当充分。",
+      "records500": "500 笔共同交易。现在谁也走不了，想想那些手续。",
+      "year1": "一起记账一年了，居然还在说话。说真的，佩服。🌱"
     }
   }
 }

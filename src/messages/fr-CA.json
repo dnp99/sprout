@@ -1906,7 +1906,7 @@
   },
   "homeNotes": {
     "setting": "Petit mot quotidien à l’accueil",
-    "settingHint": "Une phrase légère sur vos propres habitudes, au plus une fois par jour. Calculée sur cet appareil.",
+    "settingHint": "Une phrase légère sur vos habitudes ou celles de votre groupe, au plus une fois par jour sur chaque accueil. Calculée sur cet appareil.",
     "title": "Un mot de Sprout",
     "dismiss": "Masquer pour aujourd’hui",
     "lines": {
@@ -1950,6 +1950,38 @@
       "away1": "Vous revoilà! On n’a touché à rien.",
       "away2": "{count} jours d’absence. Pas de reproches, juste un bouton plus.",
       "away3": "Tiens, regardez qui est là. Votre budget vous a gardé la place au chaud."
+    },
+    "groupLines": {
+      "spot1": "{place}, {count} fois en 30 jours. C’est comme ça que naissent les sectes.",
+      "spot2": "{count} visites chez {place}. Vous n’êtes plus des clients, vous êtes une source de revenus.",
+      "spot3": "Encore {place}? Ça fait {count}. Personne dans ce groupe n’est la voix de la raison.",
+      "spot4": "{count} visites chez {place}. Ils vous ont vus sous votre pire jour et prennent quand même votre argent.",
+      "spot5": "{place} : {count} visites. Moins cher qu’une thérapie de groupe. À peine.",
+      "spot6": "{place}, {count} fois en 30 jours. Quelque part, le proprio magasine un bateau. 🛥️",
+      "spot7": "{count} visites chez {place}. Quelqu’un a-t-il au moins proposé un autre endroit?",
+      "spot8": "{place} a vu ce groupe {count} fois en 30 jours. Vos familles aimeraient bien leur tour.",
+      "categoryDown1": "{category} : {amount} de moins qu’à pareille date le mois dernier. Quelqu’un a trouvé la cuisine. Aucune victime.",
+      "categoryDown2": "{amount} de moins en {category} qu’à pareille date le mois dernier. Un livreur vient d’annuler ses vacances.",
+      "categoryDown3": "{category} : {amount} de moins qu’à pareille date le mois dernier. Mais vous êtes qui, vous autres?",
+      "categoryDown4": "{amount} de moins en {category} qu’à pareille date le mois dernier. Du chantage? Un pari? On ne veut pas le savoir.",
+      "categoryDown5": "{category} : {amount} de moins qu’à pareille date le mois dernier. Une maturité franchement suspecte.",
+      "categoryDown6": "{category} : {amount} de moins qu’à pareille date le mois dernier. Faites une capture d’écran avant que quelqu’un gâche tout.",
+      "totalDown1": "Le groupe a dépensé {amount} de moins qu’à pareille date le mois dernier. Que personne ne bouge.",
+      "totalDown2": "{amount} de moins qu’à pareille date le mois dernier. La pression du groupe, enfin bien utilisée.",
+      "totalDown3": "{amount} de moins qu’à pareille date le mois dernier. À la personne qui a caché les cartes de crédit : bien joué.",
+      "totalDown4": "Dépenses du groupe en baisse de {amount} par rapport à la même date le mois dernier. Interdit de fêter ça au resto.",
+      "totalDown5": "{amount} de moins qu’à pareille date le mois dernier. Comme quoi, vous savez vous tenir.",
+      "quiet1": "Aucune dépense de groupe en {count} jours. Vous vous parlez encore?",
+      "quiet2": "{count} jours sans dépense commune. Soit vous économisez, soit quelqu’un cache des reçus. 👀",
+      "quiet3": "{count} jours, zéro dépense de groupe. C’est calme. Trop calme.",
+      "quiet4": "Rien dépensé ensemble en {count} jours. Votre argent commence à voir d’autres gens.",
+      "streak1": "{count} jours de saisie de suite. Les autres groupes se contentent de se chicaner.",
+      "streak2": "{count} jours de reçus d’affilée. Personne ne s’en tirera.",
+      "streak3": "{count} jours de saisie de suite. Il ne vous manque qu’un logo pour être une entreprise.",
+      "streak4": "Jour {count} de saisie. Qui brise la série paie le souper.",
+      "records100": "100 opérations communes. Ça fait beaucoup de preuves.",
+      "records500": "500 opérations communes. Plus personne ne peut partir. Pensez à la paperasse.",
+      "year1": "Un an de dépenses communes et vous vous parlez encore. Franchement, chapeau. 🌱"
     }
   }
 }

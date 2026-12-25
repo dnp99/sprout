@@ -2,8 +2,8 @@
 
 Personal Home can open with one short, light-hearted line about the person's own
 history: "Corner Bakery, 6 times in 30 days. At this point, ask for equity." The tone
-mixes jokes about habits with praise for progress. Groups never show notes, because a
-joke about spending could single someone out.
+mixes jokes about habits with praise for progress.
+Groups have their own, edgier set; see [Groups](#groups).
 
 ## Rules
 
@@ -47,19 +47,35 @@ joke about spending could single someone out.
   Overview does. Raising a budget can make an earlier month qualify.
 - Amounts are cents, rounded down to whole dollars, so praise never overstates.
 
+## Groups
+
+Group Home shows a note for active groups with two or more members. It uses the rules
+above with its own 30 lines (`homeNotes.groupLines`), chosen by `groupNoteFacts`
+(`src/lib/home-notes/group-facts.ts`).
+
+- **Teases the group, never a member.** Lines name no one and don't use who paid.
+- **Same limits as Personal.** No private spending, and no spending jokes over budget.
+- **No budget praise.** Group budgets are saved per month and Home has only this month's,
+  so a note could congratulate a group on a budget it missed.
+- **No welcome-back or first-month notes.** They are about one person's use of Sprout.
+- Quiet-spell lines say "group spending", because members may be spending on their own.
+
+Each group has its own history on each device, so members can see different lines.
+
 ## Choosing a line
 
 `chooseNote` (`history.ts`) puts milestones and welcome-backs first. Other kinds take
 turns, resting two days, and a line rests three weeks. The choice depends only on the
 date, account and history because the phone and desktop layouts are both mounted.
 
-`localStorage` keeps `sprout-home-notes:<user id>`: visit dates, and which line names
+`localStorage` keeps `sprout-home-notes:<user id>`, plus `:<group id>` for a group: visit dates, and which line names
 were shown. It holds no places, categories or amounts. History is per device, so a phone
 and a laptop can show different notes on one day.
 
 ## Adding or changing lines
 
-The 40 lines are `homeNotes.lines` in `src/messages/*.json`. Add a key to all four
+The 40 Personal lines are `homeNotes.lines` in `src/messages/*.json`; the 30 group lines are
+`homeNotes.groupLines`. Add a key to all four
 locales and to the matching `keys(...)` list in `facts.ts`. Write French and Chinese
 jokes for their readers rather than translating word for word, and keep the same
 placeholders. Say "than this time last month" in every comparison so it stays true.

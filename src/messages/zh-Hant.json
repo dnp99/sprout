@@ -1906,7 +1906,7 @@
   },
   "homeNotes": {
     "setting": "首頁每日一句",
-    "settingHint": "根據你自己的習慣說句輕鬆話，每天最多一次，只在此裝置上計算。",
+    "settingHint": "根據你或群組的習慣說句輕鬆話，每個首頁每天最多一次，只在此裝置上計算。",
     "title": "Sprout 的小紙條",
     "dismiss": "今天不再顯示",
     "lines": {
@@ -1950,6 +1950,38 @@
       "away1": "你回來啦！我們什麼都沒動。",
       "away2": "離開了 {count} 天。不說教，加號按鈕在這裡等你。",
       "away3": "看看是誰來了。你的預算一直給你留著座。"
+    },
+    "groupLines": {
+      "spot1": "{place}，30 天去了 {count} 次。粉絲團都是這樣成立的。",
+      "spot2": "去了 {place} {count} 次。你們已經不是顧客，是人家的營收。",
+      "spot3": "又是 {place}？第 {count} 次了。這個群組裡就沒一個清醒的。",
+      "spot4": "去了 {place} {count} 次。你們最狼狽的樣子人家都見過，錢照收。",
+      "spot5": "{place}：{count} 次。比團體心理諮商便宜，便宜一點點。",
+      "spot6": "{place}，30 天 {count} 次。老闆大概在看遊艇了。🛥️",
+      "spot7": "去了 {place} {count} 次。就沒人提議換一家嗎？",
+      "spot8": "{place} 30 天見了你們 {count} 次。你們的家人也想排個隊。",
+      "categoryDown1": "{category}比上月同期少了 {amount}。終於有人找到廚房了，無人傷亡。",
+      "categoryDown2": "{category}比上月同期少花 {amount}。某位外送員剛取消了度假。",
+      "categoryDown3": "{category}比上月同期少了 {amount}。請問你們是誰？",
+      "categoryDown4": "{category}比上月同期少花 {amount}。被威脅了？打賭了？我們不想知道。",
+      "categoryDown5": "{category}：比上月同期少 {amount}。成熟得有點可疑。",
+      "categoryDown6": "{category}比上月同期少了 {amount}。快截圖，趁還沒人搞砸。",
+      "totalDown1": "群組比上月同期少花了 {amount}。都別動。",
+      "totalDown2": "比上月同期少了 {amount}。同儕壓力總算用對了地方。",
+      "totalDown3": "比上月同期少 {amount}。不管是誰把信用卡藏起來了，幹得漂亮。",
+      "totalDown4": "群組支出比上月同期少了 {amount}。不准聚餐慶祝。",
+      "totalDown5": "比上月同期少了 {amount}。原來你們也能乖乖的。",
+      "quiet1": "群組 {count} 天沒花錢。大家還在說話吧？",
+      "quiet2": "{count} 天沒有共同支出。要嘛在省錢，要嘛有人在藏收據。👀",
+      "quiet3": "{count} 天，群組零支出。很安靜，太安靜了。",
+      "quiet4": "{count} 天沒一起花錢了。你們的錢開始跟別人約會了。",
+      "streak1": "連續記帳 {count} 天。別的群組只會為錢吵架。",
+      "streak2": "連續 {count} 天有帳可查。誰也別想矇混過關。",
+      "streak3": "連續記帳 {count} 天。再加個標誌就能開公司了。",
+      "streak4": "記帳第 {count} 天。誰先斷，誰請客。",
+      "records100": "100 筆共同交易。證據相當充分。",
+      "records500": "500 筆共同交易。現在誰也走不了，想想那些手續。",
+      "year1": "一起記帳一年了，居然還在說話。說真的，佩服。🌱"
     }
   }
 }

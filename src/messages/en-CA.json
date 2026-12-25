@@ -1906,7 +1906,7 @@
   },
   "homeNotes": {
     "setting": "Daily note on Home",
-    "settingHint": "A light line about your own habits, at most once a day. Worked out on this device.",
+    "settingHint": "A light line about your habits, or your group’s, at most once a day on each Home. Worked out on this device.",
     "title": "Note from Sprout",
     "dismiss": "Dismiss for today",
     "lines": {
@@ -1950,6 +1950,38 @@
       "away1": "You’re back! We didn’t touch anything.",
       "away2": "{count} days away. No guilt trip, just a plus button.",
       "away3": "Look who it is. Your budget kept your seat warm."
+    },
+    "groupLines": {
+      "spot1": "{place}, {count} times in 30 days. This is how cults start.",
+      "spot2": "{count} visits to {place}. You’re not customers anymore, you’re a revenue stream.",
+      "spot3": "{place} again? That’s {count}. Nobody in this group is the voice of reason.",
+      "spot4": "{count} trips to {place}. They’ve seen you at your worst and still take your money.",
+      "spot5": "{place}: {count} visits. Cheaper than group therapy. Barely.",
+      "spot6": "{place}, {count} times in 30 days. Somewhere, the owner is pricing a boat. 🛥️",
+      "spot7": "{count} visits to {place}. Did anyone even suggest somewhere else?",
+      "spot8": "{place} has seen this group {count} times in 30 days. Your families would like a turn.",
+      "categoryDown1": "{category} is down {amount} from this time last month. Somebody found the kitchen. No casualties.",
+      "categoryDown2": "{amount} less on {category} than this time last month. A delivery driver just cancelled a vacation.",
+      "categoryDown3": "{category} is down {amount} from this time last month. Who are you people?",
+      "categoryDown4": "{amount} less on {category} than this time last month. Blackmail? A bet? We don’t need to know.",
+      "categoryDown5": "{category}: down {amount} from this time last month. Suspiciously mature of you.",
+      "categoryDown6": "{category} is down {amount} from this time last month. Screenshot it before somebody ruins it.",
+      "totalDown1": "This group spent {amount} less than this time last month. Nobody move.",
+      "totalDown2": "Down {amount} from this time last month. Peer pressure, finally used for good.",
+      "totalDown3": "{amount} less than this time last month. Whoever hid the credit cards, well played.",
+      "totalDown4": "Group spending is down {amount} from this time last month. Do not celebrate with a group dinner.",
+      "totalDown5": "{amount} less than this time last month. Turns out you can all behave.",
+      "quiet1": "No group spending in {count} days. Is everyone still speaking?",
+      "quiet2": "{count} days without a shared expense. Either you’re saving or somebody’s hiding receipts. 👀",
+      "quiet3": "{count} days, zero group spending. It’s quiet. Too quiet.",
+      "quiet4": "Nothing spent together in {count} days. Your money is starting to see other people.",
+      "streak1": "{count} days of logging in a row. Other groups just fight about it.",
+      "streak2": "{count} days of receipts in a row. Nobody’s getting away with anything.",
+      "streak3": "{count}-day logging streak. You’re one logo away from being a company.",
+      "streak4": "Day {count} of logging. First one to break the streak buys dinner.",
+      "records100": "100 shared transactions. That’s a lot of evidence.",
+      "records500": "500 shared transactions. Nobody can leave now. Think of the paperwork.",
+      "year1": "One year of shared expenses and you’re still speaking. Honestly, impressive. 🌱"
     }
   }
 }

@@ -10,7 +10,7 @@ and contextual actions. Recent stays next to the calendar because choosing a day
 changes it. The DOM follows the same order for keyboard
 navigation.
 
-Personal Home may show a [daily note](home-notes.md) above the budget card. It appears
+Personal and group Home may show a [daily note](home-notes.md) above the budget card. It appears
 only while viewing the current month.
 
 ## What each card shows

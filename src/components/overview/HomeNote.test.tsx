@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, expect, it, vi } from "vitest";
-import { HomeNote } from "./HomeNote";
+import { DailyNote, HomeNote } from "./HomeNote";
 
 const state = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock("next-intl", () => ({
@@ -61,4 +61,21 @@ it("stays away while loading, and when turned off", () => {
   state.current.homeNotes = false;
   expect(render().host.textContent).toBe("");
   expect(localStorage.length).toBe(0);
+});
+
+it("keeps a group's note apart from Personal's and from other groups'", () => {
+  const show = (groupId: string) => {
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const { transactions, categories } = state.current as never;
+    const source = { transactions, categories, budgetCents: 0, loading: false, today };
+    act(() => root.render(<DailyNote {...source} groupId={groupId} />));
+    return host;
+  };
+  const maple = show("maple");
+  expect(maple.querySelector("p")?.textContent).toMatch(/^groupLines\.spot\d Corner Bakery 4$/);
+  act(() => maple.querySelector("button")!.click());
+  expect(show("maple").textContent).toBe("");
+  expect(show("cedar").textContent).toContain("Corner Bakery");
+  expect(render().host.textContent).toContain("lines.spot");
 });
