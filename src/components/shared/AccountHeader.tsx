@@ -17,6 +17,7 @@ export function AccountHeader({
   ledgerContext = <LedgerContextLabel />,
   transactionContext,
   identityTitle,
+  identityDetail,
   space,
 }: {
   compact?: boolean;
@@ -25,6 +26,8 @@ export function AccountHeader({
   /** Opt-in compact page identity; existing callers retain the greeting. */
   transactionContext?: ReactNode;
   identityTitle?: string;
+  /** A quiet line under the page title, such as who shares a group. */
+  identityDetail?: ReactNode;
   /** Adds the open ledger's own settings to the avatar menu. */
   space?: SpaceSettingsLinks;
 }) {
@@ -37,9 +40,12 @@ export function AccountHeader({
       {transactionContext ? (
         <div className="min-w-0 flex-1">
           <div className="transaction-page-identity">
-            <h1 className="text-[20px] font-bold tracking-[-.02em] text-ink">
-              {identityTitle ?? t("nav.transactions")}
-            </h1>
+            <div className="transaction-page-title">
+              <h1 className="text-[20px] font-bold tracking-[-.02em] text-ink">
+                {identityTitle ?? t("nav.transactions")}
+              </h1>
+              {identityDetail}
+            </div>
             {transactionContext}
           </div>
         </div>

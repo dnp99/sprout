@@ -262,8 +262,8 @@ body {
 .surface-butter { background-color: var(--panel-butter); }
 .surface-mint { background-color: var(--panel-mint); }
 
-/* Ledger identity is explicit text in the header and context switch.
- * Appearance tokens are shared rather than selected by ledger. */
+/* Ledger identity is explicit text in the header and context switch, plus a
+ * paler rail and header in groups (group-tint.css, cozy-palette.css). */
 
 /* Navigation needs stronger secondary ink on tinted rails, without changing
  * the quieter secondary text used on neutral content panels. */

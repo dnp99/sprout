@@ -12,10 +12,12 @@
     align-items: center;
     gap: 8px;
   }
-  .transaction-page-identity h1 {
+  .transaction-page-title {
     min-width: 0;
     max-width: 54%;
     flex-shrink: 0;
+  }
+  .transaction-page-identity h1 {
     overflow-wrap: break-word;
     font-size: 20px;
   }

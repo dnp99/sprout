@@ -278,8 +278,8 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 ## Shared palette, explicit context
 
 Both ledgers share the selected visual theme and mode. The mobile switcher
-shows the current ledger beside the avatar. The desktop Group header shows the
-full group name below the page title. See [context color balance](context-color-balance.md).
+shows the current ledger beside the avatar. Groups use a paler rail and
+header, and the desktop Group header shows the group name below the page title. See [context color balance](context-color-balance.md).
 
 ### Floating mobile tabs
 
@@ -296,13 +296,23 @@ Personal mobile Add opens the [shared transaction dialog](shared-transaction-ent
 over its originating screen, matching Group entry and retaining the active tab
 beneath the modal. Both modes share the numbered keypad and field layout.
 
-## Desktop header eyebrow
+## Showing that a page is shared
 
-Desktop page headers show the ledger above the page title: its emoji and name
-(`DesktopLedgerEyebrow`), matching the ledger switcher, including the 👥 and 👤
-defaults. The emoji has no filled circle, which would hide the darker ones. The eyebrow replaces the old icon beside the title and the
-group name line under it. It stays in the header because the sidebar can
-collapse to icons.
+A group page has to look shared before anyone reads it. Three signals do that, on
+desktop and phones:
+
+1. **Colour.** The desktop rail and the page header change: Personal has a deep rail,
+   a group a pale one in the same colour family (apricot in Cozy). Phones have no rail, so the
+   header and the switcher pill carry it. See
+   [group ledger tokens](design-system.md#group-ledger-tokens).
+2. **People.** `GroupMembersLine` sits under the page title with the active members'
+   initials in overlapping circles and the member count. Desktop adds the group's
+   name; on phones the switcher beside the title already has it. Five or more people
+   show three circles and "+N". Hovering shows the names, and screen readers hear them.
+3. **The switcher**, below.
+
+Personal desktop headers show only the page title. This replaces the emoji and name
+that sat above the title in both ledgers, which repeated the switcher next to it.
 
 ## Ledger switcher
 

@@ -1193,6 +1193,7 @@
     "searchResults": "{count} écritures correspondantes",
     "personalSpace": "Espace personnel",
     "groupSpace": "Groupe",
+    "memberCount": "{count, plural, one {# membre} other {# membres}}",
     "groupContext": "Groupe · {name}",
     "addingToGroup": "Ajout à {name}",
     "context": "Espace financier",

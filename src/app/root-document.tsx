@@ -23,6 +23,7 @@ import "./budget-tabs.css";
 import "./selection-controls.css";
 import "./mobile-app.css";
 import "./context-switch.css";
+import "./group-tint.css";
 import "./split-settle.css";
 import "./mobile-transactions.css";
 import "./transaction-filters.css";

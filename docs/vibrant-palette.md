@@ -10,7 +10,8 @@ storage, system mode, layouts, typography, radii and financial colours are uncha
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Sidebar | `#1F2A44` | `#151D2B` |
+| Sidebar (Personal) | `#1F2A44` | `#151D2B` |
+| Sidebar (groups) | `#E3E9F1` | `#2C384A` |
 | Canvas | `#F8F9FB` | `#111722` |
 | Card | `#FFFFFF` | `#1D2634` |
 | Secondary | `#EDF1F5` | `#293445` |
@@ -26,6 +27,9 @@ CTA hover/pressed colours remain `#345276` / `#2B4565` in light mode and
 `#86A9D1` / `#668BB6` in dark mode. Floating Add Record and calendar record
 actions share these roles. Existing disabled opacity remains; focus uses a
 contrasting theme outline. No gradients or decorative shadows are added.
+
+Groups use a pale steel rail with a matching page header; see
+[group ledger tokens](design-system.md#group-ledger-tokens).
 
 ## Surfaces and states
 

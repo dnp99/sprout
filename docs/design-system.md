@@ -165,7 +165,8 @@ component can use them without checking the theme.
 
 ### Group ledger tokens
 
-Cozy is the only palette with separate Group colours. They live as `--group-*`
+Every palette has Group colours. Cozy recolours the whole ledger; Elegant and Vibrant
+tint only the rail and page header (see below). Cozy's live as `--group-*`
 literals in `cozy-palette.css`, and the `[data-ledger-context="group"]` rules map
 the shared roles from them instead of repeating hex values:
 
@@ -184,12 +185,31 @@ the shared roles from them instead of repeating hex values:
 | `--group-rail-soft`    | `#f3dac7`       | `#70634c` | `--rail-soft`                                                  |
 
 These replace the former `--sidebar-group` and `--rail-group-*` variables and
-render exactly as the old literals did. Vibrant and Elegant define no Group
-tokens, so they have no mapping and Group uses the Personal values. The mapping
+render exactly as the old literals did. The mapping
 stays inside Cozy selectors: a generic `--fg: var(--group-fg, var(--fg))` would
 refer to itself and be invalid. Cozy light Group also sets `--row-hover` to 40%
 `--group-muted-bg` on the card, because the full butter fill leaves muted row
 text at 3.99:1.
+
+Elegant and Vibrant define theirs in `src/app/group-tint.css`:
+
+| Token | Elegant light | Elegant dark | Vibrant light | Vibrant dark |
+| --- | --- | --- | --- | --- |
+| `--group-header` | `#eae9da` | `#272e29` | `#edf1f6` | `#1b2431` |
+| `--group-sidebar` | `#dfe4d2` | `#3a453c` | `#e3e9f1` | `#2c384a` |
+| `--group-sidebar-muted` | `#4a5645` | `#d6dcd4` | `#4f5a6c` | `#cdd7e4` |
+| `--group-rail-ink` | `#2e4236` | `#f2f0e8` | `#252b36` | `#f4f6fa` |
+| `--group-rail-accent` | `#263f35` | `#f2f0e8` | `#1f2a44` | `#f4f6fa` |
+| `--group-rail-soft` | `#c9d3bb` | `#505d52` | `#cdd8e6` | `#425169` |
+| `--group-rail-hover` | `#d4dbc5` | `#455147` | `#d8e1ec` | `#36445a` |
+
+The rail tokens replace the matching rail roles inside `[data-ledger-context="group"]`.
+Personal keeps the deep rail and a group gets a pale one from the same family, so no
+new hue competes with the theme's buttons. `--group-header` fills the desktop page
+header. Phones have no rail, so their header takes `--group-sidebar` and the switcher
+pill `--group-rail-soft`. Cards, primary actions, charts and income/expense colours keep
+the theme's own values, so an action or amount looks the same in both ledgers.
+`group-tint.test.ts` checks every rail and header text pair for 4.5:1.
 
 ## 3) Typography
 

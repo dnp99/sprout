@@ -1193,6 +1193,7 @@
     "searchResults": "{count} 條匹配記錄",
     "personalSpace": "個人空間",
     "groupSpace": "群組",
+    "memberCount": "{count} 位成員",
     "groupContext": "群組 · {name}",
     "addingToGroup": "新增至 {name}",
     "context": "財務空間",
