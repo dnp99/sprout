@@ -1956,7 +1956,21 @@
       "totalDown5": "總支出比上月同期少了 {amount}。某張試算表剛剛挺直了腰桿。",
       "quiet5": "{count} 天完全沒有消費。你的金融卡休長假去了。",
       "budgetStreak4": "{category}連續 {count} 個月沒超預算。這不叫連勝，這叫王朝。",
-      "away4": "消失了 {count} 天，你回來啦。分類們都在耐心等你，大部分吧。"
+      "away4": "消失了 {count} 天，你回來啦。分類們都在耐心等你，大部分吧。",
+      "spot10": "30 天去了 {count} 次{place}。店員光聽腳步聲就知道是你。",
+      "spot11": "30 天去了 {count} 次{place}。店員開始向你揮手，你也揮了回去。",
+      "categoryDown7": "{category}比上月同期少了 {amount}。未來的你剛寄來一張感謝卡。",
+      "categoryDown8": "{category}比上月同期少花了 {amount}。你的存款正在開心地跳舞。",
+      "totalDown6": "整體來說，比上月同期多留了 {amount} 在口袋裡。有魄力。",
+      "totalDown7": "你的支出比上月同期輕了 {amount}。小勝利攢多了，也能辦一場遊行。",
+      "quiet6": "整整 {count} 天沒有消費。你的卡在想，自己是不是被甩了。",
+      "quiet7": "整整 {count} 天，一筆消費都沒有。你的錢包閉關去了。",
+      "streak6": "連續記帳 {count} 天，一天沒斷。你的試算表現在會跟你說早安了。",
+      "streak7": "連續 {count} 天都有記帳。你的習慣比大多數會議的出席率還高。",
+      "budgetStreak5": "{category}連續 {count} 個月表現良好。根本是模範生，佩服。",
+      "budgetStreak6": "{category}已經乖了 {count} 個月。在你的預算眼裡，月亮都是你掛上去的。",
+      "away5": "離開 {count} 天，你回來了。分類們一直為你留著燈。",
+      "away6": "離開了 {count} 天，迎賓墊還在門口。從上次停下的地方接著來吧。"
     },
     "groupLines": {
       "spot1": "{place}，30 天去了 {count} 次。粉絲團都是這樣成立的。",
@@ -1994,7 +2008,16 @@
       "categoryDown7": "{category}比上月同期少了 {amount}。是誰教你們這麼克制的？",
       "totalDown6": "總支出比上月同期少了 {amount}。要嘛是自律，要嘛是在瞞著什麼。",
       "quiet5": "整整 {count} 天沒有群組支出。你們的公共錢包閉關修行去了。",
-      "streak5": "連續記帳 {count} 天。你們的收據比群組聊天還穩定。"
+      "streak5": "連續記帳 {count} 天。你們的收據比群組聊天還穩定。",
+      "spot11": "{place}，30 天去了 {count} 次。收銀員知道你們的名字，也聽過你們的傷心事。",
+      "spot12": "{place}，30 天去了 {count} 次。你們的點數都有自己的點數了。",
+      "categoryDown8": "{category}比上月同期少了 {amount}。管試算表的那位現在一臉得意。",
+      "categoryDown9": "{category}比上月同期少了 {amount}。錢包從來沒這麼有自信過。",
+      "totalDown7": "總支出比上月同期少了 {amount}。誰都不敢大聲說出來。",
+      "quiet6": "整整 {count} 天沒有群組支出。共用的卡開始覺得自己不受歡迎了。",
+      "quiet7": "群組太平了整整 {count} 天。要嘛有人在打鬼主意，要嘛就是藏得太好。",
+      "streak6": "連續記帳 {count} 天。現在你們最不穩定的東西，是群組聊天。",
+      "streak7": "連續 {count} 天都有收據。連你們的藉口都開始逐條列明了。"
     },
     "importLines": {
       "spot1": "{total} 筆交易整理好了，其中 {count} 筆是{place}。我們得談談。",

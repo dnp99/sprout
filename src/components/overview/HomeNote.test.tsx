@@ -48,7 +48,7 @@ function render(visible = true) {
 it("shows one note, the same on every visit that day, until dismissed", () => {
   const first = render();
   const text = first.host.querySelector("p")?.textContent;
-  expect(text).toMatch(/^lines\.spot\d Corner Bakery 4$/);
+  expect(text).toMatch(/^lines\.spot\d+ Corner Bakery 4$/);
   first.unmount();
   const second = render();
   expect(second.host.querySelector("p")?.textContent).toBe(text);
@@ -77,7 +77,7 @@ it("keeps a group's note apart from Personal's and from other groups'", () => {
     return host;
   };
   const maple = show("maple");
-  expect(maple.querySelector("p")?.textContent).toMatch(/^groupLines\.spot\d Corner Bakery 4$/);
+  expect(maple.querySelector("p")?.textContent).toMatch(/^groupLines\.spot\d+ Corner Bakery 4$/);
   act(() => maple.querySelector("button")!.click());
   expect(show("maple").textContent).toBe("");
   expect(show("cedar").textContent).toContain("Corner Bakery");
