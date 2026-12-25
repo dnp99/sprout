@@ -7,7 +7,16 @@ import { HISTORY_DAYS, type PlaidAccount } from "./plaid-api";
  *  ledger does not model, so they would distort budgets. */
 const SYNCABLE_TYPES = new Set(["depository", "credit"]);
 
-export function toChoice(account: PlaidAccount): BankAccountChoice {
+/** What identifies an account across sign-ins, because Plaid gives it a new id for
+ *  each one. Always compared within one bank. */
+export type AccountIdentity = Pick<PlaidAccount, "name" | "type" | "mask">;
+
+/** `connected` holds the accounts this person already syncs at the same bank. A second
+ *  copy would report every purchase again under other ids, and count it twice. */
+export function toChoice(
+  account: PlaidAccount,
+  connected: readonly AccountIdentity[] = [],
+): BankAccountChoice {
   return {
     id: account.account_id,
     name: account.name,
@@ -17,7 +26,12 @@ export function toChoice(account: PlaidAccount): BankAccountChoice {
       : // Sprout displays CAD only; an unstated currency is not assumed to be CAD.
         account.balances.iso_currency_code !== "CAD"
         ? "currency"
-        : null,
+        : connected.some(
+              ({ name, type, mask }) =>
+                name === account.name && type === account.type && mask === account.mask,
+            )
+          ? "connected"
+          : null,
   };
 }
 
@@ -27,10 +41,16 @@ export function earliestStart(today: string): string {
 
 /** The accounts someone picked, or null when the request is not a valid choice.
  *  Checked against Plaid's own list, never against what the browser claims. */
-export function pickAccounts(offered: PlaidAccount[], chosenIds: unknown): PlaidAccount[] | null {
+export function pickAccounts(
+  offered: PlaidAccount[],
+  chosenIds: unknown,
+  connected: readonly AccountIdentity[] = [],
+): PlaidAccount[] | null {
   if (!Array.isArray(chosenIds) || chosenIds.length === 0) return null;
   const chosen = new Set(chosenIds);
-  const picked = offered.filter((a) => chosen.has(a.account_id) && !toChoice(a).unavailable);
+  const picked = offered.filter(
+    (a) => chosen.has(a.account_id) && !toChoice(a, connected).unavailable,
+  );
   return picked.length === chosen.size ? picked : null;
 }
 

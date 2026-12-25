@@ -6,7 +6,7 @@ import { earliestStart, isValidStart, pickAccounts, toChoice } from "./accounts"
 import type { BankSyncConfig } from "./config";
 import type { BankAccountOptions, BankConnection } from "./dto";
 import { exchangePublicToken, getAccounts, removeItem } from "./plaid-api";
-import { queueRevocations, revokeNow } from "./revocations";
+import { queueRevocations, revokeNow, type Transaction } from "./revocations";
 import { decryptToken, encryptToken } from "./token-crypto";
 
 /** A problem the person can act on; the route returns it with this status. */
@@ -94,8 +94,13 @@ export async function accountOptions(
   userId: string,
   connectionId: string,
 ): Promise<BankAccountOptions> {
-  const { offered, today } = await loadChoosing(config, userId, connectionId);
-  return { accounts: offered.map(toChoice), today, earliest: earliestStart(today) };
+  const { offered, today, institutionName } = await loadChoosing(config, userId, connectionId);
+  const connected = await connectedAccounts(getDb(), userId, institutionName);
+  return {
+    accounts: offered.map((account) => toChoice(account, connected)),
+    today,
+    earliest: earliestStart(today),
+  };
 }
 
 /** Save the chosen accounts and start date, which completes the connection. */
@@ -106,14 +111,18 @@ export async function finishConnection(
   input: { accountIds: unknown; startDate: unknown },
 ): Promise<void> {
   const { offered, today, institutionName } = await loadChoosing(config, userId, connectionId);
-  const picked = pickAccounts(offered, input.accountIds);
-  if (!picked) throw new BankSyncError("Choose at least one account that can sync.", 400);
   const { startDate } = input;
   if (!isValidStart(startDate, today)) throw new BankSyncError("Choose a valid start date.", 400);
 
   await getDb().transaction(async (tx) => {
     // Same order as account deletion (person, then connection) to avoid deadlock.
-    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("key share");
+    // This lock also makes two sign-ins finishing at once take turns, so the second
+    // sees which accounts the first connected.
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("no key update");
+    const connected = await connectedAccounts(tx, userId, institutionName);
+    const picked = pickAccounts(offered, input.accountIds, connected);
+    if (!picked) throw new BankSyncError("Choose at least one account that can sync.", 400);
+
     const [updated] = await tx
       .update(bankConnections)
       .set({ status: "active", startDate, institutionName, updatedAt: new Date() })
@@ -171,6 +180,24 @@ export async function finishConnection(
 export async function disconnectBank(userId: string, connectionId: string): Promise<void> {
   const queued = await getDb().transaction((tx) => queueRevocations(tx, userId, connectionId));
   await revokeNow(queued);
+}
+
+/** The accounts this person already syncs at a bank. */
+function connectedAccounts(
+  db: Pick<Transaction, "select">,
+  userId: string,
+  institutionName: string,
+) {
+  return db
+    .select({ name: accounts.name, type: accounts.type, mask: accounts.mask })
+    .from(accounts)
+    .where(
+      and(
+        eq(accounts.userId, userId),
+        eq(accounts.institution, institutionName),
+        isNotNull(accounts.bankConnectionId),
+      ),
+    );
 }
 
 /** This person's connection; anyone else's looks like it does not exist. */

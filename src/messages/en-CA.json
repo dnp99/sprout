@@ -550,6 +550,7 @@
       "accounts": "Accounts to sync",
       "currency": "Only CAD accounts can sync",
       "type": "This account type can't sync",
+      "connected": "Already connected",
       "noneAvailable": "None of these accounts can sync.",
       "startFrom": "Start from",
       "startHint": "Earlier transactions are ignored.",

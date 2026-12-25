@@ -550,6 +550,7 @@
       "accounts": "要同步的账户",
       "currency": "仅支持同步 CAD 账户",
       "type": "不支持同步此类账户",
+      "connected": "已连接",
       "noneAvailable": "这些账户都无法同步。",
       "startFrom": "开始日期",
       "startHint": "更早的交易会被忽略。",

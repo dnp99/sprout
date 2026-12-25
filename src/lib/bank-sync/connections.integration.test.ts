@@ -215,6 +215,43 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
     expect(states).toEqual({ [id]: "expiring", [unfinished]: "choosing" });
   });
 
+  it("connects each account once, however often its bank is signed in to", async () => {
+    await connected();
+    const { id } = await signIn();
+    const { accounts: offered, today } = await accountOptions(config(), user, id);
+    expect(offered.map((a) => a.unavailable)).toEqual(["connected", null, "currency"]);
+    const pick = (ids: string[]) =>
+      finishConnection(config(), user, id, { accountIds: ids, startDate: today });
+    await expect(pick([offered[0].id])).rejects.toMatchObject({ status: 400 });
+    // Another account at the same bank is fine.
+    await pick([offered[1].id]);
+    expect((await listConnections(user)).map((c) => c.accounts.map((a) => a.name))).toEqual([
+      ["Chequing"],
+      ["Visa"],
+    ]);
+
+    // Someone else's connection to the same account, as in a couple, is their own.
+    user = await person();
+    await connected();
+    expect((await listConnections(user))[0].accounts).toHaveLength(1);
+  });
+
+  it("lets only one of two sign-ins finishing together have the account", async () => {
+    const choices = [await signIn(), await signIn()];
+    const offers = await Promise.all(choices.map(({ id }) => accountOptions(config(), user, id)));
+    const results = await Promise.allSettled(
+      choices.map(({ id }, n) =>
+        finishConnection(config(), user, id, {
+          accountIds: [offers[n].accounts[0].id],
+          startDate: offers[n].today,
+        }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    const rows = await getDb().select().from(accounts).where(eq(accounts.userId, user));
+    expect(rows).toHaveLength(1);
+  });
+
   it("disconnects, keeps transactions, and continues the same account later", async () => {
     const { id, token } = await connected();
     const [account] = await getDb().select().from(accounts).where(eq(accounts.userId, user));

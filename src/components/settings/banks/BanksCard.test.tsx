@@ -60,6 +60,7 @@ beforeEach(() => {
         accounts: [
           { id: "p1", name: "Chequing", mask: "1234", unavailable: null },
           { id: "p2", name: "US savings", mask: "9999", unavailable: "currency" },
+          { id: "p3", name: "Visa", mask: "5678", unavailable: "connected" },
         ],
         today: "2026-12-24",
         earliest: "2026-09-25",
@@ -113,7 +114,9 @@ it("connects a bank, then saves the accounts that can sync", async () => {
   expect(boxes.map((box) => [box.checked, box.disabled])).toEqual([
     [true, false],
     [false, true],
+    [false, true],
   ]);
+  expect(boxes[2].closest("label")?.textContent).toContain("connected");
   await click("save");
   expect(requests).toContainEqual({
     path: "/connections/c1/accounts",

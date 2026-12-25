@@ -23,7 +23,7 @@ export interface BankAccountChoice {
   name: string;
   mask: string | null;
   /** Why it cannot be synced, or null when it can. */
-  unavailable: "currency" | "type" | null;
+  unavailable: "currency" | "type" | "connected" | null;
 }
 
 export interface BankAccountOptions {

@@ -27,6 +27,19 @@ describe("bank account choices", () => {
       expect(pickAccounts(offered, bad)).toBeNull();
   });
 
+  it("refuses an account that another sign-in already syncs", () => {
+    const offered = [account("chequing"), account("savings")];
+    const connected = { name: "chequing", type: "depository", mask: "1234" };
+    expect(offered.map((a) => toChoice(a, [connected]).unavailable)).toEqual(["connected", null]);
+    expect(pickAccounts(offered, ["chequing"], [connected])).toBeNull();
+    expect(pickAccounts(offered, ["savings"], [connected])).toHaveLength(1);
+    for (const other of [{ mask: "9" }, { mask: null }, { type: "credit" }])
+      expect(toChoice(offered[0], [{ ...connected, ...other }]).unavailable).toBeNull();
+    // Without digits, the same name at the same bank is the best evidence there is.
+    const bare = { ...offered[0], mask: null };
+    expect(toChoice(bare, [{ ...connected, mask: null }]).unavailable).toBe("connected");
+  });
+
   it("limits the start date to the history Plaid was asked for", () => {
     const today = "2026-12-24";
     expect(earliestStart(today)).toBe("2026-09-25");

@@ -115,7 +115,11 @@ cancelled and its access ended.
   setting in the Plaid dashboard, not in this code.
 - The start date can be up to 90 days back. Plaid fixes the amount of history when a
   bank is connected, so raising `HISTORY_DAYS` affects new connections only.
-- Connecting a bank again continues its earlier accounts when bank, name, type and last
+- An account that is already connected shows **Already connected** and cannot be chosen: a
+  second copy would report every purchase again under new ids. It is recognized by bank,
+  name, type and last digits, among the person's own connections. Other accounts at the same
+  bank can still be connected.
+- After disconnecting, connecting a bank again continues its earlier accounts when bank, name, type and last
   digits all match, instead of adding duplicates.
 
 ### Banks with their own sign-in

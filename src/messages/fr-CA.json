@@ -550,6 +550,7 @@
       "accounts": "Comptes à synchroniser",
       "currency": "Seuls les comptes en CAD peuvent être synchronisés",
       "type": "Ce type de compte ne peut pas être synchronisé",
+      "connected": "Déjà connecté",
       "noneAvailable": "Aucun de ces comptes ne peut être synchronisé.",
       "startFrom": "À partir du",
       "startHint": "Les transactions antérieures sont ignorées.",
