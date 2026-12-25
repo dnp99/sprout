@@ -7,6 +7,7 @@ import { OverviewCardLayout } from "./OverviewCardLayout";
  * The budget leads on every screen. With room for two columns, Frequent spots sits
  * beside it, unless there are none to show: an empty card shouldn't hold that place. */
 export function OverviewDashboard({
+  note,
   calendar,
   budget,
   merchants,
@@ -14,6 +15,8 @@ export function OverviewDashboard({
   insights,
   actions,
 }: {
+  /** An occasional line above everything else. Personal only. */
+  note?: ReactNode;
   calendar: (layout: CalendarCardLayout) => ReactNode;
   budget: ReactNode;
   merchants: ReactNode;
@@ -38,6 +41,7 @@ export function OverviewDashboard({
   const beside = columns && !merchantsEmpty;
   return (
     <div ref={ref} data-overview-dashboard className="overview-dashboard">
+      {note}
       {/* The budget keeps its place in the tree, so resizing never resets it. */}
       <div className="dashboard-lead" data-dashboard-columns={beside ? 2 : 1}>
         {budget}

@@ -1,0 +1,68 @@
+# Home notes
+
+Personal Home can open with one short, light-hearted line about the person's own
+history: "Corner Bakery, 6 times this month. At this point, ask for equity." The tone
+mixes jokes about habits with praise for progress. Groups never show notes, because a
+joke about spending could single someone out.
+
+## Rules
+
+- **At most one a day.** The same note stays until midnight or until it is dismissed.
+  Nothing appears when nothing is worth saying.
+- **Facts only.** Notes describe recorded history. They never predict or suggest a pace.
+- **Never about money trouble.** Over this month's budget, only milestones and logging
+  streaks remain.
+- **Never about private spending.** `sensitive.ts` leaves out health, debt, legal, tax,
+  gifts, faith, alcohol, gambling and children by category, subcategory and merchant
+  name, in English, French and Chinese. An uncategorized place is left out too. When in
+  doubt, add a word: a missed joke costs nothing.
+- **On the device.** The browser works out each note from transactions Home has already
+  loaded. No AI or server is involved, matching the landing page's promise about what is
+  sent to Anthropic.
+
+## What it notices
+
+`noteFacts` (`src/lib/home-notes/facts.ts`) returns every fact that holds today:
+
+| Kind           | Holds when                                                          |
+| -------------- | ------------------------------------------------------------------- |
+| `milestone`    | 100 or 500 records, one year, or the first full month. Each once    |
+| `away`         | 7+ days since this device opened Home, and nothing logged meanwhile |
+| `budgetKept`   | Days 1–7, last month under budget with 8+ recorded days             |
+| `budgetStreak` | Days 1–10, a category under budget for 3+ finished months           |
+| `totalDown`    | From day 7, $20 and 15% below last month through the same day       |
+| `categoryDown` | The same for the top-level category with the largest drop           |
+| `spot`         | 4+ visits to one place this month                                   |
+| `quiet`        | 3–14 full days without spending, and the person was around          |
+| `streak`       | 5+ days in a row with something logged                              |
+
+- "Down" also needs five expenses this month and a record in the last three days.
+  Spending that was never logged is not a saving.
+- "Around" means two Home visits, or another record, during the quiet days.
+- Fixed costs such as rent are left out of category notes; they move with due dates.
+- Rows added from a group share don't count toward spots, streaks or milestones.
+- Past budgets are not stored, so budget notes compare with the current budget, as
+  Overview does. Raising a budget can make an earlier month qualify.
+- Amounts are cents, rounded down to whole dollars, so praise never overstates.
+
+## Choosing a line
+
+`chooseNote` (`history.ts`) puts milestones and welcome-backs first. Other kinds take
+turns, resting two days, and a line rests three weeks. The choice depends only on the
+date, account and history because the phone and desktop layouts are both mounted.
+
+`localStorage` keeps `sprout-home-notes:<user id>`: visit dates, and which line names
+were shown. It holds no places, categories or amounts. History is per device, so a phone
+and a laptop can show different notes on one day.
+
+## Adding or changing lines
+
+The 40 lines are `homeNotes.lines` in `src/messages/*.json`. Add a key to all four
+locales and to the matching `keys(...)` list in `facts.ts`. Write French and Chinese
+jokes for their readers rather than translating word for word, and keep the same
+placeholders. Say "than this time last month" in every comparison so it stays true.
+
+## Turning it off
+
+Account → Appearance → **Daily note on Home**. It is a device setting
+(`sprout-home-notes`), like the edited-record highlight, and is on by default.
