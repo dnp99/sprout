@@ -133,7 +133,7 @@ cancelled and its access ended.
 Many banks sign people in on their own site. Plaid opens that in a pop-up, which needs
 no setup. Some phone browsers cannot use a pop-up and leave Sprout instead. To bring
 those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page (such as
-`https://sprout-money.ca/settings`) and add the same address under **Allowed redirect
+`https://www.sprout-money.ca/settings`) and add the same address under **Allowed redirect
 URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
 sandbox. This has not been tried in the installed phone app yet.
 
@@ -324,15 +324,18 @@ cancels unfinished connections and syncs every bank. It uses the same `SPROUT_AP
 
 ## Going live
 
+Use the `www` address everywhere: `sprout-money.ca` only redirects to it, so Plaid's webhooks
+and bank sign-ins would not reliably arrive.
+
 Everything runs on the live site; local development refuses production keys. In order:
 
 1. **Plaid:** get production access (the Trial plan is enough for ten connections, ever) and
    check that the bank is available in Canada. Under **Allowed redirect URIs**, add
-   `https://sprout-money.ca/settings`.
+   `https://www.sprout-money.ca/settings`.
 2. **Vercel, Production only:** set `PLAID_CLIENT_ID`, the production `PLAID_SECRET`,
    `PLAID_ENV=production`, a new `BANK_TOKEN_KEYS` with a copy kept elsewhere,
-   `PLAID_WEBHOOK_URL=https://sprout-money.ca/api/bank-sync/webhook` and
-   `PLAID_REDIRECT_URI=https://sprout-money.ca/settings`. Set them before deploying, or
+   `PLAID_WEBHOOK_URL=https://www.sprout-money.ca/api/bank-sync/webhook` and
+   `PLAID_REDIRECT_URI=https://www.sprout-money.ca/settings`. Set them before deploying, or
    redeploy afterwards.
 3. **GitHub:** the daily job needs `SPROUT_APP_URL` and `SPROUT_CRON_SECRET`, which
    notifications already use.
