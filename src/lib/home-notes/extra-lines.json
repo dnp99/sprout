@@ -1,16 +1,18 @@
 {
   "personal": {
-    "spot": ["spot9"],
-    "totalDown": ["totalDown5"],
-    "quiet": ["quiet5"],
-    "budgetStreak": ["budgetStreak4"],
-    "away": ["away4"]
+    "spot": ["spot9", "spot10", "spot11"],
+    "totalDown": ["totalDown5", "totalDown6", "totalDown7"],
+    "quiet": ["quiet5", "quiet6", "quiet7"],
+    "budgetStreak": ["budgetStreak4", "budgetStreak5", "budgetStreak6"],
+    "away": ["away4", "away5", "away6"],
+    "categoryDown": ["categoryDown7", "categoryDown8"],
+    "streak": ["streak6", "streak7"]
   },
   "group": {
-    "spot": ["spot9", "spot10"],
-    "categoryDown": ["categoryDown7"],
-    "totalDown": ["totalDown6"],
-    "quiet": ["quiet5"],
-    "streak": ["streak5"]
+    "spot": ["spot9", "spot10", "spot11", "spot12"],
+    "categoryDown": ["categoryDown7", "categoryDown8", "categoryDown9"],
+    "totalDown": ["totalDown6", "totalDown7"],
+    "quiet": ["quiet5", "quiet6", "quiet7"],
+    "streak": ["streak5", "streak6", "streak7"]
   }
 }

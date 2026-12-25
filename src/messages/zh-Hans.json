@@ -1988,7 +1988,21 @@
       "totalDown5": "总支出比上月同期少了 {amount}。某张表格刚刚挺直了腰板。",
       "quiet5": "{count} 天完全没有消费。你的银行卡休长假去了。",
       "budgetStreak4": "{category}连续 {count} 个月没超预算。这不叫连胜，这叫王朝。",
-      "away4": "消失了 {count} 天，你回来啦。分类们都在耐心等你，大部分吧。"
+      "away4": "消失了 {count} 天，你回来啦。分类们都在耐心等你，大部分吧。",
+      "spot10": "30 天去了 {count} 次{place}。店员光听脚步声就知道是你。",
+      "spot11": "30 天去了 {count} 次{place}。店员开始向你挥手，你也挥了回去。",
+      "categoryDown7": "{category}比上月同期少了 {amount}。未来的你刚寄来一张感谢卡。",
+      "categoryDown8": "{category}比上月同期少花了 {amount}。你的存款正在开心地跳舞。",
+      "totalDown6": "总的来说，比上月同期多留了 {amount} 在口袋里。有魄力。",
+      "totalDown7": "你的支出比上月同期轻了 {amount}。小胜利攒多了，也能办一场游行。",
+      "quiet6": "整整 {count} 天没有消费。你的卡在想，自己是不是被甩了。",
+      "quiet7": "整整 {count} 天，一笔消费都没有。你的钱包闭关去了。",
+      "streak6": "连续记账 {count} 天，一天没断。你的表格现在会跟你说早安了。",
+      "streak7": "连续 {count} 天都有记账。你的习惯比大多数会议的出勤率还高。",
+      "budgetStreak5": "{category}连续 {count} 个月表现良好。妥妥的三好学生，佩服。",
+      "budgetStreak6": "{category}已经乖了 {count} 个月。在你的预算眼里，月亮都是你挂上去的。",
+      "away5": "离开 {count} 天，你回来了。分类们一直给你留着灯。",
+      "away6": "离开了 {count} 天，迎宾垫还在门口。从上次停下的地方接着来吧。"
     },
     "groupLines": {
       "spot1": "{place}，30 天去了 {count} 次。粉丝团都是这么成立的。",
@@ -2026,7 +2040,16 @@
       "categoryDown7": "{category}比上月同期少了 {amount}。是谁教你们这么克制的？",
       "totalDown6": "总支出比上月同期少了 {amount}。要么是自律，要么是在瞒着什么。",
       "quiet5": "整整 {count} 天没有群组支出。你们的公共钱包闭关修行去了。",
-      "streak5": "连续记账 {count} 天。你们的收据比群聊还稳定。"
+      "streak5": "连续记账 {count} 天。你们的收据比群聊还稳定。",
+      "spot11": "{place}，30 天去了 {count} 次。收银员知道你们的名字，也听过你们的伤心事。",
+      "spot12": "{place}，30 天去了 {count} 次。你们的积分都有自己的积分了。",
+      "categoryDown8": "{category}比上月同期少了 {amount}。管表格的那位现在一脸得意。",
+      "categoryDown9": "{category}比上月同期少了 {amount}。钱包从来没这么自信过。",
+      "totalDown7": "总支出比上月同期少了 {amount}。谁都不敢大声说出来。",
+      "quiet6": "整整 {count} 天没有群组支出。共用的卡开始觉得自己不受欢迎了。",
+      "quiet7": "群组太平了整整 {count} 天。要么有人在打鬼主意，要么就是藏得太好。",
+      "streak6": "连续记账 {count} 天。现在你们最不稳定的东西，是群聊。",
+      "streak7": "连续 {count} 天都有收据。连你们的借口都开始逐条列明了。"
     },
     "importLines": {
       "spot1": "{total} 笔交易整理好了，其中 {count} 笔是{place}。我们得谈谈。",
