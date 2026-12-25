@@ -1708,26 +1708,19 @@
   },
   "whatsNew": {
     "title": "What’s new in Sprout",
-    "intro": "A few improvements to make everyday budgeting feel simpler.",
     "gotIt": "Got it",
     "saving": "Saving…",
     "saveFailed": "Could not save your preference. Try again.",
     "settingsDescription": "Catch up on the latest improvements whenever you like.",
     "viewUpdates": "View updates",
-    "navigation": {
-      "title": "Settings moved on your phone",
-      "body": "Tap your initial at the top right for settings, your account and group members. The bottom bar is now Home, Transactions, Trends and Budget.",
-      "action": "Open settings"
+    "banks": {
+      "title": "Automatic bank sync",
+      "body": "Connect a bank and your purchases are added for you once the bank posts them.",
+      "action": "Connect a bank"
     },
-    "home": {
-      "title": "Your budget at a glance",
-      "body": "Home now opens with what you’ve spent and a ring showing what’s left. Select the ring to see how it adds up.",
-      "action": "Go to Home"
-    },
-    "trends": {
-      "title": "One place for trends",
-      "body": "Cash flow and spending now share one simpler Trends page.",
-      "action": "See your trends"
+    "banksSoon": {
+      "title": "Bank sync is coming",
+      "body": "Soon you’ll be able to connect a bank and have your purchases added for you. We’re testing it with a small group first."
     }
   },
   "mobileReports": {

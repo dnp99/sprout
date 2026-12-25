@@ -9,11 +9,14 @@ What’s new is also available from Settings on desktop and phones after dismiss
 ## Release publishing
 
 `src/lib/whats-new.ts` holds the current release version, calendar publication
-date, highlight keys and internal destinations. Increment the integer version
+date. Increment the integer version
 only for meaningful user-facing releases, not every deployment. Update highlight
 copy in all four `whatsNew` message catalogs. Links lead to implemented features.
-Release 2 covers Settings moving to the phone avatar menu, the Home budget card,
-and the combined Trends page.
+
+Release 3 announces [bank sync](bank-sync.md) to everyone. People who can use it get a
+button to the Banks card; others read that it is coming, with no button. The dialog asks
+`GET /api/bank-sync` before it opens. Someone invited after dismissing it is not told
+again, so publish a new release when bank sync opens to everyone.
 
 The authenticated shell waits three seconds, deferring while another
 dialog, menu or the install offer is open or the document is hidden. It never opens before authentication
@@ -44,5 +47,5 @@ records or PWA installation identity change.
 
 Tests cover desktop install suppression without consuming the phone cooldown,
 unseen/seen release gating, active-dialog deferral, replay, acknowledgement errors,
-version validation, and internal destinations. Browser QA additionally verifies
+version validation, and both bank sync messages. Browser QA additionally verifies
 cross-session persistence, themes, responsive sizing and real API writes.

@@ -5,12 +5,12 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, ChartPie, Sparkles, TrendingUp, UserRound } from "lucide-react";
+import { ArrowUpRight, Landmark, Sparkles } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
+import { fetchBankSync } from "@/lib/bank-sync/client";
 import { CURRENT_RELEASE, hasUnseenRelease } from "@/lib/whats-new";
 import { useStore } from "@/state/store";
-
-const symbols = { navigation: UserRound, home: ChartPie, trends: TrendingUp };
+import { openBanks } from "./banks/open-banks";
 
 const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
@@ -25,7 +25,19 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const lock = useRef(false);
-  const finish = async (href?: string) => {
+  // Bank sync is invite-only for now. Everyone hears about it, but only people who
+  // can use it are sent to it. Null until known, so the text never changes in view.
+  const [canConnect, setCanConnect] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchBankSync()
+      .then(({ enabled }) => live && setCanConnect(enabled))
+      .catch(() => live && setCanConnect(false));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const finish = async (then?: () => void) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -33,7 +45,7 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
     try {
       if (hasUnseenRelease(seen)) await acknowledge(CURRENT_RELEASE.version);
       onDone();
-      if (href) router.push(href);
+      then?.();
     } catch {
       setError(true);
     } finally {
@@ -47,43 +59,35 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
     year: "numeric",
     timeZone: "UTC",
   });
+  if (canConnect === null) return null;
+  const text = canConnect ? "banks" : "banksSoon";
   // Keep the overlay outside responsive Settings trees when the viewport changes.
   return createPortal(
     <div data-ledger-context={pathname.startsWith("/groups") ? "group" : "personal"}>
       <Modal title={t("title")} subtitle={date} width={480} onClose={() => void finish()}>
-        <p className="mt-3 text-[13px] leading-relaxed text-muted">{t("intro")}</p>
-        <div className="mt-5 space-y-3">
-          {CURRENT_RELEASE.highlights.map((item) => {
-            const Icon = symbols[item.key];
-            return (
-              <section key={item.key} className="rounded-[14px] border border-edge bg-track p-4">
-                <div className="flex items-start gap-3">
-                  <Icon
-                    size={17}
-                    strokeWidth={2}
-                    className="mt-0.5 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-ink">{t(`${item.key}.title`)}</h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                      {t(`${item.key}.body`)}
-                    </p>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void finish(item.href)}
-                      className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
-                    >
-                      {t(`${item.key}.action`)}
-                      <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
-                    </button>
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        <section className="mt-3 flex items-start gap-3 rounded-[14px] border border-edge bg-track p-4">
+          <Landmark
+            size={17}
+            strokeWidth={2}
+            className="mt-0.5 shrink-0 text-primary"
+            aria-hidden
+          />
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-ink">{t(`${text}.title`)}</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{t(`${text}.body`)}</p>
+            {canConnect && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void finish(() => openBanks(router.push))}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
+              >
+                {t("banks.action")}
+                <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+              </button>
+            )}
+          </div>
+        </section>
         {error && (
           <p role="alert" className="mt-3 text-sm text-danger">
             {t("saveFailed")}

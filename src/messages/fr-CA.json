@@ -1708,26 +1708,19 @@
   },
   "whatsNew": {
     "title": "Du nouveau dans Sprout",
-    "intro": "Quelques améliorations pour simplifier votre budget au quotidien.",
     "gotIt": "Compris",
     "saving": "Enregistrement…",
     "saveFailed": "Impossible d’enregistrer votre préférence. Réessayez.",
     "settingsDescription": "Découvrez les dernières améliorations quand vous le souhaitez.",
     "viewUpdates": "Voir les nouveautés",
-    "navigation": {
-      "title": "Les réglages ont changé de place sur téléphone",
-      "body": "Touchez votre initiale en haut à droite pour les réglages, votre compte et les membres du groupe. La barre du bas affiche maintenant Accueil, Transactions, Tendances et Budget.",
-      "action": "Ouvrir les réglages"
+    "banks": {
+      "title": "Synchronisation bancaire automatique",
+      "body": "Connectez une banque et vos achats sont ajoutés pour vous dès que la banque les inscrit.",
+      "action": "Connecter une banque"
     },
-    "home": {
-      "title": "Votre budget en un coup d’œil",
-      "body": "L’accueil affiche d’abord vos dépenses et un anneau montrant ce qu’il reste. Sélectionnez l’anneau pour voir le calcul.",
-      "action": "Aller à l’accueil"
-    },
-    "trends": {
-      "title": "Toutes vos tendances au même endroit",
-      "body": "Les flux de trésorerie et les dépenses partagent maintenant une seule page Tendances, plus simple.",
-      "action": "Voir vos tendances"
+    "banksSoon": {
+      "title": "La synchronisation bancaire arrive",
+      "body": "Vous pourrez bientôt connecter une banque pour que vos achats soient ajoutés automatiquement. Nous la testons d’abord avec un petit groupe."
     }
   },
   "mobileReports": {
