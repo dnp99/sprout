@@ -120,7 +120,14 @@ it("connects a bank, then saves the accounts that can sync", async () => {
     [false, true],
   ]);
   expect(boxes[2].closest("label")?.textContent).toContain("connected");
+  const saved = () => requests.some((r) => r.path === "/connections/c1/accounts" && r.body);
   await click("save");
+  const confirm = () => document.querySelector('[role="alertdialog"]');
+  expect(confirm()?.textContent).toContain("confirmStart");
+  await click("goBack");
+  expect([confirm(), saved()]).toEqual([null, false]);
+  await click("save");
+  await act(async () => confirm()!.querySelectorAll("button")[1].click());
   expect(requests).toContainEqual({
     path: "/connections/c1/accounts",
     method: "POST",

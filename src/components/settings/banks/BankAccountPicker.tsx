@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { createPortal } from "react-dom";
+import { useLocale, useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { fetchBankAccounts, finishConnectionReq } from "@/lib/bank-sync/client";
 import type { BankAccountOptions, BankConnection } from "@/lib/bank-sync/dto";
+import { formatPickerDay } from "@/lib/date-picker";
 
 /** The step after signing in at a bank: which accounts, and from what date. It
  *  reappears on the next visit if someone leaves before finishing. */
@@ -20,9 +23,11 @@ export function BankAccountPicker({
   onCancel: () => Promise<void>;
 }) {
   const t = useTranslations("settingsPage.banks");
+  const locale = useLocale();
   const [options, setOptions] = useState<BankAccountOptions | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [startDate, setStartDate] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"errAccounts" | "errSave" | null>(null);
 
@@ -130,12 +135,7 @@ export function BankAccountPicker({
           <button
             type="button"
             disabled={busy || !chosen.length || !startDate}
-            onClick={() =>
-              void run(async () => {
-                await finishConnectionReq(connection.id, chosen, startDate);
-                await onDone();
-              })
-            }
+            onClick={() => setConfirming(true)}
             className="action-button min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
           >
             {busy ? t("saving") : t("save")}
@@ -159,6 +159,26 @@ export function BankAccountPicker({
           {t("cancel")}
         </button>
       </div>
+      {/* The date defaults to today and is fixed once saved, so it is easy to miss. */}
+      {confirming &&
+        createPortal(
+          <ConfirmDialog
+            destructive={false}
+            title={t("confirmStart", { date: formatPickerDay(startDate, locale) })}
+            message={t("confirmStartBody", { count: chosen.length })}
+            confirmLabel={t("save")}
+            cancelLabel={t("goBack")}
+            onCancel={() => setConfirming(false)}
+            onConfirm={() => {
+              setConfirming(false);
+              void run(async () => {
+                await finishConnectionReq(connection.id, chosen, startDate);
+                await onDone();
+              });
+            }}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

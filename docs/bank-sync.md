@@ -108,7 +108,9 @@ and desktop.
    on the server and stores it encrypted **before anything else**, with status
    `choosing`. If it cannot be stored, access is ended at once.
 4. `GET` and `POST /api/bank-sync/connections/[id]/accounts` list the accounts, then save
-   the choice and start date. The server checks the choice against Plaid's own list.
+   the choice and start date. The server checks the choice against Plaid's own list. A
+   confirmation repeats the date first, since it defaults to today and cannot be changed
+   later.
 
 Someone who leaves at step 4 sees the choice again next time. After a day it is
 cancelled and its access ended.
