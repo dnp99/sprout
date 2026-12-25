@@ -104,8 +104,9 @@ placeholders. Say "than this time last month" in every comparison so it stays tr
 ## Drafting new lines with Claude
 
 `npm run notes:ideas` asks Claude Haiku for new jokes in all four languages, so the notes
-don't go stale. Run it about once a month. It needs `ANTHROPIC_API_KEY` in `.env.local`
-and costs less than a cent.
+don't go stale. A monthly job does the same in production and opens a GitHub issue (below),
+so running it by hand is optional. It needs `ANTHROPIC_API_KEY` in `.env.local` and costs
+less than a cent.
 
 - **No personal data.** The prompt holds blank templates ("{count} visits to {place}") and
   the lines Sprout already ships. The script never opens the database.
@@ -120,6 +121,25 @@ and costs less than a cent.
 
 Extra lines join the original ones for every fact of their kind. A joke that suits only
 some categories still belongs in `facts.ts`.
+
+### The monthly issue
+
+On the 1st of each month `.github/workflows/monthly-jokes.yml` opens an issue with about 20
+new jokes, assigned to the repository owner. It can also be started by hand from the
+Actions tab. GitHub may start it late.
+
+1. The workflow calls `/api/cron/joke-drafts?set=personal`, then `?set=group`, with the same
+   `SPROUT_CRON_SECRET` and `SPROUT_APP_URL` as [notifications](push-notifications.md). Without
+   them it does nothing. Production calls Claude with its own `ANTHROPIC_API_KEY`.
+2. Each call drafts two jokes per topic. A longer answer runs past the 60-second limit,
+   which is also why the two ledgers are separate calls. If either call fails twice more
+   on retry, the workflow fails and no issue is opened.
+3. Tick the jokes to keep. You can fix the English while you are there.
+4. `npm run notes:ideas -- --issue=<number>` saves the ticked jokes as approved drafts. Fix
+   their translations in `.local/home-note-ideas.json`, then run `-- --apply` as above.
+
+The repository is public, so the issue holds joke templates only, and `--issue` accepts only
+issues opened by the workflow. Nothing reaches the app until it is applied and released.
 
 ## Turning it off
 

@@ -1,0 +1,48 @@
+name: Monthly jokes
+on:
+  schedule:
+    # The 1st of each month, mid-morning in Toronto.
+    - cron: "23 14 1 * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: monthly-jokes
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Open an issue with new jokes to approve
+        env:
+          APP_URL: ${{ vars.SPROUT_APP_URL }}
+          CRON_SECRET: ${{ secrets.SPROUT_CRON_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Configure SPROUT_APP_URL and SPROUT_CRON_SECRET to enable monthly jokes."
+            exit 0
+          fi
+          {
+            echo "Tick the jokes to keep, then ask Claude to add the ticked jokes from this issue."
+            echo "You can fix the wording of a line while you are here. Nothing is in the app yet."
+            echo
+          } > issue.md
+          for set in personal group; do
+            curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 \
+              --output section.md -H "Authorization: Bearer $CRON_SECRET" \
+              "${APP_URL%/}/api/cron/joke-drafts?set=$set"
+            # A login page or redirect would also be a successful answer.
+            if ! grep -q '^- \[ \] ' section.md; then
+              echo "No jokes in the answer for $set; check the canonical app URL."
+              exit 1
+            fi
+            cat section.md >> issue.md
+            echo >> issue.md
+          done
+          gh issue create --title "New jokes to approve: $(date +'%B %Y')" \
+            --body-file issue.md --assignee "$OWNER"
