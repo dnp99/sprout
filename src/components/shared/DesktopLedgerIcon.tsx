@@ -17,7 +17,7 @@ export function DesktopLedgerEyebrow({ group = false, name }: { group?: boolean;
   return (
     <p className="ledger-eyebrow hidden min-w-0 items-center gap-2 lg:flex">
       {group ? <GroupEmoji name={stored} /> : <PersonalEmoji />}
-      <span className="sr-only">{t(group ? "groupSpace" : "personalSpace")}: </span>
+      {group && <span className="sr-only">{t("groupSpace")}: </span>}
       <span className="ledger-name min-w-0 truncate" title={label}>
         {label}
       </span>

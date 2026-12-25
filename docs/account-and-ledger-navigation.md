@@ -306,9 +306,9 @@ collapse to icons.
 
 ## Ledger switcher
 
-The desktop sidebar trigger shows two lines: a small **Personal space** or
-**Group** caption and the current space name (truncated, full name in its
-accessible label). Its menu lists Personal first, then a **Groups** heading
+The desktop sidebar trigger shows the current space name (truncated, full name in
+its accessible label). A group has a small **Group** caption above its name;
+Personal has none, because its name already says what it is. Both are 44px tall. Its menu lists Personal first, then a **Groups** heading
 above the group ledgers, then **Create / join group**. Each group shows its
 [emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
 person's own emoji, or 👤.

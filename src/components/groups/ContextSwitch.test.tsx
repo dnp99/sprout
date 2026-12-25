@@ -111,7 +111,7 @@ it("names the current space with its kind in the desktop rail", async () => {
   root = createRoot(container);
   mocks.path = "/budget";
   act(() => root.render(<ContextSwitch desktop />));
-  expect(words(trigger())).toBe("personalSpacepersonal");
+  expect(words(trigger())).toBe("personal");
 });
 
 it("shows the current group in a collapsed desktop rail before its list arrives", async () => {
