@@ -132,8 +132,9 @@ export function ideaProblem(idea: Omit<NoteIdea, "approved">, existing: string[]
     if (!text) return `${locale}: empty`;
     if (placeholdersIn(text).join() !== wanted) return `${locale}: wrong placeholders`;
     const words = text.replace(/\{[^{}]*\}/g, " ");
-    // These have a meaning of their own in message syntax. A curly ’ is safe.
-    if (/[{}<>'#|\n]/.test(words)) return `${locale}: unsafe character`;
+    // These mean something in message syntax, or in the monthly GitHub issue. A curly ’
+    // is safe.
+    if (/[{}<>'#|\n@`*[\]]/.test(words)) return `${locale}: unsafe character`;
     if (text.length > 160) return `${locale}: too long`;
     if (topic.must && !text.includes(topic.must[locale])) return `${locale}: missing comparison`;
     // "30 days" is the one number a topic states.
