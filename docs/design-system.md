@@ -193,15 +193,15 @@ text at 3.99:1.
 
 Elegant and Vibrant define theirs in `src/app/group-tint.css`:
 
-| Token | Elegant light | Elegant dark | Vibrant light | Vibrant dark |
-| --- | --- | --- | --- | --- |
-| `--group-header` | `#eae9da` | `#272e29` | `#edf1f6` | `#1b2431` |
-| `--group-sidebar` | `#dfe4d2` | `#3a453c` | `#e3e9f1` | `#2c384a` |
-| `--group-sidebar-muted` | `#4a5645` | `#d6dcd4` | `#4f5a6c` | `#cdd7e4` |
-| `--group-rail-ink` | `#2e4236` | `#f2f0e8` | `#252b36` | `#f4f6fa` |
-| `--group-rail-accent` | `#263f35` | `#f2f0e8` | `#1f2a44` | `#f4f6fa` |
-| `--group-rail-soft` | `#c9d3bb` | `#505d52` | `#cdd8e6` | `#425169` |
-| `--group-rail-hover` | `#d4dbc5` | `#455147` | `#d8e1ec` | `#36445a` |
+| Token                   | Elegant light | Elegant dark | Vibrant light | Vibrant dark |
+| ----------------------- | ------------- | ------------ | ------------- | ------------ |
+| `--group-header`        | `#eae9da`     | `#272e29`    | `#edf1f6`     | `#1b2431`    |
+| `--group-sidebar`       | `#dfe4d2`     | `#3a453c`    | `#e3e9f1`     | `#2c384a`    |
+| `--group-sidebar-muted` | `#4a5645`     | `#d6dcd4`    | `#4f5a6c`     | `#cdd7e4`    |
+| `--group-rail-ink`      | `#2e4236`     | `#f2f0e8`    | `#252b36`     | `#f4f6fa`    |
+| `--group-rail-accent`   | `#263f35`     | `#f2f0e8`    | `#1f2a44`     | `#f4f6fa`    |
+| `--group-rail-soft`     | `#c9d3bb`     | `#505d52`    | `#cdd8e6`     | `#425169`    |
+| `--group-rail-hover`    | `#d4dbc5`     | `#455147`    | `#d8e1ec`     | `#36445a`    |
 
 The rail tokens replace the matching rail roles inside `[data-ledger-context="group"]`.
 Personal keeps the deep rail and a group gets a pale one from the same family, so no
@@ -737,7 +737,9 @@ attribute preserves this semantic ink through palette overrides. Every deletion
 requires an explicit confirmation; cancellation performs no mutation. Logout
 is immediate, without a confirmation dialog.
 Existing domain-specific review/re-authentication flows remain in place, while
-`ConfirmAction` gates previously immediate delete actions. Shared logout links
+`ConfirmAction` gates previously immediate delete actions. When the action is named after
+what it means and deleting is only a consequence ("Group expense" in Check these),
+`destructive={false}` keeps the trigger's own colours; the confirmation stays red. Shared logout links
 use the existing logout route directly.
 
 ### Shared tabs, switches and navigation

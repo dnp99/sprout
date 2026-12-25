@@ -1,4 +1,5 @@
 "use client";
+import { BankReview } from "@/components/shared/bank-review/BankReview";
 import { GroupShareNotices } from "@/components/shared/GroupShareNotices";
 import {
   MobileTransactionTotals,
@@ -239,6 +240,7 @@ export function Activity() {
 
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
+      <BankReview className="mb-2" mobile />
       <GroupShareNotices className="mb-2" mobile />
       <div className="mobile-ledger-filters">
         <TransactionFilters
