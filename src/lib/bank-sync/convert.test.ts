@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collapsePages, toCents, toEntry } from "./convert";
+import { collapsePages, toCents, toEntry, toPending } from "./convert";
 import type { PlaidTransaction, TransactionsPage } from "./plaid-api";
 
 const plaid = (over: Partial<PlaidTransaction> = {}): PlaidTransaction => ({
@@ -130,5 +130,14 @@ describe("collapsePages", () => {
     ]);
     expect([...current].map(([id, t]) => [id, t.amount])).toEqual([["t1", 20]]);
     expect([...removed].sort()).toEqual(["t2", "t3"]);
+  });
+});
+
+describe("toPending", () => {
+  it("takes only what has not posted, under the same limits", () => {
+    expect(toPending(plaid(), false)).toBeNull();
+    const pending = toPending(plaid({ pending: true }), false);
+    expect(pending).toEqual(toEntry(plaid(), false));
+    expect(toPending(plaid({ pending: true, iso_currency_code: "USD" }), false)).toBeNull();
   });
 });

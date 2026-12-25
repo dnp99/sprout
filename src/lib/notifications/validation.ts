@@ -41,6 +41,7 @@ export function parsePreferences(value: unknown) {
   if (
     typeof p.groupActivity !== "boolean" ||
     typeof p.weeklyReminder !== "boolean" ||
+    !["boolean", "undefined"].includes(typeof p.bankActivity) ||
     !isAppLocale(p.locale) ||
     typeof p.timeZone !== "string" ||
     p.timeZone.length > 100
@@ -54,6 +55,8 @@ export function parsePreferences(value: unknown) {
   return {
     groupActivity: p.groupActivity,
     weeklyReminder: p.weeklyReminder,
+    // Left as saved when the page does not offer it, or predates it.
+    ...(typeof p.bankActivity === "boolean" ? { bankActivity: p.bankActivity } : {}),
     locale: p.locale,
     timeZone: p.timeZone,
   };

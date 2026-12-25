@@ -11,16 +11,16 @@ CSV import keep working exactly as they do now.
 
 ## Decisions
 
-| Topic            | Decision                                                         |
-| ---------------- | ---------------------------------------------------------------- |
-| Audience         | Private beta first, everyone later (agreed)                      |
-| Ledger           | Personal only. Bank data never enters a group on its own         |
-| New transactions | Added straight away; only possible duplicates wait for an answer |
-| Pending charges  | Not shown. A purchase appears once the bank posts it             |
-| History          | The person picks a start date when connecting; default is today  |
-| Edits            | Sync never overwrites a name, category or note                   |
-| Disconnecting    | Past transactions stay; Plaid access is revoked                  |
-| Currency         | CAD accounts only, because Sprout displays CAD only              |
+| Topic            | Decision                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Audience         | Private beta first, everyone later (agreed)                                               |
+| Ledger           | Personal only. Bank data never enters a group on its own                                  |
+| New transactions | Added straight away; only possible duplicates wait for an answer                          |
+| Pending charges  | Shown under Upcoming, outside every total, until the bank posts them (changed 2026-12-25) |
+| History          | The person picks a start date when connecting; default is today                           |
+| Edits            | Sync never overwrites a name, category or note                                            |
+| Disconnecting    | Past transactions stay; Plaid access is revoked                                           |
+| Currency         | CAD accounts only, because Sprout displays CAD only                                       |
 
 Approved 2026-12-24. The open questions at the end are still open.
 
@@ -179,7 +179,7 @@ for new US/Canada Plaid teams without existing production access.
    gives every transaction a new id, so the overlap would be added twice.
 5. **Reconnect (built and checked in Plaid's sandbox).** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and
    `LOGIN_REPAIRED`. Reconnecting keeps the same access token.
-6. **Real accounts (consent note, sign-in alert and future start dates built; no real bank yet).** Connect the first household bank only after 1 to 5 pass in
+6. **Real accounts (built; first real bank connected 2026-12-25).** Connect the first household bank only after 1 to 5 pass in
    Sandbox. Beta members see a plain consent note before connecting.
 
 Interface text ships in English and French from the start, as the i18n check
@@ -214,8 +214,7 @@ Over at least one full month with real accounts:
 
 ## Not included
 
-Balances, net worth, investments, bank sync for groups, moving money, and showing
-pending charges.
+Balances, net worth, investments, bank sync for groups, and moving money.
 
 ## Open questions
 

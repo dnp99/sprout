@@ -6,7 +6,11 @@ import {
   pushSubscriptions,
   sessions,
 } from "@/db/schema";
+import type { Transaction } from "@/lib/bank-sync/revocations";
+import { calendarDateIn } from "@/lib/calendar";
 import type { GroupTx } from "@/lib/groups/context";
+import { bankEventKey, readBankNews } from "./bank-details";
+import { afterQuietHours } from "./schedule";
 
 /** Enqueue inside the ledger transaction, so retries and rollbacks cannot create phantom alerts. */
 export async function queueGroupActivity(
@@ -47,4 +51,49 @@ export async function queueGroupActivity(
         })),
       )
       .onConflictDoNothing();
+}
+
+/**
+ * Tell the person's own devices what a sync brought, one alert per sync. Called
+ * inside the sync's transaction with the time it stamped on its records.
+ *
+ * Purchases from before the bank was connected are history being loaded, which can
+ * arrive over several syncs, so they are never announced.
+ */
+export async function queueBankActivity(
+  tx: Transaction,
+  userId: string,
+  connectedAt: Date,
+  at: Date,
+) {
+  const devices = await tx
+    .select({ id: pushSubscriptions.id, timeZone: notificationPreferences.timeZone })
+    .from(pushSubscriptions)
+    .innerJoin(
+      notificationPreferences,
+      eq(notificationPreferences.userId, pushSubscriptions.userId),
+    )
+    .innerJoin(sessions, eq(sessions.id, pushSubscriptions.sessionId))
+    .where(
+      and(
+        eq(pushSubscriptions.userId, userId),
+        eq(notificationPreferences.bankActivity, true),
+        gt(sessions.expiresAt, at),
+      ),
+    );
+  if (!devices.length) return;
+  const { timeZone } = devices[0];
+  const event = { at, since: calendarDateIn(timeZone, connectedAt) };
+  if (!(await readBankNews(tx, userId, event))) return;
+  await tx
+    .insert(notificationJobs)
+    .values(
+      devices.map(({ id }) => ({
+        subscriptionId: id,
+        kind: "bank",
+        dedupeKey: bankEventKey(event),
+        availableAt: afterQuietHours(at, timeZone),
+      })),
+    )
+    .onConflictDoNothing();
 }

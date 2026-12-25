@@ -6,11 +6,15 @@ import { isEdited, onRemoved, reviseLedger } from "./changes";
 import type { BankEntry } from "./convert";
 import { batches, insertLedgerRows, insertRecords, type NewRecord } from "./ledger-rows";
 import { decideNew, pairWithEarlier, WINDOW_DAYS } from "./match";
+import { queueBankActivity } from "@/lib/notifications/outbox";
+import { savePending } from "./pending";
 import type { Transaction } from "./revocations";
 
 export interface SyncResult {
   /** Keyed by Plaid id, with the Sprout account each belongs to. */
   entries: Map<string, BankEntry & { accountId: string }>;
+  /** Reported as not posted yet. */
+  pending: BankEntry[];
   removed: Set<string>;
   cursor: string | null;
   /** Suggested categories, keyed by `merchantKey`. */
@@ -47,6 +51,10 @@ export async function saveSync(
       .where(and(eq(bankConnections.id, connection.id), eq(bankConnections.syncLockedUntil, lock)))
       .returning({ id: bankConnections.id });
     if (!held) return false;
+    await savePending(tx, connection, result.pending, [
+      ...result.entries.keys(),
+      ...result.removed,
+    ]);
 
     const known = await loadKnown(
       tx,
@@ -86,6 +94,7 @@ export async function saveSync(
       result.categoryByMerchant,
       now,
     );
+    await queueBankActivity(tx, userId, connection.createdAt, now);
     return true;
   });
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "notification_preferences" ADD COLUMN "bank_activity" boolean DEFAULT false NOT NULL;

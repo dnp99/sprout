@@ -13,11 +13,14 @@ export function LedgerDayItem({
   id,
   date,
   days,
+  pending,
   children,
 }: {
   id: string;
   date: string;
   days: LedgerDays | null;
+  /** Purchases still pending at the bank, first under Upcoming. */
+  pending?: ReactNode;
   /** `showDate` is false when the heading already states the record's day. */
   children: (showDate: boolean) => ReactNode;
 }) {
@@ -26,6 +29,7 @@ export function LedgerDayItem({
   return (
     <>
       {days && heading && <LedgerDayHeading heading={heading} days={days} />}
+      {heading?.day === UPCOMING && days?.upcomingOpen && pending}
       {(!upcoming || days.upcomingOpen) && children(!days || upcoming)}
     </>
   );

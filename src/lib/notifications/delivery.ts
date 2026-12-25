@@ -11,7 +11,8 @@ import {
 } from "@/db/schema";
 import { pushConfig } from "./config";
 import { weeklyReminderKey } from "./schedule";
-import { notificationCopy } from "./messages";
+import { bankNotificationCopy, notificationCopy } from "./messages";
+import { parseBankEventKey, readBankNews } from "./bank-details";
 import { readGroupNotificationDetails, type GroupNotificationDetails } from "./group-details";
 
 /** Hourly scheduling is independent of app launches and follows each saved IANA timezone. */
@@ -42,7 +43,11 @@ async function deliver(job: typeof jobs.$inferSelect) {
     .where(and(eq(subscriptions.id, job.subscriptionId), gt(sessions.expiresAt, now)));
   let allowed =
     !!target &&
-    (job.kind === "group" ? target.preference.groupActivity : target.preference.weeklyReminder);
+    (job.kind === "group"
+      ? target.preference.groupActivity
+      : job.kind === "bank"
+        ? target.preference.bankActivity
+        : target.preference.weeklyReminder);
   let details: GroupNotificationDetails | null = null;
   if (allowed && job.kind === "group") {
     const [member] = await db
@@ -61,6 +66,10 @@ async function deliver(job: typeof jobs.$inferSelect) {
       details = await readGroupNotificationDetails(job.groupId!, member.groupName, job.dedupeKey);
     allowed = !!member && !!details;
   }
+  // Counted again now: some may have been deleted or answered since.
+  const event = allowed && job.kind === "bank" ? parseBankEventKey(job.dedupeKey) : null;
+  const news = event && (await readBankNews(db, target.subscription.userId, event));
+  if (job.kind === "bank") allowed = !!news;
   if (!allowed || now.getTime() - job.createdAt.getTime() > 86400000) {
     await db.update(jobs).set({ completedAt: now }).where(eq(jobs.id, job.id));
     return;
@@ -70,7 +79,9 @@ async function deliver(job: typeof jobs.$inferSelect) {
     await webpush.sendNotification(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
       JSON.stringify({
-        ...notificationCopy(target.preference.locale, details ?? undefined),
+        ...(news
+          ? bankNotificationCopy(target.preference.locale, news)
+          : notificationCopy(target.preference.locale, details ?? undefined)),
         tag: job.id,
         url: job.kind === "group" ? `/groups/${job.groupId}/transactions` : "/transactions",
       }),

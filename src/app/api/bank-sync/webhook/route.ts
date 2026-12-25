@@ -4,6 +4,7 @@ import { markExpiring } from "@/lib/bank-sync/reconnect";
 import { claimSync, runSync } from "@/lib/bank-sync/sync";
 import { verifyPlaidWebhook } from "@/lib/bank-sync/webhook";
 import { ok, serverError } from "@/lib/http";
+import { dispatchNotifications } from "@/lib/notifications/delivery";
 
 export const maxDuration = 60;
 
@@ -50,7 +51,14 @@ export async function POST(request: Request) {
         { error: "Already syncing" },
         { status: 503, headers: { "Retry-After": "60" } },
       );
-    if (claim) after(() => runSync(claim));
+    if (claim)
+      after(async () => {
+        if (!(await runSync(claim))) return;
+        // The hourly job sends whatever this does not.
+        await dispatchNotifications().catch(() =>
+          console.error("Bank notifications were left for the scheduled job."),
+        );
+      });
     return ok({ ok: true });
   } catch (error) {
     console.error("Plaid webhook failed:", error instanceof Error ? error.name : "unknown error");

@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef } from "react";
 import { useMobileBackLayer } from "@/hooks/useMobileBackLayer";
 
-/** A centered confirmation popup (scrim + dialog) for destructive actions.
+/** A centered confirmation popup (scrim + dialog) for destructive actions, or with
+ *  `destructive={false}` for a choice that is hard to change later.
  *  Shared by every confirm flow — web and mobile — so the markup lives once.
  *  Sits above the edit modals/screens (z-[90], fixed). */
 export function ConfirmDialog({
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   cancelLabel = "Keep it",
   busyLabel = "Deleting…",
   busy = false,
+  destructive = true,
   onConfirm,
   onCancel,
 }: {
@@ -22,6 +24,7 @@ export function ConfirmDialog({
   cancelLabel?: string;
   busyLabel?: string;
   busy?: boolean;
+  destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -92,10 +95,14 @@ export function ConfirmDialog({
           </button>
           <button
             type="button"
-            data-destructive-action=""
+            data-destructive-action={destructive ? "" : undefined}
             onClick={onConfirm}
             disabled={busy}
-            className="action-button confirm-action min-h-11 flex-1 rounded-2xl border border-danger bg-card py-3 text-[13.5px] font-semibold text-danger disabled:opacity-50"
+            className={`action-button min-h-11 flex-1 rounded-2xl border py-3 text-[13.5px] font-semibold disabled:opacity-50 ${
+              destructive
+                ? "confirm-action border-danger bg-card text-danger"
+                : "border-primary bg-primary text-onprimary"
+            }`}
           >
             {busy ? busyLabel : confirmLabel}
           </button>

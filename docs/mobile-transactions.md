@@ -45,7 +45,9 @@ including each light/dark variant. No accounting, API or permission rules change
   until tapped (`useLedgerDays`); opened, each keeps its
   date, in the merchant's ink (`RecordSummary`, both ledgers). It stays open while
   selecting, so Select all never picks unseen records, and when the list holds
-  nothing else. Upcoming spending still counts in the totals row, which is why
+  nothing else. In Personal it also lists purchases still
+  [pending at the bank](bank-sync.md#pending-purchases), which count in no amount.
+  Upcoming spending still counts in the totals row, which is why
   that can exceed the latest point on the Trends chart. The figures come from
   [`day-groups.ts`](../src/lib/transactions/day-groups.ts) and count records as the
   totals do: refunds reduce spending and excluded records count toward nothing.

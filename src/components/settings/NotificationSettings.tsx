@@ -16,7 +16,8 @@ export function NotificationSettings() {
     [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
   const [groupActivity, setGroupActivity] = useState(true),
-    [weeklyReminder, setWeeklyReminder] = useState(true);
+    [weeklyReminder, setWeeklyReminder] = useState(true),
+    [bankActivity, setBankActivity] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const supported = permission !== null;
   useEffect(() => {
@@ -37,6 +38,7 @@ export function NotificationSettings() {
         refreshPermission();
 
         setData(value);
+        setBankActivity(value.bankActivity);
         if (value.subscribed || value.groupActivity || value.weeklyReminder) {
           setGroupActivity(value.groupActivity);
           setWeeklyReminder(value.weeklyReminder);
@@ -89,6 +91,7 @@ export function NotificationSettings() {
         type: "preferences",
         groupActivity,
         weeklyReminder,
+        ...(data.bankSync ? { bankActivity } : {}),
         locale,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
@@ -139,6 +142,17 @@ export function NotificationSettings() {
           />
           {t("weeklyOption")}
         </label>
+        {data?.bankSync && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={bankActivity}
+              onChange={(e) => setBankActivity(e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            {t("bankOption")}
+          </label>
+        )}
       </fieldset>
       <p className="mt-1 text-xs text-muted">{t("privacy")}</p>
       {data && !ready && (

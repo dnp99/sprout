@@ -7,6 +7,7 @@ import {
   sessions,
   users,
 } from "@/db/schema";
+import { hasFeature } from "@/lib/feature-flags/repository";
 import { pushConfig } from "./config";
 import type { parsePreferences, parseSubscription } from "./validation";
 import type { NotificationSettings } from "./dto";
@@ -31,6 +32,8 @@ export async function settings(userId: string, sessionId: string): Promise<Notif
     publicKey: pushConfig()?.publicKey ?? null,
     groupActivity: p?.groupActivity ?? false,
     weeklyReminder: p?.weeklyReminder ?? false,
+    bankActivity: p?.bankActivity ?? false,
+    bankSync: await hasFeature("bank_sync", userId),
     timeZone: p?.timeZone ?? DEFAULT_TIME_ZONE,
     subscribed: !!s,
   };

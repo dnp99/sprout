@@ -35,6 +35,14 @@ export interface BankAccountOptions {
   latest: string;
 }
 
+/** Reported by the bank but not posted yet: shown under Upcoming, counted nowhere. */
+export interface BankPendingItem {
+  id: string;
+  merchant: string;
+  amountCents: number;
+  occurredOn: string;
+}
+
 /** Something a bank transaction might already be. */
 export interface BankReviewMatch {
   id: string;
