@@ -2,7 +2,7 @@ import { categoryIdsByLabel, categoryLabel } from "@/lib/categories/labels";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../db";
 import { categories, incomeSources, transactions } from "../../db/schema";
-import { categorizeMerchants } from "./ai-categorize";
+import { aiMerchantCategories } from "./ai-merchants";
 import {
   resolveCategoryKey,
   resolveUserCategoryId,
@@ -263,32 +263,18 @@ async function fillAiCategories(
   resolved: DerivedRow[],
   idByName: ReadonlyMap<string, string>,
 ): Promise<number> {
-  // One representative merchant name per normalized pattern still missing a
-  // category, so spelling variants of one merchant are only asked about once.
-  const missing = new Map<string, { display: string; entries: DerivedRow[] }>();
-  for (const entry of resolved) {
-    if (entry.categoryId !== null || !needsSuggestion(entry.row)) continue;
-    const pattern = merchantKey(entry.row.merchant);
-    if (!pattern) continue;
-    const group = missing.get(pattern);
-    if (group) group.entries.push(entry);
-    else missing.set(pattern, { display: entry.row.merchant, entries: [entry] });
-  }
-  if (missing.size === 0) return 0;
-
-  const nameByDisplay = await categorizeMerchants(
-    [...missing.values()].map((group) => group.display),
-    [...idByName.keys()],
+  const missing = resolved.filter(
+    (entry) => entry.categoryId === null && needsSuggestion(entry.row),
   );
-  let answered = 0;
-  for (const { display, entries } of missing.values()) {
-    const categoryId = idByName.get(nameByDisplay.get(display) ?? "");
+  const answers = await aiMerchantCategories(
+    missing.map((entry) => entry.row.merchant),
+    idByName,
+  );
+  for (const entry of missing) {
+    const categoryId = answers.get(merchantKey(entry.row.merchant));
     if (!categoryId) continue;
-    answered++;
-    for (const entry of entries) {
-      entry.categoryId = categoryId;
-      entry.categorySource = "ai";
-    }
+    entry.categoryId = categoryId;
+    entry.categorySource = "ai";
   }
-  return answered;
+  return answers.size;
 }
