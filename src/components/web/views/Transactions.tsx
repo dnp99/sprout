@@ -5,6 +5,7 @@ import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
 import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
+import { useBankPending } from "@/hooks/useBankPending";
 import { useCategoryRail } from "@/hooks/useCategoryRail";
 
 import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
@@ -129,6 +130,9 @@ export function Transactions() {
       webTxnType === "income" && incomeSourceId !== "all" ? incomeSourceId : undefined,
   });
   const rows = sortTransactions(filtered, webSortKey, webSortDir);
+  const pending = useBankPending({ allTypes: webTxnType === "all", month: transactionMonthKey });
+  // Pending purchases show only under Upcoming, which only date order has.
+  const nothing = rows.length === 0 && (pending.length === 0 || webSortKey !== "date");
   // The footer is a cash total for the visible rows. Reimbursements are cash
   // received, so they offset expenses here even though reports never call them income.
   const visibleTotal = filtered
@@ -317,7 +321,7 @@ export function Transactions() {
         )}
 
         {/* Empty state — no transactions at all, or none matching the filters. */}
-        {rows.length === 0 ? (
+        {nothing ? (
           <div className="cozy-transaction-table flex min-h-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card">
             {transactions.length === 0 ? (
               <DesktopEmpty
@@ -405,7 +409,9 @@ export function Transactions() {
 
             <DesktopTransactionList
               rows={rows}
+              pending={pending}
               byDate={webSortKey === "date"}
+              ascending={webSortDir === "asc"}
               resetKey={JSON.stringify([
                 webTxnType,
                 txnQuickType,

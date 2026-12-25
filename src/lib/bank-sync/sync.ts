@@ -4,7 +4,7 @@ import { accounts, bankConnections, bankTransactions, type BankConnectionRow } f
 import { resolveMerchantCategories } from "@/lib/ingest/resolve";
 import { bankSyncFor } from "./access";
 import type { BankSyncConfig, PlaidCredentials } from "./config";
-import { collapsePages, toEntry } from "./convert";
+import { collapsePages, toEntry, toPending } from "./convert";
 import { PlaidError } from "./plaid";
 import { getTransactionsPage, type TransactionsPage } from "./plaid-api";
 import { needsCategory } from "./ledger-rows";
@@ -171,11 +171,14 @@ async function prepare(
   const accountByPlaidId = new Map(linked.map((account) => [account.plaidId, account]));
 
   const entries: SyncResult["entries"] = new Map();
+  const pending: SyncResult["pending"] = [];
   for (const [id, plaid] of current) {
     // Plaid reports the whole sign-in, including accounts the person left out.
     const account = accountByPlaidId.get(plaid.account_id);
     const entry = account && toEntry(plaid, account.type === "credit");
     if (entry) entries.set(id, { ...entry, accountId: account.id });
+    const waiting = account && toPending(plaid, account.type === "credit");
+    if (waiting) pending.push(waiting);
   }
 
   const known = await knownIds(connection.userId, [...entries.keys()]);
@@ -191,7 +194,7 @@ async function prepare(
     { aiTimeoutMs: AI_TIMEOUT_MS },
   );
   const cursor = pages.at(-1)?.next_cursor || connection.cursor;
-  return { entries, removed, cursor, categoryByMerchant };
+  return { entries, pending, removed, cursor, categoryByMerchant };
 }
 
 /** Already recorded, so there is no category left to choose (or to pay AI for). */

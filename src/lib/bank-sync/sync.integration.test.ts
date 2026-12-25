@@ -6,6 +6,7 @@ import { closeDb, getDb } from "@/db";
 import {
   accounts,
   bankConnections,
+  bankPending,
   bankTransactions,
   categories,
   merchantRules,
@@ -18,6 +19,7 @@ import {
 import { bankSyncConfig } from "./config";
 import { disconnectBank } from "./connections";
 import type { PlaidTransaction, TransactionsPage } from "./plaid-api";
+import { listPending } from "./pending";
 import { claimSync, runSync, syncAllConnections, syncConnection } from "./sync";
 import { encryptToken } from "./token-crypto";
 import { createSession } from "@/lib/auth/sessionRepository";
@@ -185,6 +187,57 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
 
     await sync();
     expect(cursors[2]).toBe("cursor-2");
+  });
+
+  it("shows a pending purchase without counting it, until it posts", async () => {
+    const shown = async () =>
+      (await listPending(user)).map((row) => [row.merchant, row.amountCents]);
+    const hold = plaid("hold", { pending: true, amount: 40, merchant_name: "Fuel Stop" });
+    replies = [
+      {
+        added: [
+          hold,
+          plaid("early", { pending: true, authorized_date: "2026-11-30" }),
+          plaid("elsewhere", { pending: true, account_id: "not-chosen" }),
+        ],
+      },
+    ];
+    await syncConnection(connection);
+    expect(await shown()).toEqual([["Fuel Stop", -4000]]);
+    const ledger = () => getDb().select().from(transactions).where(eq(transactions.userId, user));
+    expect(await ledger()).toEqual([]);
+
+    replies = [{ modified: [{ ...hold, amount: 45 }] }];
+    await syncConnection(connection);
+    expect(await shown()).toEqual([["Fuel Stop", -4500]]);
+
+    // Hidden while the bank cannot say whether it is still pending.
+    const status = (value: string) =>
+      getDb()
+        .update(bankConnections)
+        .set({ status: value })
+        .where(eq(bankConnections.id, connection));
+    await status("needs_reconnect");
+    expect(await shown()).toEqual([]);
+    await status("active");
+
+    replies = [
+      {
+        added: [plaid("posted", { amount: 46.5, merchant_name: "Fuel Stop" })],
+        removed: [removed("hold")],
+      },
+    ];
+    await syncConnection(connection);
+    expect(await shown()).toEqual([]);
+    expect((await ledger()).map((row) => row.amountCents)).toEqual([-4650]);
+  });
+
+  it("forgets pending purchases when the bank is disconnected", async () => {
+    replies = [{ added: [plaid("hold", { pending: true })] }];
+    await syncConnection(connection);
+    expect(await listPending(user)).toHaveLength(1);
+    await disconnectBank(user, connection);
+    expect(await getDb().select().from(bankPending)).toEqual([]);
   });
 
   describe("alerts", () => {

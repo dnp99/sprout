@@ -89,6 +89,25 @@ export const bankTransactions = pgTable(
 );
 
 /**
+ * Purchases the bank has not posted yet, shown under Upcoming and counted nowhere.
+ * Gone when they post, vanish or the bank is disconnected.
+ */
+export const bankPending = pgTable(
+  "bank_pending",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    connectionId: uuid("connection_id")
+      .notNull()
+      .references(() => bankConnections.id, { onDelete: "cascade" }),
+    plaidTransactionId: text("plaid_transaction_id").notNull().unique(),
+    merchant: text("merchant").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    occurredOn: date("occurred_on").notNull(),
+  },
+  (t) => [index("bank_pending_connection_idx").on(t.connectionId)],
+);
+
+/**
  * Access tokens still to be revoked at Plaid after their connection is gone.
  * Deliberately holds no user reference: it must survive account deletion, and
  * must not keep any detail about the person who left.

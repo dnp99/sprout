@@ -11,16 +11,16 @@ CSV import keep working exactly as they do now.
 
 ## Decisions
 
-| Topic            | Decision                                                         |
-| ---------------- | ---------------------------------------------------------------- |
-| Audience         | Private beta first, everyone later (agreed)                      |
-| Ledger           | Personal only. Bank data never enters a group on its own         |
-| New transactions | Added straight away; only possible duplicates wait for an answer |
-| Pending charges  | Not shown. A purchase appears once the bank posts it             |
-| History          | The person picks a start date when connecting; default is today  |
-| Edits            | Sync never overwrites a name, category or note                   |
-| Disconnecting    | Past transactions stay; Plaid access is revoked                  |
-| Currency         | CAD accounts only, because Sprout displays CAD only              |
+| Topic            | Decision                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Audience         | Private beta first, everyone later (agreed)                                               |
+| Ledger           | Personal only. Bank data never enters a group on its own                                  |
+| New transactions | Added straight away; only possible duplicates wait for an answer                          |
+| Pending charges  | Shown under Upcoming, outside every total, until the bank posts them (changed 2026-12-25) |
+| History          | The person picks a start date when connecting; default is today                           |
+| Edits            | Sync never overwrites a name, category or note                                            |
+| Disconnecting    | Past transactions stay; Plaid access is revoked                                           |
+| Currency         | CAD accounts only, because Sprout displays CAD only                                       |
 
 Approved 2026-12-24. The open questions at the end are still open.
 
@@ -214,8 +214,7 @@ Over at least one full month with real accounts:
 
 ## Not included
 
-Balances, net worth, investments, bank sync for groups, moving money, and showing
-pending charges.
+Balances, net worth, investments, bank sync for groups, and moving money.
 
 ## Open questions
 

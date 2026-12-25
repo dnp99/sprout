@@ -1,4 +1,10 @@
-import type { BankAccountOptions, BankReviewAnswer, BankReviewItem, BankSyncStatus } from "./dto";
+import type {
+  BankAccountOptions,
+  BankPendingItem,
+  BankReviewAnswer,
+  BankReviewItem,
+  BankSyncStatus,
+} from "./dto";
 
 /** Browser calls for the Banks card. Failures carry no server wording: the card
  *  shows its own translated message for each action. */
@@ -34,6 +40,8 @@ export const finishConnectionReq = (id: string, accountIds: string[], startDate:
   call<{ ok: true }>(`/connections/${id}/accounts`, "POST", { accountIds, startDate });
 
 export const disconnectBankReq = (id: string) => call<{ ok: true }>(`/connections/${id}`, "DELETE");
+
+export const fetchBankPending = () => call<{ items: BankPendingItem[] }>("/pending");
 
 export const fetchBankReview = () => call<{ items: BankReviewItem[] }>("/review");
 

@@ -24,9 +24,12 @@ import { TransactionFilters, amountBoundToCents } from "@/components/web/Transac
 import { Select } from "@/components/ui/Select";
 
 import { ArrowLeftRight, CircleMinus, Trash2 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { Fragment, useState, useMemo } from "react";
+import type { Transaction } from "@/lib/types";
 import { personalLedgerViewIdentity } from "@/lib/pwa/ledger-view";
-import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
+import { LedgerDayHeading, LedgerDayItem } from "@/components/shared/LedgerDayHeading";
+import { PendingRow } from "@/components/shared/PendingRow";
+import { useBankPending } from "@/hooks/useBankPending";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import { dayRowTotals, personalDayRow } from "@/lib/transactions/day-groups";
 import { MobileRecordList } from "../MobileRecordList";
@@ -41,6 +44,9 @@ import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
+
+/** Stands in the list for Upcoming when only pending purchases are under it. */
+const PENDING_ONLY = "pending";
 
 export function Activity() {
   const t = useTranslations("txns");
@@ -140,7 +146,15 @@ export function Activity() {
     [filtered, sortMeta],
   );
   const dayRows = useMemo(() => rows.map(personalDayRow), [rows]);
+  const selectedMonth = resolveViewMonth(month, transactions);
+  const pending = useBankPending({
+    mobile: true,
+    allTypes: mobileTxnScope === "all",
+    month: search.allDates ? undefined : selectedMonth,
+  });
   const days = useLedgerDays(dayRows, dayRows, {
+    // Nothing there to select.
+    pending: selectMode ? 0 : pending.length,
     byDate: sortMeta.key === "date",
     selecting: selectMode,
     isSelected: (id) => selected.has(id),
@@ -154,7 +168,13 @@ export function Activity() {
   });
   const viewIdentity = useStore(personalLedgerViewIdentity);
   const listScope = JSON.stringify([viewIdentity, sort, incomeSourceFilter]);
-  const selectedMonth = resolveViewMonth(month, transactions);
+  const pendingRows =
+    !selectMode && pending.map((item) => <PendingRow key={item.id} item={item} />);
+  const items: (Transaction | typeof PENDING_ONLY)[] = days?.pendingOnly
+    ? sortMeta.dir === "asc"
+      ? [...rows, PENDING_ONLY]
+      : [PENDING_ONLY, ...rows]
+    : rows;
   const monthlyCount = sourceRows.filter(
     (row) => row.occurredAt.slice(0, 7) === selectedMonth,
   ).length;
@@ -399,7 +419,7 @@ export function Activity() {
 
       {loading ? (
         <SkeletonRows rows={6} className="mt-2" />
-      ) : rows.length === 0 ? (
+      ) : items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">
             <ArrowLeftRight size={26} strokeWidth={1.8} className="text-muted" />
@@ -424,34 +444,47 @@ export function Activity() {
         <MobileRecordList
           key={listScope}
           scope={listScope}
-          items={rows}
-          renderItem={(txn) => (
-            <LedgerDayItem key={txn.id} id={txn.id} date={txn.occurredAt.slice(0, 10)} days={days}>
-              {(showDate) => (
-                <TransactionCard
-                  txn={txn}
-                  showDate={showDate}
-                  actions={
-                    <TransactionRowActions
-                      txn={txn}
-                      excluded={!!txn.excludeFromBudget}
-                      onEdit={() => openTransaction(txn.id)}
-                      onExclude={async () => {
-                        await bulkExclude([txn.id]);
-                      }}
-                      onDelete={async () => {
-                        await bulkDelete([txn.id]);
-                      }}
-                    />
-                  }
-                  selectable={selectMode}
-                  selected={selected.has(txn.id)}
-                  onToggle={() => toggleOne(txn.id)}
-                  onClick={() => openTransaction(txn.id)}
-                />
-              )}
-            </LedgerDayItem>
-          )}
+          items={items}
+          renderItem={(txn) =>
+            txn === PENDING_ONLY ? (
+              <Fragment key={txn}>
+                <LedgerDayHeading heading={days!.pendingOnly!} days={days!} />
+                {days!.upcomingOpen && pendingRows}
+              </Fragment>
+            ) : (
+              <LedgerDayItem
+                key={txn.id}
+                id={txn.id}
+                date={txn.occurredAt.slice(0, 10)}
+                days={days}
+                pending={pendingRows}
+              >
+                {(showDate) => (
+                  <TransactionCard
+                    txn={txn}
+                    showDate={showDate}
+                    actions={
+                      <TransactionRowActions
+                        txn={txn}
+                        excluded={!!txn.excludeFromBudget}
+                        onEdit={() => openTransaction(txn.id)}
+                        onExclude={async () => {
+                          await bulkExclude([txn.id]);
+                        }}
+                        onDelete={async () => {
+                          await bulkDelete([txn.id]);
+                        }}
+                      />
+                    }
+                    selectable={selectMode}
+                    selected={selected.has(txn.id)}
+                    onToggle={() => toggleOne(txn.id)}
+                    onClick={() => openTransaction(txn.id)}
+                  />
+                )}
+              </LedgerDayItem>
+            )
+          }
         />
       )}
     </div>

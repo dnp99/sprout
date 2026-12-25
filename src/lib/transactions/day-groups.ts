@@ -52,6 +52,18 @@ const emptyHeading = (day: string): DayHeading => ({
   incomeCents: 0,
 });
 
+/** Count bank purchases still pending under Upcoming. They add to no amount. Returns a
+ * heading of their own when no record is upcoming, for the list to place itself. */
+export function countPending(headings: Map<string, DayHeading>, count: number): DayHeading | null {
+  if (!count) return null;
+  for (const heading of headings.values())
+    if (heading.day === UPCOMING) {
+      heading.count += count;
+      return null;
+    }
+  return { ...emptyHeading(UPCOMING), count };
+}
+
 /** Headings keyed by the record they precede. `shown` must be in date order.
  * Totals come from `all`, so a day split across two pages states the same,
  * complete amount on both. */

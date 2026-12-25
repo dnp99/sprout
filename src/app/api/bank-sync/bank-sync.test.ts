@@ -29,6 +29,7 @@ vi.mock("@/lib/bank-sync/connections", async () => {
   };
 });
 
+vi.mock("@/lib/bank-sync/pending", () => ({ listPending: vi.fn() }));
 vi.mock("@/lib/bank-sync/reconnect", () => ({
   createReconnectToken: vi.fn(async () => "again"),
   finishReconnect: vi.fn(),
@@ -39,6 +40,8 @@ vi.mock("@/lib/bank-sync/review", async (original) => ({
   answerReview: vi.fn(),
 }));
 
+import { listPending } from "@/lib/bank-sync/pending";
+import { GET as pending } from "./pending/route";
 import { answerReview } from "@/lib/bank-sync/review";
 import { createReconnectToken, finishReconnect } from "@/lib/bank-sync/reconnect";
 import { POST as reconnect, PUT as reconnected } from "./connections/[id]/reconnect/route";
@@ -84,6 +87,16 @@ describe("bank sync routes", () => {
     vi.mocked(getSessionUser).mockResolvedValue(null);
     const all = await Promise.all([status(), disconnect(post(), context()), ...gated()]);
     expect(all.map((response) => response.status)).toEqual(Array(8).fill(401));
+  });
+
+  it("list pending purchases only while syncing can clear them", async () => {
+    vi.mocked(listPending).mockResolvedValue([{ id }] as never);
+    expect(await (await pending()).json()).toEqual({ items: [{ id }] });
+    expect(listPending).toHaveBeenCalledWith("alex");
+    vi.mocked(bankSyncFor).mockResolvedValue(null);
+    expect(await (await pending()).json()).toEqual({ items: [] });
+    vi.mocked(getSessionUser).mockResolvedValue(null);
+    expect((await pending()).status).toBe(401);
   });
 
   it("hide connecting from people without the feature, but still let them leave", async () => {

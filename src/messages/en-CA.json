@@ -911,6 +911,7 @@
   },
   "txns": {
     "upcomingCount": "Upcoming ({count})",
+    "pending": "Pending",
     "monthCount": "{month}: {count, plural, one {# transaction} other {# transactions}}",
     "hiddenSelected": "{count} hidden by filters",
     "mobileActions": "Actions",

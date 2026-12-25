@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Landmark } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { openBanks } from "@/components/settings/banks/open-banks";
 import { PageAlert } from "@/components/ui/PageAlert";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useVisitData } from "@/hooks/useVisitData";
 import { fetchBankSync } from "@/lib/bank-sync/client";
 import { useStore } from "@/state/store";
 
@@ -25,32 +25,13 @@ export function BankSignInAlert({
   const router = useRouter();
   // Phone and desktop layouts are both mounted; only the visible one should ask.
   const shown = useDesktop() !== mobile;
-  const [banks, setBanks] = useState<string[]>([]);
+  const data = useVisitData(fetchBankSync, shown && userId ? userId : null);
+  // With the feature off nobody can reconnect, so there is nothing to ask.
+  const banks = (data?.enabled ? data.connections : [])
+    .filter((connection) => connection.status === "needs_reconnect")
+    .map((connection) => connection.institutionName);
 
-  useEffect(() => {
-    if (!userId || !shown) return;
-    let live = true;
-    const load = () => {
-      // An installed app is resumed far more often than it is opened anew.
-      if (document.visibilityState !== "visible") return;
-      fetchBankSync()
-        .then(({ enabled, connections }) => {
-          if (!live) return;
-          // With the feature off nobody can reconnect, so there is nothing to ask.
-          const broken = connections.filter((c) => enabled && c.status === "needs_reconnect");
-          setBanks(broken.map((c) => c.institutionName));
-        })
-        .catch(() => {});
-    };
-    load();
-    document.addEventListener("visibilitychange", load);
-    return () => {
-      live = false;
-      document.removeEventListener("visibilitychange", load);
-    };
-  }, [userId, shown]);
-
-  if (!shown || !banks.length) return null;
+  if (!banks.length) return null;
   return (
     <div className={className}>
       <PageAlert

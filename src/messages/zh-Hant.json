@@ -911,6 +911,7 @@
   },
   "txns": {
     "upcomingCount": "之後（{count}）",
+    "pending": "待入帳",
     "monthCount": "{month}：{count} 筆交易",
     "hiddenSelected": "篩選隱藏了 {count} 筆",
     "mobileActions": "操作",

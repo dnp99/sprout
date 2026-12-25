@@ -911,6 +911,7 @@
   },
   "txns": {
     "upcomingCount": "À venir ({count})",
+    "pending": "En attente",
     "monthCount": "{month} : {count} opérations",
     "hiddenSelected": "{count} masquées par les filtres",
     "mobileActions": "Actions",

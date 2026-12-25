@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { groupDayRow } from "@/lib/groups/day-row";
 import type { GroupEntry } from "@/lib/groups/dto";
 import type { Transaction } from "@/lib/types";
-import { dayHeadings, dayRowTotals, personalDayRow, type DayRow } from "./day-groups";
+import { countPending, dayHeadings, dayRowTotals, personalDayRow, type DayRow } from "./day-groups";
 
 const today = "2026-12-21";
 const row = (id: string, date: string, spentCents = 0, incomeCents = 0): DayRow => ({
@@ -63,4 +63,16 @@ it("counts group expenses, refunds and income only", () => {
   expect(entry("expense", -500).spentCents).toBe(500);
   expect(entry("refund", 200).spentCents).toBe(-200);
   expect(entry("income", 900)).toEqual(row("g", "2026-12-20", 0, 900));
+});
+
+it("counts pending purchases under Upcoming without adding to its amount", () => {
+  const rows = [row("a", "2026-12-31", 3000), row("b", "2026-12-20", 100)];
+  const headings = dayHeadings(rows, rows, today);
+  expect(countPending(headings, 2)).toBeNull();
+  expect(headings.get("a")).toMatchObject({ count: 3, ids: ["a"], spentCents: 3000 });
+  expect(headings.get("b")?.count).toBe(1);
+  // With no upcoming record they get a heading of their own.
+  const past = dayHeadings([rows[1]], [rows[1]], today);
+  expect(countPending(past, 2)).toMatchObject({ day: "upcoming", count: 2, spentCents: 0 });
+  expect(countPending(past, 0)).toBeNull();
 });

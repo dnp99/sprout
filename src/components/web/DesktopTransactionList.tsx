@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LedgerDayHeading } from "@/components/shared/LedgerDayHeading";
+import { PendingRow } from "@/components/shared/PendingRow";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
-import { personalDayRow, type DayHeading } from "@/lib/transactions/day-groups";
+import type { BankPendingItem } from "@/lib/bank-sync/dto";
+import { personalDayRow, UPCOMING, type DayHeading } from "@/lib/transactions/day-groups";
 import type { Transaction } from "@/lib/types";
 import { windowLines } from "@/lib/virtual-window";
 import { DesktopTransactionRow, TRANSACTION_ROW_HEIGHT } from "./DesktopTransactionRow";
@@ -13,13 +15,16 @@ const VIRTUALIZE_THRESHOLD = 100;
 /** Matches `.desktop-transactions .record-day-heading`; windowing relies on it. */
 const DAY_HEADING_HEIGHT = 36;
 
-type Line = { heading: DayHeading } | { txn: Transaction; index: number };
+type Line =
+  { heading: DayHeading } | { pending: BankPendingItem } | { txn: Transaction; index: number };
 
 /** The scrolling body of Personal's desktop table: records under day headings in
  * date order. Long lists render only the lines near the viewport. */
 export function DesktopTransactionList({
   rows,
+  pending,
   byDate,
+  ascending,
   resetKey,
   selected,
   toggleOne,
@@ -27,7 +32,10 @@ export function DesktopTransactionList({
   searchingAllDates,
 }: {
   rows: Transaction[];
+  /** Purchases still pending at the bank, first under Upcoming. */
+  pending: BankPendingItem[];
   byDate: boolean;
+  ascending: boolean;
   /** Changes with the filters and sort, returning the list to its top. */
   resetKey: string;
   selected: Set<string>;
@@ -44,16 +52,25 @@ export function DesktopTransactionList({
   }, [resetKey]);
   const dayRows = useMemo(() => rows.map(personalDayRow), [rows]);
   const days = useLedgerDays(dayRows, dayRows, {
+    pending: pending.length,
     byDate,
     isSelected: (id) => selected.has(id),
     selection: { onToggle: toggleDay },
   });
 
-  const lines: Line[] = rows.flatMap((txn, index) => {
+  const underHeading = (heading: DayHeading): Line[] => [
+    { heading },
+    ...(heading.day === UPCOMING && days?.upcomingOpen
+      ? pending.map((item) => ({ pending: item }))
+      : []),
+  ];
+  const recordLines: Line[] = rows.flatMap((txn, index) => {
     const heading = days?.headings.get(txn.id);
     const hidden = !!days && !days.upcomingOpen && dayRows[index].date > days.today;
-    return [...(heading ? [{ heading }] : []), ...(hidden ? [] : [{ txn, index }])];
+    return [...(heading ? underHeading(heading) : []), ...(hidden ? [] : [{ txn, index }])];
   });
+  const pendingLines = days?.pendingOnly ? underHeading(days.pendingOnly) : [];
+  const lines = ascending ? [...recordLines, ...pendingLines] : [...pendingLines, ...recordLines];
   const virtualize = lines.length > VIRTUALIZE_THRESHOLD;
   const view = windowLines(
     lines.map((line) => ("heading" in line ? DAY_HEADING_HEIGHT : TRANSACTION_ROW_HEIGHT)),
@@ -64,6 +81,8 @@ export function DesktopTransactionList({
   const renderLine = (line: Line) =>
     "heading" in line ? (
       <LedgerDayHeading key={line.heading.day} heading={line.heading} days={days!} />
+    ) : "pending" in line ? (
+      <PendingRow key={line.pending.id} item={line.pending} desktop />
     ) : (
       <DesktopTransactionRow
         key={line.txn.id}

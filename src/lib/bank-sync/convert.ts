@@ -63,11 +63,20 @@ export function everydayType(
   return { kind, excludeFromBudget: false };
 }
 
-/** Null for anything that does not belong in the ledger: still pending, not CAD
- *  (Sprout displays CAD only), or an amount that cannot be recorded. */
+/** For the ledger, so null while still pending. */
 export function toEntry(plaid: PlaidTransaction, isCreditCard: boolean): BankEntry | null {
+  return plaid.pending ? null : convert(plaid, isCreditCard);
+}
+
+/** For Upcoming, so null once posted. */
+export function toPending(plaid: PlaidTransaction, isCreditCard: boolean): BankEntry | null {
+  return plaid.pending ? convert(plaid, isCreditCard) : null;
+}
+
+/** Null for anything Sprout cannot show: not CAD, or an amount it cannot record. */
+function convert(plaid: PlaidTransaction, isCreditCard: boolean): BankEntry | null {
   const amountCents = toCents(plaid.amount);
-  if (plaid.pending || plaid.iso_currency_code !== "CAD") return null;
+  if (plaid.iso_currency_code !== "CAD") return null;
   if (amountCents === 0 || !(Math.abs(amountCents) <= MAX_CENTS)) return null;
 
   const merchant =

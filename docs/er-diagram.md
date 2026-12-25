@@ -424,6 +424,7 @@ erDiagram
   users ||--o{ bank_connections : connects
   users ||--o{ bank_transactions : owns
   bank_connections |o--o{ accounts : syncs
+  bank_connections ||--o{ bank_pending : "has not posted"
   accounts ||--o{ bank_transactions : reports
   transactions |o--o| bank_transactions : "stands for"
   bank_connections {
@@ -441,6 +442,14 @@ erDiagram
     timestamptz sync_locked_until
     timestamptz created_at
     timestamptz updated_at
+  }
+  bank_pending {
+    uuid id PK
+    uuid connection_id FK "cascade"
+    text plaid_transaction_id "unique"
+    text merchant
+    integer amount_cents "signed, negative = expense"
+    date occurred_on
   }
   bank_transactions {
     uuid id PK

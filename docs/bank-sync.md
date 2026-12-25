@@ -83,14 +83,16 @@ Defined in `src/db/bank-schema.ts`; columns are in
 - **`bank_connections`**: one bank sign-in, covering one or more `accounts`.
 - **`bank_transactions`**: what the bank reported, separate from the ledger row the
   person edits.
+- **`bank_pending`**: purchases the bank has not posted yet, for display only. See
+  [Pending purchases](#pending-purchases).
 - **`bank_token_revocations`**: tokens still to be revoked at Plaid. It has no user
   reference, so it survives account deletion without keeping details about anyone.
 
-| When this is deleted | What happens                                                          |
-| -------------------- | --------------------------------------------------------------------- |
-| A ledger transaction | Its bank record stays, so a sync does not add the purchase again      |
-| A connection         | Accounts, transactions and bank records stay; the account is unlinked |
-| The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms     |
+| When this is deleted | What happens                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| A ledger transaction | Its bank record stays, so a sync does not add the purchase again                            |
+| A connection         | Accounts, transactions and bank records stay; the account is unlinked. Pending purchases go |
+| The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms                           |
 
 ## Connecting
 
@@ -188,7 +190,7 @@ again, which is why a connection already syncing answers 503.
 
 - People can opt in to an alert when a sync brings something new. See
   [Bank alerts](push-notifications.md#bank-alerts).
-- Skipped: pending, not CAD, zero, before the start date, and accounts that were not chosen.
+- Skipped: pending (see [below](#pending-purchases)), not CAD, zero, before the start date, and accounts that were not chosen.
 - The date is the day of the purchase, or the posting day if the bank gives no other.
 - Plaid's category marks moves between someone's own accounts (including savings and
   investments) and borrowed money as `transfer`, and card, loan and mortgage payments as
@@ -198,6 +200,23 @@ again, which is why a connection already syncing answers 503.
   into a chequing or savings account is income, so a refund to a debit card has to be
   changed by hand.
 - Rows have `source = 'bank'` and `external_id = 'plaid:<id>'`.
+
+### Pending purchases
+
+Shown in Personal's transaction list under **Upcoming**, marked **Pending**, on phone and
+desktop (`pending.ts`, `useBankPending`, `PendingRow`).
+
+- They are **not in the ledger**: no total, budget, report, export or alert includes them, and
+  they cannot be opened or selected. The amount can still change and some never happen.
+- Each sync replaces what it reports. Plaid removes a pending purchase when it posts, under a
+  new id, and the posted one then arrives as any new transaction.
+- Left out: before the start date, not CAD, and accounts that were not chosen. They are also
+  hidden while the bank needs a new sign-in or the feature is off, since nothing would clear
+  them.
+- The list shows them only in date order, for the current month or all dates, and without
+  filters, search or selection, which they have nothing to match.
+- Some banks do not share pending purchases. Those already pending when this was released were
+  skipped by earlier syncs, so they appear only once the bank changes or posts them.
 
 ### When the bank changes something
 
