@@ -53,6 +53,7 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
       root.render(
         group ? (
           <GroupAccountHeader
+            id="maple-house"
             section={section}
             name="Maple House"
             disabled={false}
@@ -85,6 +86,7 @@ it.each([false, true])("uses the compact Overview identity on Home (group=%s)", 
     root.render(
       group ? (
         <GroupAccountHeader
+          id="maple-house"
           section="overview"
           name="Maple House"
           disabled={false}

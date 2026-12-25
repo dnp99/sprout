@@ -253,8 +253,9 @@ export function ContextSwitch({
               // The rail has room to name the space; a generic "Switch" made
               // the current Personal/Group context unreadable at a glance.
               <span className="ledger-switch-label min-w-0 flex-1 text-left">
-                {/* A group's name doesn't say it is a group; "Personal" speaks for itself. */}
-                {isGroup && (
+                {/* A group's name doesn't say it is a group. "Personal", and "Groups" on
+                    the page listing them, speak for themselves. */}
+                {namedGroup && (
                   <span className="ledger-switch-kind block truncate">{t("groupSpace")}</span>
                 )}
                 <span className="block truncate">{label}</span>

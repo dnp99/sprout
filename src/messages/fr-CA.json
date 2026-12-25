@@ -1219,7 +1219,6 @@
     "inviteCode": "Code ou lien d’invitation",
     "preview": "Voir l’invitation",
     "historyDisclosure": "En rejoignant le groupe, vous pourrez consulter ses transactions et soldes existants. Vos finances personnelles restent privées.",
-    "noGroups": "Créez un foyer ou rejoignez-en un avec une invitation.",
     "archived": "Archivé",
     "owner": "Propriétaire",
     "member": "Membre",
@@ -1593,7 +1592,10 @@
     "splitReversalHint": "L’annulation retire l’effet de ce paiement sur les soldes. Le paiement original reste dans l’historique.",
     "groupImportInto": "Importation dans <b>{name}</b>",
     "groupImportRules": "Fonctionnement",
-    "paidByName": "Payé par {name}"
+    "paidByName": "Payé par {name}",
+    "spentIn": "Dépensé en {month}",
+    "emptyTitle": "Partagez un budget",
+    "emptyBody": "Suivez vos dépenses communes et voyez qui doit quoi. Vos données personnelles restent privées."
   },
   "everydayCalendar": {
     "previousMonth": "Mois précédent",

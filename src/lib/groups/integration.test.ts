@@ -5,6 +5,7 @@ import { getDb, closeDb } from "@/db";
 import { users, groupMembers, groupEntries, groupRepayments, groupInvites } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup, joinGroup } from "./repository";
 import { deleteUser } from "@/lib/auth/account";
+import { groupSummaries } from "./summaries";
 import { parseOperation, type GroupOperation } from "./validation";
 import { user, snapshot, mutate, fixture, entry } from "./integration-fixtures";
 const url = process.env.GROUP_TEST_DATABASE_URL;
@@ -268,6 +269,25 @@ describe.skipIf(!url)("groups on isolated PostgreSQL", () => {
     expect(
       await getDb().select().from(groupRepayments).where(eq(groupRepayments.groupId, f.g)),
     ).toHaveLength(0);
+  });
+  it("summarizes each group exactly as its own page does, only for current members", async () => {
+    const f = await fixture();
+    await entry(f);
+    const page = await snapshot(f.b, f.g);
+    const [summary] = await groupSummaries(f.b, "2026-10");
+    expect(summary).toMatchObject({
+      id: f.g,
+      spendingCents: page.summary.spendingCents,
+      balanceCents: page.balances[f.bm],
+    });
+    expect(summary.spendingCents).toBe(12000);
+    expect(summary.balanceCents).not.toBe(0);
+    expect(summary.members.map((m) => m.id).sort()).toEqual([f.am, f.bm].sort());
+    expect((await groupSummaries(f.b, "2026-09"))[0].spendingCents).toBe(0);
+    expect(await groupSummaries(f.c, "2026-10")).toEqual([]);
+    await mutate(f.b, f.g, { type: "leave" });
+    expect(await groupSummaries(f.b, "2026-10")).toEqual([]);
+    expect((await groupSummaries(f.a, "2026-10"))[0].members).toHaveLength(1);
   });
   it("lets members rename the group but only the owner archive or reopen it", async () => {
     const f = await fixture();

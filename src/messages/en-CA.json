@@ -1219,7 +1219,6 @@
     "inviteCode": "Invitation code or link",
     "preview": "Preview invitation",
     "historyDisclosure": "Joining gives you access to this group’s existing transactions and member balances. Your personal finances stay private.",
-    "noGroups": "Create a household or join one using an invitation.",
     "archived": "Archived",
     "owner": "Owner",
     "member": "Member",
@@ -1593,7 +1592,10 @@
     "splitReversalHint": "Reversing removes this payment’s effect on balances. The original payment remains in history.",
     "groupImportInto": "Importing into <b>{name}</b>",
     "groupImportRules": "How group import works",
-    "paidByName": "Paid by {name}"
+    "paidByName": "Paid by {name}",
+    "spentIn": "Spent in {month}",
+    "emptyTitle": "Share a budget",
+    "emptyBody": "Track shared costs together and see who owes what. Your Personal records stay private."
   },
   "everydayCalendar": {
     "previousMonth": "Previous month",

@@ -28,8 +28,11 @@ export function GroupAccountHeader({
 }) {
   const t = useTranslations("nav");
   const g = useTranslations("groups");
-  const title =
-    section === "settlements" ? g("settlements") : t(section === "bills" ? "billsShort" : section);
+  const title = !id
+    ? g("title")
+    : section === "settlements"
+      ? g("settlements")
+      : t(section === "bills" ? "billsShort" : section);
   const openSettings = (panel: string | null) => {
     if (section === "settings") showSettingsSection(panel);
     else onNavigate?.(`/groups/${id}/settings${panel ? `#settings-${panel}` : ""}`);

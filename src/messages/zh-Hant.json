@@ -1219,7 +1219,6 @@
     "inviteCode": "邀請碼或連結",
     "preview": "預覽邀請",
     "historyDisclosure": "加入後可查看群組已有交易和成員餘額。你的個人收支仍保持私密。",
-    "noGroups": "創建家庭群組，或使用邀請加入。",
     "archived": "已歸檔",
     "owner": "群主",
     "member": "成員",
@@ -1593,7 +1592,10 @@
     "splitReversalHint": "撤銷會取消此還款對餘額的影響，原記錄仍保留在歷史中。",
     "groupImportInto": "匯入到 <b>{name}</b>",
     "groupImportRules": "群組匯入說明",
-    "paidByName": "{name}付款"
+    "paidByName": "{name}付款",
+    "spentIn": "{month}支出",
+    "emptyTitle": "一起管預算",
+    "emptyBody": "一起記錄共同開銷，看清誰該付誰。你的個人紀錄仍然只有你能看到。"
   },
   "everydayCalendar": {
     "previousMonth": "上個月",
