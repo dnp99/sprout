@@ -107,7 +107,7 @@ export function BankAccountPicker({
                 aria-label={t("startFrom")}
                 value={startDate}
                 min={options.earliest}
-                max={options.today}
+                max={options.latest}
                 required
                 disabled={busy}
                 onChange={(event) => setStartDate(event.target.value)}

@@ -64,6 +64,7 @@ beforeEach(() => {
         ],
         today: "2026-12-24",
         earliest: "2026-09-25",
+        latest: "2027-03-24",
       });
     if (path === "/connections/c1/accounts") status = { enabled: true, connections: [bank()] };
     if (path === "/connections/c1") status = { enabled: status.enabled, connections: [] };
@@ -103,6 +104,8 @@ it("offers only disconnecting once the feature is switched off", async () => {
 it("connects a bank, then saves the accounts that can sync", async () => {
   await render();
   await click("connect");
+  expect(requests.some((r) => r.path === "/link-token")).toBe(false);
+  await click("consentContinue");
   expect(open).toHaveBeenCalledOnce();
   await act(async () => plaid.onSuccess("public"));
   expect(requests).toContainEqual({
@@ -129,6 +132,7 @@ it("connects a bank, then saves the accounts that can sync", async () => {
 it("does nothing when Plaid's window is closed, and explains a failure", async () => {
   await render();
   await click("connect");
+  await click("consentContinue");
   await act(async () => plaid.onExit(null, { link_session_id: "session" }));
   expect(container.querySelector('[role="alert"]')).toBeNull();
   for (const [error, session] of [
@@ -136,6 +140,7 @@ it("does nothing when Plaid's window is closed, and explains a failure", async (
     [null, ""],
   ] as const) {
     await click("connect");
+    await click("consentContinue");
     expect(container.querySelector('[role="alert"]')).toBeNull();
     await act(async () => plaid.onExit(error, { link_session_id: session }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe("errConnect");
@@ -220,4 +225,22 @@ it("finishes reconnecting the right bank after a sign-in on the bank's own site"
   expect(requests.filter((r) => r.method !== "GET").map((r) => r.path)).toEqual([
     "/connections/c1/reconnect",
   ]);
+});
+
+it("does not contact Plaid when the consent note is declined", async () => {
+  await render();
+  await click("connect");
+  const note = document.querySelector('[role="dialog"]')!;
+  expect(note.querySelectorAll("li")).toHaveLength(6);
+  await click("cancel");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(open).not.toHaveBeenCalled();
+  expect(requests.map((r) => r.path)).toEqual([""]);
+});
+
+it("says when a bank has not started yet", async () => {
+  status = { enabled: true, connections: [bank({ startDate: "2999-01-01" })] };
+  await render();
+  expect(container.textContent).toContain("starts");
+  expect(container.textContent).not.toContain("since");
 });

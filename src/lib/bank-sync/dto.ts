@@ -31,6 +31,8 @@ export interface BankAccountOptions {
   today: string;
   /** Plaid was asked for this much history, so nothing earlier can arrive. */
   earliest: string;
+  /** Starting later is allowed, to begin fresh next month for example. */
+  latest: string;
 }
 
 /** Something a bank transaction might already be. */

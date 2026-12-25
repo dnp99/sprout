@@ -2,7 +2,7 @@ import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { accounts, bankConnections, users } from "@/db/schema";
 import { captureToday } from "@/lib/ingest/today";
-import { earliestStart, isValidStart, pickAccounts, toChoice } from "./accounts";
+import { earliestStart, isValidStart, latestStart, pickAccounts, toChoice } from "./accounts";
 import type { BankSyncConfig } from "./config";
 import type { BankAccountOptions, BankConnection } from "./dto";
 import { exchangePublicToken, getAccounts, removeItem } from "./plaid-api";
@@ -100,6 +100,7 @@ export async function accountOptions(
     accounts: offered.map((account) => toChoice(account, connected)),
     today,
     earliest: earliestStart(today),
+    latest: latestStart(today),
   };
 }
 

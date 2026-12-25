@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { earliestStart, isValidStart, pickAccounts, toChoice } from "./accounts";
+import { earliestStart, isValidStart, latestStart, pickAccounts, toChoice } from "./accounts";
 import type { PlaidAccount } from "./plaid-api";
 
 const account = (id: string, type = "depository", currency: string | null = "CAD") =>
@@ -40,12 +40,14 @@ describe("bank account choices", () => {
     expect(toChoice(bare, [{ ...connected, mask: null }]).unavailable).toBe("connected");
   });
 
-  it("limits the start date to the history Plaid was asked for", () => {
+  it("limits the start date to the history Plaid was asked for, and the near future", () => {
     const today = "2026-12-24";
     expect(earliestStart(today)).toBe("2026-09-25");
-    expect(isValidStart(today, today)).toBe(true);
+    expect(latestStart(today)).toBe("2027-03-24");
+    for (const ok of [today, "2027-01-01", "2027-03-24"])
+      expect(isValidStart(ok, today)).toBe(true);
     expect(isValidStart("2026-09-25", today)).toBe(true);
-    for (const bad of ["2026-09-24", "2026-12-25", "2026-11-31", "today", null])
+    for (const bad of ["2026-09-24", "2027-03-25", "2026-11-31", "today", null])
       expect(isValidStart(bad, today)).toBe(false);
   });
 });

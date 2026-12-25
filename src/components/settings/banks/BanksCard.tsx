@@ -15,7 +15,9 @@ import {
 } from "@/lib/bank-sync/client";
 import type { BankConnection, BankSyncStatus } from "@/lib/bank-sync/dto";
 import { formatPickerDay } from "@/lib/date-picker";
+import { groupToday } from "@/lib/groups/navigation";
 import { BankAccountPicker } from "./BankAccountPicker";
+import { BankConsent } from "./BankConsent";
 import { openPlaidLink, takeBankReturn, type BankReturn } from "./plaid-link";
 
 /** Settings → Personal capture → Banks (plan 040). Shows nothing to people
@@ -25,6 +27,7 @@ export function BanksCard() {
   const locale = useLocale() as AppLocale;
   const [status, setStatus] = useState<BankSyncStatus | null>(null);
   const [busy, setBusy] = useState<"connect" | "other" | null>(null);
+  const [consenting, setConsenting] = useState(false);
   const [error, setError] = useState<"errConnect" | "errReconnect" | "errDisconnect" | null>(null);
 
   const reload = useCallback(async () => setStatus(await fetchBankSync()), []);
@@ -148,7 +151,9 @@ export function BanksCard() {
                 )}
                 {connection.status !== "choosing" && (
                   <p className="text-meta text-muted">
-                    {t("since", { date: formatPickerDay(connection.startDate, locale) })}
+                    {t(connection.startDate > groupToday() ? "starts" : "since", {
+                      date: formatPickerDay(connection.startDate, locale),
+                    })}
                   </p>
                 )}
               </div>
@@ -184,12 +189,11 @@ export function BanksCard() {
       )}
       {enabled && !connections.some(choosing) && (
         <>
-          <p className="mt-4 text-label text-muted">{t("consent")}</p>
           <button
             type="button"
             disabled={!!busy}
-            onClick={() => void connect()}
-            className="action-button mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
+            onClick={() => setConsenting(true)}
+            className="action-button mt-4 min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
           >
             {busy === "connect"
               ? t("connecting")
@@ -197,6 +201,15 @@ export function BanksCard() {
                 ? t("connectAnother")
                 : t("connect")}
           </button>
+          {consenting && (
+            <BankConsent
+              onCancel={() => setConsenting(false)}
+              onContinue={() => {
+                setConsenting(false);
+                void connect();
+              }}
+            />
+          )}
         </>
       )}
     </section>

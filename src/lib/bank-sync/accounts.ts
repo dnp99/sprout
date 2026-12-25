@@ -35,8 +35,15 @@ export function toChoice(
   };
 }
 
+/** Far enough ahead to begin fresh next month, near enough to catch a mistyped year. */
+const MAX_DAYS_AHEAD = 90;
+
 export function earliestStart(today: string): string {
   return shiftCalendarDate(today, -HISTORY_DAYS);
+}
+
+export function latestStart(today: string): string {
+  return shiftCalendarDate(today, MAX_DAYS_AHEAD);
 }
 
 /** The accounts someone picked, or null when the request is not a valid choice.
@@ -56,6 +63,9 @@ export function pickAccounts(
 
 export function isValidStart(value: unknown, today: string): value is string {
   return (
-    typeof value === "string" && isIsoDay(value) && value >= earliestStart(today) && value <= today
+    typeof value === "string" &&
+    isIsoDay(value) &&
+    value >= earliestStart(today) &&
+    value <= latestStart(today)
   );
 }
