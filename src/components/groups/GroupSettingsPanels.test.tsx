@@ -159,8 +159,14 @@ it("changes the group's emoji apart from its name and saves them together", asyn
     expect(host.querySelector("input")!.value).toBe("Maple House");
     await click("Save");
   };
+  const save = () => [...host.querySelectorAll("button")].find((b) => b.textContent === "Save")!;
   expect(trigger().textContent).toBe("👥");
+  expect(save().disabled).toBe(true);
   await pick("🏠");
+  // The refresh after saving brings the new name back, so nothing is left to save.
+  const group = snapshot("owner").group;
+  render(snapshot("owner", { group: { ...group, name: "🏠 Maple House" } }));
+  expect(save().disabled).toBe(true);
   await pick("👥");
   expect(act$.mock.calls.map(([op]) => op)).toEqual([
     { type: "settings", name: "🏠 Maple House", archived: false },

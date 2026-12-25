@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
+import { splitGroupName } from "@/lib/groups/group-name";
 import { GroupNameField } from "./GroupNameField";
 import { OwnerOnlyNote } from "./OwnerOnlyNote";
 import { Panel, primaryClass } from "./ui";
@@ -20,6 +21,11 @@ export function GroupDetailsPanel({
   const t = useTranslations("groups");
   const navigation = useTranslations("settingsNavigation");
   const [name, setName] = useState(data.group.name);
+  // Compared as icon and label, so spacing alone never counts as a change.
+  const draft = splitGroupName(name);
+  const saved = splitGroupName(data.group.name);
+  const changed =
+    draft.label !== "" && (draft.label !== saved.label || draft.emoji !== saved.emoji);
   const active = data.members.filter((m) => m.status === "active");
   const owner = active.find((m) => m.role === "owner");
   return (
@@ -34,7 +40,10 @@ export function GroupDetailsPanel({
           }}
         >
           <GroupNameField value={name} onChange={setName} />
-          <button className={primaryClass} disabled={busy}>
+          <button
+            className={`${primaryClass} min-h-12 w-full text-control`}
+            disabled={busy || !changed}
+          >
             {t("save")}
           </button>
         </form>

@@ -297,10 +297,9 @@ beneath the modal. Both modes share the numbered keypad and field layout.
 
 ## Desktop header eyebrow
 
-Desktop page headers show the ledger above the page title: a small badge and
-name (`DesktopLedgerEyebrow`). Groups use their emoji, or the name's first character
-if they have none, in a primary-filled circle beside the name; Personal uses the
-person's emoji and "Personal". The eyebrow replaces the old icon beside the title and the
+Desktop page headers show the ledger above the page title: its emoji and name
+(`DesktopLedgerEyebrow`), matching the ledger switcher, including the 👥 and 👤
+defaults. The emoji has no filled circle, which would hide the darker ones. The eyebrow replaces the old icon beside the title and the
 group name line under it. It stays in the header because the sidebar can
 collapse to icons.
 

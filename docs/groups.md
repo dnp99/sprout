@@ -25,7 +25,8 @@ linked Personal records; the label beside it omits the emoji.
 
 `GroupNameField`, shared by create and rename, puts the icon button before the name.
 It opens a grid of suggestions; choosing 👥 removes the emoji. A name typed with any
-other leading emoji uses that one. Only the owner can change it, as with the name.
+other leading emoji uses that one. Only the owner can change it, as with the name;
+Save in Group details is available once the icon or name differs from the saved one.
 The label is limited to 50 UTF-16 units (`GROUP_NAME_MAX_LENGTH`); the server allows
 17 more for the icon.
 
