@@ -308,6 +308,18 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     expect((await status()).status).toBe("active");
   });
 
+  it("keeps syncing a bank about to end access, without forgetting to say so", async () => {
+    await getDb()
+      .update(bankConnections)
+      .set({ status: "expiring" })
+      .where(eq(bankConnections.id, connection));
+    expect(await sync({ added: [plaid("cafe")] })).toBe(true);
+    expect(await ledger()).toHaveLength(1);
+    expect((await status()).status).toBe("expiring");
+    await sync("ITEM_LOGIN_REQUIRED");
+    expect((await status()).status).toBe("needs_reconnect");
+  });
+
   it("lets one sync run at a time, and ignores one that lost its lock", async () => {
     const first = await claimSync({ id: connection });
     expect(await claimSync({ id: connection })).toBe("busy");

@@ -1,10 +1,21 @@
 import { after } from "next/server";
 import { bankSyncConfig } from "@/lib/bank-sync/config";
+import { markExpiring } from "@/lib/bank-sync/reconnect";
 import { claimSync, runSync } from "@/lib/bank-sync/sync";
 import { verifyPlaidWebhook } from "@/lib/bank-sync/webhook";
 import { ok, serverError } from "@/lib/http";
 
 export const maxDuration = 60;
+
+/** A sign-in that broke or was repaired is confirmed by syncing, which records
+ *  whichever is true by then. A late or repeated notice therefore does no harm. */
+const SYNC_ON = new Set([
+  "TRANSACTIONS:SYNC_UPDATES_AVAILABLE",
+  "ITEM:ERROR",
+  "ITEM:LOGIN_REPAIRED",
+]);
+/** The bank ends access in about a week. Plaid uses the first in Canada. */
+const ENDING_SOON = new Set(["ITEM:PENDING_DISCONNECT", "ITEM:PENDING_EXPIRATION"]);
 
 /**
  * Plaid tells us a bank has news. Public, so nothing happens before the signature
@@ -23,14 +34,16 @@ export async function POST(request: Request) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
 
     const event = JSON.parse(body);
-    if (
-      event?.webhook_type !== "TRANSACTIONS" ||
-      event.webhook_code !== "SYNC_UPDATES_AVAILABLE" ||
-      typeof event.item_id !== "string"
-    )
+    const itemId = event?.item_id;
+    const news = `${event?.webhook_type}:${event?.webhook_code}`;
+    if (typeof itemId !== "string") return ok({ ok: true });
+    if (ENDING_SOON.has(news)) {
+      await markExpiring(itemId);
       return ok({ ok: true });
+    }
+    if (!SYNC_ON.has(news)) return ok({ ok: true });
 
-    const claim = await claimSync({ itemId: event.item_id });
+    const claim = await claimSync({ itemId });
     // The running sync may have read past this news already, so have Plaid repeat it.
     if (claim === "busy")
       return Response.json(

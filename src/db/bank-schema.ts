@@ -32,7 +32,8 @@ export const bankConnections = pgTable(
     keyVersion: integer("key_version").notNull(),
     // Last fully saved sync position. Null = never synced.
     cursor: text("cursor"),
-    // "choosing" (accounts not picked yet) | "active" | "needs_reconnect"
+    // "choosing" (accounts not picked yet) | "active"
+    // | "expiring" (works, but the bank ends access soon) | "needs_reconnect"
     status: text("status").notNull().default("active"),
     // Chosen by the person (today until then); anything the bank dates earlier is ignored.
     startDate: date("start_date").notNull(),

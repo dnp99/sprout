@@ -44,6 +44,12 @@ export function bankSyncRoute(
   });
 }
 
+/** Plaid has no Chinese interface, so those languages get English. */
+export async function linkLanguage(request: Request): Promise<"en" | "fr"> {
+  const body = await request.json().catch(() => null);
+  return String(body?.locale ?? "").startsWith("fr") ? "fr" : "en";
+}
+
 /** The id from the path, refused before a malformed one becomes a database error. */
 export async function idParam(params: Promise<{ id: string }>): Promise<string> {
   const { id } = await params;

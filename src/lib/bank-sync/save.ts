@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lt, lte, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bankConnections, bankTransactions, transactions, users } from "@/db/schema";
 import { loadCandidates } from "./candidates";
@@ -37,7 +37,8 @@ export async function saveSync(
       .update(bankConnections)
       .set({
         cursor: result.cursor,
-        status: "active",
+        // It works again. A bank about to end access works too, but stays marked.
+        status: sql`case when ${bankConnections.status} = 'needs_reconnect' then 'active' else ${bankConnections.status} end`,
         lastSyncedAt: now,
         lastErrorCode: null,
         syncLockedUntil: null,

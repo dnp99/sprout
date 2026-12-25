@@ -29,6 +29,10 @@ vi.mock("@/lib/bank-sync/connections", async () => {
   };
 });
 
+vi.mock("@/lib/bank-sync/reconnect", () => ({
+  createReconnectToken: vi.fn(async () => "again"),
+  finishReconnect: vi.fn(),
+}));
 vi.mock("@/lib/bank-sync/review", async (original) => ({
   parseAnswer: (await original<typeof import("@/lib/bank-sync/review")>()).parseAnswer,
   listReview: vi.fn(async () => []),
@@ -36,6 +40,8 @@ vi.mock("@/lib/bank-sync/review", async (original) => ({
 }));
 
 import { answerReview } from "@/lib/bank-sync/review";
+import { createReconnectToken, finishReconnect } from "@/lib/bank-sync/reconnect";
+import { POST as reconnect, PUT as reconnected } from "./connections/[id]/reconnect/route";
 import { GET as review } from "./review/route";
 import { POST as answer } from "./review/[id]/route";
 import { getSessionUser } from "@/lib/auth/currentUser";
@@ -69,21 +75,24 @@ const gated = () => [
   connect(post({ publicToken: "public" })),
   options(post(), context()),
   finish(post(), context()),
+  reconnect(post(), context()),
+  reconnected(post(), context()),
 ];
 
 describe("bank sync routes", () => {
   it("require a signed-in person", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(null);
     const all = await Promise.all([status(), disconnect(post(), context()), ...gated()]);
-    expect(all.map((response) => response.status)).toEqual(Array(6).fill(401));
+    expect(all.map((response) => response.status)).toEqual(Array(8).fill(401));
   });
 
   it("hide connecting from people without the feature, but still let them leave", async () => {
     vi.mocked(bankSyncFor).mockResolvedValue(null);
     const all = await Promise.all(gated());
-    expect(all.map((response) => response.status)).toEqual([404, 404, 404, 404]);
+    expect(all.map((response) => response.status)).toEqual(Array(6).fill(404));
     expect(startConnection).not.toHaveBeenCalled();
     expect(finishConnection).not.toHaveBeenCalled();
+    expect(finishReconnect).not.toHaveBeenCalled();
     expect(await (await status()).json()).toEqual({ enabled: false, connections: [] });
     expect((await disconnect(post(), context())).status).toBe(200);
     expect(disconnectBank).toHaveBeenCalledWith("alex", id);
@@ -105,6 +114,21 @@ describe("bank sync routes", () => {
     await finish(post(), context());
     expect(work).toEqual([]);
     expect((await finish(post(), context())).status).toBe(200);
+    await work[0]();
+    expect(syncConnection).toHaveBeenCalledWith(id);
+  });
+
+  it("reconnect a bank, then fetch what was missed", async () => {
+    expect(await (await reconnect(post({ locale: "fr-CA" }), context())).json()).toEqual({
+      linkToken: "again",
+    });
+    expect(createReconnectToken).toHaveBeenCalledWith(config, "alex", id, "fr");
+    vi.mocked(finishReconnect).mockRejectedValueOnce(
+      new PlaidError("/accounts/get", "ITEM_LOGIN_REQUIRED"),
+    );
+    expect((await reconnected(post(), context())).status).toBe(502);
+    expect(work).toEqual([]);
+    expect((await reconnected(post(), context())).status).toBe(200);
     await work[0]();
     expect(syncConnection).toHaveBeenCalledWith(id);
   });

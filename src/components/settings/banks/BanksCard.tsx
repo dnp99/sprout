@@ -7,14 +7,16 @@ import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import type { AppLocale } from "@/lib/locale";
 import {
   createLinkTokenReq,
+  createReconnectTokenReq,
   disconnectBankReq,
   fetchBankSync,
+  finishReconnectReq,
   startConnectionReq,
 } from "@/lib/bank-sync/client";
 import type { BankConnection, BankSyncStatus } from "@/lib/bank-sync/dto";
 import { formatPickerDay } from "@/lib/date-picker";
 import { BankAccountPicker } from "./BankAccountPicker";
-import { openPlaidLink, takeBankReturn } from "./plaid-link";
+import { openPlaidLink, takeBankReturn, type BankReturn } from "./plaid-link";
 
 /** Settings → Personal capture → Banks (plan 040). Shows nothing to people
  *  without the feature, unless they still have a bank to disconnect. */
@@ -22,15 +24,15 @@ export function BanksCard() {
   const t = useTranslations("settingsPage.banks");
   const locale = useLocale() as AppLocale;
   const [status, setStatus] = useState<BankSyncStatus | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<"errConnect" | "errDisconnect" | null>(null);
+  const [busy, setBusy] = useState<"connect" | "other" | null>(null);
+  const [error, setError] = useState<"errConnect" | "errReconnect" | "errDisconnect" | null>(null);
 
   const reload = useCallback(async () => setStatus(await fetchBankSync()), []);
 
   /** `resume` continues a sign-in that took place on the bank's own site. */
   const connect = useCallback(
-    async (resume?: { token: string; receivedRedirectUri: string }) => {
-      setBusy(true);
+    async (resume?: BankReturn) => {
+      setBusy("connect");
       setError(null);
       try {
         const token = resume?.token ?? (await createLinkTokenReq(locale)).linkToken;
@@ -42,7 +44,27 @@ export function BanksCard() {
       } catch {
         setError("errConnect");
       } finally {
-        setBusy(false);
+        setBusy(null);
+      }
+    },
+    [locale, reload],
+  );
+
+  /** Signs in again to a bank already connected, which keeps everything about it. */
+  const reconnect = useCallback(
+    async (id: string, resume?: BankReturn) => {
+      setBusy("other");
+      setError(null);
+      try {
+        const token = resume?.token ?? (await createReconnectTokenReq(id, locale)).linkToken;
+        if (await openPlaidLink(token, resume?.receivedRedirectUri, id)) {
+          await finishReconnectReq(id);
+          await reload();
+        }
+      } catch {
+        setError("errReconnect");
+      } finally {
+        setBusy(null);
       }
     },
     [locale, reload],
@@ -55,7 +77,8 @@ export function BanksCard() {
       .catch(() => {});
     const resume = takeBankReturn();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- continues once, on return
-    if (resume) void connect(resume);
+    if (resume?.reconnectId) void reconnect(resume.reconnectId, resume);
+    else if (resume) void connect(resume);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
   }, []);
 
@@ -64,14 +87,14 @@ export function BanksCard() {
     await reload();
   }
   async function confirmDisconnect(id: string) {
-    setBusy(true);
+    setBusy("other");
     setError(null);
     try {
       await disconnect(id);
     } catch {
       setError("errDisconnect");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -120,17 +143,30 @@ export function BanksCard() {
                 {connection.status === "needs_reconnect" && (
                   <p className="text-label text-danger">{t("reconnect")}</p>
                 )}
+                {connection.status === "expiring" && (
+                  <p className="text-label text-ink">{t("reconnectSoon")}</p>
+                )}
                 {connection.status !== "choosing" && (
                   <p className="text-meta text-muted">
                     {t("since", { date: formatPickerDay(connection.startDate, locale) })}
                   </p>
                 )}
               </div>
+              {enabled && ["needs_reconnect", "expiring"].includes(connection.status) && (
+                <button
+                  type="button"
+                  disabled={!!busy}
+                  onClick={() => void reconnect(connection.id)}
+                  className="action-button min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
+                >
+                  {t("reconnectAction")}
+                </button>
+              )}
               <ConfirmAction
                 title={t("disconnectBank", { bank: connection.institutionName })}
                 message={t("disconnectMessage")}
                 confirmLabel={t("disconnect")}
-                disabled={busy}
+                disabled={!!busy}
                 onClick={() => void confirmDisconnect(connection.id)}
                 className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-body font-semibold text-danger disabled:opacity-50"
               >
@@ -151,11 +187,15 @@ export function BanksCard() {
           <p className="mt-4 text-label text-muted">{t("consent")}</p>
           <button
             type="button"
-            disabled={busy}
+            disabled={!!busy}
             onClick={() => void connect()}
             className="action-button mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
           >
-            {busy ? t("connecting") : connections.length ? t("connectAnother") : t("connect")}
+            {busy === "connect"
+              ? t("connecting")
+              : connections.length
+                ? t("connectAnother")
+                : t("connect")}
           </button>
         </>
       )}

@@ -542,6 +542,8 @@
       "connecting": "Connexion…",
       "paused": "La synchronisation bancaire est désactivée pour le moment. Vous pouvez quand même vous déconnecter.",
       "reconnect": "Cette banque demande une nouvelle connexion.",
+      "reconnectSoon": "Cette banque demandera bientôt une nouvelle connexion.",
+      "reconnectAction": "Reconnecter",
       "since": "Depuis le {date}",
       "accountEnding": "{name} {mask}",
       "endsIn": "Se termine par {mask}",
@@ -560,6 +562,7 @@
       "disconnectBank": "Déconnecter {bank} ?",
       "disconnectMessage": "L’accès de Sprout à cette banque prend fin. Les transactions déjà dans Sprout sont conservées.",
       "errConnect": "Impossible de connecter la banque. Réessayez.",
+      "errReconnect": "Impossible de reconnecter la banque. Réessayez.",
       "errAccounts": "Impossible de charger les comptes.",
       "errSave": "Impossible d’enregistrer les comptes. Réessayez.",
       "errDisconnect": "Impossible de déconnecter la banque. Réessayez."

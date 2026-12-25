@@ -14,6 +14,7 @@ import { BanksCard } from "./BanksCard";
 
 let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
 let status: BankSyncStatus;
+let reconnectFails = false;
 let requests: { path: string; method: string; body: unknown }[];
 let plaid: {
   onSuccess(token: string): void;
@@ -33,6 +34,7 @@ const bank = (over: Partial<BankSyncStatus["connections"][number]> = {}) => ({
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   requests = [];
+  reconnectFails = false;
   status = { enabled: true, connections: [] };
   open.mockClear();
   window.Plaid = {
@@ -46,6 +48,11 @@ beforeEach(() => {
     const method = init.method ?? "GET";
     requests.push({ path, method, body: init.body && JSON.parse(String(init.body)) });
     if (path === "/link-token") return Response.json({ linkToken: "link" });
+    if (path === "/connections/c1/reconnect") {
+      if (method === "POST") return Response.json({ linkToken: "again" });
+      if (reconnectFails) return Response.json({}, { status: 502 });
+      status = { ...status, connections: [bank()] };
+    }
     if (path === "/connections")
       status = { enabled: true, connections: [bank({ status: "choosing", accounts: [] })] };
     if (path === "/connections/c1/accounts" && method === "GET")
@@ -145,7 +152,7 @@ it("disconnects only after confirmation", async () => {
 });
 
 it("continues a sign-in that finished on the bank's own site, once", async () => {
-  localStorage.setItem("sprout-bank-link", "earlier");
+  localStorage.setItem("sprout-bank-link", JSON.stringify({ token: "earlier" }));
   window.history.replaceState(null, "", "/settings?oauth_state_id=abc#settings-connected-apps");
   await render();
   expect(plaid.token).toBe("earlier");
@@ -153,4 +160,61 @@ it("continues a sign-in that finished on the bank's own site, once", async () =>
   expect(window.location.search).toBe("");
   expect(window.location.hash).toBe("#settings-connected-apps");
   expect(requests.some((r) => r.path === "/link-token")).toBe(false);
+});
+
+it.each(["needs_reconnect", "expiring"] as const)(
+  "signs in again to a bank that is %s",
+  async (s) => {
+    status = { enabled: true, connections: [bank({ status: s })] };
+    await render();
+    await click("reconnectAction");
+    expect(plaid.token).toBe("again");
+    // Closing the window changes nothing.
+    await act(async () => plaid.onExit(null, { link_session_id: "session" }));
+    expect(requests.some((r) => r.method === "PUT")).toBe(false);
+    await click("reconnectAction");
+    await act(async () => plaid.onSuccess("public"));
+    expect(requests).toContainEqual({
+      path: "/connections/c1/reconnect",
+      method: "PUT",
+      body: undefined,
+    });
+    expect(requests.some((r) => r.path === "/connections")).toBe(false);
+    expect(button("reconnectAction")).toBeUndefined();
+    expect(container.textContent).not.toContain("reconnect");
+  },
+);
+
+it("keeps offering to reconnect when it did not work", async () => {
+  status = { enabled: true, connections: [bank({ status: "needs_reconnect" })] };
+  reconnectFails = true;
+  await render();
+  await click("reconnectAction");
+  await act(async () => plaid.onSuccess("public"));
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe("errReconnect");
+  expect(button("reconnectAction")?.disabled).toBe(false);
+});
+
+it("does not offer to reconnect a working bank, or with the feature off", async () => {
+  status = { enabled: true, connections: [bank()] };
+  await render();
+  expect(button("reconnectAction")).toBeUndefined();
+  act(() => root.unmount());
+  root = createRoot(container);
+  status = { enabled: false, connections: [bank({ status: "needs_reconnect" })] };
+  await render();
+  expect(button("disconnect")).toBeDefined();
+  expect(button("reconnectAction")).toBeUndefined();
+});
+
+it("finishes reconnecting the right bank after a sign-in on the bank's own site", async () => {
+  status = { enabled: true, connections: [bank({ status: "needs_reconnect" })] };
+  localStorage.setItem("sprout-bank-link", JSON.stringify({ token: "earlier", reconnectId: "c1" }));
+  window.history.replaceState(null, "", "/settings?oauth_state_id=abc");
+  await render();
+  expect(plaid.token).toBe("earlier");
+  await act(async () => plaid.onSuccess("public"));
+  expect(requests.filter((r) => r.method !== "GET").map((r) => r.path)).toEqual([
+    "/connections/c1/reconnect",
+  ]);
 });

@@ -8,10 +8,12 @@ vi.mock("next/server", async (original) => ({
 }));
 vi.mock("@/lib/bank-sync/config", () => ({ bankSyncConfig: vi.fn() }));
 vi.mock("@/lib/bank-sync/webhook", () => ({ verifyPlaidWebhook: vi.fn() }));
+vi.mock("@/lib/bank-sync/reconnect", () => ({ markExpiring: vi.fn() }));
 vi.mock("@/lib/bank-sync/sync", () => ({ claimSync: vi.fn(), runSync: vi.fn() }));
 
 import { bankSyncConfig } from "@/lib/bank-sync/config";
 import { claimSync, runSync } from "@/lib/bank-sync/sync";
+import { markExpiring } from "@/lib/bank-sync/reconnect";
 import { verifyPlaidWebhook } from "@/lib/bank-sync/webhook";
 import { POST } from "./route";
 
@@ -51,6 +53,26 @@ describe("Plaid webhook", () => {
     await work[0]();
     expect(runSync).toHaveBeenCalledWith(claim);
   });
+
+  it.each(["ERROR", "LOGIN_REPAIRED"])("checks the sign-in by syncing on %s", async (code) => {
+    await send({ webhook_type: "ITEM", webhook_code: code, item_id: "item" });
+    await work[0]();
+    expect(runSync).toHaveBeenCalledWith(claim);
+    expect(markExpiring).not.toHaveBeenCalled();
+  });
+
+  it.each(["PENDING_DISCONNECT", "PENDING_EXPIRATION"])(
+    "notes a sign-in ending: %s",
+    async (code) => {
+      const event = { webhook_type: "ITEM", webhook_code: code, item_id: "item" };
+      expect((await send(event)).status).toBe(200);
+      expect(markExpiring).toHaveBeenCalledWith("item");
+      expect(claimSync).not.toHaveBeenCalled();
+      vi.mocked(verifyPlaidWebhook).mockResolvedValueOnce(false);
+      await send(event);
+      expect(markExpiring).toHaveBeenCalledOnce();
+    },
+  );
 
   it("refuses forgeries, and everything when bank sync is not set up", async () => {
     vi.mocked(verifyPlaidWebhook).mockResolvedValueOnce(false);

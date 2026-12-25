@@ -542,6 +542,8 @@
       "connecting": "Connecting…",
       "paused": "Bank sync is switched off right now. You can still disconnect.",
       "reconnect": "This bank needs a new sign-in.",
+      "reconnectSoon": "This bank will need a new sign-in soon.",
+      "reconnectAction": "Reconnect",
       "since": "Since {date}",
       "accountEnding": "{name} {mask}",
       "endsIn": "Ends in {mask}",
@@ -560,6 +562,7 @@
       "disconnectBank": "Disconnect {bank}?",
       "disconnectMessage": "Sprout's access to this bank ends. Transactions already in Sprout stay.",
       "errConnect": "Couldn't connect the bank. Try again.",
+      "errReconnect": "Couldn't reconnect the bank. Try again.",
       "errAccounts": "Couldn't load the accounts.",
       "errSave": "Couldn't save the accounts. Try again.",
       "errDisconnect": "Couldn't disconnect the bank. Try again."

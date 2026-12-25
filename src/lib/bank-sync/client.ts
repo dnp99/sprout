@@ -21,6 +21,12 @@ export const createLinkTokenReq = (locale: string) =>
 export const startConnectionReq = (publicToken: string) =>
   call<{ id: string }>("/connections", "POST", { publicToken });
 
+export const createReconnectTokenReq = (id: string, locale: string) =>
+  call<{ linkToken: string }>(`/connections/${id}/reconnect`, "POST", { locale });
+
+export const finishReconnectReq = (id: string) =>
+  call<{ ok: true }>(`/connections/${id}/reconnect`, "PUT");
+
 export const fetchBankAccounts = (id: string) =>
   call<BankAccountOptions>(`/connections/${id}/accounts`);
 

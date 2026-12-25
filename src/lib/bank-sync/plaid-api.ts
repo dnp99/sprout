@@ -8,10 +8,13 @@ import { plaidRequest } from "./plaid";
  *  limits how far back someone can start. */
 export const HISTORY_DAYS = 90;
 
+/** With `accessToken`, Plaid signs in to that existing connection again; what it may
+ *  fetch was settled when it was made, and Plaid rejects products here. */
 export async function createLinkToken(
   { plaid, redirectUri, webhookUrl }: BankSyncConfig,
   userId: string,
   language: "en" | "fr",
+  accessToken?: string,
 ): Promise<string> {
   const { link_token } = await plaidRequest<{ link_token: string }>(plaid, "/link/token/create", {
     client_name: "Sprout",
@@ -19,8 +22,9 @@ export async function createLinkToken(
     country_codes: ["CA"],
     // Plaid asks for no personal information here; the id means nothing to them.
     user: { client_user_id: userId },
-    products: ["transactions"],
-    transactions: { days_requested: HISTORY_DAYS },
+    ...(accessToken
+      ? { access_token: accessToken }
+      : { products: ["transactions"], transactions: { days_requested: HISTORY_DAYS } }),
     ...(redirectUri ? { redirect_uri: redirectUri } : {}),
     ...(webhookUrl ? { webhook: webhookUrl } : {}),
   });

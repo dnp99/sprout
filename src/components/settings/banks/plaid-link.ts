@@ -45,11 +45,13 @@ function loadPlaid(): Promise<PlaidLink> {
 export async function openPlaidLink(
   token: string,
   receivedRedirectUri?: string,
+  reconnectId?: string,
 ): Promise<string | null> {
   const plaid = await loadPlaid();
   // Kept for browsers that leave Sprout to sign in at the bank: Plaid needs the
-  // same token on return. It expires by itself and opens nothing on its own.
-  localStorage.setItem(STORED_TOKEN, token);
+  // same token on return, and we need to know which bank it was for. The token
+  // expires by itself and opens nothing on its own.
+  localStorage.setItem(STORED_TOKEN, JSON.stringify({ token, reconnectId }));
   return new Promise<string | null>((resolve, reject) => {
     const link = plaid.create({
       token,
@@ -79,12 +81,23 @@ export function isBankReturn(): boolean {
   return new URLSearchParams(window.location.search).has("oauth_state_id");
 }
 
+export interface BankReturn {
+  token: string;
+  receivedRedirectUri: string;
+  /** Set when signing in to an existing connection again. */
+  reconnectId?: string;
+}
+
 /** What is needed to continue after returning from a bank's own site, or null.
  *  Also clears the address, so a reload does not try to continue twice. */
-export function takeBankReturn(): { token: string; receivedRedirectUri: string } | null {
+export function takeBankReturn(): BankReturn | null {
   if (!isBankReturn()) return null;
   const { origin, pathname, search, hash } = window.location;
   window.history.replaceState(window.history.state, "", `${pathname}${hash}`);
-  const token = localStorage.getItem(STORED_TOKEN);
-  return token ? { token, receivedRedirectUri: `${origin}${pathname}${search}` } : null;
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORED_TOKEN) ?? "null");
+    return stored && { ...stored, receivedRedirectUri: `${origin}${pathname}${search}` };
+  } catch {
+    return null;
+  }
 }

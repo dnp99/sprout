@@ -173,12 +173,18 @@ export async function disconnectBank(userId: string, connectionId: string): Prom
   await revokeNow(queued);
 }
 
-async function loadChoosing(config: BankSyncConfig, userId: string, connectionId: string) {
+/** This person's connection; anyone else's looks like it does not exist. */
+export async function ownConnection(userId: string, connectionId: string) {
   const [row] = await getDb()
     .select()
     .from(bankConnections)
     .where(and(eq(bankConnections.id, connectionId), eq(bankConnections.userId, userId)));
   if (!row) throw new BankSyncError("Bank connection not found.", 404);
+  return row;
+}
+
+async function loadChoosing(config: BankSyncConfig, userId: string, connectionId: string) {
+  const row = await ownConnection(userId, connectionId);
   if (row.status !== "choosing") throw alreadyFinished();
   const [plaid, today] = await Promise.all([
     getAccounts(config.plaid, decryptToken(row, config.tokenKeys)),

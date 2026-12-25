@@ -13,6 +13,7 @@ import {
   listConnections,
   startConnection,
 } from "./connections";
+import { createReconnectToken, finishReconnect, markExpiring } from "./reconnect";
 import { expireUnfinishedConnections, processRevocations } from "./revocations";
 
 const url = process.env.GROUP_TEST_DATABASE_URL;
@@ -21,6 +22,8 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
   /** Tokens Plaid was asked to revoke, and what it answers. */
   let removed: string[];
   let removeFails: string | null;
+  let accountsFail: string | null;
+  let linkRequest: Record<string, unknown>;
   let user: string;
 
   beforeAll(async () => {
@@ -39,6 +42,7 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
     vi.stubEnv("BANK_TOKEN_KEYS", `1:${randomBytes(32).toString("base64")}`);
     removed = [];
     removeFails = null;
+    accountsFail = null;
     vi.stubGlobal("fetch", fakePlaid);
     await getDb().delete(bankTokenRevocations);
     await getDb().delete(bankConnections);
@@ -60,7 +64,12 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
         access_token: `access-${body.public_token}`,
         item_id: `item-${body.public_token}`,
       });
+    if (path === "/link/token/create") {
+      linkRequest = body;
+      return Response.json({ link_token: "link" });
+    }
     if (path === "/accounts/get") {
+      if (accountsFail) return Response.json({ error_code: accountsFail }, { status: 400 });
       const account = (name: string, mask: string, type: string, currency = "CAD") => ({
         account_id: `${name}-${body.access_token}`,
         name,
@@ -154,6 +163,56 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
     await expect(startConnection(config(), other, token)).rejects.toMatchObject({ status: 409 });
     expect(removed).toEqual([]);
     expect(await listConnections(user)).toHaveLength(1);
+  });
+
+  it("reconnects the same bank, once Plaid agrees it works", async () => {
+    const { id, token } = await connected();
+    const read = async () =>
+      (await getDb().select().from(bankConnections).where(eq(bankConnections.id, id)))[0];
+    await getDb()
+      .update(bankConnections)
+      .set({ status: "needs_reconnect", lastErrorCode: "ITEM_LOGIN_REQUIRED", cursor: "here" })
+      .where(eq(bankConnections.id, id));
+    const before = await read();
+    expect(await createReconnectToken(config(), user, id, "en")).toBe("link");
+    expect(linkRequest).toMatchObject({ access_token: `access-${token}` });
+    expect(linkRequest).not.toHaveProperty("products");
+
+    accountsFail = "ITEM_LOGIN_REQUIRED";
+    await expect(finishReconnect(config(), user, id)).rejects.toMatchObject({ code: accountsFail });
+    expect((await read()).status).toBe("needs_reconnect");
+    accountsFail = null;
+    await finishReconnect(config(), user, id);
+    expect(await read()).toEqual({
+      ...before,
+      status: "active",
+      lastErrorCode: null,
+      updatedAt: expect.any(Date),
+    });
+    expect(await listConnections(user)).toHaveLength(1);
+  });
+
+  it("refuses to reconnect someone else's bank, or one still being set up", async () => {
+    const { id } = await connected();
+    const other = await person();
+    const { id: unfinished } = await signIn();
+    for (const [owner, bank, status] of [
+      [other, id, 404],
+      [user, unfinished, 409],
+    ] as const) {
+      await expect(createReconnectToken(config(), owner, bank, "en")).rejects.toMatchObject({
+        status,
+      });
+      await expect(finishReconnect(config(), owner, bank)).rejects.toMatchObject({ status });
+    }
+  });
+
+  it("marks only a working bank as about to expire", async () => {
+    const { id, token } = await connected();
+    const { id: unfinished, token: other } = await signIn();
+    for (const item of [token, other]) await markExpiring(`item-${item}`);
+    const states = Object.fromEntries((await listConnections(user)).map((c) => [c.id, c.status]));
+    expect(states).toEqual({ [id]: "expiring", [unfinished]: "choosing" });
   });
 
   it("disconnects, keeps transactions, and continues the same account later", async () => {

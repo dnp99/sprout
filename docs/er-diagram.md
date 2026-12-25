@@ -433,7 +433,7 @@ erDiagram
     text access_token_encrypted
     integer key_version
     text cursor "null = never synced"
-    text status "choosing | active | needs_reconnect"
+    text status "choosing | active | expiring | needs_reconnect"
     date start_date
     timestamptz last_synced_at
     text last_error_code

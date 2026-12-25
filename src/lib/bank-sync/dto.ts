@@ -4,8 +4,9 @@
 export interface BankConnection {
   id: string;
   institutionName: string;
-  /** "choosing" = signed in at the bank, but accounts were not picked yet. */
-  status: "choosing" | "active" | "needs_reconnect";
+  /** "choosing" = signed in at the bank, but accounts were not picked yet.
+   *  "expiring" = still syncing, but the bank will want a new sign-in soon. */
+  status: "choosing" | "active" | "expiring" | "needs_reconnect";
   startDate: string;
   accounts: { id: string; name: string; mask: string | null }[];
 }

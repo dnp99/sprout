@@ -4,9 +4,9 @@ Optional bank sync for the **Personal** ledger, through Plaid. Design and phases
 [`../plans/040-bank-sync-plaid.md`](../plans/040-bank-sync-plaid.md).
 
 **Built so far:** connecting a bank, choosing accounts, syncing its transactions, spotting
-duplicates, disconnecting, and ending access when a Sprout account is deleted.
+duplicates, signing in to a bank again, disconnecting, and ending access when a Sprout account is deleted.
 
-**Not built yet:** signing in to a bank again (step 5). Keep the flag off for real
+**Not done yet:** connecting a real bank (step 6 of the plan). Keep the flag off for real
 accounts until then.
 
 ## Configuration
@@ -129,7 +129,7 @@ sandbox. This has not been tried in the installed phone app yet.
 
 ### Buttons
 
-Connect, Save, Cancel, Retry and Disconnect use the shared `action-button` class
+Connect, Reconnect, Save, Cancel, Retry and Disconnect use the shared `action-button` class
 ([design system](design-system.md#action-buttons-on-phones)). Disconnect has the red
 outline of other destructive actions.
 
@@ -155,7 +155,8 @@ Each sync:
    still its own. A failure therefore saves nothing and the next sync repeats it.
 
 Failures store Plaid's code in `last_error_code`. `ITEM_LOGIN_REQUIRED` also sets
-`needs_reconnect`; the next sync that works sets `active` again. The daily job starts no
+`needs_reconnect`; the next sync that works sets `active` again (see
+[Reconnecting](#reconnecting)). The daily job starts no
 new sync after 25 seconds and takes the least recently attempted banks first. Its reply
 counts those left over as `remaining`; if that is regularly above zero, run it more often.
 
@@ -265,6 +266,35 @@ Both work with the flag off, so transactions already received can still be answe
 Importing a statement for a connected account runs the reverse check; see
 [`csv-import.md`](csv-import.md).
 
+## Reconnecting
+
+Banks sometimes ask for a new sign-in, for example after a password change. The bank's row
+in Settings then says so and offers **Reconnect** (`reconnect.ts`).
+
+| `status`          | Means                                             | How it gets there                                                          |
+| ----------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| `needs_reconnect` | Syncing has stopped                               | A sync fails with `ITEM_LOGIN_REQUIRED`                                    |
+| `expiring`        | Syncing works, but the bank ends access in a week | Plaid sends `PENDING_DISCONNECT` (Canada, US) or `PENDING_EXPIRATION` (EU) |
+
+1. `POST /api/bank-sync/connections/[id]/reconnect` creates a link token from the stored
+   access token, which opens Plaid's window at that bank (Plaid calls this update mode).
+2. When the window reports success, `PUT` on the same address asks Plaid for the accounts.
+   Only if that works does the bank become `active`; a sync then fetches what was missed.
+
+The access token stays the same, so nothing is exchanged. The connection, accounts, start
+date and saved sync position carry on, and no transaction is read twice.
+
+A bank can also recover by itself. Plaid's `ITEM: ERROR` and `LOGIN_REPAIRED` webhooks both
+just start a sync, which records whatever is true by then, so a late or repeated webhook does
+no harm. A sync that works clears `needs_reconnect` but not `expiring`, which only a new
+sign-in clears.
+
+On phones that leave Sprout for the bank's site, the browser keeps the connection's id next
+to the link token, so the return finishes the right one.
+
+Reconnect is hidden, and its routes answer 404, while the feature is off. Nothing outside
+Settings tells people that a bank needs a new sign-in.
+
 ## Disconnecting
 
 `DELETE /api/bank-sync/connections/[id]` and account deletion do the same thing:
@@ -290,7 +320,11 @@ Duplicates were checked there too: a typed purchase was linked, one under anothe
 one with a tip were asked about, and disconnecting and connecting the bank again added
 nothing twice.
 
-**Not tried yet:** banks with their own sign-in page, and a webhook delivered by Plaid
+Reconnecting was checked up to the sign-in itself: a reset login stopped syncing, Reconnect
+opened Plaid's window, closing it changed nothing, and Sprout refused to call it fixed before Plaid did.
+
+**Not tried yet:** completing a reconnect in Plaid's window (`/sandbox/item/reset_login`
+forces one), banks with their own sign-in page, and a webhook delivered by Plaid
 itself, which needs a public address. The signature check is tested with our own keys.
 
 1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.
@@ -305,6 +339,6 @@ itself, which needs a public address. The signature check is tested with our own
 
 The unit, route, `BanksCard` and `BankReview` tests run with `npm run test`.
 `schema`, `connections`, `sync` and `review.integration.test.ts` cover the deletion rules,
-connecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
+connecting, reconnecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
 replies. Like the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
 `sprout_groups_test_N` database.
