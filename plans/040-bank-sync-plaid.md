@@ -179,7 +179,7 @@ for new US/Canada Plaid teams without existing production access.
    gives every transaction a new id, so the overlap would be added twice.
 5. **Reconnect (built and checked in Plaid's sandbox).** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and
    `LOGIN_REPAIRED`. Reconnecting keeps the same access token.
-6. **Real accounts.** Connect the first household bank only after 1 to 5 pass in
+6. **Real accounts (consent note, sign-in alert and future start dates built; no real bank yet).** Connect the first household bank only after 1 to 5 pass in
    Sandbox. Beta members see a plain consent note before connecting.
 
 Interface text ships in English and French from the start, as the i18n check

@@ -6,8 +6,7 @@ Optional bank sync for the **Personal** ledger, through Plaid. Design and phases
 **Built so far:** connecting a bank, choosing accounts, syncing its transactions, spotting
 duplicates, signing in to a bank again, disconnecting, and ending access when a Sprout account is deleted.
 
-**Not done yet:** connecting a real bank (step 6 of the plan). Keep the flag off for real
-accounts until then.
+**Not done yet:** connecting a real bank. See [Going live](#going-live).
 
 ## Configuration
 
@@ -96,16 +95,20 @@ Defined in `src/db/bank-schema.ts`; columns are in
 Settings → Personal capture → **Banks** (`src/components/settings/banks/`), on phone
 and desktop.
 
-1. `POST /api/bank-sync/link-token` creates a short-lived token and the browser opens
+1. Connect first opens a note (`BankConsent.tsx`) on what Plaid and Sprout receive, what may
+   go to AI, who can see it and how to leave. Nothing reaches Plaid before **Continue**.
+   Agreement is not recorded. Reconnecting does not show the note again. Update it whenever
+   bank sync stores or shares something new.
+2. `POST /api/bank-sync/link-token` creates a short-lived token and the browser opens
    Plaid's window with it. Plaid's script loads from Plaid only when someone presses
    Connect.
-2. `POST /api/bank-sync/connections` exchanges the one-time result for the access token
+3. `POST /api/bank-sync/connections` exchanges the one-time result for the access token
    on the server and stores it encrypted **before anything else**, with status
    `choosing`. If it cannot be stored, access is ended at once.
-3. `GET` and `POST /api/bank-sync/connections/[id]/accounts` list the accounts, then save
+4. `GET` and `POST /api/bank-sync/connections/[id]/accounts` list the accounts, then save
    the choice and start date. The server checks the choice against Plaid's own list.
 
-Someone who leaves at step 3 sees the choice again next time. After a day it is
+Someone who leaves at step 4 sees the choice again next time. After a day it is
 cancelled and its access ended.
 
 - Only CAD deposit and credit card accounts can be chosen. Plaid counts GICs and money
@@ -113,7 +116,10 @@ cancelled and its access ended.
 - By default Plaid's own window shares every account at the bank, and the choice in Sprout
   comes after. Whether people can pick accounts in Plaid's window is an Account Select
   setting in the Plaid dashboard, not in this code.
-- The start date can be up to 90 days back. Plaid fixes the amount of history when a
+- The start date is today unless changed, and can be up to 90 days ahead, for example to
+  begin fresh next month. Purchases made before it are never added, even if the bank posts
+  them later.
+- It can also be up to 90 days back. Plaid fixes the amount of history when a
   bank is connected, so raising `HISTORY_DAYS` affects new connections only.
 - An account that is already connected shows **Already connected** and cannot be chosen: a
   second copy would report every purchase again under new ids. It is recognized by bank,
@@ -296,8 +302,12 @@ sign-in clears.
 On phones that leave Sprout for the bank's site, the browser keeps the connection's id next
 to the link token, so the return finishes the right one.
 
-Reconnect is hidden, and its routes answer 404, while the feature is off. Nothing outside
-Settings tells people that a bank needs a new sign-in.
+Reconnect is hidden, and its routes answer 404, while the feature is off.
+**The alert.** While a bank is in `needs_reconnect`, Personal's Home and Transactions show
+"… needs a new sign-in", which opens the Banks card (`BankSignInAlert.tsx`). It returns on
+every visit and cannot be dismissed, because purchases are missing until the person
+reconnects. It checks again whenever the app comes back into view, since an installed app is
+rarely opened anew. An `expiring` bank still syncs, so only Settings mentions it.
 
 ## Disconnecting
 
@@ -311,6 +321,28 @@ If Plaid is down, the bank still disconnects for the person and the token stays 
 `GET /api/cron/bank-sync`, run daily by `.github/workflows/bank-sync.yml`, retries it,
 cancels unfinished connections and syncs every bank. It uses the same `SPROUT_APP_URL` and
 `SPROUT_CRON_SECRET` as notifications.
+
+## Going live
+
+Everything runs on the live site; local development refuses production keys. In order:
+
+1. **Plaid:** get production access (the Trial plan is enough for ten connections, ever) and
+   check that the bank is available in Canada. Under **Allowed redirect URIs**, add
+   `https://sprout-money.ca/settings`.
+2. **Vercel, Production only:** set `PLAID_CLIENT_ID`, the production `PLAID_SECRET`,
+   `PLAID_ENV=production`, a new `BANK_TOKEN_KEYS` with a copy kept elsewhere,
+   `PLAID_WEBHOOK_URL=https://sprout-money.ca/api/bank-sync/webhook` and
+   `PLAID_REDIRECT_URI=https://sprout-money.ca/settings`. Set them before deploying, or
+   redeploy afterwards.
+3. **GitHub:** the daily job needs `SPROUT_APP_URL` and `SPROUT_CRON_SECRET`, which
+   notifications already use.
+4. **Merge to `main`.** The deploy creates the tables.
+5. **Neon, production branch:** set `bank_sync` to `invited` and invite one person
+   ([how](feature-flags.md)).
+6. Connect one bank with one account, starting today or later. Within a few days compare
+   Sprout with the bank's own list, then add more.
+
+To stop, set the flag to `off`: syncing pauses and people can still disconnect.
 
 ## Trying it on localhost
 
@@ -342,7 +374,7 @@ itself, which needs a public address. The signature check is tested with our own
 
 ## Tests
 
-The unit, route, `BanksCard` and `BankReview` tests run with `npm run test`.
+The unit, route, `BanksCard`, `BankSignInAlert` and `BankReview` tests run with `npm run test`.
 `schema`, `connections`, `sync` and `review.integration.test.ts` cover the deletion rules,
 connecting, reconnecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
 replies. Like the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
