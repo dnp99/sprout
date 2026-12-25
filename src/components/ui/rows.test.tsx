@@ -82,11 +82,13 @@ it("shows only the share of a group expense, naming the group when there are sev
     categoryName: "Groceries",
     emoji: "🛒",
     occurredAt: "2026-11-03T12:00:00Z",
-    groupLink: { groupName: "Maple House", basis: { weight: 6000 } },
+    groupLink: { groupName: "🏠 Maple House", basis: { weight: 6000 } },
   } as Transaction;
   const share = () => container.querySelector("[data-group-share]")!;
   act(() => root.render(<TransactionCard key="one" txn={txn} />));
   expect(share().querySelector("[aria-hidden]")!.textContent).toBe("60%");
+  // The badge carries the group's emoji, so the text never repeats it.
+  expect(container.querySelector(".group-share-badge")!.textContent).toBe("🏠");
   // A row that keeps its date shows it in the merchant's ink.
   const date = [...container.querySelectorAll("span")].find((s) => s.textContent === "Today")!;
   expect(date.className).toContain("text-ink");

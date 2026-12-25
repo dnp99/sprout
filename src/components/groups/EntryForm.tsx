@@ -220,7 +220,7 @@ export function EntryForm({
           {existing?.kind === "expense" && onRefund && (
             <button
               type="button"
-              className={`${buttonClass} lg:hidden`}
+              className={`action-button ${buttonClass} lg:hidden`}
               disabled={busy || !!data.group.archivedAt}
               onClick={() => onRefund(existing)}
             >
@@ -232,7 +232,7 @@ export function EntryForm({
               type="button"
               disabled={busy || !!data.group.archivedAt}
               data-destructive-action=""
-              className={dangerClass}
+              className={`action-button ${dangerClass}`}
               onClick={() => void deleteEntry(existing, onDone)}
             >
               {txns("delete")}

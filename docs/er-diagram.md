@@ -16,6 +16,7 @@ are signed integer **cents**.
 │ budget_cycle     (default monthly)
 │ budget_pool_cents (default 0 = unset)
 │ whats_new_seen_version (default 0)
+│ personal_emoji   (nullable = 👤) │
 │ password_hash    (nullable)  │
 │ google_subject   (unique, nullable) │
 │ created_at, updated_at       │

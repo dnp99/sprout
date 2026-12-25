@@ -347,7 +347,7 @@ export function GroupBulkActions({
                         ? categoryId === "choose"
                         : false
                   }
-                  className={editor === "delete" ? dangerClass : primaryClass}
+                  className={`action-button ${editor === "delete" ? dangerClass : primaryClass}`}
                 >
                   {t(
                     editor === "copy"
@@ -357,7 +357,11 @@ export function GroupBulkActions({
                         : "bulkApply",
                   )}
                 </button>
-                <button type="button" className={buttonClass} onClick={() => setEditor(null)}>
+                <button
+                  type="button"
+                  className={`action-button ${buttonClass}`}
+                  onClick={() => setEditor(null)}
+                >
                   {t("cancel")}
                 </button>
               </div>

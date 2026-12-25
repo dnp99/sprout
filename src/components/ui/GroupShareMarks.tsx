@@ -1,7 +1,8 @@
 "use client";
 
-import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { splitGroupName } from "@/lib/groups/group-name";
+import { GroupEmoji } from "./LedgerEmoji";
 import type { ReactNode } from "react";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { TransactionGroupLink } from "@/lib/group-personal/dto";
@@ -17,8 +18,19 @@ export function useSharePercent() {
     );
 }
 
+/** "Maple House · 40%". The group's emoji is left out: a badge or tag shows it. */
+function useShareLabel() {
+  const t = useTranslations("groupPersonal");
+  const percent = useSharePercent();
+  return (link: TransactionGroupLink) =>
+    t("shareTag", {
+      group: link.groupName ? splitGroupName(link.groupName).label : t("formerGroup"),
+      percent: percent(link),
+    });
+}
+
 /**
- * A Personal row's category symbol, with a small "people" badge on its corner
+ * A Personal row's category symbol, with the group's emoji on its corner
  * when the row is the member's share of a group expense (plan 036). The badge
  * lets these rows be spotted while scrolling; GroupShareTag names the group.
  */
@@ -29,9 +41,9 @@ export function TxnSymbol({ txn, children }: { txn: Transaction; children: React
       {children}
       <span
         aria-hidden="true"
-        className="group-share-badge absolute -bottom-[9px] -right-[5px] flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-onprimary ring-2 ring-[var(--card)]"
+        className="group-share-badge absolute -bottom-[9px] -right-[5px] flex h-4 w-4 items-center justify-center rounded-full bg-card"
       >
-        <Users size={9} strokeWidth={2.5} />
+        <GroupEmoji name={txn.groupLink.groupName} size={13} />
       </span>
     </span>
   );
@@ -40,13 +52,10 @@ export function TxnSymbol({ txn, children }: { txn: Transaction; children: React
 /** Phone rows: only the share, so the merchant keeps its width. The group is
  * named when the member has several and the badge alone can't say which. */
 export function GroupShareInline({ link }: { link: TransactionGroupLink }) {
-  const t = useTranslations("groupPersonal");
   const percent = useSharePercent();
+  const shareLabel = useShareLabel();
   const several = useStore((s) => s.groupList.length > 1);
-  const label = t("shareTag", {
-    group: link.groupName ?? t("formerGroup"),
-    percent: percent(link),
-  });
+  const label = shareLabel(link);
   if (several)
     return (
       <span data-group-share="" className="inline-block max-w-[8rem] truncate align-bottom">
@@ -63,19 +72,17 @@ export function GroupShareInline({ link }: { link: TransactionGroupLink }) {
 
 /** Group name and share, shown beside the merchant on a linked desktop row. */
 export function GroupShareTag({ txn }: { txn: Transaction }) {
-  const t = useTranslations("groupPersonal");
-  const percent = useSharePercent();
+  const shareLabel = useShareLabel();
   const link = txn.groupLink;
   if (!link) return null;
-  const group = link.groupName ?? t("formerGroup");
-  const label = t("shareTag", { group, percent: percent(link) });
+  const label = shareLabel(link);
   return (
     <span
       data-group-tag=""
       title={label}
       className="inline-flex min-w-0 max-w-[11rem] flex-none items-center gap-1 rounded-full bg-primary-soft px-1.5 py-px text-[10.5px] font-medium text-primary"
     >
-      <Users size={11} strokeWidth={2} aria-hidden="true" className="flex-none" />
+      <GroupEmoji name={link.groupName} size={12} />
       <span className="truncate">{label}</span>
     </span>
   );

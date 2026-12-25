@@ -140,7 +140,7 @@ export function TrendsFilterDialog({
           </button>
         )}
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className={trendsButton}>
+          <button type="button" onClick={onClose} className={`action-button ${trendsButton}`}>
             {t("cancel")}
           </button>
           <button
@@ -149,7 +149,7 @@ export function TrendsFilterDialog({
               onApply(draft);
               onClose();
             }}
-            className={`min-h-11 rounded-[8px] bg-primary px-3 text-label font-semibold text-onprimary ${trendsFocus}`}
+            className={`action-button min-h-11 rounded-[8px] bg-primary px-3 text-label font-semibold text-onprimary ${trendsFocus}`}
           >
             {periods("apply")}
           </button>

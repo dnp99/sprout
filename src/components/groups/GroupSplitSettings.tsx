@@ -177,7 +177,7 @@ export function GroupSplitSettings({
             {target && (
               <button
                 type="button"
-                className={buttonClass}
+                className={`action-button ${buttonClass}`}
                 onClick={() => setDraftRules((r) => r.filter((c) => c.categoryId !== target))}
               >
                 {t("resetRatio")}
@@ -185,10 +185,10 @@ export function GroupSplitSettings({
             )}
             <p className="text-xs text-muted">{t("ratioSaveHint")}</p>
             <div className="flex flex-wrap gap-2">
-              <button className={primaryClass}>{t("saveRatios")}</button>
+              <button className={`action-button ${primaryClass}`}>{t("saveRatios")}</button>
               <button
                 type="button"
-                className={buttonClass}
+                className={`action-button ${buttonClass}`}
                 onClick={async () => {
                   if (!dirty || (await confirm(t("splitDiscardDraft")))) setEditing(false);
                 }}

@@ -489,6 +489,7 @@
       "learnedNarrow": "Voici les 10 premiers. Précisez votre recherche."
     },
     "profile": {
+      "chooseEmoji": "Choisir l’émoji de l’espace personnel",
       "name": "Nom",
       "email": "Courriel",
       "currency": "Devise",
@@ -1149,6 +1150,7 @@
     "googleLinkConflict": "Ce compte Google est déjà associé, ou ce compte utilise une autre connexion Google."
   },
   "groups": {
+    "chooseEmoji": "Choisir l’émoji du groupe",
     "pagination": "Pages des opérations",
     "addDefaults": "Appliquer les catégories par défaut",
     "categoryDropAfter": "Placer après {name}",
@@ -1191,6 +1193,7 @@
     "searchResults": "{count} écritures correspondantes",
     "personalSpace": "Espace personnel",
     "groupSpace": "Groupe",
+    "memberCount": "{count, plural, one {# membre} other {# membres}}",
     "groupContext": "Groupe · {name}",
     "addingToGroup": "Ajout à {name}",
     "context": "Espace financier",
@@ -1900,6 +1903,54 @@
       "rename": "Seul le propriétaire du groupe, {name}, peut le renommer.",
       "members": "Seul le propriétaire du groupe, {name}, peut inviter ou retirer des personnes.",
       "archive": "Seul le propriétaire du groupe, {name}, peut l’archiver. Vous pouvez quitter le groupe à tout moment."
+    }
+  },
+  "homeNotes": {
+    "setting": "Petit mot quotidien à l’accueil",
+    "settingHint": "Une phrase légère sur vos propres habitudes, au plus une fois par jour. Calculée sur cet appareil.",
+    "title": "Un mot de Sprout",
+    "dismiss": "Masquer pour aujourd’hui",
+    "lines": {
+      "spot1": "{place}, {count} fois ce mois-ci. Rendu là, demandez des parts. 🥐",
+      "spot2": "{count} visites chez {place}. Un plat devrait porter votre nom.",
+      "spot3": "Encore {place}? Ça fait {count}. On ne juge pas. On compte.",
+      "spot4": "Vous êtes passé par {place} {count} fois ce mois-ci. Votre photo est-elle déjà au mur?",
+      "spot5": "{place} : {count} visites. Ce n’est plus une habitude, c’est une relation.",
+      "spot6": "{count} visites chez {place}. Vous pourriez faire la visite guidée.",
+      "spot7": "Quelque part chez {place}, quelqu’un vient de dire « comme d’habitude? » 👀",
+      "spot8": "{place}, visite numéro {count}. Vous êtes la vedette de l’endroit.",
+      "categoryDown1": "{category} : {amount} de moins qu’à pareille date le mois dernier. Votre cuisinière est sous le choc.",
+      "categoryDown2": "{amount} de moins en {category} qu’à pareille date le mois dernier. Mais qui êtes-vous?",
+      "categoryDown3": "{category} : {amount} de moins qu’à pareille date le mois dernier. Votre portefeuille l’a remarqué. Il est ému.",
+      "categoryDown4": "{amount} de moins en {category} qu’à pareille date le mois dernier. La classe.",
+      "categoryDown5": "{category} : {amount} de moins qu’à pareille date le mois dernier. Une appli de livraison s’inquiète.",
+      "categoryDown6": "{amount} de moins en {category} qu’à pareille date le mois dernier. Votre panier se sent abandonné. 🛒",
+      "totalDown1": "Vous avez dépensé {amount} de moins qu’à pareille date le mois dernier. Restez naturel.",
+      "totalDown2": "{amount} de moins qu’à pareille date le mois dernier. Ce n’est pas la chance, c’est vous.",
+      "totalDown3": "{amount} de moins qu’à pareille date le mois dernier. Votre ancien vous prend des notes.",
+      "totalDown4": "Dépenses en baisse de {amount} par rapport à la même date le mois dernier. Allez, vantez-vous un peu.",
+      "budgetStreak1": "{category} : sous le budget {count} mois de suite. Frimeur, va.",
+      "budgetStreak2": "{count} mois sous le budget en {category}. À encadrer.",
+      "budgetStreak3": "{category}, encore sous le budget. Ça fait {count} mois. Avec vous, ça a l’air facile.",
+      "budgetKept1": "Vous avez fini le mois dernier sous le budget. Rien à redire. 👏",
+      "budgetKept2": "Le mois dernier : sous le budget. Les pros du tableur vous craignent.",
+      "budgetKept3": "Budget du mois dernier battu, avec {amount} de reste. Saluez la foule.",
+      "quiet1": "Aucune dépense en {count} jours. Tout va bien? (Bravo, quand même.)",
+      "quiet2": "{count} jours, zéro dépense. Votre carte croit que c’est fini entre vous.",
+      "quiet3": "Rien dépensé en {count} jours. Le portefeuille est en vacances. 🏖️",
+      "quiet4": "{count} jours sans dépenser. Une vraie vie de moine.",
+      "streak1": "{count} jours de saisie de suite. Votre appli bancaire est jalouse.",
+      "streak2": "{count} jours d’affilée. Les comptables craquent pour les gens comme vous.",
+      "streak3": "Jour {count} de saisie. C’est qui vous êtes, maintenant.",
+      "streak4": "Série de {count} jours. Même vos reçus se sentent organisés.",
+      "streak5": "{count} jours de suite. Vous avez tenu plus longtemps que bien des abonnements au gym.",
+      "records100": "Et voilà 100 opérations saisies. Une vraie machine.",
+      "records500": "500 opérations. C’est pratiquement votre autobiographie.",
+      "year1": "Un an avec Sprout. Regardez comme vous avez poussé. 🌱",
+      "month1": "Votre premier mois complet est saisi. Le plus dur est fait.",
+      "away1": "Vous revoilà! On n’a touché à rien.",
+      "away2": "{count} jours d’absence. Pas de reproches, juste un bouton plus.",
+      "away3": "Tiens, regardez qui est là. Votre budget vous a gardé la place au chaud."
     }
   }
 }

@@ -115,7 +115,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Tint only the Group header. The page and menu retain their palette surfaces. */
+/* Tint only the Group header. The page and menu retain their palette surfaces.
+   Cozy Group mixes its own primary; group-tint.css overrides Elegant and Vibrant. */
 .mobile-app-frame[data-ledger-context="group"] {
   --group-ledger-header-tint: color-mix(in srgb, var(--bg) 82%, var(--primary) 18%);
 }
@@ -135,29 +136,4 @@
 .ledger-switch-badge[data-ledger-kind="group"]::before {
   background: var(--primary-soft);
   border-color: color-mix(in srgb, var(--border), var(--primary) 30%);
-}
-
-/* Desktop page-header eyebrow: which ledger, above the page title. */
-.ledger-eyebrow {
-  margin-bottom: 2px;
-  font-size: var(--font-size-meta);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--muted);
-}
-
-/* Outranks the global rule that strips fills from icon-only wrappers
-   (Personal's badge holds a single icon). */
-p.ledger-eyebrow > span.ledger-eyebrow-badge.ledger-eyebrow-badge.ledger-eyebrow-badge {
-  display: inline-flex;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--add-fg);
-  font-size: 10px;
-  font-weight: 700;
 }

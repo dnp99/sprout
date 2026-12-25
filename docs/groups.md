@@ -15,6 +15,21 @@ responsive Group shell uses sidebar navigation on desktop and bottom tabs on
 mobile. Group routes bypass personal section synchronization and never
 replace personal store payloads.
 
+Each group has an emoji icon. It is the emoji its name starts with, stored in
+`groups.name` (for example `🏠 Maple House`) rather than a column of its own, so it
+needs no migration and invitations and notifications carry it. `splitGroupName` and
+`joinGroupName` in `src/lib/groups/group-name.ts` convert between the stored value
+and the icon and label. Groups without one show the default 👥, which is never
+stored. `GroupEmoji` renders the icon in the ledger switcher, import destination and
+linked Personal records; the label beside it omits the emoji.
+
+`GroupNameField`, shared by create and rename, puts the icon button before the name.
+It opens a grid of suggestions; choosing 👥 removes the emoji. A name typed with any
+other leading emoji uses that one. Only the owner can change it, as with the name;
+Save in Group details is available once the icon or name differs from the saved one.
+The label is limited to 50 UTF-16 units (`GROUP_NAME_MAX_LENGTH`); the server allows
+17 more for the icon.
+
 An invitation link preserves its code through login in session storage, then
 scrubs it from the URL. Joining requires preview and explicit acceptance of
 access to existing shared history. If browser storage is blocked, paste the

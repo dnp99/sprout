@@ -143,13 +143,13 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
 
       {error && <div className="text-[13px] font-semibold text-primary-dark">{error}</div>}
 
-      <div className="mt-1 flex gap-2.5">
+      <div className="mt-1 flex flex-wrap gap-2.5 lg:flex-nowrap">
         {goal && (
           <ConfirmAction
             type="button"
             onClick={remove}
             disabled={busy}
-            className="rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
+            className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
           >
             {t("delete")}
           </ConfirmAction>
@@ -158,7 +158,7 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
           type="button"
           onClick={save}
           disabled={busy}
-          className="flex-1 rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
+          className="action-button flex-1 rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
         >
           {busy ? t("saving") : goal ? t("saveChanges") : t("create")}
         </button>

@@ -1,0 +1,101 @@
+/* Group identity for Elegant and Vibrant. Personal keeps the theme's deep rail;
+   a group gets a pale one from the same colour family, with a matching header.
+   Shared money then looks different at a glance without a new hue competing with
+   the theme's buttons. Cards, actions and financial colours are untouched. Cozy
+   has its own Group palette (cozy-palette.css). */
+:root[data-visual-theme="elegant"] {
+  --group-header: #eae9da;
+  --group-sidebar: #dfe4d2;
+  --group-sidebar-muted: #4a5645;
+  --group-rail-ink: #2e4236;
+  --group-rail-accent: #263f35;
+  --group-rail-soft: #c9d3bb;
+  --group-rail-hover: #d4dbc5;
+}
+:root.dark[data-visual-theme="elegant"] {
+  --group-header: #272e29;
+  --group-sidebar: #3a453c;
+  --group-sidebar-muted: #d6dcd4;
+  --group-rail-ink: #f2f0e8;
+  --group-rail-accent: #f2f0e8;
+  --group-rail-soft: #505d52;
+  --group-rail-hover: #455147;
+}
+:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) {
+  --group-header: #edf1f6;
+  --group-sidebar: #e3e9f1;
+  --group-sidebar-muted: #4f5a6c;
+  --group-rail-ink: #252b36;
+  --group-rail-accent: #1f2a44;
+  --group-rail-soft: #cdd8e6;
+  --group-rail-hover: #d8e1ec;
+}
+:root.dark:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) {
+  --group-header: #1b2431;
+  --group-sidebar: #2c384a;
+  --group-sidebar-muted: #cdd7e4;
+  --group-rail-ink: #f4f6fa;
+  --group-rail-accent: #f4f6fa;
+  --group-rail-soft: #425169;
+  --group-rail-hover: #36445a;
+}
+
+:root:not([data-visual-theme="cozy"]) [data-ledger-context="group"] {
+  --sidebar: var(--group-sidebar);
+  --sidebar-muted: var(--group-sidebar-muted);
+  --rail-ink: var(--group-rail-ink);
+  --rail-accent: var(--group-rail-accent);
+  --rail-soft: var(--group-rail-soft);
+  --rail-hover: var(--group-rail-hover);
+}
+
+/* Phones have no rail, so their header takes its colour instead. */
+:root:not([data-visual-theme="cozy"]) .mobile-app-frame[data-ledger-context="group"] {
+  --group-ledger-header-tint: var(--group-sidebar);
+}
+:root:not([data-visual-theme="cozy"]) .ledger-switch-badge[data-ledger-kind="group"]::before {
+  background: var(--group-rail-soft);
+  border-color: transparent;
+}
+@media (min-width: 1024px) {
+  :root:not([data-visual-theme="cozy"]) .group-ledger-desktop-header {
+    background-color: var(--group-header);
+  }
+}
+
+/* Who shares this group: overlapping initials, then its name and size. */
+.group-members-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fg);
+}
+.group-member-initial {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--bg);
+  border-radius: 9999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 9px;
+  font-weight: 700;
+}
+.group-member-initial + .group-member-initial {
+  margin-inline-start: -5px;
+}
+/* Title plus members fit the 44px avatar row, so switching from Personal never
+   moves the page. */
+@media (max-width: 1023px) {
+  .transaction-page-title:has(.group-members-line) h1 {
+    line-height: 26px;
+  }
+}

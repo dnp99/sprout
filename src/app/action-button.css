@@ -1,0 +1,27 @@
+/* One shape for every labelled action on phones and tablets: Save, Delete,
+   Cancel, Refund, Invite. Screens used to size their own, so Delete sat small
+   beside a full-width Save. Only colour says what an action does.
+   Width, not flex-basis: actions stack in a wrapping row or column and share a
+   non-wrapping row equally. Desktop keeps each screen's own compact size. */
+@media (max-width: 1023px) {
+  :root .action-button {
+    display: inline-flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: var(--font-size-control);
+    font-weight: 600;
+    line-height: var(--line-height-control);
+    text-align: center;
+  }
+  /* Cozy and Elegant have no visible hairline, so a neutral action needs a fill
+     or it reads as loose text. */
+  :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    .action-button:not([class~="bg-primary"], [class~="border-danger"]) {
+    background: var(--muted-bg);
+  }
+}

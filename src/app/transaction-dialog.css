@@ -178,9 +178,6 @@
     letter-spacing: -0.02em !important;
     line-height: 1.2 !important;
   }
-  .transaction-entry-save {
-    min-height: 48px;
-  }
   /* Pills fill with the card colour, which is also this sheet's own surface, and
      Cozy/Elegant drop their border: without a fill they would read as text. */
   :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])

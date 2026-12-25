@@ -1,3 +1,4 @@
+import { isEmoji } from "@/lib/emoji";
 import { validReleaseVersion } from "@/lib/whats-new";
 
 /** Validation for a profile edit. Pure — no DB access. Partial: only the fields
@@ -7,6 +8,7 @@ import { validReleaseVersion } from "@/lib/whats-new";
 export interface ProfilePatch {
   name?: string;
   whatsNewSeenVersion?: number;
+  personalEmoji?: string | null;
   currency?: string;
   budgetCycle?: "monthly" | "weekly" | "biweekly";
   budgetPoolCents?: number;
@@ -27,6 +29,14 @@ export function validateProfileUpdate(body: unknown): ProfileValidationResult {
     if (!name) errors.push("name is required");
     else if (name.length > 120) errors.push("name must be 120 characters or fewer");
     else patch.name = name;
+  }
+
+  if (input.personalEmoji !== undefined) {
+    const emoji = input.personalEmoji;
+    // The length guards storage: one visible emoji can join any number of code points.
+    if (emoji === null || (typeof emoji === "string" && emoji.length <= 16 && isEmoji(emoji)))
+      patch.personalEmoji = emoji;
+    else errors.push("personalEmoji must be a single emoji");
   }
 
   if (input.currency !== undefined) {

@@ -225,7 +225,7 @@ export function RepaymentDialog({
             )}
             <div className="space-y-3 border-t border-edge pt-3">
               <p className="text-meta text-muted">{t("splitPaymentHint")}</p>
-              <button className={`${primaryClass} w-full`} disabled={busy || !valid}>
+              <button className={`action-button ${primaryClass} w-full`} disabled={busy || !valid}>
                 {t("recordPayment")}
               </button>
             </div>

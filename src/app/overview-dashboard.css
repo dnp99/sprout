@@ -15,6 +15,35 @@
   background: var(--card);
   color: var(--fg);
 }
+/* The daily note: one line with the app's own mark, quieter than a data card. */
+.home-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline-end: 6px;
+}
+.home-note-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-ink);
+}
+.home-note-dismiss {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.home-note-dismiss:hover {
+  background: var(--muted-bg);
+  color: var(--fg);
+}
 .dashboard-budget-value {
   margin-block: 6px 12px;
   font-size: clamp(20px, 2.5vw, 28px);

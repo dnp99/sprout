@@ -120,7 +120,7 @@ export function GroupMembersPanel({
         <>
           <button
             type="button"
-            className={`${primaryClass} mt-3`}
+            className={`action-button ${primaryClass} mt-3`}
             disabled={busy}
             onClick={() => void invite()}
           >

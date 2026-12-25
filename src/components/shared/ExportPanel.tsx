@@ -120,7 +120,7 @@ export function ExportPanel({ source }: { source?: ExportSource } = {}) {
         type="button"
         onClick={download}
         disabled={count === 0}
-        className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-primary py-3.5 text-[14px] font-semibold text-onprimary transition disabled:opacity-50"
+        className="action-button flex w-full items-center justify-center gap-2 rounded-[14px] bg-primary py-3.5 text-[14px] font-semibold text-onprimary transition disabled:opacity-50"
       >
         <Download size={16} strokeWidth={2.2} />
         {t("exportN", { count })}

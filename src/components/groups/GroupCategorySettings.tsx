@@ -33,12 +33,16 @@ export function GroupCategorySettings({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">{t("categories")}</h2>
           {editable && (
-            <div className="flex flex-wrap gap-2">
-              <button className={buttonClass} disabled={busy} onClick={() => setOrganizing(true)}>
+            <div className="flex flex-wrap gap-2 max-lg:w-full">
+              <button
+                className={`action-button ${buttonClass}`}
+                disabled={busy}
+                onClick={() => setOrganizing(true)}
+              >
                 {t("treeTitle")}
               </button>
               <button
-                className={buttonClass}
+                className={`action-button ${buttonClass}`}
                 disabled={busy}
                 onClick={() => {
                   setError("");
@@ -155,7 +159,7 @@ function CategoryEditor({
           {error}
         </p>
       )}
-      <button className={primaryClass} disabled={busy || !name.trim()}>
+      <button className={`action-button ${primaryClass}`} disabled={busy || !name.trim()}>
         {t("save")}
       </button>
       {onDelete && <CategoryDeleteButton disabled={busy} onDelete={() => void onDelete()} />}

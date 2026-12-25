@@ -64,7 +64,7 @@ export function InviteDelivery({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className={primaryClass}
+          className={`action-button ${primaryClass}`}
           disabled={sharing}
           onClick={() => void share()}
         >
@@ -73,7 +73,7 @@ export function InviteDelivery({
         </button>
         <button
           type="button"
-          className={buttonClass}
+          className={`action-button ${buttonClass}`}
           onClick={() => void copy(link(), t("linkCopied"))}
         >
           <Link size={16} strokeWidth={2} />
@@ -105,7 +105,7 @@ export function InviteDelivery({
           </Field>
           <button
             type="button"
-            className={buttonClass}
+            className={`action-button ${buttonClass}`}
             onClick={() => void copy(token, t("codeCopied"))}
           >
             <Copy size={16} strokeWidth={2} />

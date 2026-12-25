@@ -23,10 +23,18 @@ export function PersonalCategorySettings() {
       <h2 className="font-bold text-ink">{settings("categoryManagement")}</h2>
       <p className="mt-2 text-sm text-muted">{settings("categoryScope")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className={buttonClass} onClick={() => setOrganizing(true)}>
+        <button
+          type="button"
+          className={`action-button ${buttonClass}`}
+          onClick={() => setOrganizing(true)}
+        >
           {t("treeTitle")}
         </button>
-        <button type="button" className={buttonClass} onClick={() => setEditing(null)}>
+        <button
+          type="button"
+          className={`action-button ${buttonClass}`}
+          onClick={() => setEditing(null)}
+        >
           {t("addCategory")}
         </button>
       </div>

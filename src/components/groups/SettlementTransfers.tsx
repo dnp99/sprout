@@ -33,7 +33,11 @@ export function SettlementTransfers({
           <div key={`${x.from}:${x.to}`} className="space-y-2 border-t border-edge pt-3">
             <p className="text-body font-semibold">{label}</p>
             {!data.group.archivedAt && (
-              <button className={primaryClass} disabled={busy} onClick={() => onRecord(x)}>
+              <button
+                className={`action-button ${primaryClass}`}
+                disabled={busy}
+                onClick={() => onRecord(x)}
+              >
                 {t("recordPayment")}
               </button>
             )}
@@ -44,7 +48,7 @@ export function SettlementTransfers({
       {!data.group.archivedAt && (
         <div className="space-y-2 border-t border-edge pt-3">
           <button
-            className={`${primaryClass} w-full`}
+            className={`action-button ${primaryClass} w-full`}
             disabled={busy || data.members.length < 2}
             onClick={() => onRecord(null)}
           >

@@ -27,13 +27,23 @@
     background: var(--muted-bg);
     color: var(--fg);
   }
-  /* Confirmation buttons (ConfirmDialog). The danger wash stays light because
-     the red label sits near the contrast minimum, lowest in Vibrant light. */
-  :root .confirm-cancel:not(:disabled):hover {
+  /* Labelled actions share one hover, so a Delete never sits inert beside a Save.
+     Primary ones are covered above; neutral ones take the muted fill. */
+  :root
+    .action-button:not(
+      [class~="bg-primary"],
+      [class~="border-danger"],
+      [data-destructive-action]
+    ):not(:disabled):hover {
     background: var(--muted-bg);
     color: var(--fg);
   }
-  :root .confirm-action:not(:disabled):hover {
+  /* Outlined red buttons, including those inside list rows. The wash stays light
+     because the red label sits near the contrast minimum, lowest in Vibrant light. */
+  :root
+    :is(:is(button, a)[class~="border-danger"], .action-button[data-destructive-action]):not(
+      :disabled
+    ):hover {
     background: color-mix(in srgb, var(--danger) 8%, var(--card));
   }
 }

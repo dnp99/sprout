@@ -121,7 +121,7 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
           type="button"
           onClick={save}
           disabled={busy}
-          className="w-full rounded-[10px] bg-primary py-3 text-center text-[14px] font-semibold text-onprimary transition disabled:opacity-50"
+          className="action-button w-full rounded-[10px] bg-primary py-3 text-center text-[14px] font-semibold text-onprimary transition disabled:opacity-50"
         >
           {busy ? t("saving") : editing ? t("saveChanges") : t("createCategory")}
         </button>
