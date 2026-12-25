@@ -1,6 +1,6 @@
 # 040 — Bank sync with Plaid
 
-**Status:** approved; phase 1 steps 1 and 2 built · **Created:** 2026-12-24
+**Status:** approved; phase 1 steps 1 to 3 built · **Created:** 2026-12-24
 
 ## Goal
 
@@ -172,9 +172,11 @@ for new US/Canada Plaid teams without existing production access.
 2. **Connect and disconnect (built and checked in Plaid's sandbox).** Link flow, bank redirect, account choice, start
    date, account deletion. Test in the installed phone app early: Plaid documents
    mobile browsers but we found no guidance for installed web apps.
-3. **Sync engine.** Conversion, webhook, daily job, changes and removals. Written
+3. **Sync engine (built and checked in Plaid's sandbox).** Conversion, webhook, daily job, changes and removals. Written
    as pure functions with unit tests, plus database integration tests.
-4. **Duplicates.** Matching, "Check these", group expenses, the CSV check.
+4. **Duplicates.** Matching, "Check these", group expenses, the CSV check. Also cover a
+   bank that is disconnected and connected again with an overlapping start date: Plaid
+   gives every transaction a new id, so the overlap would be added twice.
 5. **Reconnect.** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and
    `LOGIN_REPAIRED`. Reconnecting keeps the same access token.
 6. **Real accounts.** Connect the first household bank only after 1 to 5 pass in
@@ -232,6 +234,6 @@ Plaid docs, read 2026-12-24:
 [webhook verification](https://plaid.com/docs/api/webhooks/webhook-verification/),
 [update mode](https://plaid.com/docs/link/update-mode/),
 [OAuth](https://plaid.com/docs/link/oauth/),
-[billing](https://plaid.com/docs/account/billing/). They did not state webhook
-retry behaviour. Confirm in Sandbox how `/transactions/sync` reports a pending
-charge that becomes posted.
+[billing](https://plaid.com/docs/account/billing/). Plaid
+retries a webhook for up to 24 hours unless it gets a 2xx or most 4xx replies. A pending
+charge that posts arrives as a new transaction, with the pending one listed as removed.

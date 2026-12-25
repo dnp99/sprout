@@ -535,8 +535,8 @@
     "banks": {
       "title": "Banques",
       "intro": "Connectez une banque ou une carte à votre registre personnel.",
-      "notYet": "La synchronisation automatique n’est pas encore offerte. Pour l’instant, la connexion enregistre seulement vos comptes.",
-      "consent": "Vous vous connectez avec Plaid. Sprout ne voit jamais votre mot de passe bancaire. Une fois la synchronisation lancée, le nom des commerçants peut être envoyé à l’IA pour choisir une catégorie.",
+      "automatic": "Les nouveaux achats s’ajoutent automatiquement une fois comptabilisés par votre banque, ce qui peut prendre quelques jours.",
+      "consent": "Vous vous connectez avec Plaid. Sprout ne voit jamais votre mot de passe bancaire. Le nom des commerçants peut être envoyé à l’IA pour choisir une catégorie.",
       "connect": "Connecter une banque",
       "connectAnother": "Connecter une autre banque",
       "connecting": "Connexion…",

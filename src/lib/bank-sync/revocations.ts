@@ -12,7 +12,7 @@ import { decryptToken } from "./token-crypto";
  * the token is either revoked or still queued, never forgotten while it works.
  */
 
-type Transaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+export type Transaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
 const BATCH = 10;
 

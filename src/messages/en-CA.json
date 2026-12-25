@@ -535,8 +535,8 @@
     "banks": {
       "title": "Banks",
       "intro": "Connect a bank or card to your Personal ledger.",
-      "notYet": "Automatic syncing isn't available yet. Connecting now only saves your accounts.",
-      "consent": "You sign in with Plaid. Sprout never sees your bank password. Once syncing starts, merchant names may be sent to AI to choose a category.",
+      "automatic": "New purchases are added automatically once your bank posts them, which can take a few days.",
+      "consent": "You sign in with Plaid. Sprout never sees your bank password. Merchant names may be sent to AI to choose a category.",
       "connect": "Connect a bank",
       "connectAnother": "Connect another bank",
       "connecting": "Connecting…",

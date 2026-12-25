@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const work = vi.hoisted(() => [] as (() => unknown)[]);
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (task: () => unknown) => work.push(task),
+}));
+vi.mock("@/lib/bank-sync/sync", () => ({ syncConnection: vi.fn() }));
 vi.mock("@/lib/auth/currentUser", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/bank-sync/access", () => ({ bankSyncFor: vi.fn() }));
 vi.mock("@/lib/bank-sync/plaid-api", () => ({ createLinkToken: vi.fn() }));
@@ -28,6 +34,7 @@ import { bankSyncFor } from "@/lib/bank-sync/access";
 import { disconnectBank, finishConnection, startConnection } from "@/lib/bank-sync/connections";
 import { PlaidError } from "@/lib/bank-sync/plaid";
 import { createLinkToken } from "@/lib/bank-sync/plaid-api";
+import { syncConnection } from "@/lib/bank-sync/sync";
 import { GET as status } from "./route";
 import { POST as linkToken } from "./link-token/route";
 import { POST as connect } from "./connections/route";
@@ -42,6 +49,7 @@ const config = { plaid: {}, redirectUri: null };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  work.length = 0;
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(getSessionUser).mockResolvedValue({ id: "alex" } as never);
   vi.mocked(bankSyncFor).mockResolvedValue(config as never);
@@ -81,6 +89,15 @@ describe("bank sync routes", () => {
     expect((await disconnect(post(), context("nope"))).status).toBe(404);
     expect((await connect(post({ publicToken: 5 }))).status).toBe(400);
     expect(disconnectBank).not.toHaveBeenCalled();
+  });
+
+  it("fetch transactions once the accounts are saved, and not before", async () => {
+    vi.mocked(finishConnection).mockRejectedValueOnce(new Error("not saved"));
+    await finish(post(), context());
+    expect(work).toEqual([]);
+    expect((await finish(post(), context())).status).toBe(200);
+    await work[0]();
+    expect(syncConnection).toHaveBeenCalledWith(id);
   });
 
   it("asks Plaid for French only for French speakers", async () => {

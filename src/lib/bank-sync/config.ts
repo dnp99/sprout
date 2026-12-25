@@ -14,6 +14,8 @@ export interface BankSyncConfig {
   /** Where a bank returns someone who signed in on its own site, for browsers
    *  that cannot use a pop-up. Null leaves the pop-up as the only way. */
   redirectUri: string | null;
+  /** Where Plaid reports new transactions. Null leaves only the daily sync. */
+  webhookUrl: string | null;
 }
 
 /**
@@ -38,18 +40,18 @@ export function bankSyncConfig(): BankSyncConfig | null {
   return {
     plaid: { clientId, secret, environment },
     tokenKeys: parseTokenKeys(tokenKeys),
-    redirectUri: redirectUri(environment),
+    // Plaid allows plain HTTP only for localhost in the sandbox.
+    redirectUri: publicAddress("PLAID_REDIRECT_URI", environment === "sandbox"),
+    webhookUrl: publicAddress("PLAID_WEBHOOK_URL", false),
   };
 }
 
-/** Plaid requires HTTPS, except for localhost in the sandbox. */
-function redirectUri(environment: PlaidEnvironment): string | null {
-  const value = process.env.PLAID_REDIRECT_URI;
+function publicAddress(name: string, allowLocalhost: boolean): string | null {
+  const value = process.env[name];
   if (!value) return null;
   const url = URL.canParse(value) ? new URL(value) : null;
-  const local =
-    environment === "sandbox" && url?.protocol === "http:" && url.hostname === "localhost";
+  const local = allowLocalhost && url?.protocol === "http:" && url.hostname === "localhost";
   if (!url || (url.protocol !== "https:" && !local) || url.search || url.hash)
-    throw new Error("PLAID_REDIRECT_URI must be an HTTPS address without ? or #");
+    throw new Error(`${name} must be an HTTPS address without ? or #`);
   return value;
 }

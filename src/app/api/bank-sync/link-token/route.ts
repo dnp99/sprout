@@ -8,7 +8,7 @@ export function POST(request: Request) {
     const body = await request.json().catch(() => null);
     // Plaid has no Chinese interface, so those languages get English.
     const language = String(body?.locale ?? "").startsWith("fr") ? "fr" : "en";
-    const linkToken = await createLinkToken(config.plaid, user.id, language, config.redirectUri);
+    const linkToken = await createLinkToken(config, user.id, language);
     return ok({ linkToken });
   });
 }

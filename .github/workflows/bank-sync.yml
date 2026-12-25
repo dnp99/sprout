@@ -1,4 +1,4 @@
-name: Scheduled bank sync upkeep
+name: Scheduled bank sync
 on:
   schedule:
     # Daily, away from the busy top of the hour.
@@ -13,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: End abandoned sign-ins and retry revoking bank access
+      - name: Sync banks, end abandoned sign-ins and retry revoking access
         env:
           APP_URL: ${{ vars.SPROUT_APP_URL }}
           CRON_SECRET: ${{ secrets.SPROUT_CRON_SECRET }}
         shell: bash
         run: |
           if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
-            echo "Configure SPROUT_APP_URL and SPROUT_CRON_SECRET to enable bank sync upkeep."
+            echo "Configure SPROUT_APP_URL and SPROUT_CRON_SECRET to enable bank sync."
             exit 0
           fi
           status=$(curl --fail --silent --show-error --max-time 90 \

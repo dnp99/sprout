@@ -535,8 +535,8 @@
     "banks": {
       "title": "银行",
       "intro": "将银行账户或银行卡连接到你的个人账本。",
-      "notYet": "自动同步尚未开放。现在连接只会保存你的账户。",
-      "consent": "你将通过 Plaid 登录。Sprout 不会看到你的银行密码。同步开始后，商家名称可能会发送给 AI 以选择分类。",
+      "automatic": "银行入账后，新消费会自动添加，可能需要几天时间。",
+      "consent": "你将通过 Plaid 登录。Sprout 不会看到你的银行密码。商家名称可能会发送给 AI 以选择分类。",
       "connect": "连接银行",
       "connectAnother": "连接其他银行",
       "connecting": "正在连接…",

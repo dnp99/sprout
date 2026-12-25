@@ -44,4 +44,12 @@ describe("bank sync configuration", () => {
     vi.stubEnv("NODE_ENV", "production");
     expect(bankSyncConfig()?.plaid.environment).toBe("production");
   });
+
+  it("accepts only public HTTPS addresses for webhooks", () => {
+    expect(bankSyncConfig()?.webhookUrl).toBeNull();
+    vi.stubEnv("PLAID_WEBHOOK_URL", "https://sprout.example/api/bank-sync/webhook");
+    expect(bankSyncConfig()?.webhookUrl).toContain("/webhook");
+    vi.stubEnv("PLAID_WEBHOOK_URL", "http://localhost:3000/api/bank-sync/webhook");
+    expect(() => bankSyncConfig()).toThrow("PLAID_WEBHOOK_URL");
+  });
 });

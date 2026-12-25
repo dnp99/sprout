@@ -90,7 +90,7 @@ export function BanksCard() {
         </h3>
       </div>
       <p className="mt-2 text-body text-muted">{enabled ? t("intro") : t("paused")}</p>
-      {enabled && <p className="mt-1 text-body text-muted">{t("notYet")}</p>}
+      {enabled && <p className="mt-1 text-body text-muted">{t("automatic")}</p>}
 
       <div className="mt-4 space-y-4">
         {connections.map((connection) =>

@@ -227,8 +227,9 @@ export const transactions = pgTable(
     // Deterministic per-source-row key for repeatable imports (dedupe).
     externalId: text("external_id"),
     // Where the row came from: null/'manual' = in-app add, 'import' = CSV,
-    // 'whatsapp' | 'siri' = external capture. Lets a later CSV import reconcile
-    // against a prior channel capture instead of double-counting (plans/008).
+    // 'bank' = bank sync, 'whatsapp' | 'siri' = external capture. Lets a later CSV
+    // import reconcile against a prior channel capture instead of double-counting
+    // (plans/008).
     source: text("source"),
     // Raw source strings, preserved so category/account mapping can be re-run.
     sourceCategory: text("source_category"),

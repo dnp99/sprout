@@ -1,4 +1,5 @@
-import type { PlaidCredentials } from "./config";
+import type { JWK } from "jose";
+import type { BankSyncConfig, PlaidCredentials } from "./config";
 import { plaidRequest } from "./plaid";
 
 /** The Plaid endpoints Sprout uses, reduced to the fields it reads. */
@@ -8,25 +9,21 @@ import { plaidRequest } from "./plaid";
 export const HISTORY_DAYS = 90;
 
 export async function createLinkToken(
-  credentials: PlaidCredentials,
+  { plaid, redirectUri, webhookUrl }: BankSyncConfig,
   userId: string,
   language: "en" | "fr",
-  redirectUri: string | null,
 ): Promise<string> {
-  const { link_token } = await plaidRequest<{ link_token: string }>(
-    credentials,
-    "/link/token/create",
-    {
-      client_name: "Sprout",
-      language,
-      country_codes: ["CA"],
-      // Plaid asks for no personal information here; the id means nothing to them.
-      user: { client_user_id: userId },
-      products: ["transactions"],
-      transactions: { days_requested: HISTORY_DAYS },
-      ...(redirectUri ? { redirect_uri: redirectUri } : {}),
-    },
-  );
+  const { link_token } = await plaidRequest<{ link_token: string }>(plaid, "/link/token/create", {
+    client_name: "Sprout",
+    language,
+    country_codes: ["CA"],
+    // Plaid asks for no personal information here; the id means nothing to them.
+    user: { client_user_id: userId },
+    products: ["transactions"],
+    transactions: { days_requested: HISTORY_DAYS },
+    ...(redirectUri ? { redirect_uri: redirectUri } : {}),
+    ...(webhookUrl ? { webhook: webhookUrl } : {}),
+  });
   return link_token;
 }
 
@@ -67,4 +64,55 @@ export async function removeItem(
   accessToken: string,
 ): Promise<void> {
   await plaidRequest(credentials, "/item/remove", { access_token: accessToken });
+}
+
+/** Amounts are decimals where positive means money left the account. */
+export interface PlaidTransaction {
+  transaction_id: string;
+  account_id: string;
+  amount: number;
+  iso_currency_code: string | null;
+  /** When the bank posted it. */
+  date: string;
+  /** When the purchase was made, if the bank says. */
+  authorized_date: string | null;
+  name: string;
+  merchant_name: string | null;
+  pending: boolean;
+  personal_finance_category: { primary: string; detailed: string } | null;
+}
+
+export interface TransactionsPage {
+  added: PlaidTransaction[];
+  modified: PlaidTransaction[];
+  removed: { transaction_id: string }[];
+  has_more: boolean;
+  /** Empty while Plaid is still preparing a new connection. */
+  next_cursor: string;
+}
+
+/** One page of what changed since `cursor`; null starts from the beginning. */
+export async function getTransactionsPage(
+  credentials: PlaidCredentials,
+  accessToken: string,
+  cursor: string | null,
+): Promise<TransactionsPage> {
+  return plaidRequest(credentials, "/transactions/sync", {
+    access_token: accessToken,
+    ...(cursor ? { cursor } : {}),
+    count: 500,
+  });
+}
+
+/** The public key that signed a webhook. */
+export async function getWebhookKey(
+  credentials: PlaidCredentials,
+  keyId: string,
+): Promise<JWK & { expired_at: number | null }> {
+  const { key } = await plaidRequest<{ key: JWK & { expired_at: number | null } }>(
+    credentials,
+    "/webhook_verification_key/get",
+    { key_id: keyId },
+  );
+  return key;
 }
