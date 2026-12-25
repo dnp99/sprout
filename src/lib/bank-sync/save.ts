@@ -1,15 +1,12 @@
-import { randomUUID } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, lte, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
-import { bankConnections, bankTransactions, categories, transactions, users } from "@/db/schema";
-import { ledgerDay } from "@/lib/calendar";
-import { merchantKey } from "@/lib/import/normalize";
+import { bankConnections, bankTransactions, transactions, users } from "@/db/schema";
+import { loadCandidates } from "./candidates";
 import { isEdited, onRemoved, reviseLedger } from "./changes";
 import type { BankEntry } from "./convert";
+import { batches, insertLedgerRows, insertRecords, type NewRecord } from "./ledger-rows";
+import { decideNew, pairWithEarlier, WINDOW_DAYS } from "./match";
 import type { Transaction } from "./revocations";
-
-/** Rows per statement, well under PostgreSQL's parameter limit. */
-const BATCH = 500;
 
 export interface SyncResult {
   /** Keyed by Plaid id, with the Sprout account each belongs to. */
@@ -27,7 +24,7 @@ export interface SyncResult {
  * lock was lost or the bank was disconnected meanwhile; nothing is written then.
  */
 export async function saveSync(
-  connection: { id: string; userId: string; startDate: string },
+  connection: { id: string; userId: string; startDate: string; createdAt: Date },
   lock: Date,
   result: SyncResult,
 ): Promise<boolean> {
@@ -50,47 +47,60 @@ export async function saveSync(
       .returning({ id: bankConnections.id });
     if (!held) return false;
 
-    const known = await loadKnown(tx, userId, [...result.entries.keys(), ...result.removed]);
-    const added: (BankEntry & { accountId: string })[] = [];
+    const known = await loadKnown(
+      tx,
+      and(
+        eq(bankTransactions.userId, userId),
+        inArray(bankTransactions.plaidTransactionId, [...result.entries.keys(), ...result.removed]),
+      ),
+    );
+    const fresh: Fresh[] = [];
     for (const [id, entry] of result.entries) {
       const row = known.get(id);
       if (row) await applyChange(tx, row, entry, now);
       // The person starts on a chosen day and has recorded what came before it.
-      else if (entry.occurredOn >= connection.startDate) added.push(entry);
+      else if (entry.occurredOn >= connection.startDate) fresh.push(entry);
     }
+
+    const removed = [...result.removed].flatMap((id) => known.get(id) ?? []);
+    const earlier = await loadEarlier(tx, connection, fresh, removed);
+    const knownByRecord = new Map(earlier.map(({ known }) => [known.record, known]));
+    const continued = pairWithEarlier(
+      fresh,
+      earlier.map(({ known, maxDays }) => ({ record: known.record, maxDays })),
+    );
+    for (const [entry, record] of continued)
+      await continueRecord(tx, knownByRecord.get(record)!, entry, now);
+
+    const taken = new Set(continued.values());
     await applyRemovals(
       tx,
-      [...result.removed].flatMap((id) => known.get(id) ?? []),
+      removed.filter(({ record }) => !taken.has(record)),
       now,
     );
-    await insertAdded(tx, userId, added, result.categoryByMerchant, now);
+    await saveNew(
+      tx,
+      userId,
+      fresh.filter((entry) => !continued.has(entry)),
+      result.categoryByMerchant,
+      now,
+    );
     return true;
   });
 }
 
+type Fresh = BankEntry & { accountId: string };
 type Known = Awaited<ReturnType<typeof loadKnown>> extends Map<string, infer Row> ? Row : never;
 
 /** Bank records we already hold, with their ledger rows locked against edits. */
-async function loadKnown(tx: Transaction, userId: string, plaidIds: string[]) {
-  const records: (typeof bankTransactions.$inferSelect)[] = [];
-  for (const ids of batches(plaidIds))
-    records.push(
-      ...(await tx
-        .select()
-        .from(bankTransactions)
-        .where(
-          and(
-            eq(bankTransactions.userId, userId),
-            inArray(bankTransactions.plaidTransactionId, ids),
-          ),
-        )),
-    );
+async function loadKnown(tx: Transaction, where: SQL | undefined) {
+  const records = await tx.select().from(bankTransactions).where(where);
   const ledger = new Map<string, typeof transactions.$inferSelect>();
   for (const ids of batches(records.flatMap((record) => record.transactionId ?? []))) {
     const rows = await tx
       .select()
       .from(transactions)
-      .where(and(eq(transactions.userId, userId), inArray(transactions.id, ids)))
+      .where(inArray(transactions.id, ids))
       .orderBy(transactions.id)
       .for("update");
     for (const row of rows) ledger.set(row.id, row);
@@ -123,6 +133,20 @@ async function applyChange(tx: Transaction, { record, ledger }: Known, next: Ban
     .where(eq(bankTransactions.id, record.id));
 }
 
+/** Carry on an earlier record under the id Plaid now uses. */
+async function continueRecord(tx: Transaction, known: Known, next: Fresh, now: Date) {
+  const { record } = known;
+  await tx
+    .update(bankTransactions)
+    .set({
+      plaidTransactionId: next.plaidTransactionId,
+      // It was waiting because the bank had removed it, and now it is back.
+      ...(record.state === "review" && record.createdLedgerRow ? { state: "linked" } : {}),
+    })
+    .where(eq(bankTransactions.id, record.id));
+  await applyChange(tx, known, next, now);
+}
+
 async function applyRemovals(tx: Transaction, rows: Known[], now: Date) {
   const ledgerIds: string[] = [];
   const recordIds: string[] = [];
@@ -144,76 +168,62 @@ async function applyRemovals(tx: Transaction, rows: Known[], now: Date) {
     await tx.delete(bankTransactions).where(inArray(bankTransactions.id, ids));
 }
 
-async function insertAdded(
+/** Records for the same purchases under other ids: those the bank is removing now,
+ *  and those left by an earlier connection of the same account. */
+async function loadEarlier(
+  tx: Transaction,
+  connection: { userId: string; createdAt: Date },
+  fresh: Fresh[],
+  removed: Known[],
+) {
+  if (fresh.length === 0) return [];
+  const days = fresh.map((entry) => entry.occurredOn).sort();
+  const previous = await loadKnown(
+    tx,
+    and(
+      eq(bankTransactions.userId, connection.userId),
+      inArray(bankTransactions.accountId, [...new Set(fresh.map((entry) => entry.accountId))]),
+      lt(bankTransactions.createdAt, connection.createdAt),
+      gte(bankTransactions.occurredOn, days[0]),
+      lte(bankTransactions.occurredOn, days.at(-1)!),
+    ),
+  );
+  return [
+    ...removed.map((known) => ({ known, maxDays: WINDOW_DAYS })),
+    ...[...previous.values()].map((known) => ({ known, maxDays: 0 })),
+  ];
+}
+
+/** Link, ask about or add what is new to Sprout. */
+async function saveNew(
   tx: Transaction,
   userId: string,
-  added: (BankEntry & { accountId: string })[],
+  entries: Fresh[],
   categoryByMerchant: ReadonlyMap<string, string>,
   now: Date,
 ) {
-  // A category can be deleted while AI is thinking; locking the ones still there
-  // keeps one missing category from failing the whole sync.
-  const suggested = [...new Set(categoryByMerchant.values())];
-  const usable = new Set(
-    suggested.length
-      ? (
-          await tx
-            .select({ id: categories.id })
-            .from(categories)
-            .where(and(eq(categories.userId, userId), inArray(categories.id, suggested)))
-            .for("key share")
-        ).map((row) => row.id)
-      : [],
+  const candidates = await loadCandidates(
+    tx,
+    userId,
+    entries.map((entry) => entry.occurredOn),
   );
-  for (const batch of batches(added)) {
-    const rows = batch.map((entry) => ({ entry, id: randomUUID() }));
-    await tx.insert(transactions).values(
-      rows.map(({ entry, id }) => {
-        const categoryId = needsCategory(entry)
-          ? categoryByMerchant.get(merchantKey(entry.merchant))
-          : undefined;
-        return {
-          id,
-          userId,
-          accountId: entry.accountId,
-          categoryId: categoryId && usable.has(categoryId) ? categoryId : null,
-          merchant: entry.merchant,
-          amountCents: entry.amountCents,
-          kind: entry.kind,
-          excludeFromBudget: entry.excludeFromBudget,
-          source: "bank",
-          externalId: `plaid:${entry.plaidTransactionId}`,
-          occurredAt: ledgerDay(entry.occurredOn),
-          createdAt: now,
-          updatedAt: now,
-        };
-      }),
-    );
-    await tx.insert(bankTransactions).values(
-      rows.map(({ entry, id }) => ({
-        userId,
-        accountId: entry.accountId,
-        plaidTransactionId: entry.plaidTransactionId,
-        merchant: entry.merchant,
-        amountCents: entry.amountCents,
-        occurredOn: entry.occurredOn,
-        transactionId: id,
-        createdLedgerRow: true,
-        state: "linked",
-        createdAt: now,
-        updatedAt: now,
-      })),
-    );
+  const decisions = decideNew(entries, candidates);
+  const records: NewRecord[] = [];
+  const added: Fresh[] = [];
+  for (const entry of entries) {
+    const decision = decisions.get(entry.plaidTransactionId)!;
+    if (decision.type === "add") added.push(entry);
+    else
+      records.push({
+        entry,
+        transactionId: decision.type === "link" ? decision.transactionId : null,
+        createdLedgerRow: false,
+        state: decision.type === "link" ? "linked" : "review",
+      });
   }
-}
-
-/** Income is filed by source and internal moves stay out of the budget. */
-export function needsCategory(entry: BankEntry): boolean {
-  return !entry.excludeFromBudget && entry.kind !== "income";
-}
-
-function batches<T>(items: T[]): T[][] {
-  const result: T[][] = [];
-  for (let i = 0; i < items.length; i += BATCH) result.push(items.slice(i, i + BATCH));
-  return result;
+  const ids = await insertLedgerRows(tx, userId, added, categoryByMerchant, now);
+  added.forEach((entry, index) =>
+    records.push({ entry, transactionId: ids[index], createdLedgerRow: true, state: "linked" }),
+  );
+  await insertRecords(tx, userId, records, now);
 }

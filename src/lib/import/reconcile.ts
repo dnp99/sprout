@@ -6,19 +6,28 @@
  *  Instead we match on the money: **same signed `amountCents`** (exact equality
  *  already encodes sign + magnitude) and **`occurredAt` within ±windowDays** to
  *  absorb the lag between when a purchase is captured and when the bank posts it.
- *  Deliberately conservative (exact cents) — see plans/008. Pure + unit-tested. */
+ *  Deliberately conservative (exact cents) — see plans/008. Pure + unit-tested.
+ *
+ *  Transactions from bank sync are compared too, so a statement for a connected
+ *  account doesn't add everything again. There are far more of those, and other
+ *  cards spend the same amounts, so they need the same day or the same merchant. */
+
+import { sameMerchant } from "@/lib/bank-sync/match";
 
 export interface ReconcileCandidate {
   id: string;
   /** Signed integer cents. */
   amountCents: number;
   occurredAt: Date | string;
+  /** Set for bank sync: this match also needs the same day or merchant. */
+  bankMerchant?: string;
 }
 
 export interface ReconcileRow {
   /** Signed integer cents. */
   amountCents: number;
   occurredAt: Date | string;
+  merchant?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,13 +44,24 @@ export function findLikelyCaptureDuplicate(
   for (const candidate of candidates) {
     // Exact signed-cents equality — same sign AND magnitude in one check.
     if (candidate.amountCents !== row.amountCents) continue;
-    if (Math.abs(toTime(candidate.occurredAt) - rowTime) <= windowMs) return candidate;
+    if (Math.abs(toTime(candidate.occurredAt) - rowTime) > windowMs) continue;
+    if (
+      candidate.bankMerchant !== undefined &&
+      day(candidate.occurredAt) !== day(row.occurredAt) &&
+      !sameMerchant(candidate.bankMerchant, row.merchant ?? "")
+    )
+      continue;
+    return candidate;
   }
   return null;
 }
 
 function toTime(d: Date | string): number {
   return (d instanceof Date ? d : new Date(d)).getTime();
+}
+
+function day(d: Date | string): string {
+  return new Date(d).toISOString().slice(0, 10);
 }
 
 /** Split import rows into those to write and those that duplicate a prior

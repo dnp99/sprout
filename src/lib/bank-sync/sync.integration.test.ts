@@ -347,4 +347,83 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     expect(await claimSync({ id: connection })).toBeNull();
     expect(await ledger()).toHaveLength(1);
   });
+
+  it("links a typed purchase, keeping what the person wrote", async () => {
+    const [typed] = await getDb()
+      .insert(transactions)
+      .values({
+        userId: user,
+        merchant: "Cafe",
+        note: "With Taylor",
+        amountCents: -1000,
+        occurredAt: new Date("2026-12-03T00:00:00Z"),
+      })
+      .returning();
+    await sync({ added: [plaid("cafe")] });
+    expect(await ledger()).toMatchObject([{ id: typed.id, merchant: "Cafe", note: "With Taylor" }]);
+    expect(await records()).toMatchObject([
+      { transactionId: typed.id, createdLedgerRow: false, state: "linked" },
+    ]);
+    await sync({ modified: [plaid("cafe", { amount: 11 })] });
+    expect(await ledger()).toMatchObject([{ amountCents: -1000 }]);
+  });
+
+  it("keeps a possible duplicate out of Personal until it is answered", async () => {
+    await getDb()
+      .insert(transactions)
+      .values({
+        userId: user,
+        merchant: "Snack",
+        amountCents: -1000,
+        occurredAt: new Date("2026-12-04T12:00:00Z"),
+      });
+    await sync({ added: [plaid("cafe")] });
+    expect(await ledger()).toMatchObject([{ merchant: "Snack" }]);
+    expect(await records()).toMatchObject([{ state: "review", transactionId: null }]);
+  });
+
+  it("continues a purchase that Plaid replaces under a new id", async () => {
+    await sync({ added: [plaid("cafe")] });
+    await edit({ note: "With Taylor" });
+    const [before] = await ledger();
+    await sync({
+      removed: [removed("cafe")],
+      added: [plaid("again", { authorized_date: "2026-12-05" })],
+    });
+    expect(await ledger()).toMatchObject([
+      { id: before.id, note: "With Taylor", occurredAt: new Date("2026-12-05T12:00:00Z") },
+    ]);
+    expect(await records()).toMatchObject([
+      { plaidTransactionId: `again-${connection}`, state: "linked" },
+    ]);
+  });
+
+  it("does not repeat history when a bank is connected again", async () => {
+    await sync({
+      added: [plaid("cafe"), plaid("gone", { name: "Lake Tours" })],
+    });
+    await getDb().delete(transactions).where(eq(transactions.merchant, "Lake Tours"));
+    await disconnectBank(user, connection);
+    const earlier = connection;
+    [{ id: connection }] = await getDb()
+      .insert(bankConnections)
+      .values({
+        userId: user,
+        plaidItemId: randomUUID(),
+        institutionName: "Example Bank",
+        ...encryptToken("access", bankSyncConfig()!.tokenKeys),
+        startDate: "2026-12-01",
+        createdAt: new Date(Date.now() + 1000),
+      })
+      .returning();
+    await getDb()
+      .update(accounts)
+      .set({ bankConnectionId: connection, plaidAccountId: `Chequing-${connection}` })
+      .where(eq(accounts.id, chequing));
+    await sync({
+      added: [plaid("cafe"), plaid("gone", { name: "Lake Tours" }), plaid("new", { amount: 7 })],
+    });
+    expect((await ledger()).map((row) => row.amountCents).sort()).toEqual([-1000, -700]);
+    expect((await records()).some((row) => row.plaidTransactionId.endsWith(earlier))).toBe(false);
+  });
 });

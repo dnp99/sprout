@@ -3,12 +3,11 @@
 Optional bank sync for the **Personal** ledger, through Plaid. Design and phases:
 [`../plans/040-bank-sync-plaid.md`](../plans/040-bank-sync-plaid.md).
 
-**Built so far:** connecting a bank, choosing accounts, syncing its transactions,
-disconnecting, and ending access when a Sprout account is deleted.
+**Built so far:** connecting a bank, choosing accounts, syncing its transactions, spotting
+duplicates, disconnecting, and ending access when a Sprout account is deleted.
 
-**Not built yet:** spotting duplicates (step 4) and signing in to a bank again
-(step 5). Until step 4, a purchase that was also typed, captured, imported or shared
-from a group appears twice, so keep the flag off for real accounts.
+**Not built yet:** signing in to a bank again (step 5). Keep the flag off for real
+accounts until then.
 
 ## Configuration
 
@@ -192,7 +191,7 @@ again, which is why a connection already syncing answers 503.
 | Amount or date changed            | Updates it, unless the person changed that field                     |
 | Name changed                      | Nothing in the ledger                                                |
 | Removed, row untouched            | Deletes the row                                                      |
-| Removed, row edited               | Keeps it, with state `review` for "Check these" (step 4)             |
+| Removed, row edited               | Keeps it and asks in [Check these](#check-these)                     |
 | Removed, matched an entry of ours | Only drops the bank record                                           |
 | Anything, row deleted by them     | Nothing: the bank record remembers it, so the purchase stays deleted |
 
@@ -201,6 +200,70 @@ again, which is why a connection already syncing answers 503.
 must set `updatedAt`** when a person changes a row, as it does now, or an edited row could
 be deleted. Choosing a
 category counts as an edit.
+
+## Duplicates
+
+`match.ts` holds the rules, `candidates.ts` finds what to compare with, and `save.ts` acts on
+the result in the same database transaction as the sync.
+
+A new bank transaction is compared with entries in Personal from four days before to four
+days after it. Entries another bank transaction already stands for are left out, and so are
+shares copied from a group.
+
+| What is found                                                                  | Sprout                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------- |
+| Same amount and merchant, one entry (or one on the same day)                   | Links them; the entry stays as it is    |
+| Same amount, but another merchant or several possible entries                  | Asks                                    |
+| Same merchant, bank amount up to 30% higher (a tip)                            | Asks                                    |
+| Same amount as a group expense they paid, or a repayment they sent or received | Asks, unless a Personal entry is linked |
+| Nothing                                                                        | Adds it                                 |
+
+Merchants match when their `merchantKey`s are equal or one contains the other. One entry can
+stand for only one bank transaction. Transfers and card payments are never asked about:
+they count toward nothing, so a second copy does no harm.
+
+**New ids for the same purchase.** Plaid gives every transaction a new id when a bank is
+connected again, and sometimes when it replaces one. A new transaction therefore takes over
+an earlier record on the same account with the same amount: on the same day for a record
+from an earlier connection, or within four days for one removed in the same sync. Edits,
+answers and deletions carry over.
+
+### Check these
+
+An alert on Personal's Home and Transactions, shown only while something needs an answer. It
+opens a list. The code is in `src/components/shared/bank-review/` and `review.ts`.
+
+| Question                                            | Answers and what they do                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| New, may be an entry in Personal                    | **Same purchase** links it, using the bank's amount for a tip. **Keep both** adds it |
+| New, may be group money                             | **Group expense** or **Group repayment** leaves it out. **Keep both** adds it        |
+| In Personal, and a group expense was recorded later | **Group expense** deletes it, after confirmation. **Keep both** leaves it            |
+| Removed by the bank after they edited it            | **Keep it**, or **Delete** after confirmation                                        |
+
+- A new transaction is **not in Personal, and not in any total, until it is answered**.
+- Possible matches are worked out whenever the list is read, never stored. If they have all
+  gone, the answers are **Add to Personal** and **Leave out**.
+- The answer is checked against the current question first. A stale one gets a 409, and the
+  list reloads.
+- Group expenses recorded after the sync are looked for among the last 60 days, unless the
+  person changed the amount or excluded the row.
+- Group data is only read, never changed.
+
+`GET /api/bank-sync/review` lists the questions and `POST /api/bank-sync/review/[id]` takes
+`{"action": "same", "transactionId": …}`, `{"action": "keep"}` or `{"action": "leaveOut"}`.
+Both work with the flag off, so transactions already received can still be answered.
+
+`bank_transactions.state`:
+
+| State       | Meaning                                                                |
+| ----------- | ---------------------------------------------------------------------- |
+| `linked`    | Has a row in Personal, or had one that the person deleted              |
+| `review`    | Waiting in Check these                                                 |
+| `dismissed` | Left out of Personal                                                   |
+| `kept`      | In Personal, and they said it is separate from a matching group record |
+
+Importing a statement for a connected account runs the reverse check; see
+[`csv-import.md`](csv-import.md).
 
 ## Disconnecting
 
@@ -223,6 +286,10 @@ without duplicate accounts. Syncing was checked the same way with a throwaway da
 the first sync was empty, the next brought every posted transaction in the chosen accounts,
 repeating it added nothing, and transactions created in the sandbox arrived.
 
+Duplicates were checked there too: a typed purchase was linked, one under another name and
+one with a tip were asked about, and disconnecting and connecting the bank again added
+nothing twice.
+
 **Not tried yet:** banks with their own sign-in page, and a webhook delivered by Plaid
 itself, which needs a public address. The signature check is tested with our own keys.
 
@@ -236,9 +303,8 @@ itself, which needs a public address. The signature check is tested with our own
 
 ## Tests
 
-The unit, route and `BanksCard` tests run with `npm run test`.
-`schema.integration.test.ts`, `connections.integration.test.ts` and
-`sync.integration.test.ts` cover the deletion rules, connecting, disconnecting and syncing
-against simulated Plaid replies. Like
-the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
+The unit, route, `BanksCard` and `BankReview` tests run with `npm run test`.
+`schema`, `connections`, `sync` and `review.integration.test.ts` cover the deletion rules,
+connecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
+replies. Like the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
 `sprout_groups_test_N` database.

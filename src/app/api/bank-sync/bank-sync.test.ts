@@ -29,6 +29,15 @@ vi.mock("@/lib/bank-sync/connections", async () => {
   };
 });
 
+vi.mock("@/lib/bank-sync/review", async (original) => ({
+  parseAnswer: (await original<typeof import("@/lib/bank-sync/review")>()).parseAnswer,
+  listReview: vi.fn(async () => []),
+  answerReview: vi.fn(),
+}));
+
+import { answerReview } from "@/lib/bank-sync/review";
+import { GET as review } from "./review/route";
+import { POST as answer } from "./review/[id]/route";
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { bankSyncFor } from "@/lib/bank-sync/access";
 import { disconnectBank, finishConnection, startConnection } from "@/lib/bank-sync/connections";
@@ -98,6 +107,19 @@ describe("bank sync routes", () => {
     expect((await finish(post(), context())).status).toBe(200);
     await work[0]();
     expect(syncConnection).toHaveBeenCalledWith(id);
+  });
+
+  it("take answers to Check these from their owner, even with the feature off", async () => {
+    vi.mocked(bankSyncFor).mockResolvedValue(null);
+    expect(await (await review()).json()).toEqual({ items: [] });
+    expect((await answer(post({ action: "keep" }), context())).status).toBe(200);
+    expect(answerReview).toHaveBeenCalledWith("alex", id, { action: "keep" });
+    for (const body of [null, { action: "same" }, { action: "other" }])
+      expect((await answer(post(body), context())).status).toBe(400);
+    vi.mocked(getSessionUser).mockResolvedValue(null);
+    expect((await review()).status).toBe(401);
+    expect((await answer(post({ action: "keep" }), context())).status).toBe(401);
+    expect(answerReview).toHaveBeenCalledOnce();
   });
 
   it("asks Plaid for French only for French speakers", async () => {

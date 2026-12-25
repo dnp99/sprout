@@ -1,6 +1,6 @@
 # 040 — Bank sync with Plaid
 
-**Status:** approved; phase 1 steps 1 to 3 built · **Created:** 2026-12-24
+**Status:** approved; phase 1 steps 1 to 4 built · **Created:** 2026-12-24
 
 ## Goal
 
@@ -141,7 +141,7 @@ imports, but automatic sync would make it routine.
 
 **Beta behaviour:** when a bank transaction matches the full amount of a group
 expense that member paid, put it in "Check these" with **This is the group
-expense**. That records the bank transaction as handled and leaves only the share
+expense** (built as "Group expense"). That records the bank transaction as handled and leaves only the share
 in Personal. Repayments between members need the same treatment.
 
 ## Security
@@ -174,7 +174,7 @@ for new US/Canada Plaid teams without existing production access.
    mobile browsers but we found no guidance for installed web apps.
 3. **Sync engine (built and checked in Plaid's sandbox).** Conversion, webhook, daily job, changes and removals. Written
    as pure functions with unit tests, plus database integration tests.
-4. **Duplicates.** Matching, "Check these", group expenses, the CSV check. Also cover a
+4. **Duplicates (built and checked in Plaid's sandbox).** Matching, "Check these", group expenses, the CSV check. Also cover a
    bank that is disconnected and connected again with an overlapping start date: Plaid
    gives every transaction a new id, so the overlap would be added twice.
 5. **Reconnect.** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and

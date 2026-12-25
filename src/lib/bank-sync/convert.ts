@@ -52,6 +52,17 @@ function sourceCategory(detailed: string): string | null {
   return null;
 }
 
+/** The type of an amount nothing special is known about. Nobody earns income on a
+ *  credit card: money in that is not a payment is a refund, and counting it as
+ *  income would inflate both sides of the budget. */
+export function everydayType(
+  amountCents: number,
+  isCreditCard: boolean,
+): Pick<BankEntry, "kind" | "excludeFromBudget"> {
+  const kind = amountCents < 0 ? "expense" : isCreditCard ? "reimbursement" : "income";
+  return { kind, excludeFromBudget: false };
+}
+
 /** Null for anything that does not belong in the ledger: still pending, not CAD
  *  (Sprout displays CAD only), or an amount that cannot be recorded. */
 export function toEntry(plaid: PlaidTransaction, isCreditCard: boolean): BankEntry | null {
@@ -68,10 +79,7 @@ export function toEntry(plaid: PlaidTransaction, isCreditCard: boolean): BankEnt
   let type = classify(category, amountCents, merchant);
   // The bank's own wording can say "payment" where Plaid's tidy name does not.
   if (!type.excludeFromBudget) type = classify(category, amountCents, plaid.name || "");
-  // Nobody earns income on a credit card: money in that is not a payment is a
-  // refund, and counting it as income would inflate both sides of the budget.
-  if (isCreditCard && type.kind === "income")
-    type = { kind: "reimbursement", excludeFromBudget: false };
+  if (!type.excludeFromBudget) type = everydayType(amountCents, isCreditCard);
 
   return {
     plaidTransactionId: plaid.transaction_id,

@@ -73,7 +73,8 @@ export const bankTransactions = pgTable(
     }),
     // False when it matched something the person entered, which sync must never delete.
     createdLedgerRow: boolean("created_ledger_row").notNull().default(false),
-    // "linked" | "review" | "dismissed"
+    // "linked" | "review" (waiting in Check these) | "dismissed" (not in Personal)
+    // | "kept" (asked about a group expense; both stay)
     state: text("state").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

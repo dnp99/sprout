@@ -7,7 +7,8 @@ import type { BankSyncConfig, PlaidCredentials } from "./config";
 import { collapsePages, toEntry } from "./convert";
 import { PlaidError } from "./plaid";
 import { getTransactionsPage, type TransactionsPage } from "./plaid-api";
-import { needsCategory, saveSync, type SyncResult } from "./save";
+import { needsCategory } from "./ledger-rows";
+import { saveSync, type SyncResult } from "./save";
 import { decryptToken } from "./token-crypto";
 
 /** Longer than a request may run (60 seconds), so a lock never expires under a

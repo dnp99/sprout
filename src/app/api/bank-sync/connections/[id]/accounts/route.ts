@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { accountOptions, finishConnection } from "@/lib/bank-sync/connections";
-import { bankSyncRoute, connectionId } from "@/lib/bank-sync/route";
+import { bankSyncRoute, idParam } from "@/lib/bank-sync/route";
 import { syncConnection } from "@/lib/bank-sync/sync";
 import { ok } from "@/lib/http";
 
@@ -12,7 +12,7 @@ type Context = { params: Promise<{ id: string }> };
 /** The accounts this bank sign-in offers, and the allowed start dates. */
 export function GET(_request: Request, { params }: Context) {
   return bankSyncRoute("GET /api/bank-sync/connections/[id]/accounts", async (user, config) =>
-    ok(await accountOptions(config, user.id, await connectionId(params))),
+    ok(await accountOptions(config, user.id, await idParam(params))),
   );
 }
 
@@ -20,7 +20,7 @@ export function GET(_request: Request, { params }: Context) {
 export function POST(request: Request, { params }: Context) {
   return bankSyncRoute("POST /api/bank-sync/connections/[id]/accounts", async (user, config) => {
     const body = await request.json().catch(() => null);
-    const id = await connectionId(params);
+    const id = await idParam(params);
     await finishConnection(config, user.id, id, {
       accountIds: body?.accountIds,
       startDate: body?.startDate,

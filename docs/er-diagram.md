@@ -451,7 +451,7 @@ erDiagram
     date occurred_on
     uuid transaction_id FK "set null; unique"
     boolean created_ledger_row "false = matched an existing entry"
-    text state "linked | review | dismissed"
+    text state "linked | review | dismissed | kept"
     timestamptz created_at
     timestamptz updated_at
   }

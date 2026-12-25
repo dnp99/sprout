@@ -31,3 +31,37 @@ export interface BankAccountOptions {
   /** Plaid was asked for this much history, so nothing earlier can arrive. */
   earliest: string;
 }
+
+/** Something a bank transaction might already be. */
+export interface BankReviewMatch {
+  id: string;
+  /** In Personal, a group expense they paid, or a repayment in a group. */
+  type: "entry" | "expense" | "repayment";
+  merchant: string;
+  amountCents: number;
+  occurredOn: string;
+  groupName: string | null;
+}
+
+/** One question in "Check these". */
+export interface BankReviewItem {
+  id: string;
+  /** "new" = not in Personal until answered. "group" = in Personal, and a group
+   *  expense for it was recorded later. "removed" = in Personal and edited, and the
+   *  bank has since removed it. */
+  question: "new" | "group" | "removed";
+  accountName: string;
+  merchant: string;
+  amountCents: number;
+  occurredOn: string;
+  /** Likeliest first. Empty for "removed", or when they were deleted meanwhile. */
+  matches: BankReviewMatch[];
+}
+
+export type BankReviewAnswer =
+  /** It is this Personal entry. */
+  | { action: "same"; transactionId: string }
+  /** It belongs in Personal as well, or stays there. */
+  | { action: "keep" }
+  /** It does not belong in Personal, for example because a group covers it. */
+  | { action: "leaveOut" };
