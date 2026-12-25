@@ -6,8 +6,9 @@ Optional bank sync for the **Personal** ledger, through Plaid. Design and phases
 **Built so far:** connecting a bank, choosing accounts, syncing its transactions, spotting
 duplicates, signing in to a bank again, disconnecting, and ending access when a Sprout account is deleted.
 
-**Live since 2026-12-25** for invited people, with the first real bank connected. Not checked
-yet: posted purchases against a bank statement, and updates delivered by Plaid itself.
+**Live since 2026-12-25** for invited people, with the first real bank connected. Plaid's own
+webhooks arrive and pass the signature check. Not checked yet: posted purchases against a
+bank statement.
 
 ## Configuration
 
