@@ -332,13 +332,14 @@ See [category management](category-management.md) and
 
 | Table                      | Ownership / foreign keys                                                                     | Main fields and uniqueness                                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `notification_preferences` | `user_id` PK → users (cascade delete)                                                        | `group_activity`, `weekly_reminder`, `time_zone`, `locale`; opt-ins default false                                         |
+| `notification_preferences` | `user_id` PK → users (cascade delete)                                                        | `group_activity`, `weekly_reminder`, `bank_activity`, `time_zone`, `locale`; opt-ins default false                        |
 | `push_subscriptions`       | UUID PK; `user_id` → users, `session_id` → sessions (both cascade)                           | unique HTTPS `endpoint`, `p256dh`, `auth`, `created_at`; user index                                                       |
 | `notification_jobs`        | UUID PK; `subscription_id` → push_subscriptions, nullable `group_id` → groups (both cascade) | `kind`, `dedupe_key`, `attempts`, `available_at`, `created_at`, `completed_at`; unique subscription/event; due-time index |
 
 A user has one preferences row and many session-bound subscriptions. A
 subscription has many queued jobs. Group jobs are inserted atomically with group
-activity; weekly jobs are deduplicated per device and local Sunday. No monetary
+activity, and bank jobs with the sync that caused them; weekly jobs are deduplicated per
+device and local Sunday. No monetary
 amounts or transaction contents are stored in the notification outbox. See
 [push-notifications.md](push-notifications.md).
 

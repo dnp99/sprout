@@ -10,11 +10,13 @@ vi.mock("@/lib/bank-sync/config", () => ({ bankSyncConfig: vi.fn() }));
 vi.mock("@/lib/bank-sync/webhook", () => ({ verifyPlaidWebhook: vi.fn() }));
 vi.mock("@/lib/bank-sync/reconnect", () => ({ markExpiring: vi.fn() }));
 vi.mock("@/lib/bank-sync/sync", () => ({ claimSync: vi.fn(), runSync: vi.fn() }));
+vi.mock("@/lib/notifications/delivery", () => ({ dispatchNotifications: vi.fn() }));
 
 import { bankSyncConfig } from "@/lib/bank-sync/config";
 import { claimSync, runSync } from "@/lib/bank-sync/sync";
 import { markExpiring } from "@/lib/bank-sync/reconnect";
 import { verifyPlaidWebhook } from "@/lib/bank-sync/webhook";
+import { dispatchNotifications } from "@/lib/notifications/delivery";
 import { POST } from "./route";
 
 const news = {
@@ -52,6 +54,16 @@ describe("Plaid webhook", () => {
     expect(runSync).not.toHaveBeenCalled();
     await work[0]();
     expect(runSync).toHaveBeenCalledWith(claim);
+  });
+
+  it("sends alerts only after a sync that worked, and survives failing to", async () => {
+    vi.mocked(dispatchNotifications).mockRejectedValue(new Error("offline"));
+    for (const worked of [false, true]) {
+      vi.mocked(runSync).mockResolvedValueOnce(worked);
+      await send();
+      await work.pop()!();
+      expect(dispatchNotifications).toHaveBeenCalledTimes(worked ? 1 : 0);
+    }
   });
 
   it.each(["ERROR", "LOGIN_REPAIRED"])("checks the sign-in by syncing on %s", async (code) => {

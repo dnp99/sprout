@@ -1,6 +1,6 @@
 # Installed-app notifications
 
-Sprout offers two separate opt-ins in Personal and Group Settings:
+Sprout offers three separate opt-ins in Personal and Group Settings:
 
 - Transactions added or deleted by **other** active group members. Imports, copies
   and bulk deletes produce one alert for the batch. Edits, retries, settlements and the author's own saves
@@ -8,6 +8,9 @@ Sprout offers two separate opt-ins in Personal and Group Settings:
 - A Sunday evening reminder to add transactions, due from **7 pm in the saved
   local timezone**. The browser's IANA timezone is saved with preferences and
   follows daylight saving. Save preferences again after changing timezone.
+
+- New transactions from a connected bank, shown only to people with bank sync and off until
+  chosen. See [Bank alerts](#bank-alerts).
 
 Open installed Sprout, select the desired options, then press Enable
 notifications. This click requests OS/browser permission; neither installation
@@ -35,6 +38,21 @@ deleted 4 transactions.” for a batch. Their amount, merchant and type come fro
 the audit copy saved with the deletion (`detail.before`), because the ledger row is
 already voided. Members who opted in before deletions were added receive them under
 the same setting.
+
+## Bank alerts
+
+- One alert per sync, with counts only: “3 transactions were added. 1 needs a quick check.”
+  The second part counts purchases waiting under “Check these”. Amounts and merchants are left
+  out.
+- Not counted: purchases matched to ones already in Sprout, corrections, and anything dated
+  before the bank was connected. Loading history can take several syncs and is not news.
+- It follows the purchase _posting_, which can be days after paying, because pending purchases
+  are not synced.
+- From 10 pm to 8 am in the saved time zone it waits until 8 am, since banks mostly post
+  overnight. The hourly job then sends it.
+- `queueBankActivity` runs inside the sync's transaction. The job's dedupe key holds the
+  sync's time and the first day that counts, and `readBankNews` counts again at delivery, so
+  something deleted meanwhile is not announced.
 
 ## Delivery and authorization
 

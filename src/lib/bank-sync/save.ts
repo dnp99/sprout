@@ -6,6 +6,7 @@ import { isEdited, onRemoved, reviseLedger } from "./changes";
 import type { BankEntry } from "./convert";
 import { batches, insertLedgerRows, insertRecords, type NewRecord } from "./ledger-rows";
 import { decideNew, pairWithEarlier, WINDOW_DAYS } from "./match";
+import { queueBankActivity } from "@/lib/notifications/outbox";
 import type { Transaction } from "./revocations";
 
 export interface SyncResult {
@@ -86,6 +87,7 @@ export async function saveSync(
       result.categoryByMerchant,
       now,
     );
+    await queueBankActivity(tx, userId, connection.createdAt, now);
     return true;
   });
 }

@@ -13,10 +13,11 @@ afterEach(() => {
   container?.remove();
   vi.unstubAllGlobals();
 });
-it("repairs a lost browser subscription after permission is restored without another permission prompt", async () => {
+/** An installed app whose device is signed up, on a server with these settings. */
+async function render(permission: string, settings: object = {}) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const notification = {
-    permission: "denied",
+    permission,
     requestPermission: vi.fn().mockResolvedValue("granted"),
   };
   vi.stubGlobal("Notification", notification);
@@ -32,20 +33,21 @@ it("repairs a lost browser subscription after permission is restored without ano
       ready: Promise.resolve(registration),
     },
   });
-  const settings = {
+  const saved = {
     configured: true,
     publicKey: "B".repeat(87),
     groupActivity: true,
     weeklyReminder: true,
     timeZone: "America/Toronto",
     subscribed: true,
+    ...settings,
   };
   const requests: Record<string, unknown>[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url, options) => {
       if (options?.body) requests.push(JSON.parse(options.body));
-      return { ok: true, json: async () => settings };
+      return { ok: true, json: async () => saved };
     }),
   );
   container = document.createElement("div");
@@ -53,6 +55,10 @@ it("repairs a lost browser subscription after permission is restored without ano
   root = createRoot(container);
   await act(async () => root.render(<NotificationSettings />));
   const save = [...container.querySelectorAll("button")].find((b) => b.textContent === "save")!;
+  return { notification, subscribe, requests, save };
+}
+it("repairs a lost browser subscription after permission is restored without another permission prompt", async () => {
+  const { notification, subscribe, requests, save } = await render("denied");
   expect(save.disabled).toBe(true);
   expect(notification.requestPermission).not.toHaveBeenCalled();
   notification.permission = "granted";
@@ -62,4 +68,22 @@ it("repairs a lost browser subscription after permission is restored without ano
   expect(subscribe).toHaveBeenCalledTimes(1);
   expect(requests.map((r) => r.type)).toEqual(["subscribe", "preferences"]);
   expect(notification.requestPermission).not.toHaveBeenCalled();
+});
+it("offers bank alerts, off, only to people with bank sync", async () => {
+  const option = () =>
+    [...container.querySelectorAll("label")]
+      .find((label) => label.textContent === "bankOption")
+      ?.querySelector("input");
+  const without = await render("granted");
+  expect(option()).toBeUndefined();
+  await act(async () => without.save.click());
+  expect(without.requests.at(-1)).not.toHaveProperty("bankActivity");
+  act(() => root.unmount());
+  container.remove();
+
+  const { requests, save } = await render("granted", { bankSync: true, bankActivity: false });
+  expect(option()!.checked).toBe(false);
+  await act(async () => option()!.click());
+  await act(async () => save.click());
+  expect(requests.at(-1)).toMatchObject({ type: "preferences", bankActivity: true });
 });

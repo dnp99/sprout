@@ -18,6 +18,7 @@ export const notificationPreferences = pgTable("notification_preferences", {
     .references(() => users.id, { onDelete: "cascade" }),
   groupActivity: boolean("group_activity").notNull().default(false),
   weeklyReminder: boolean("weekly_reminder").notNull().default(false),
+  bankActivity: boolean("bank_activity").notNull().default(false),
   timeZone: text("time_zone").notNull().default("America/Toronto"),
   locale: text("locale").notNull().default("en-CA"),
 });

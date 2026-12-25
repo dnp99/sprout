@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { notificationCopy } from "./messages";
+import { bankNotificationCopy, notificationCopy } from "./messages";
 import { formatMoney } from "@/lib/format";
 import type { GroupNotificationDetails } from "./group-details";
 const details: GroupNotificationDetails = {
@@ -89,4 +89,13 @@ it("handles empty merchants, long names and line breaks without changing weekly 
     title: "Your weekly Sprout check-in",
     body: "Take a moment to add this week’s transactions and keep your budget up to date.",
   });
+});
+it("counts what the bank brought, without amounts or merchants", () => {
+  const body = (added: number, review: number) =>
+    bankNotificationCopy("en-CA", { added, review }).body;
+  expect(body(1, 0)).toBe("1 transaction was added.");
+  expect(body(3, 1)).toBe("3 transactions were added. 1 needs a quick check.");
+  expect(body(0, 2)).toBe("2 need a quick check.");
+  for (const locale of ["fr-CA", "zh-Hans", "zh-Hant"])
+    expect(bankNotificationCopy(locale, { added: 3, review: 2 }).body).toMatch(/3.*2/);
 });

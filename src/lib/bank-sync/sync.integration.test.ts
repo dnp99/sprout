@@ -9,6 +9,9 @@ import {
   bankTransactions,
   categories,
   merchantRules,
+  notificationJobs,
+  notificationPreferences,
+  sessions,
   transactions,
   users,
 } from "@/db/schema";
@@ -17,7 +20,12 @@ import { disconnectBank } from "./connections";
 import type { PlaidTransaction, TransactionsPage } from "./plaid-api";
 import { claimSync, runSync, syncAllConnections, syncConnection } from "./sync";
 import { encryptToken } from "./token-crypto";
+import { createSession } from "@/lib/auth/sessionRepository";
+import { dispatchNotifications } from "@/lib/notifications/delivery";
+import { savePreferences, subscribe } from "@/lib/notifications/repository";
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock("web-push", () => ({ default: { sendNotification: push } }));
 const access = vi.hoisted(() => ({ on: true }));
 vi.mock("@/lib/feature-flags/repository", () => ({ hasFeature: async () => access.on }));
 const categorizeMerchants = vi.hoisted(() => vi.fn());
@@ -177,6 +185,103 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
 
     await sync();
     expect(cursors[2]).toBe("cursor-2");
+  });
+
+  describe("alerts", () => {
+    const today = "2026-12-25";
+    async function device(owner: string, bankActivity: boolean) {
+      const { token } = await createSession(owner);
+      const [session] = await getDb().select().from(sessions).where(eq(sessions.token, token));
+      await savePreferences(owner, {
+        groupActivity: false,
+        weeklyReminder: false,
+        bankActivity,
+        locale: "en-CA",
+        timeZone: "America/Toronto",
+      });
+      await subscribe(owner, session.id, {
+        endpoint: `https://fcm.googleapis.com/fcm/send/${randomUUID()}`,
+        p256dh: "B".repeat(87),
+        auth: "a".repeat(22),
+      });
+    }
+    /** Deliver as if it were morning, whatever time the test runs. */
+    async function deliver() {
+      push.mockReset().mockResolvedValue({ statusCode: 201 });
+      await getDb()
+        .update(notificationJobs)
+        .set({ availableAt: new Date(0) });
+      await dispatchNotifications();
+      return push.mock.calls.map(([, payload]) => JSON.parse(payload));
+    }
+    beforeEach(async () => {
+      for (const key of ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"])
+        vi.stubEnv(key, "test");
+      const db = getDb();
+      await db.delete(notificationJobs);
+      await db
+        .update(bankConnections)
+        .set({ createdAt: new Date(`${today}T17:00:00Z`) })
+        .where(eq(bankConnections.id, connection));
+    });
+
+    it("sends one count per sync, only for news, and only after opting in", async () => {
+      await device(user, false);
+      replies = [{ added: [plaid("before", { authorized_date: today })] }];
+      await syncConnection(connection);
+      expect(await deliver()).toEqual([]);
+
+      await savePreferences(user, {
+        groupActivity: false,
+        weeklyReminder: false,
+        bankActivity: true,
+        locale: "en-CA",
+        timeZone: "America/Toronto",
+      });
+      // Loading history, and then a sync that brings nothing, are not news.
+      replies = [{ added: [plaid("old", { authorized_date: "2026-12-24", amount: 41 })] }, {}];
+      await syncConnection(connection);
+      await syncConnection(connection);
+      expect(await deliver()).toEqual([]);
+
+      replies = [
+        {
+          added: [
+            plaid("one", { authorized_date: today, amount: 51 }),
+            plaid("two", { authorized_date: today, amount: 52 }),
+            plaid("older", { authorized_date: "2026-12-23", amount: 53 }),
+          ],
+        },
+      ];
+      await syncConnection(connection);
+      expect(await deliver()).toEqual([
+        expect.objectContaining({
+          title: "New from your bank",
+          body: "2 transactions were added.",
+          url: "/transactions",
+        }),
+      ]);
+      expect(await deliver()).toEqual([]);
+    });
+
+    it("leaves out what was deleted or switched off before it was sent", async () => {
+      await device(user, true);
+      const sync = async (id: string, amount: number) => {
+        replies = [{ added: [plaid(id, { authorized_date: today, amount })] }];
+        await syncConnection(connection);
+      };
+      await sync("gone", 61);
+      expect(await getDb().select().from(notificationJobs)).toHaveLength(1);
+      await getDb().delete(transactions).where(eq(transactions.userId, user));
+      expect(await deliver()).toEqual([]);
+
+      await sync("muted", 62);
+      await getDb()
+        .update(notificationPreferences)
+        .set({ bankActivity: false })
+        .where(eq(notificationPreferences.userId, user));
+      expect(await deliver()).toEqual([]);
+    });
   });
 
   it("keeps waiting while Plaid is still preparing a new bank", async () => {

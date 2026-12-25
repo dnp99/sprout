@@ -186,6 +186,8 @@ again, which is why a connection already syncing answers 503.
 
 `convert.ts`, the only place that handles Plaid's decimals and opposite sign.
 
+- People can opt in to an alert when a sync brings something new. See
+  [Bank alerts](push-notifications.md#bank-alerts).
 - Skipped: pending, not CAD, zero, before the start date, and accounts that were not chosen.
 - The date is the day of the purchase, or the posting day if the bank gives no other.
 - Plaid's category marks moves between someone's own accounts (including savings and
