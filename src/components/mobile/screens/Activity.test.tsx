@@ -33,6 +33,8 @@ vi.mock("@/hooks/useBusinessLedger", () => ({ useBusinessLedger: () => [] }));
 vi.mock("@/lib/pwa/ledger-view", () => ({ personalLedgerViewIdentity: () => "maple" }));
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("@/components/shared/GroupShareNotices", () => ({ GroupShareNotices: () => null }));
+vi.mock("@/components/shared/BankSignInAlert", () => ({ BankSignInAlert: () => null }));
+vi.mock("@/components/shared/bank-review/BankReview", () => ({ BankReview: () => null }));
 vi.mock("@/components/shared/BusinessActivity", () => ({ BusinessActivitySummary: () => null }));
 vi.mock("@/components/shared/MobileTransactionSummary", () => ({
   MobileTransactionTotals: () => null,

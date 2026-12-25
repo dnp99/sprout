@@ -61,6 +61,17 @@ add (usually from a stray `push` or a partially-applied migration):
 3. Re-run `npm run db:migrate` and confirm it reports no pending migrations.
 4. Prefer forward-fixing (a new corrective migration) over editing history.
 
+## Runbook: two branches each added a migration
+
+Both sides then have the same number, and the older `when` would be skipped wherever the
+newer one has run. While merging:
+
+1. Restore `drizzle/` to exactly what `main` has, and keep both sides of the schema files.
+2. Run `npm run db:generate` for one new migration with a later `when`.
+3. A database that already ran the discarded migrations has these objects. Check that
+   they match the new SQL, then insert the new migration's row as in the runbook above.
+   The discarded migrations' rows can stay, since only the latest `created_at` counts.
+
 ## Seeding
 
 `npm run db:seed` inserts the sample dataset (user "Sam", categories,

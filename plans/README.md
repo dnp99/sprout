@@ -18,6 +18,11 @@ lives in [`../docs/`](../docs/) instead.
 
 ## Active
 
+- [`040-bank-sync-plaid.md`](040-bank-sync-plaid.md) — optional bank sync for the
+  Personal ledger: a private beta on Plaid's Trial plan, then a public launch.
+  Steps 1 to 5 (foundation, connect and disconnect, syncing, duplicates, reconnect) built.
+  Standing doc: [`../docs/bank-sync.md`](../docs/bank-sync.md).
+  **Remaining:** step 6 of the beta, then the public launch.
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
   Steps 1 to 4 built. Standing doc:

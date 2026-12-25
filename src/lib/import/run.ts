@@ -1,8 +1,9 @@
 import { categoryIdsByLabel, categoryLabel } from "@/lib/categories/labels";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../db";
-import { categories, incomeSources, transactions } from "../../db/schema";
-import { categorizeMerchants } from "./ai-categorize";
+import { bankTransactions, categories, incomeSources, transactions } from "../../db/schema";
+import { ledgerDay } from "@/lib/calendar";
+import { aiMerchantCategories } from "./ai-merchants";
 import {
   resolveCategoryKey,
   resolveUserCategoryId,
@@ -142,15 +143,11 @@ export async function persistResolvedRows(
     accountId: d.row.sourceAccount ? (accountIdByName.get(d.row.sourceAccount) ?? null) : null,
   }));
 
-  // Reconcile against prior channel captures (WhatsApp/Siri): a purchase both
-  // captured and present in this CSV is skipped, so it isn't double-counted
-  // (plans/008). Manual/imported rows aren't reconciliation candidates.
-  const captures = await loadChannelCaptures(userId);
-  const { toWrite, reconciled } = partitionReconciled(
-    resolved,
-    (entry) => ({ amountCents: entry.row.amountCents, occurredAt: entry.row.occurredAt }),
-    captures,
-  );
+  // Reconcile against channel captures (WhatsApp/Siri) and bank sync: a purchase
+  // already recorded there and present in this CSV is skipped, so it isn't
+  // double-counted (plans/008, plans/040). Manual/imported rows aren't candidates.
+  const existing = await loadExisting(userId);
+  const { toWrite, reconciled } = partitionReconciled(resolved, (entry) => entry.row, existing);
 
   const imported = await persistTransactions(userId, toWrite);
   return {
@@ -217,8 +214,8 @@ export async function previewImport(
     { aiCategorize },
     merchantCategorizer(rules, records, earlier),
   );
-  const captures = await loadChannelCaptures(userId);
-  const preview: ImportPreview = { rows: buildReviewRows(rows, captures), aiCategorized };
+  const existing = await loadExisting(userId);
+  const preview: ImportPreview = { rows: buildReviewRows(rows, existing), aiCategorized };
   setCachedPreview(signature, preview);
   return preview;
 }
@@ -240,20 +237,43 @@ export async function loadOwnedImportIds(
   };
 }
 
-/** Prior channel captures (WhatsApp/Siri) for reconciliation — just the money +
- *  time needed to spot a CSV row that duplicates one. */
-async function loadChannelCaptures(userId: string): Promise<ReconcileCandidate[]> {
+/** What a CSV row could duplicate: channel captures, and everything the bank has
+ *  reported, including what waits in Check these or was deleted or left out. */
+async function loadExisting(userId: string): Promise<ReconcileCandidate[]> {
   const db = getDb();
-  return db
-    .select({
-      id: transactions.id,
-      amountCents: transactions.amountCents,
-      occurredAt: transactions.occurredAt,
-    })
-    .from(transactions)
-    .where(
-      and(eq(transactions.userId, userId), inArray(transactions.source, ["whatsapp", "siri"])),
-    );
+  const [captures, synced] = await Promise.all([
+    db
+      .select({
+        id: transactions.id,
+        amountCents: transactions.amountCents,
+        occurredAt: transactions.occurredAt,
+      })
+      .from(transactions)
+      .where(
+        and(eq(transactions.userId, userId), inArray(transactions.source, ["whatsapp", "siri"])),
+      ),
+    db
+      .select({
+        id: bankTransactions.id,
+        transactionId: bankTransactions.transactionId,
+        amountCents: bankTransactions.amountCents,
+        occurredOn: bankTransactions.occurredOn,
+        bankMerchant: bankTransactions.merchant,
+      })
+      .from(bankTransactions)
+      .where(eq(bankTransactions.userId, userId)),
+  ]);
+  // A capture the bank also reported is one purchase, so it may absorb one row only.
+  const captured = new Set(captures.map((row) => row.id));
+  return [
+    ...captures,
+    ...synced
+      .filter((row) => !captured.has(row.transactionId ?? ""))
+      .map(({ occurredOn, transactionId: _transactionId, ...row }) => ({
+        ...row,
+        occurredAt: ledgerDay(occurredOn),
+      })),
+  ];
 }
 
 /** Ask Claude to categorize the still-uncategorized merchants and fill the
@@ -263,32 +283,18 @@ async function fillAiCategories(
   resolved: DerivedRow[],
   idByName: ReadonlyMap<string, string>,
 ): Promise<number> {
-  // One representative merchant name per normalized pattern still missing a
-  // category, so spelling variants of one merchant are only asked about once.
-  const missing = new Map<string, { display: string; entries: DerivedRow[] }>();
-  for (const entry of resolved) {
-    if (entry.categoryId !== null || !needsSuggestion(entry.row)) continue;
-    const pattern = merchantKey(entry.row.merchant);
-    if (!pattern) continue;
-    const group = missing.get(pattern);
-    if (group) group.entries.push(entry);
-    else missing.set(pattern, { display: entry.row.merchant, entries: [entry] });
-  }
-  if (missing.size === 0) return 0;
-
-  const nameByDisplay = await categorizeMerchants(
-    [...missing.values()].map((group) => group.display),
-    [...idByName.keys()],
+  const missing = resolved.filter(
+    (entry) => entry.categoryId === null && needsSuggestion(entry.row),
   );
-  let answered = 0;
-  for (const { display, entries } of missing.values()) {
-    const categoryId = idByName.get(nameByDisplay.get(display) ?? "");
+  const answers = await aiMerchantCategories(
+    missing.map((entry) => entry.row.merchant),
+    idByName,
+  );
+  for (const entry of missing) {
+    const categoryId = answers.get(merchantKey(entry.row.merchant));
     if (!categoryId) continue;
-    answered++;
-    for (const entry of entries) {
-      entry.categoryId = categoryId;
-      entry.categorySource = "ai";
-    }
+    entry.categoryId = categoryId;
+    entry.categorySource = "ai";
   }
-  return answered;
+  return answers.size;
 }

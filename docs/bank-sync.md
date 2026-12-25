@@ -1,0 +1,381 @@
+# Bank sync
+
+Optional bank sync for the **Personal** ledger, through Plaid. Design and phases:
+[`../plans/040-bank-sync-plaid.md`](../plans/040-bank-sync-plaid.md).
+
+**Built so far:** connecting a bank, choosing accounts, syncing its transactions, spotting
+duplicates, signing in to a bank again, disconnecting, and ending access when a Sprout account is deleted.
+
+**Not done yet:** connecting a real bank. See [Going live](#going-live).
+
+## Configuration
+
+All values are server-only. Never give them a `NEXT_PUBLIC_` name.
+
+| Variable          | Meaning                                                |
+| ----------------- | ------------------------------------------------------ |
+| `PLAID_CLIENT_ID` | From the Plaid dashboard                               |
+| `PLAID_SECRET`    | The secret for the environment below                   |
+| `PLAID_ENV`       | `sandbox` or `production`                              |
+| `BANK_TOKEN_KEYS` | Encryption keys, `version:base64`, separated by commas |
+
+- `PLAID_REDIRECT_URI` is optional; see [Banks with their own sign-in](#banks-with-their-own-sign-in).
+- `PLAID_WEBHOOK_URL` is optional: `https://<your site>/api/bank-sync/webhook`. Plaid
+  sends news there. It is fixed when a bank is connected, so set it before connecting
+  one. Without it, banks sync once after connecting and then daily.
+- If any in the table is missing, bank sync is off for everyone. A value that
+  is present but invalid throws, so a typo is not mistaken for "off".
+- `PLAID_ENV=production` throws outside a production build. Plaid's Trial plan
+  allows ten real connections in total and never frees a slot, so development
+  must use the sandbox.
+- Use a different `BANK_TOKEN_KEYS` value in each environment. Create a key with:
+
+```sh
+openssl rand -base64 32
+```
+
+## Who has it
+
+The `bank_sync` [feature flag](feature-flags.md) decides, on top of the settings
+above. Use `invited` for the beta and `everyone` for the launch.
+
+`bankSyncFor(userId)` in `src/lib/bank-sync/access.ts` returns the configuration
+when the flag is on for that person and `null` otherwise. Connecting and syncing
+must get their configuration this way.
+
+Disconnecting and account deletion use `bankSyncConfig()` instead, so switching
+the flag off never traps someone with a connected bank. While it is off, syncing
+pauses and existing transactions stay; switching it on resumes from the saved
+position. Connected banks may still cost money on a paid Plaid plan until they are
+disconnected.
+
+## Access tokens
+
+A Plaid access token gives ongoing access to someone's bank data.
+
+- `token-crypto.ts` encrypts each token with AES-256-GCM and a fresh random IV.
+  An altered value fails to decrypt instead of returning something wrong.
+- Decrypt only immediately before calling Plaid. Never return a token from an API
+  route, log it or put it in an error.
+- **Losing the keys loses every connection**: tokens cannot be recovered and
+  people must reconnect. Keep a copy outside the hosting provider.
+
+**Rotating a key:** add a higher version beside the old one
+(`1:<old>,2:<new>`) and deploy. New tokens use version 2 and old ones stay
+readable. Remove version 1 only when no row in `bank_connections` or
+`bank_token_revocations` has `key_version = 1`. There is no re-encryption job yet;
+phase 2 of the plan covers it.
+
+## Plaid client
+
+`plaidRequest()` in `plaid.ts` is a small wrapper over `fetch` with a pinned API
+version and a 20 second timeout. It throws `PlaidError`, which holds Plaid's error
+codes and request id and is safe to log. We don't use Plaid's SDK because its
+errors carry the whole request, including the secret and access token.
+
+## Tables
+
+Defined in `src/db/bank-schema.ts`; columns are in
+[`er-diagram.md`](er-diagram.md#bank-sync-plan-040).
+
+- **`bank_connections`**: one bank sign-in, covering one or more `accounts`.
+- **`bank_transactions`**: what the bank reported, separate from the ledger row the
+  person edits.
+- **`bank_token_revocations`**: tokens still to be revoked at Plaid. It has no user
+  reference, so it survives account deletion without keeping details about anyone.
+
+| When this is deleted | What happens                                                          |
+| -------------------- | --------------------------------------------------------------------- |
+| A ledger transaction | Its bank record stays, so a sync does not add the purchase again      |
+| A connection         | Accounts, transactions and bank records stay; the account is unlinked |
+| The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms     |
+
+## Connecting
+
+Settings → Personal capture → **Banks** (`src/components/settings/banks/`), on phone
+and desktop.
+
+1. Connect first opens a note (`BankConsent.tsx`) on what Plaid and Sprout receive, what may
+   go to AI, who can see it and how to leave. Nothing reaches Plaid before **Continue**.
+   Agreement is not recorded. Reconnecting does not show the note again. Update it whenever
+   bank sync stores or shares something new.
+2. `POST /api/bank-sync/link-token` creates a short-lived token and the browser opens
+   Plaid's window with it. Plaid's script loads from Plaid only when someone presses
+   Connect.
+3. `POST /api/bank-sync/connections` exchanges the one-time result for the access token
+   on the server and stores it encrypted **before anything else**, with status
+   `choosing`. If it cannot be stored, access is ended at once.
+4. `GET` and `POST /api/bank-sync/connections/[id]/accounts` list the accounts, then save
+   the choice and start date. The server checks the choice against Plaid's own list.
+
+Someone who leaves at step 4 sees the choice again next time. After a day it is
+cancelled and its access ended.
+
+- Only CAD deposit and credit card accounts can be chosen. Plaid counts GICs and money
+  market accounts as deposits, so those appear too. Loans and investments cannot be chosen.
+- By default Plaid's own window shares every account at the bank, and the choice in Sprout
+  comes after. Whether people can pick accounts in Plaid's window is an Account Select
+  setting in the Plaid dashboard, not in this code.
+- The start date is today unless changed, and can be up to 90 days ahead, for example to
+  begin fresh next month. Purchases made before it are never added, even if the bank posts
+  them later.
+- It can also be up to 90 days back. Plaid fixes the amount of history when a
+  bank is connected, so raising `HISTORY_DAYS` affects new connections only.
+- An account that is already connected shows **Already connected** and cannot be chosen: a
+  second copy would report every purchase again under new ids. It is recognized by bank,
+  name, type and last digits, among the person's own connections. Other accounts at the same
+  bank can still be connected.
+- After disconnecting, connecting a bank again continues its earlier accounts when bank, name, type and last
+  digits all match, instead of adding duplicates.
+
+### Banks with their own sign-in
+
+Many banks sign people in on their own site. Plaid opens that in a pop-up, which needs
+no setup. Some phone browsers cannot use a pop-up and leave Sprout instead. To bring
+those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page (such as
+`https://sprout-money.ca/settings`) and add the same address under **Allowed redirect
+URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
+sandbox. This has not been tried in the installed phone app yet.
+
+### Buttons
+
+Connect, Reconnect, Save, Cancel, Retry and Disconnect use the shared `action-button` class
+([design system](design-system.md#action-buttons-on-phones)). Disconnect has the red
+outline of other destructive actions.
+
+## Syncing
+
+`src/lib/bank-sync/sync.ts`. A connection syncs:
+
+- right after its accounts are chosen. Plaid sends no news until this has happened, and
+  often has nothing ready yet, in which case the first transactions come with the first
+  webhook;
+- when Plaid calls `POST /api/bank-sync/webhook`;
+- daily, from `GET /api/cron/bank-sync`, because a webhook can be missed.
+
+Each sync:
+
+1. **Claims the connection** by setting `sync_locked_until` two minutes ahead, longer than
+   a request may run. A crashed sync frees itself when that passes.
+2. **Reads every page** from the saved cursor. If Plaid says the data changed meanwhile, it
+   discards them and starts over from the same cursor.
+3. **Converts and categorizes**: the person's rule, their history, then AI (15 seconds at
+   most; otherwise the purchase stays uncategorized).
+4. **Saves the changes and the new cursor in one database transaction**, only if the lock is
+   still its own. A failure therefore saves nothing and the next sync repeats it.
+
+Failures store Plaid's code in `last_error_code`. `ITEM_LOGIN_REQUIRED` also sets
+`needs_reconnect`; the next sync that works sets `active` again (see
+[Reconnecting](#reconnecting)). The daily job starts no
+new sync after 25 seconds and takes the least recently attempted banks first. Its reply
+counts those left over as `remaining`; if that is regularly above zero, run it more often.
+
+### Webhook
+
+`webhook.ts` accepts a request only when its `Plaid-Verification` token is signed with
+`ES256` by a key Plaid confirms, is under five minutes old, and holds the hash of the exact
+body received. The body is used only to find the connection; transactions always come from
+Plaid. Plaid waits 10 seconds, so the sync runs after the reply. A 5xx makes Plaid send it
+again, which is why a connection already syncing answers 503.
+
+### Converting
+
+`convert.ts`, the only place that handles Plaid's decimals and opposite sign.
+
+- Skipped: pending, not CAD, zero, before the start date, and accounts that were not chosen.
+- The date is the day of the purchase, or the posting day if the bank gives no other.
+- Plaid's category marks moves between someone's own accounts (including savings and
+  investments) and borrowed money as `transfer`, and card, loan and mortgage payments as
+  `payment`. Both stay out of the budget, as in a CSV import. Cash withdrawals, deposits,
+  wires and payments to people count as spending or income.
+- Money into a **credit card** that is not a payment is a refund (`reimbursement`). Money
+  into a chequing or savings account is income, so a refund to a debit card has to be
+  changed by hand.
+- Rows have `source = 'bank'` and `external_id = 'plaid:<id>'`.
+
+### When the bank changes something
+
+`changes.ts` decides and `save.ts` writes.
+
+| Bank says                         | Sprout does                                                          |
+| --------------------------------- | -------------------------------------------------------------------- |
+| Amount or date changed            | Updates it, unless the person changed that field                     |
+| Name changed                      | Nothing in the ledger                                                |
+| Removed, row untouched            | Deletes the row                                                      |
+| Removed, row edited               | Keeps it and asks in [Check these](#check-these)                     |
+| Removed, matched an entry of ours | Only drops the bank record                                           |
+| Anything, row deleted by them     | Nothing: the bank record remembers it, so the purchase stays deleted |
+
+"Edited" is read from timestamps: sync gives a ledger row and its bank record the same
+`updated_at`, and any other change moves only the row's. **Code that updates `transactions`
+must set `updatedAt`** when a person changes a row, as it does now, or an edited row could
+be deleted. Choosing a
+category counts as an edit.
+
+## Duplicates
+
+`match.ts` holds the rules, `candidates.ts` finds what to compare with, and `save.ts` acts on
+the result in the same database transaction as the sync.
+
+A new bank transaction is compared with entries in Personal from four days before to four
+days after it. Entries another bank transaction already stands for are left out, and so are
+shares copied from a group.
+
+| What is found                                                                  | Sprout                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------- |
+| Same amount and merchant, one entry (or one on the same day)                   | Links them; the entry stays as it is    |
+| Same amount, but another merchant or several possible entries                  | Asks                                    |
+| Same merchant, bank amount up to 30% higher (a tip)                            | Asks                                    |
+| Same amount as a group expense they paid, or a repayment they sent or received | Asks, unless a Personal entry is linked |
+| Nothing                                                                        | Adds it                                 |
+
+Merchants match when their `merchantKey`s are equal or one contains the other. One entry can
+stand for only one bank transaction. Transfers and card payments are never asked about:
+they count toward nothing, so a second copy does no harm.
+
+**New ids for the same purchase.** Plaid gives every transaction a new id when a bank is
+connected again, and sometimes when it replaces one. A new transaction therefore takes over
+an earlier record on the same account with the same amount: on the same day for a record
+from an earlier connection, or within four days for one removed in the same sync. Edits,
+answers and deletions carry over.
+
+### Check these
+
+An alert on Personal's Home and Transactions, shown only while something needs an answer. It
+opens a list. The code is in `src/components/shared/bank-review/` and `review.ts`.
+
+| Question                                            | Answers and what they do                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| New, may be an entry in Personal                    | **Same purchase** links it, using the bank's amount for a tip. **Keep both** adds it |
+| New, may be group money                             | **Group expense** or **Group repayment** leaves it out. **Keep both** adds it        |
+| In Personal, and a group expense was recorded later | **Group expense** deletes it, after confirmation. **Keep both** leaves it            |
+| Removed by the bank after they edited it            | **Keep it**, or **Delete** after confirmation                                        |
+
+- A new transaction is **not in Personal, and not in any total, until it is answered**.
+- Possible matches are worked out whenever the list is read, never stored. If they have all
+  gone, the answers are **Add to Personal** and **Leave out**.
+- The answer is checked against the current question first. A stale one gets a 409, and the
+  list reloads.
+- Group expenses recorded after the sync are looked for among the last 60 days, unless the
+  person changed the amount or excluded the row.
+- Group data is only read, never changed.
+
+`GET /api/bank-sync/review` lists the questions and `POST /api/bank-sync/review/[id]` takes
+`{"action": "same", "transactionId": …}`, `{"action": "keep"}` or `{"action": "leaveOut"}`.
+Both work with the flag off, so transactions already received can still be answered.
+
+`bank_transactions.state`:
+
+| State       | Meaning                                                                |
+| ----------- | ---------------------------------------------------------------------- |
+| `linked`    | Has a row in Personal, or had one that the person deleted              |
+| `review`    | Waiting in Check these                                                 |
+| `dismissed` | Left out of Personal                                                   |
+| `kept`      | In Personal, and they said it is separate from a matching group record |
+
+Importing a statement for a connected account runs the reverse check; see
+[`csv-import.md`](csv-import.md).
+
+## Reconnecting
+
+Banks sometimes ask for a new sign-in, for example after a password change. The bank's row
+in Settings then says so and offers **Reconnect** (`reconnect.ts`).
+
+| `status`          | Means                                             | How it gets there                                                          |
+| ----------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| `needs_reconnect` | Syncing has stopped                               | A sync fails with `ITEM_LOGIN_REQUIRED`                                    |
+| `expiring`        | Syncing works, but the bank ends access in a week | Plaid sends `PENDING_DISCONNECT` (Canada, US) or `PENDING_EXPIRATION` (EU) |
+
+1. `POST /api/bank-sync/connections/[id]/reconnect` creates a link token from the stored
+   access token, which opens Plaid's window at that bank (Plaid calls this update mode).
+2. When the window reports success, `PUT` on the same address asks Plaid for the accounts.
+   Only if that works does the bank become `active`; a sync then fetches what was missed.
+
+The access token stays the same, so nothing is exchanged. The connection, accounts, start
+date and saved sync position carry on, and no transaction is read twice.
+
+A bank can also recover by itself. Plaid's `ITEM: ERROR` and `LOGIN_REPAIRED` webhooks both
+just start a sync, which records whatever is true by then, so a late or repeated webhook does
+no harm. A sync that works clears `needs_reconnect` but not `expiring`, which only a new
+sign-in clears.
+
+On phones that leave Sprout for the bank's site, the browser keeps the connection's id next
+to the link token, so the return finishes the right one.
+
+Reconnect is hidden, and its routes answer 404, while the feature is off.
+**The alert.** While a bank is in `needs_reconnect`, Personal's Home and Transactions show
+"… needs a new sign-in", which opens the Banks card (`BankSignInAlert.tsx`). It returns on
+every visit and cannot be dismissed, because purchases are missing until the person
+reconnects. It checks again whenever the app comes back into view, since an installed app is
+rarely opened anew. An `expiring` bank still syncs, so only Settings mentions it.
+
+## Disconnecting
+
+`DELETE /api/bank-sync/connections/[id]` and account deletion do the same thing:
+
+1. In one database transaction, delete the connection and put its encrypted token in
+   `bank_token_revocations`.
+2. Ask Plaid to end access, then delete the queued token.
+
+If Plaid is down, the bank still disconnects for the person and the token stays queued.
+`GET /api/cron/bank-sync`, run daily by `.github/workflows/bank-sync.yml`, retries it,
+cancels unfinished connections and syncs every bank. It uses the same `SPROUT_APP_URL` and
+`SPROUT_CRON_SECRET` as notifications.
+
+## Going live
+
+Everything runs on the live site; local development refuses production keys. In order:
+
+1. **Plaid:** get production access (the Trial plan is enough for ten connections, ever) and
+   check that the bank is available in Canada. Under **Allowed redirect URIs**, add
+   `https://sprout-money.ca/settings`.
+2. **Vercel, Production only:** set `PLAID_CLIENT_ID`, the production `PLAID_SECRET`,
+   `PLAID_ENV=production`, a new `BANK_TOKEN_KEYS` with a copy kept elsewhere,
+   `PLAID_WEBHOOK_URL=https://sprout-money.ca/api/bank-sync/webhook` and
+   `PLAID_REDIRECT_URI=https://sprout-money.ca/settings`. Set them before deploying, or
+   redeploy afterwards.
+3. **GitHub:** the daily job needs `SPROUT_APP_URL` and `SPROUT_CRON_SECRET`, which
+   notifications already use.
+4. **Merge to `main`.** The deploy creates the tables.
+5. **Neon, production branch:** set `bank_sync` to `invited` and invite one person
+   ([how](feature-flags.md)).
+6. Connect one bank with one account, starting today or later. Within a few days compare
+   Sprout with the bank's own list, then add more.
+
+To stop, set the flag to `off`: syncing pauses and people can still disconnect.
+
+## Trying it on localhost
+
+Checked against Plaid's sandbox on 2026-12-24 with its Tartan-Dominion test bank: connect,
+choose accounts, disconnect (Plaid then answers `ITEM_NOT_FOUND`), and connect again
+without duplicate accounts. Syncing was checked the same way with a throwaway database:
+the first sync was empty, the next brought every posted transaction in the chosen accounts,
+repeating it added nothing, and transactions created in the sandbox arrived.
+
+Duplicates were checked there too: a typed purchase was linked, one under another name and
+one with a tip were asked about, and disconnecting and connecting the bank again added
+nothing twice.
+
+Reconnecting was checked through Plaid's window on 2026-12-25: a reset login
+(`/sandbox/item/reset_login`) stopped syncing, and Sprout refused to call it fixed before
+Plaid did. After signing in again, the same connection continued, a purchase made meanwhile
+arrived, and nothing was added twice.
+
+**Not tried yet:** banks with their own sign-in page, and a webhook delivered by Plaid
+itself, which needs a public address. The signature check is tested with our own keys.
+
+1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.
+2. Turn the `bank_sync` flag on for your account ([how](feature-flags.md)).
+3. Restart the dev server and open Settings → Personal capture.
+4. Choose any bank. Plaid's sandbox accepts the username `user_good` and password
+   `pass_good`. Never type a real bank password in the sandbox.
+5. Plaid cannot reach localhost, so fetch transactions by calling
+   `/api/cron/bank-sync` with your `CRON_SECRET`, about a minute after connecting.
+
+## Tests
+
+The unit, route, `BanksCard`, `BankSignInAlert` and `BankReview` tests run with `npm run test`.
+`schema`, `connections`, `sync` and `review.integration.test.ts` cover the deletion rules,
+connecting, reconnecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
+replies. Like the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a
+`sprout_groups_test_N` database.

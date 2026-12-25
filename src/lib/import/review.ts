@@ -5,7 +5,7 @@ import type { DerivedRow, ReviewRow } from "./types";
 /** Shape derived rows into the flat, serializable review rows the client edits.
  *  Each row's `clientId` is its recomputed dedupe id (unique within a preview,
  *  stable across re-fetches of the same file+mapping). `duplicate` marks rows
- *  that a prior channel capture would reconcile away — the same consume-one
+ *  that a prior channel capture or synced bank transaction would reconcile away — the same consume-one
  *  logic `persistResolvedRows` uses, so the preview's count matches the import.
  *  Pure — the DB read of captures happens in the caller. */
 export function buildReviewRows(
@@ -19,6 +19,7 @@ export function buildReviewRows(
       ? findLikelyCaptureDuplicate(pool, {
           amountCents: d.row.amountCents,
           occurredAt: d.row.occurredAt,
+          merchant: d.row.merchant,
         })
       : null;
     if (hit) {

@@ -25,6 +25,8 @@ import { Import } from "./views/Import";
 import { Overview } from "./views/Overview";
 import { Settings } from "./views/Settings";
 import { Transactions } from "./views/Transactions";
+import { BankReview } from "@/components/shared/bank-review/BankReview";
+import { BankSignInAlert } from "@/components/shared/BankSignInAlert";
 import { GroupShareNotices } from "@/components/shared/GroupShareNotices";
 import { Trends } from "./views/Trends";
 
@@ -148,7 +150,11 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
           }`}
         >
           {!loading && (webView === "overview" || webView === "transactions") && (
-            <GroupShareNotices className="my-3" />
+            <>
+              <BankSignInAlert className="my-3" />
+              <BankReview className="my-3" />
+              <GroupShareNotices className="my-3" />
+            </>
           )}
           {loading ? <LoadingRegion /> : <View />}
         </main>

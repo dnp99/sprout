@@ -101,3 +101,27 @@ describe("partitionReconciled", () => {
     expect(toWrite).toHaveLength(1);
   });
 });
+
+describe("bank sync candidates", () => {
+  const synced = {
+    id: "b",
+    amountCents: -450,
+    occurredAt: "2026-12-10T12:00:00Z",
+    bankMerchant: "Corner Cafe",
+  };
+  const row = (occurredAt: string, merchant: string) => ({
+    amountCents: -450,
+    occurredAt,
+    merchant,
+  });
+
+  it("match on the same day, or nearby with the same merchant", () => {
+    expect(findLikelyCaptureDuplicate([synced], row("2026-12-10", "POS 8841"))).toBe(synced);
+    expect(findLikelyCaptureDuplicate([synced], row("2026-12-12", "CORNER CAFE #2"))).toBe(synced);
+  });
+
+  it("leave alone the same amount spent elsewhere on another day", () => {
+    expect(findLikelyCaptureDuplicate([synced], row("2026-12-12", "Bakery"))).toBeNull();
+    expect(findLikelyCaptureDuplicate([synced], row("2026-12-15", "Corner Cafe"))).toBeNull();
+  });
+});

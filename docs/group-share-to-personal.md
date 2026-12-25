@@ -179,8 +179,9 @@ Prefs and removals never bump the group revision — they are personal data.
 
 ## Known limits
 
-- **Bank import double counting:** importing the card statement too adds the
-  full $100 next to the $40 share; exclude or delete one by hand for now.
+- **Statement import double counting:** importing a card statement too adds the
+  full $100 next to the $40 share; exclude or delete one by hand for now. A
+  connected bank asks instead: see [Check these](bank-sync.md#check-these).
 - No back-fill of records saved before a member turned this on.
 - Copies are added for imported and bulk-copied records too, bounded by one row
   per member per record.

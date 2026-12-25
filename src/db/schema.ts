@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { bankConnections } from "./bank-schema";
 
 /**
  * Sprout data model.
@@ -162,7 +163,8 @@ export const categories = pgTable("categories", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-// Bank/card/loan accounts a transaction can belong to (populated by import).
+// Bank/card/loan accounts a transaction can belong to (populated by CSV import,
+// which matches by name, or by bank sync, which matches by Plaid account id).
 export const accounts = pgTable("accounts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id")
@@ -174,6 +176,12 @@ export const accounts = pgTable("accounts", {
   mask: text("mask"),
   institution: text("institution"),
   currentBalanceCents: integer("current_balance_cents"),
+  // Set only for synced accounts. Disconnecting clears the link and keeps the
+  // account, so its past transactions stay where they are.
+  bankConnectionId: uuid("bank_connection_id").references((): AnyPgColumn => bankConnections.id, {
+    onDelete: "set null",
+  }),
+  plaidAccountId: text("plaid_account_id").unique(),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -219,8 +227,9 @@ export const transactions = pgTable(
     // Deterministic per-source-row key for repeatable imports (dedupe).
     externalId: text("external_id"),
     // Where the row came from: null/'manual' = in-app add, 'import' = CSV,
-    // 'whatsapp' | 'siri' = external capture. Lets a later CSV import reconcile
-    // against a prior channel capture instead of double-counting (plans/008).
+    // 'bank' = bank sync, 'whatsapp' | 'siri' = external capture. Lets a later CSV
+    // import reconcile against a prior channel capture instead of double-counting
+    // (plans/008).
     source: text("source"),
     // Raw source strings, preserved so category/account mapping can be re-run.
     sourceCategory: text("source_category"),
@@ -415,3 +424,7 @@ export * from "./notification-schema";
 export * from "./group-rule-schema";
 
 export * from "./group-personal-schema";
+
+export * from "./bank-schema";
+
+export * from "./feature-flag-schema";

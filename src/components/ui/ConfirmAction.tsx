@@ -13,12 +13,16 @@ export function ConfirmAction({
   portalContainer,
   message,
   confirmLabel,
+  destructive = true,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   href?: string;
   /** What the action does, when repeating its label isn't enough. The label becomes the title. */
   message?: string;
   confirmLabel?: string;
+  /** False for an action named after what it means, where deleting is a consequence:
+   *  the trigger keeps its own colours and only the confirmation is red. */
+  destructive?: boolean;
   portalContainer?: (trigger: HTMLButtonElement) => HTMLElement | null;
 }) {
   const t = useTranslations("destructiveAction");
@@ -44,7 +48,7 @@ export function ConfirmAction({
       ) : (
         <button
           {...props}
-          data-destructive-action=""
+          data-destructive-action={destructive ? "" : undefined}
           type={props.type ?? "button"}
           onClick={(event) => {
             event.preventDefault();

@@ -85,7 +85,12 @@ is split (plan 034):
   **recompute `external_id` from the final (possibly edited) values** via
   `assignExternalIds` (so an edited merchant/amount/date dedupes correctly, while
   an unedited row recomputes to the identical id), reconcile against prior channel
-  captures and batch-upsert.
+  captures and [synced bank transactions](bank-sync.md), and batch-upsert.
+
+**Reconciling** skips a row whose exact amount was already recorded within four days. A bank
+transaction must also share the row's day or merchant, because there are many more of them
+and other cards spend the same amounts. Every transaction the bank reported counts, including
+those waiting in Check these, left out or deleted, so a statement cannot bring them back.
 
 `runImport()` is simply derive-then-persist, preserving the one-shot behaviour the
 `db:import` script relies on.

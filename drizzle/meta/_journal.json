@@ -253,6 +253,13 @@
       "when": 1798139470666,
       "tag": "0035_awesome_lady_mastermind",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798166116885,
+      "tag": "0036_unique_toro",
+      "breakpoints": true
     }
   ]
 }

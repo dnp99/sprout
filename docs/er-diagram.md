@@ -108,8 +108,10 @@ are signed integer **cents**.
 │ mask (nullable)              │   │ category_id (FK → categories,│
 │ institution (nullable)       │   │   nullable, ON DELETE SET NULL)
 │ current_balance_cents (null) │   │ source     (ai | manual)     │
-│ sort_order (int)             │   │ created_at, updated_at       │
-│ created_at, updated_at       │   │ unique (user_id, pattern)    │
+│ bank_connection_id (nullable)│   │ created_at, updated_at       │
+│ plaid_account_id (unique,null)   │ unique (user_id, pattern)    │
+│ sort_order (int)             │   │                              │
+│ created_at, updated_at       │   │                              │
 └──────────────────────────────┘   └──────────────────────────────┘
 
 ── External capture (plan 008) ──────────────────────────────────────
@@ -168,7 +170,8 @@ are signed integer **cents**.
   [`password-attempt-limits.md`](password-attempt-limits.md).
 - **users → accounts:** one-to-many (`ON DELETE CASCADE`). An account is a
   bank/card/loan (`name`, `type`, `mask`, `institution`, `current_balance_cents`),
-  populated by CSV/bank import.
+  populated by CSV import, or by bank sync, which also sets
+  `bank_connection_id` and `plaid_account_id`.
 - **accounts → transactions:** one-to-many; `transactions.account_id` is
   **nullable** (`ON DELETE SET NULL`).
 - **users → merchant_rules:** one-to-many (`ON DELETE CASCADE`). A rule a person
@@ -412,3 +415,77 @@ Group-side deletes only `set null` a link, so a personal copy never disappears
 because the group changed; no group table references them. The copy itself is
 an ordinary `transactions` row with `source = 'group'`. See
 [group-share-to-personal.md](group-share-to-personal.md).
+
+## Bank sync (plan 040)
+
+```mermaid
+erDiagram
+  users ||--o{ bank_connections : connects
+  users ||--o{ bank_transactions : owns
+  bank_connections |o--o{ accounts : syncs
+  accounts ||--o{ bank_transactions : reports
+  transactions |o--o| bank_transactions : "stands for"
+  bank_connections {
+    uuid id PK
+    uuid user_id FK "cascade"
+    text plaid_item_id "unique"
+    text institution_name
+    text access_token_encrypted
+    integer key_version
+    text cursor "null = never synced"
+    text status "choosing | active | expiring | needs_reconnect"
+    date start_date
+    timestamptz last_synced_at
+    text last_error_code
+    timestamptz sync_locked_until
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  bank_transactions {
+    uuid id PK
+    uuid user_id FK "cascade"
+    uuid account_id FK "cascade"
+    text plaid_transaction_id "unique"
+    text merchant
+    integer amount_cents "signed, negative = expense"
+    date occurred_on
+    uuid transaction_id FK "set null; unique"
+    boolean created_ledger_row "false = matched an existing entry"
+    text state "linked | review | dismissed | kept"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  bank_token_revocations {
+    uuid id PK
+    text access_token_encrypted
+    integer key_version
+    integer attempts
+    timestamptz available_at
+    timestamptz created_at
+  }
+```
+
+The tables live in `src/db/bank-schema.ts`, re-exported by `schema.ts`, and are
+personal data. `bank_token_revocations` deliberately references no one. See
+[bank-sync.md](bank-sync.md).
+
+## Feature flags
+
+```mermaid
+erDiagram
+  feature_flags ||--o{ feature_flag_users : invites
+  users ||--o{ feature_flag_users : "is invited"
+  feature_flags {
+    text key PK
+    text mode "off | invited | everyone (checked)"
+    text description
+  }
+  feature_flag_users {
+    text flag_key PK "FK feature_flags, cascade"
+    uuid user_id PK "FK users, cascade"
+    timestamptz created_at
+  }
+```
+
+The tables live in `src/db/feature-flag-schema.ts` and are edited by hand in Neon.
+See [feature-flags.md](feature-flags.md).
