@@ -197,7 +197,8 @@ mobile and group imports. The stepper stays on screen with every step checked
   and `searchDate*` on mobile). Groups have no such filter, so their card only informs. With no
   uncategorized rows, it says "Everything's categorized".
 - **No success toast:** the Done step already says the import finished and offers
-  the same actions.
+  the same actions. Once every row has a category, the next visit to Home may show a
+  [joke about the file](home-notes.md#after-an-import) instead.
 
 There is no separate confirmation dialog: the Review step is the confirmation,
 for Personal and groups alike.
@@ -205,7 +206,6 @@ for Personal and groups alike.
 After a successful import, Sprout shows a completion state instead of the
 active import form, with the imported, excluded, reconciled, AI-categorized, and
 uncategorized counts plus actions to view transactions or import another file.
-It also shows a longer-lived success toast with a direct link to Transactions.
 
 **Strict parsing.** Money notation is declared per preset (`decimal: "period" |
 "comma"`) so a decimal comma can't be misread; `parseMoney` rejects genuinely

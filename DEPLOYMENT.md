@@ -67,7 +67,8 @@ Optional:
 
 - `ANTHROPIC_API_KEY` — enables AI categorization for CSV import (Claude
   `claude-haiku-4-5`; see [`docs/csv-import.md`](docs/csv-import.md)). Without it,
-  imports still work — unmatched merchants just import uncategorized.
+  imports still work — unmatched merchants just import uncategorized. The local-only
+  joke drafting script uses it too ([`docs/home-notes.md`](docs/home-notes.md)).
 
 ## 4) GitHub Secrets (optional, only if you automate deploys)
 

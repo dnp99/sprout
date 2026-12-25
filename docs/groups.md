@@ -186,6 +186,7 @@ ledger operations, DTOs, exports and request boundaries. Routes are thin:
 | `GET /api/groups`                           | Current user's active memberships                       |
 | `POST /api/groups`                          | Create, invitation preview, or join                     |
 | `GET /api/groups/[id]?month=YYYY-MM&page=0` | Authorized group snapshot                               |
+| `GET /api/groups/summaries?month=YYYY-MM`   | Members, month spending and own balance for each card   |
 | `POST /api/groups/[id]`                     | Validated operation + mutation ID + group revision      |
 | `POST /api/groups/[id]/import/preview`      | Dry-run group CSV import for the Review step; no writes |
 | `POST /api/groups/[id]/import`              | Atomic save of reviewed rows with payer and revision    |

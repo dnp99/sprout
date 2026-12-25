@@ -53,7 +53,8 @@ removed. Transactions also omits the Voice & Text entry on mobile and desktop;
 capture remains available through Connected apps and onboarding tasks.
 
 Personal and Group Settings embed `GroupDirectory` membership actions: standard
-Create group / Join group buttons expand one matching form. The Groups page
+Create group / Join group buttons expand one matching form, at most 448px wide. Its
+Create button waits for a name; an emoji alone is not one. The Groups page
 (`/groups`) has the same two buttons beside its title, and `GroupCards` below:
 emoji, name, members, this month's group spending and the reader's all-time
 balance. Archived groups come last. The money comes from
