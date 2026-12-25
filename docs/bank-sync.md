@@ -103,7 +103,11 @@ and desktop.
 Someone who leaves at step 3 sees the choice again next time. After a day it is
 cancelled and its access ended.
 
-- Only CAD chequing, savings and credit card accounts can be chosen.
+- Only CAD deposit and credit card accounts can be chosen. Plaid counts GICs and money
+  market accounts as deposits, so those appear too. Loans and investments cannot be chosen.
+- By default Plaid's own window shares every account at the bank, and the choice in Sprout
+  comes after. Whether people can pick accounts in Plaid's window is an Account Select
+  setting in the Plaid dashboard, not in this code.
 - The start date can be up to 90 days back. Plaid fixes the amount of history when a
   bank is connected, so raising `HISTORY_DAYS` affects new connections only.
 - Connecting a bank again continues its earlier accounts when bank, name, type and last
@@ -138,6 +142,10 @@ cancels unfinished connections. It uses the same `SPROUT_APP_URL` and
 `SPROUT_CRON_SECRET` as notifications.
 
 ## Trying it on localhost
+
+Checked against Plaid's sandbox on 2026-12-24 with its Tartan-Dominion test bank: connect,
+choose accounts, disconnect (Plaid then answers `ITEM_NOT_FOUND`), and connect again
+without duplicate accounts. Banks with their own sign-in page were not tried.
 
 1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.
 2. Turn the `bank_sync` flag on for your account ([how](feature-flags.md)).

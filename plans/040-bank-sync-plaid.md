@@ -169,7 +169,7 @@ for new US/Canada Plaid teams without existing production access.
 
 1. **Foundation (built).** Schema, encryption, Plaid client, a `bank_sync` feature flag, environment
    variables. With no Plaid keys the feature is absent, as with Google sign-in.
-2. **Connect and disconnect (built; not yet tried against Plaid's sandbox).** Link flow, bank redirect, account choice, start
+2. **Connect and disconnect (built and checked in Plaid's sandbox).** Link flow, bank redirect, account choice, start
    date, account deletion. Test in the installed phone app early: Plaid documents
    mobile browsers but we found no guidance for installed web apps.
 3. **Sync engine.** Conversion, webhook, daily job, changes and removals. Written
