@@ -1951,7 +1951,12 @@
       "month1": "Your first full month is logged. The hard part’s over.",
       "away1": "You’re back! We didn’t touch anything.",
       "away2": "{count} days away. No guilt trip, just a plus button.",
-      "away3": "Look who it is. Your budget kept your seat warm."
+      "away3": "Look who it is. Your budget kept your seat warm.",
+      "spot9": "{place}: {count} stops in 30 days. Your feet have stopped asking questions.",
+      "totalDown5": "Your total is {amount} below this time last month. Somewhere, a spreadsheet just sat up straight.",
+      "quiet5": "{count} days completely free of spending. Your debit card is on a sabbatical.",
+      "budgetStreak4": "{category}: under budget {count} months straight. That’s a dynasty, not a streak.",
+      "away4": "{count} days off the grid, and now you’re back. The categories waited patiently, mostly."
     },
     "groupLines": {
       "spot1": "{place}, {count} times in 30 days. This is how cults start.",
@@ -1983,7 +1988,13 @@
       "streak4": "Day {count} of logging. First one to break the streak buys dinner.",
       "records100": "100 shared transactions. That’s a lot of evidence.",
       "records500": "500 shared transactions. Nobody can leave now. Think of the paperwork.",
-      "year1": "One year of shared expenses and you’re still speaking. Honestly, impressive. 🌱"
+      "year1": "One year of shared expenses and you’re still speaking. Honestly, impressive. 🌱",
+      "spot9": "{place}, {count} times in 30 days. At this point you’re just furniture with a loyalty card.",
+      "spot10": "{place}, {count} times in 30 days. Your group has a regular order and a regular argument.",
+      "categoryDown7": "{category} is {amount} lower than this time last month. Who taught you restraint?",
+      "totalDown6": "All spending is {amount} lower than this time last month. This is either discipline or a cover-up.",
+      "quiet5": "{count} full days without group spending. The group wallet has gone on a silent retreat.",
+      "streak5": "Logged {count} days in a row. Your receipts are now more consistent than your group chat."
     },
     "importLines": {
       "spot1": "{total} transactions sorted. {count} of them were {place}. We need to talk.",

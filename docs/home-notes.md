@@ -50,7 +50,7 @@ Groups have their own, edgier set; see [Groups](#groups).
 ## Groups
 
 Group Home shows a note for active groups with two or more members. It uses the rules
-above with its own 30 lines (`homeNotes.groupLines`), chosen by `groupNoteFacts`
+above with its own lines (`homeNotes.groupLines`), chosen by `groupNoteFacts`
 (`src/lib/home-notes/group-facts.ts`).
 
 - **Teases the group, never a member.** Lines name no one and don't use who paid.
@@ -95,8 +95,8 @@ and a laptop can show different notes on one day.
 
 ## Adding or changing lines
 
-The 40 Personal lines are `homeNotes.lines` in `src/messages/*.json`; the 30 group lines are
-`homeNotes.groupLines`. Add a key to all four
+The Personal lines are `homeNotes.lines` in `src/messages/*.json`; the group lines are
+`homeNotes.groupLines`. Approved drafts (below) add to both. Add a key to all four
 locales and to the matching `keys(...)` list in `facts.ts`. Write French and Chinese
 jokes for their readers rather than translating word for word, and keep the same
 placeholders. Say "than this time last month" in every comparison so it stays true.

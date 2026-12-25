@@ -2,11 +2,14 @@ import { expect, it } from "vitest";
 import english from "@/messages/en-CA.json";
 import { frequentSpots, recentWindow } from "../places";
 import type { Category, Transaction } from "../types";
+import extra from "./extra-lines.json";
 import { noteFacts, type NoteInput, type NoteKind } from "./facts";
 import { groupNoteFacts } from "./group-facts";
 import { chooseNote, emptyHistory, recordNote, type NoteHistory } from "./history";
 import { isFixedCost, isSensitive } from "./sensitive";
 
+/** Lines added by `npm run notes:ideas`, on top of the original ones. */
+const approved = (lines: Record<string, string[]>) => Object.values(lines).flat().length;
 const category = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
   name,
@@ -172,7 +175,7 @@ it("marks milestones from what was logged, not when it was spent", () => {
 
 it("has wording for every line a fact can use, and no spare lines", () => {
   const source = Object.keys(english.homeNotes.lines);
-  expect(source).toHaveLength(40);
+  expect(source).toHaveLength(40 + approved(extra.personal));
   const spot = days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6));
   for (const fact of facts({ transactions: [...lastMonth, ...thisMonth, ...spot] }))
     for (const line of fact.lines) expect(source).toContain(line);
@@ -189,7 +192,7 @@ it("gives groups their own jokes, and only ones their data can back up", () => {
   const june = groupNoteFacts({ ...input, transactions: [...lastMonth, ...thisMonth, ...spots] });
   expect(june.map((fact) => fact.kind).sort()).toEqual(["categoryDown", "spot", "totalDown"]);
   const lines = Object.keys(english.homeNotes.groupLines);
-  expect(lines).toHaveLength(30);
+  expect(lines).toHaveLength(30 + approved(extra.group));
   for (const fact of june) for (const line of fact.lines) expect(lines).toContain(line);
   // Group budgets are saved per month, so a finished month can't be judged by this one's.
   const start = { ...input, transactions: lastMonth, today: "2026-06-03" };
