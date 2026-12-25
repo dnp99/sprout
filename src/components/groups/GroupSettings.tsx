@@ -65,7 +65,7 @@ export function GroupSettings({
             id: "details",
             label: navigation("details"),
             icon: Settings,
-            content: <GroupDetailsPanel data={data} act={act} busy={busy} />,
+            content: <GroupDetailsPanel key={data.group.name} data={data} act={act} busy={busy} />,
           },
           {
             id: "personal",

@@ -139,7 +139,10 @@ export async function applyOperation(
     return { id: actor.id };
   }
   // Financial collaboration is shared; only membership and group lifecycle require ownership.
-  if (["invite", "revoke", "remove", "transfer", "settings"].includes(op.type)) owner(actor);
+  if (["invite", "revoke", "remove", "transfer"].includes(op.type)) owner(actor);
+  // Any member may change the name and icon. Archiving travels in the same operation,
+  // so only a change to that flag needs the owner.
+  if (op.type === "settings" && op.archived !== !!group.archivedAt) owner(actor);
   if (op.type === "categoryDelete") return deleteGroupCategory(tx, groupId, actor.id, op.id);
   if (op.type === "categoryTree") {
     if (op.expectedRevision !== group.revision)
@@ -277,7 +280,7 @@ export async function applyOperation(
   if (op.type === "settings") {
     await tx
       .update(groups)
-      .set({ name: op.name, archivedAt: op.archived ? new Date() : null })
+      .set({ name: op.name, archivedAt: op.archived ? (group.archivedAt ?? new Date()) : null })
       .where(eq(groups.id, groupId));
     await activity(tx, groupId, actor.id, "settingsChanged", groupId, {
       before: { name: group.name, archived: !!group.archivedAt },

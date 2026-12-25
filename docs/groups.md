@@ -25,7 +25,7 @@ linked Personal records; the label beside it omits the emoji.
 
 `GroupNameField`, shared by create and rename, puts the icon button before the name.
 It opens a grid of suggestions; choosing 👥 removes the emoji. A name typed with any
-other leading emoji uses that one. Only the owner can change it, as with the name;
+other leading emoji uses that one. Any active member can change it, as with the name;
 Save in Group details is available once the icon or name differs from the saved one.
 The label is limited to 50 UTF-16 units (`GROUP_NAME_MAX_LENGTH`); the server allows
 17 more for the icon.
@@ -124,10 +124,11 @@ revision. Deleted/detached accounts keep their anonymized Former member label.
 All active members can read the entire shared history and export it. Members
 add records and may edit any shared record after a client confirmation. Edited
 records are highlighted for three days using the server update timestamp. All active members may delete any shared record and manage
-categories, merchant categorization rules, budgets and split defaults. Only the
-current owner manages invitations, membership, group naming, archival and
-ownership transfer. Settings tells other members this and names the owner, and
-asks before removing someone or transferring ownership
+categories, merchant categorization rules, budgets, split defaults, and the group's
+name and icon. Only the current owner manages invitations, membership, archival and
+ownership transfer. Naming and archiving share the `settings` operation, so the server
+asks for the owner only when its archived flag changes. Settings tells other members
+this and names the owner, and asks before removing someone or transferring ownership
 ([settings-layout.md](settings-layout.md#group-sections)). Any member may leave; owner departure retains the existing
 succession rules. Deleting is a soft
 void: the entry keeps its history but leaves lists, balances and linked Personal

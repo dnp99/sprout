@@ -8,7 +8,7 @@ export function OwnerOnlyNote({
   action,
 }: {
   data: GroupSnapshot;
-  action: "rename" | "members" | "archive";
+  action: "members" | "archive";
 }) {
   const t = useTranslations("groupSettings");
   if (data.group.role === "owner") return null;

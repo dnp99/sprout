@@ -1900,7 +1900,6 @@
     "useCode": "改用邀請碼",
     "otherGroups": "建立或加入其他群組",
     "ownerOnly": {
-      "rename": "只有群主 {name} 可以重新命名群組。",
       "members": "只有群主 {name} 可以邀請或移除成員。",
       "archive": "只有群主 {name} 可以歸檔群組。你可以隨時退出。"
     }

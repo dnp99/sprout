@@ -1900,7 +1900,6 @@
     "useCode": "Utiliser un code",
     "otherGroups": "Créer ou joindre un autre groupe",
     "ownerOnly": {
-      "rename": "Seul le propriétaire du groupe, {name}, peut le renommer.",
       "members": "Seul le propriétaire du groupe, {name}, peut inviter ou retirer des personnes.",
       "archive": "Seul le propriétaire du groupe, {name}, peut l’archiver. Vous pouvez quitter le groupe à tout moment."
     }

@@ -269,6 +269,25 @@ describe.skipIf(!url)("groups on isolated PostgreSQL", () => {
       await getDb().select().from(groupRepayments).where(eq(groupRepayments.groupId, f.g)),
     ).toHaveLength(0);
   });
+  it("lets members rename the group but only the owner archive or reopen it", async () => {
+    const f = await fixture();
+    const save = (who: string, name: string, archived: boolean) =>
+      mutate(who, f.g, { type: "settings", name, archived });
+    await save(f.b, "🏠 Maple House", false);
+    expect((await snapshot(f.a, f.g)).group.name).toBe("🏠 Maple House");
+    await expect(save(f.b, "Closed", true)).rejects.toMatchObject({ status: 403 });
+    expect((await snapshot(f.a, f.g)).group).toMatchObject({
+      name: "🏠 Maple House",
+      archivedAt: null,
+    });
+    await save(f.a, "Maple House", true);
+    const { archivedAt } = (await snapshot(f.a, f.g)).group;
+    await expect(save(f.b, "Maple House", false)).rejects.toMatchObject({ status: 403 });
+    // Renaming an archived group keeps the date it was archived.
+    await save(f.b, "Old House", true);
+    expect((await snapshot(f.a, f.g)).group).toMatchObject({ name: "Old House", archivedAt });
+    await expect(save(f.c, "Outsider", true)).rejects.toMatchObject({ status: 404 });
+  });
   it("applies group-level revision conflicts across different members/connections", async () => {
     const f = await fixture(),
       s = await snapshot(f.a, f.g);

@@ -1900,7 +1900,6 @@
     "useCode": "Use a code instead",
     "otherGroups": "Create or join another group",
     "ownerOnly": {
-      "rename": "Only the owner, {name}, can rename the group.",
       "members": "Only the owner, {name}, can invite or remove people.",
       "archive": "Only the owner, {name}, can archive the group. You can leave at any time."
     }
