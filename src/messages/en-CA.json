@@ -1956,7 +1956,21 @@
       "totalDown5": "Your total is {amount} below this time last month. Somewhere, a spreadsheet just sat up straight.",
       "quiet5": "{count} days completely free of spending. Your debit card is on a sabbatical.",
       "budgetStreak4": "{category}: under budget {count} months straight. That’s a dynasty, not a streak.",
-      "away4": "{count} days off the grid, and now you’re back. The categories waited patiently, mostly."
+      "away4": "{count} days off the grid, and now you’re back. The categories waited patiently, mostly.",
+      "spot10": "{place} showed up {count} times in 30 days. The staff are starting to recognize your walk.",
+      "spot11": "{count} stops at {place} in 30 days. Staff have started waving, and you’re waving back.",
+      "categoryDown7": "{category} is {amount} below this time last month. Your future self just sent a thank-you note.",
+      "categoryDown8": "{category} dropped by {amount} against this time last month. Your savings are doing a happy dance.",
+      "totalDown6": "Overall, {amount} stayed in your pocket compared with this time last month. Bold move.",
+      "totalDown7": "Your spending is {amount} lighter than this time last month. Small wins adding up to a parade.",
+      "quiet6": "{count} full days without spending. Your card is wondering if it’s been dumped.",
+      "quiet7": "{count} whole days, not a single purchase. Your wallet is on a silent retreat.",
+      "streak6": "Your logging has gone {count} days without a break. Your spreadsheet now says good morning.",
+      "streak7": "Something got logged {count} days running. Your habits have better attendance than most meetings.",
+      "budgetStreak5": "{category} has behaved for {count} months straight. Teacher’s pet energy, and we respect it.",
+      "budgetStreak6": "{count} months of {category} behaving itself. Your budget thinks you hung the moon.",
+      "away5": "Back after {count} days away. The categories kept the lights on for you.",
+      "away6": "{count} days away, and the welcome mat is still out. Pick up right where you left off."
     },
     "groupLines": {
       "spot1": "{place}, {count} times in 30 days. This is how cults start.",
@@ -1994,7 +2008,16 @@
       "categoryDown7": "{category} is {amount} lower than this time last month. Who taught you restraint?",
       "totalDown6": "All spending is {amount} lower than this time last month. This is either discipline or a cover-up.",
       "quiet5": "{count} full days without group spending. The group wallet has gone on a silent retreat.",
-      "streak5": "Logged {count} days in a row. Your receipts are now more consistent than your group chat."
+      "streak5": "Logged {count} days in a row. Your receipts are now more consistent than your group chat.",
+      "spot11": "{place}: {count} visits in 30 days. The cashier knows your names and your sad stories.",
+      "spot12": "{count} in 30 days at {place}. Your loyalty points have their own loyalty points.",
+      "categoryDown8": "{category} came in {amount} under this time last month. Whoever owns the spreadsheet is smug now.",
+      "categoryDown9": "{category} is {amount} under this time last month. The wallet has never looked this confident.",
+      "totalDown7": "The whole pile shrank by {amount} against this time last month. Nobody dares say it out loud.",
+      "quiet6": "{count} full days with no group spending. The shared card is starting to feel unwanted.",
+      "quiet7": "{count} full days of group peace. Somebody is either plotting something sneaky or just hiding it well.",
+      "streak6": "Logged {count} days in a row. Your group chat is now the least consistent thing you own.",
+      "streak7": "Receipts for {count} days straight. Even the group’s excuses are getting itemized."
     },
     "importLines": {
       "spot1": "{total} transactions sorted. {count} of them were {place}. We need to talk.",
