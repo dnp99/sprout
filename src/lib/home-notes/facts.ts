@@ -1,5 +1,5 @@
 import { localCalendarDate, shiftCalendarDate } from "../calendar";
-import { frequentSpots } from "../places";
+import { frequentSpots, recentWindow } from "../places";
 import { expenseContributionCents } from "../transactions/reimbursement";
 import { shiftMonthKey } from "../trends";
 import type { Category, Transaction } from "../types";
@@ -164,9 +164,10 @@ export function noteFacts(input: NoteInput): NoteFact[] {
       });
   }
 
-  const spot = frequentSpots(own, {
-    from: `${month}-01`,
-    to: today,
+  // The same rows and 30 days as the Frequent spots card, which sits right below:
+  // two different counts for one place would make both look wrong.
+  const spot = frequentSpots(input.transactions, {
+    ...recentWindow(new Date(`${today}T12:00:00`)),
     limit: 10,
     minVisits: MIN_SPOT_VISITS,
   }).find((place) =>

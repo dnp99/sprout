@@ -1,7 +1,7 @@
 # Home notes
 
 Personal Home can open with one short, light-hearted line about the person's own
-history: "Corner Bakery, 6 times this month. At this point, ask for equity." The tone
+history: "Corner Bakery, 6 times in 30 days. At this point, ask for equity." The tone
 mixes jokes about habits with praise for progress. Groups never show notes, because a
 joke about spending could single someone out.
 
@@ -32,7 +32,7 @@ joke about spending could single someone out.
 | `budgetStreak` | Days 1–10, a category under budget for 3+ finished months           |
 | `totalDown`    | From day 7, $20 and 15% below last month through the same day       |
 | `categoryDown` | The same for the top-level category with the largest drop           |
-| `spot`         | 4+ visits to one place this month                                   |
+| `spot`         | 4+ visits to one place in 30 days                                   |
 | `quiet`        | 3–14 full days without spending, and the person was around          |
 | `streak`       | 5+ days in a row with something logged                              |
 
@@ -40,7 +40,9 @@ joke about spending could single someone out.
   Spending that was never logged is not a saving.
 - "Around" means two Home visits, or another record, during the quiet days.
 - Fixed costs such as rent are left out of category notes; they move with due dates.
-- Rows added from a group share don't count toward spots, streaks or milestones.
+- Spots use the same records and 30 days as the [Frequent spots](overview-dashboard.md)
+  card below the note, so the two counts always match.
+- Rows added from a group share don't count toward streaks or milestones.
 - Past budgets are not stored, so budget notes compare with the current budget, as
   Overview does. Raising a budget can make an earlier month qualify.
 - Amounts are cents, rounded down to whole dollars, so praise never overstates.

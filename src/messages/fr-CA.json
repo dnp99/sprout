@@ -1911,10 +1911,10 @@
     "title": "Un mot de Sprout",
     "dismiss": "Masquer pour aujourd’hui",
     "lines": {
-      "spot1": "{place}, {count} fois ce mois-ci. Rendu là, demandez des parts. 🥐",
+      "spot1": "{place}, {count} fois en 30 jours. Rendu là, demandez des parts. 🥐",
       "spot2": "{count} visites chez {place}. Un plat devrait porter votre nom.",
       "spot3": "Encore {place}? Ça fait {count}. On ne juge pas. On compte.",
-      "spot4": "Vous êtes passé par {place} {count} fois ce mois-ci. Votre photo est-elle déjà au mur?",
+      "spot4": "Vous êtes passé par {place} {count} fois en 30 jours. Votre photo est-elle déjà au mur?",
       "spot5": "{place} : {count} visites. Ce n’est plus une habitude, c’est une relation.",
       "spot6": "{count} visites chez {place}. Vous pourriez faire la visite guidée.",
       "spot7": "Quelque part chez {place}, quelqu’un vient de dire « comme d’habitude? » 👀",

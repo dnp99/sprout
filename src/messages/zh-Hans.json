@@ -1911,10 +1911,10 @@
     "title": "Sprout 的小纸条",
     "dismiss": "今天不再显示",
     "lines": {
-      "spot1": "{place}，本月第 {count} 次。都这样了，可以要求入股了。🥐",
+      "spot1": "{place}，30 天去了 {count} 次。都这样了，可以要求入股了。🥐",
       "spot2": "去了 {place} {count} 次。店里该有道菜以你命名。",
       "spot3": "又是 {place}？第 {count} 次了。我们不评价，只负责数。",
-      "spot4": "本月去了 {place} {count} 次。墙上挂你的照片了吗？",
+      "spot4": "30 天去了 {place} {count} 次。墙上挂你的照片了吗？",
       "spot5": "{place}：{count} 次。这不叫习惯，这叫感情。",
       "spot6": "去了 {place} {count} 次。你都能当导游了。",
       "spot7": "此刻在 {place}，有人正在问：“老样子？” 👀",

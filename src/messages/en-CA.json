@@ -1911,10 +1911,10 @@
     "title": "Note from Sprout",
     "dismiss": "Dismiss for today",
     "lines": {
-      "spot1": "{place}, {count} times this month. At this point, ask for equity. 🥐",
+      "spot1": "{place}, {count} times in 30 days. At this point, ask for equity. 🥐",
       "spot2": "{count} trips to {place}. They should name something after you.",
       "spot3": "{place} again? That’s {count}. We’re not judging. We’re counting.",
-      "spot4": "You’ve been to {place} {count} times this month. Do they have your photo up yet?",
+      "spot4": "You’ve been to {place} {count} times in 30 days. Do they have your photo up yet?",
       "spot5": "{place}: {count} visits. That’s not a habit, that’s a relationship.",
       "spot6": "{count} visits to {place}. You could give the tour.",
       "spot7": "Somewhere at {place}, someone just said “the usual?” 👀",
