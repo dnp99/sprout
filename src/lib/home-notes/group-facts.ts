@@ -1,4 +1,5 @@
-import { noteFacts, type NoteFact, type NoteInput } from "./facts";
+import { withExtraLines } from "./extra-lines";
+import { ownFacts, type NoteFact, type NoteInput } from "./facts";
 
 const range = (prefix: string, from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => `${prefix}${from + index}`);
@@ -9,7 +10,7 @@ const range = (prefix: string, from: number, to: number) =>
  *   this month's, so it could congratulate a group on a budget it missed.
  * - So is "welcome back": one person's absence says nothing about the group. */
 export function groupNoteFacts(input: NoteInput): NoteFact[] {
-  return noteFacts(input).flatMap((fact): NoteFact[] => {
+  const facts = ownFacts(input).flatMap((fact): NoteFact[] => {
     switch (fact.kind) {
       case "spot":
         return [{ ...fact, lines: range("spot", 1, 8) }];
@@ -30,4 +31,5 @@ export function groupNoteFacts(input: NoteInput): NoteFact[] {
         return [];
     }
   });
+  return withExtraLines(facts, "group");
 }

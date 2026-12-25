@@ -17,7 +17,7 @@ Groups have their own, edgier set; see [Groups](#groups).
   name, in English, French and Chinese. An uncategorized place is left out too. When in
   doubt, add a word: a missed joke costs nothing.
 - **On the device.** The browser works out each note from transactions Home has already
-  loaded. No AI or server is involved, matching the landing page's promise about what is
+  loaded. No AI or server sees the spending, matching the landing page's promise about what is
   sent to Anthropic.
 
 ## What it notices
@@ -79,6 +79,26 @@ The 40 Personal lines are `homeNotes.lines` in `src/messages/*.json`; the 30 gro
 locales and to the matching `keys(...)` list in `facts.ts`. Write French and Chinese
 jokes for their readers rather than translating word for word, and keep the same
 placeholders. Say "than this time last month" in every comparison so it stays true.
+
+## Drafting new lines with Claude
+
+`npm run notes:ideas` asks Claude Haiku for new jokes in all four languages, so the notes
+don't go stale. Run it about once a month. It needs `ANTHROPIC_API_KEY` in `.env.local`
+and costs less than a cent.
+
+- **No personal data.** The prompt holds blank templates ("{count} visits to {place}") and
+  the lines Sprout already ships. The script never opens the database.
+- **Checked by code.** `ideaProblem` (`src/lib/home-notes/ideas.ts`) rejects a draft with
+  missing or extra placeholders, invented numbers, a sensitive topic, characters with a
+  meaning in message syntax, or a comparison that doesn't say "than this time last month".
+- **Approved by a person.** Drafts go to `.local/home-note-ideas.json`, which git ignores.
+  Edit any wording, set `"approved": true` on the keepers, then run
+  `npm run notes:ideas -- --apply`. That adds them to the four catalogs and to
+  `src/lib/home-notes/extra-lines.json`. Unapproved drafts stay in the file, and later
+  batches avoid repeating them. A French and a Chinese reader should check those versions.
+
+Extra lines join the original ones for every fact of their kind. A joke that suits only
+some categories still belongs in `facts.ts`.
 
 ## Turning it off
 

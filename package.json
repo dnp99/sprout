@@ -17,6 +17,7 @@
     "db:reclassify": "tsx src/db/reclassify.ts",
     "db:resync-group-shares": "tsx scripts/resync-group-shares.ts",
     "icons:generate": "tsx scripts/generate-pwa-icons.ts",
+    "notes:ideas": "tsx scripts/home-note-ideas.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check:i18n": "node scripts/check-i18n-catalogs.mjs",

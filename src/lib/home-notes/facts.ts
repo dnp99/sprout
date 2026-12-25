@@ -3,6 +3,7 @@ import { frequentSpots, recentWindow } from "../places";
 import { expenseContributionCents } from "../transactions/reimbursement";
 import { shiftMonthKey } from "../trends";
 import type { Category, Transaction } from "../types";
+import { withExtraLines } from "./extra-lines";
 import { isFixedCost, isSensitive } from "./sensitive";
 
 /** What Sprout noticed. Facts describe recorded history only and never predict.
@@ -60,8 +61,13 @@ const wholeDollars = (cents: number) => Math.floor(cents / 100) * 100;
 const sum = (rows: Transaction[]) =>
   rows.reduce((total, row) => total + expenseContributionCents(row), 0);
 
-/** Every fact that holds today, most notable first. */
+/** Every Personal fact that holds today, most notable first. */
 export function noteFacts(input: NoteInput): NoteFact[] {
+  return withExtraLines(ownFacts(input), "personal");
+}
+
+/** The facts with the original lines, whose wording can depend on the fact. */
+export function ownFacts(input: NoteInput): NoteFact[] {
   const { today, budgetCents, categories } = input;
   const month = today.slice(0, 7);
   const dayOfMonth = Number(today.slice(8));
