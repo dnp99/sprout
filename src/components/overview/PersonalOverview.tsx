@@ -12,7 +12,9 @@ import { PersonalCalendar } from "@/components/shared/PersonalCalendar";
 import { ActivationChecklist } from "@/components/shared/ActivationChecklist";
 import { useActivationItems } from "@/components/shared/useActivationItems";
 import { IconAction } from "@/components/ui/IconAction";
+import { useDesktop } from "@/hooks/useDesktop";
 import { OverviewDashboard } from "./OverviewDashboard";
+import { HomeNote } from "./HomeNote";
 import { BudgetOverview } from "./BudgetOverview";
 import { BudgetSpendingChart } from "./BudgetSpendingChart";
 import { FrequentSpots, useHomeSpots } from "./FrequentSpots";
@@ -36,6 +38,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     o = useTranslations("overview"),
     fmt = useFormatters();
   const activation = useActivationItems(mobile);
+  const desktop = useDesktop();
   const currentMonth = groupToday().slice(0, 7);
   const month = s.viewMonthKey || currentMonth;
   const { summary, live } = useMemo(
@@ -63,6 +66,10 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const explore = () => (mobile ? s.goMobile("trends") : s.set({ webView: "trends" }));
   return (
     <OverviewDashboard
+      // The note is about now, so it stays out of other months.
+      note={
+        month === currentMonth && <HomeNote today={groupToday()} visible={desktop !== mobile} />
+      }
       calendar={(renderCards) => (
         <PersonalCalendar
           renderCards={renderCards}

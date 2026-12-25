@@ -223,6 +223,17 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   Theme differences must come from semantic color tokens rather than changing
   this selection style.
 
+## Mobile action buttons (mandatory)
+
+On phones, every labelled action in a form, dialog, settings panel or record
+detail (Save, Delete, Cancel, Refund, Invite and so on) uses the shared
+`action-button` class, so all of them match Save: full width, 48px tall, same
+corners and text. Only colour differs. The class also carries the shared mouse hover
+on every screen size, so Delete and Cancel respond as Save does. Never size one with its own height, width,
+padding or radius for phones. Icon buttons, pills, tabs, menu items, toolbar tools
+and actions inside a list row or beside an input are exempt. See "Action buttons
+on phones" in [`docs/design-system.md`](docs/design-system.md).
+
 ## Delete and logout (mandatory)
 
 Delete and Log out controls always render their visible labels and icons with

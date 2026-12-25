@@ -132,7 +132,7 @@ export function BanksCard() {
                 confirmLabel={t("disconnect")}
                 disabled={busy}
                 onClick={() => void confirmDisconnect(connection.id)}
-                className="min-h-11 rounded-[10px] border border-edge px-4 text-body font-semibold disabled:opacity-50"
+                className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-body font-semibold text-danger disabled:opacity-50"
               >
                 {t("disconnect")}
               </ConfirmAction>
@@ -153,7 +153,7 @@ export function BanksCard() {
             type="button"
             disabled={busy}
             onClick={() => void connect()}
-            className="mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
+            className="action-button mt-3 min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
           >
             {busy ? t("connecting") : connections.length ? t("connectAnother") : t("connect")}
           </button>

@@ -11,7 +11,13 @@ const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
   list: [] as GroupListItem[],
 }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { amount?: string }) =>
+    values?.amount ? `${key} ${values.amount}` : key,
+}));
+vi.mock("@/i18n/useFormatters", () => ({
+  useFormatters: () => ({ money: (cents: number) => `$${cents / 100}`, monthKey: String }),
+}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
   useSearchParams: () => new URLSearchParams(location.search),
@@ -31,6 +37,7 @@ afterEach(() => {
   if (root) act(() => root!.unmount());
   container?.remove();
   history.replaceState(null, "", "/");
+  mocks.fetch.mockReset();
   sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -52,22 +59,83 @@ const group = {
   role: "owner",
   archivedAt: null,
 };
-it("keeps create and join off the directory when the user already has groups", async () => {
-  mocks.list = [group];
-  await renderDirectory();
-  expect(container.querySelectorAll("form")).toHaveLength(0);
-  expect(
-    [...container.querySelectorAll("button")].some((button) => button.textContent === "create"),
-  ).toBe(false);
+const member = (id: string, name: string) => ({
+  id,
+  name,
+  role: "member",
+  status: "active",
+  userId: id,
 });
-it("offers standard create/join buttons on the empty group homepage", async () => {
+it("shows members, spending and the reader's balance, with archived groups last", async () => {
+  mocks.list = [
+    { ...group, id: "old", name: "Old flat", role: "member", archivedAt: "2026-01-01" },
+    { ...group, name: "🏠 Maple House" },
+  ];
+  mocks.fetch.mockResolvedValue({
+    summaries: [
+      { id: "old", members: [member("a", "Alex")], spendingCents: 0, balanceCents: 0 },
+      {
+        id: "maple-house",
+        members: [member("a", "Alex"), member("t", "Taylor")],
+        spendingCents: 124000,
+        balanceCents: -4500,
+      },
+    ],
+  });
+  await renderDirectory();
+  expect(mocks.fetch.mock.calls[0][0]).toMatch(/^\/api\/groups\/summaries\?month=\d{4}-\d{2}$/);
+  const cards = [...container.querySelectorAll("li")].map((card) => card.textContent);
+  expect(cards[0]).toContain("Maple House");
+  expect(cards[0]).not.toContain("🏠 Maple House");
+  expect(cards[0]).toContain("$1240");
+  expect(cards[0]).toContain("youOwe $45");
+  expect(cards[1]).toContain("Old flat");
+  expect(cards[1]).toContain("archived");
+  expect(cards[1]).toContain("settled");
+});
+it("keeps the cards usable when the money can't load", async () => {
+  mocks.list = [group];
+  mocks.fetch.mockRejectedValue(new Error("offline"));
+  await renderDirectory(false);
+  const link = container.querySelector("li a")!;
+  expect(link.getAttribute("href")).toBe("/groups/maple-house");
+  expect(container.textContent).not.toContain("yourBalance");
+  expect(container.querySelector(".skeleton-fill")).toBeNull();
+});
+it("lets someone who already has groups create or join another", async () => {
+  mocks.list = [group];
+  mocks.fetch.mockResolvedValue({ summaries: [] });
+  await renderDirectory();
+  const create = [...container.querySelectorAll("button")].find((b) => b.textContent === "create")!;
+  expect(container.querySelectorAll("form")).toHaveLength(0);
+  act(() => create.click());
+  expect(container.querySelectorAll("form")).toHaveLength(1);
+  act(() => create.click());
+  expect(container.querySelectorAll("form")).toHaveLength(0);
+});
+it("invites someone without groups to create one, then shows only the form", async () => {
   await renderDirectory();
   const buttons = [...container.querySelectorAll("button")];
   expect(buttons.map((button) => button.textContent)).toEqual(["create", "join"]);
   expect(buttons.every((button) => button.classList.contains("min-h-11"))).toBe(true);
+  expect(buttons[0].classList.contains("bg-primary")).toBe(true);
+  expect(container.textContent).toContain("emptyTitle");
   act(() => buttons[0].click());
   expect(container.querySelectorAll("form")).toHaveLength(1);
   expect(container.querySelector("form")?.textContent).toContain("create");
+  expect(container.textContent).not.toContain("emptyTitle");
+  const submit = container.querySelector<HTMLButtonElement>("form button.bg-primary")!;
+  const input = container.querySelector("input")!;
+  const type = (value: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  expect(submit.disabled).toBe(true);
+  type("   ");
+  expect(submit.disabled).toBe(true);
+  type("Maple House");
+  expect(submit.disabled).toBe(false);
 });
 it("exposes both forms from settings without redirecting to the sole group", async () => {
   mocks.list = [group];

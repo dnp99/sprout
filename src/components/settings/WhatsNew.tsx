@@ -93,7 +93,7 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
           type="button"
           onClick={() => void finish()}
           disabled={busy}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-onprimary disabled:opacity-50"
+          className="action-button mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-onprimary disabled:opacity-50"
         >
           {busy && <LoadingIndicator size={16} />}
           {t(busy ? "saving" : "gotIt")}

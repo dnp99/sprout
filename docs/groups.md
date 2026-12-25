@@ -15,6 +15,21 @@ responsive Group shell uses sidebar navigation on desktop and bottom tabs on
 mobile. Group routes bypass personal section synchronization and never
 replace personal store payloads.
 
+Each group has an emoji icon. It is the emoji its name starts with, stored in
+`groups.name` (for example `🏠 Maple House`) rather than a column of its own, so it
+needs no migration and invitations and notifications carry it. `splitGroupName` and
+`joinGroupName` in `src/lib/groups/group-name.ts` convert between the stored value
+and the icon and label. Groups without one show the default 👥, which is never
+stored. `GroupEmoji` renders the icon in the ledger switcher, import destination and
+linked Personal records; the label beside it omits the emoji.
+
+`GroupNameField`, shared by create and rename, puts the icon button before the name.
+It opens a grid of suggestions; choosing 👥 removes the emoji. A name typed with any
+other leading emoji uses that one. Any active member can change it, as with the name;
+Save in Group details is available once the icon or name differs from the saved one.
+The label is limited to 50 UTF-16 units (`GROUP_NAME_MAX_LENGTH`); the server allows
+17 more for the icon.
+
 An invitation link preserves its code through login in session storage, then
 scrubs it from the URL. Joining requires preview and explicit acceptance of
 access to existing shared history. If browser storage is blocked, paste the
@@ -109,10 +124,11 @@ revision. Deleted/detached accounts keep their anonymized Former member label.
 All active members can read the entire shared history and export it. Members
 add records and may edit any shared record after a client confirmation. Edited
 records are highlighted for three days using the server update timestamp. All active members may delete any shared record and manage
-categories, merchant categorization rules, budgets and split defaults. Only the
-current owner manages invitations, membership, group naming, archival and
-ownership transfer. Settings tells other members this and names the owner, and
-asks before removing someone or transferring ownership
+categories, merchant categorization rules, budgets, split defaults, and the group's
+name and icon. Only the current owner manages invitations, membership, archival and
+ownership transfer. Naming and archiving share the `settings` operation, so the server
+asks for the owner only when its archived flag changes. Settings tells other members
+this and names the owner, and asks before removing someone or transferring ownership
 ([settings-layout.md](settings-layout.md#group-sections)). Any member may leave; owner departure retains the existing
 succession rules. Deleting is a soft
 void: the entry keeps its history but leaves lists, balances and linked Personal
@@ -170,6 +186,7 @@ ledger operations, DTOs, exports and request boundaries. Routes are thin:
 | `GET /api/groups`                           | Current user's active memberships                       |
 | `POST /api/groups`                          | Create, invitation preview, or join                     |
 | `GET /api/groups/[id]?month=YYYY-MM&page=0` | Authorized group snapshot                               |
+| `GET /api/groups/summaries?month=YYYY-MM`   | Members, month spending and own balance for each card   |
 | `POST /api/groups/[id]`                     | Validated operation + mutation ID + group revision      |
 | `POST /api/groups/[id]/import/preview`      | Dry-run group CSV import for the Review step; no writes |
 | `POST /api/groups/[id]/import`              | Atomic save of reviewed rows with payer and revision    |

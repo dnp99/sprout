@@ -136,7 +136,7 @@ export function BankAccountPicker({
                 await onDone();
               })
             }
-            className="min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
+            className="action-button min-h-11 rounded-[10px] bg-primary px-4 text-body font-semibold text-onprimary disabled:opacity-50"
           >
             {busy ? t("saving") : t("save")}
           </button>
@@ -145,7 +145,7 @@ export function BankAccountPicker({
           <button
             type="button"
             onClick={() => void load()}
-            className="min-h-11 rounded-[10px] border border-edge px-4 text-body font-semibold text-ink"
+            className="action-button min-h-11 rounded-[10px] border border-edge px-4 text-body font-semibold text-ink"
           >
             {t("retry")}
           </button>
@@ -154,7 +154,7 @@ export function BankAccountPicker({
           type="button"
           disabled={busy}
           onClick={() => void run(onCancel)}
-          className="min-h-11 rounded-[10px] border border-edge px-4 text-body font-semibold text-ink disabled:opacity-50"
+          className="action-button min-h-11 rounded-[10px] border border-edge px-4 text-body font-semibold text-ink disabled:opacity-50"
         >
           {t("cancel")}
         </button>

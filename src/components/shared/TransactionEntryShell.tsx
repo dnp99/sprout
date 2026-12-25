@@ -155,7 +155,7 @@ export function TransactionEntryForm({
         form={formId}
         aria-describedby={destinationId}
         disabled={disabled || busy || (desktop && incomplete)}
-        className={`transaction-entry-save inline-flex min-h-11 items-center justify-center gap-2 ${desktop ? "self-center" : "w-full"} rounded-[10px] bg-primary px-4 text-control font-semibold text-onprimary disabled:opacity-50`}
+        className={`action-button transaction-entry-save inline-flex min-h-11 items-center justify-center gap-2 ${desktop ? "self-center" : "w-full"} rounded-[10px] bg-primary px-4 text-control font-semibold text-onprimary disabled:opacity-50`}
       >
         {busy ? t("saving") : editing ? t("saveChanges") : (submitLabel ?? t("save"))}
       </button>

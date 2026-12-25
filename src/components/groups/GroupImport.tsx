@@ -1,8 +1,10 @@
 "use client";
 import { categoryIdsByLabel } from "@/lib/categories/labels";
 import { useMemo, useState } from "react";
-import { Info, Users } from "lucide-react";
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { GroupEmoji } from "@/components/ui/LedgerEmoji";
+import { splitGroupName } from "@/lib/groups/group-name";
 import { Import } from "@/components/web/views/Import";
 import { Select } from "@/components/ui/Select";
 import type { GroupSnapshot } from "@/lib/groups/dto";
@@ -45,6 +47,7 @@ export function GroupImport({
     <Import
       target={{
         group: true,
+        groupId: data.group.id,
         aiDescription: t("groupImportAi"),
         endpoint: `/api/groups/${data.group.id}/import`,
         categoryNames,
@@ -65,10 +68,10 @@ export function GroupImport({
         <div className="mt-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[14px] border border-edge bg-card px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-muted">
-              <Users size={15} strokeWidth={2} aria-hidden="true" />
+              <GroupEmoji name={data.group.name} />
               <span className="truncate">
                 {t.rich("groupImportInto", {
-                  name: data.group.name,
+                  name: splitGroupName(data.group.name).label,
                   b: (chunks) => <span className="font-semibold text-ink">{chunks}</span>,
                 })}
               </span>

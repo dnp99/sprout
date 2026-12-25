@@ -26,12 +26,12 @@ section explicitly states that scope and keeps advanced setup in its guide.
 ## Group sections
 
 [`GroupSettings`](../src/components/groups/GroupSettings.tsx) lists the sections;
-each panel is its own file beside it. Permissions are unchanged and enforced on
+each panel is its own file beside it. Permissions are enforced on
 the server ([groups.md](groups.md)).
 
 - **Members are told, not left with a gap.** Where only the owner has a control,
-  `OwnerOnlyNote` names the owner to ask. Group details shows members the name,
-  owner and member count instead of the rename form.
+  `OwnerOnlyNote` names the owner to ask. Group details lets
+  every member change the name and icon, and shows members the owner and member count.
 - **Every change to someone's access is confirmed.** Remove, Make owner, Leave and
   Archive open a dialog titled with the action. Remove and Leave give the
   balance. An owner leaving is told who takes over, or that the group will be

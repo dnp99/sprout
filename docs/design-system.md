@@ -165,7 +165,8 @@ component can use them without checking the theme.
 
 ### Group ledger tokens
 
-Cozy is the only palette with separate Group colours. They live as `--group-*`
+Every palette has Group colours. Cozy recolours the whole ledger; Elegant and Vibrant
+tint only the rail and page header (see below). Cozy's live as `--group-*`
 literals in `cozy-palette.css`, and the `[data-ledger-context="group"]` rules map
 the shared roles from them instead of repeating hex values:
 
@@ -184,12 +185,31 @@ the shared roles from them instead of repeating hex values:
 | `--group-rail-soft`    | `#f3dac7`       | `#70634c` | `--rail-soft`                                                  |
 
 These replace the former `--sidebar-group` and `--rail-group-*` variables and
-render exactly as the old literals did. Vibrant and Elegant define no Group
-tokens, so they have no mapping and Group uses the Personal values. The mapping
+render exactly as the old literals did. The mapping
 stays inside Cozy selectors: a generic `--fg: var(--group-fg, var(--fg))` would
 refer to itself and be invalid. Cozy light Group also sets `--row-hover` to 40%
 `--group-muted-bg` on the card, because the full butter fill leaves muted row
 text at 3.99:1.
+
+Elegant and Vibrant define theirs in `src/app/group-tint.css`:
+
+| Token | Elegant light | Elegant dark | Vibrant light | Vibrant dark |
+| --- | --- | --- | --- | --- |
+| `--group-header` | `#eae9da` | `#272e29` | `#edf1f6` | `#1b2431` |
+| `--group-sidebar` | `#dfe4d2` | `#3a453c` | `#e3e9f1` | `#2c384a` |
+| `--group-sidebar-muted` | `#4a5645` | `#d6dcd4` | `#4f5a6c` | `#cdd7e4` |
+| `--group-rail-ink` | `#2e4236` | `#f2f0e8` | `#252b36` | `#f4f6fa` |
+| `--group-rail-accent` | `#263f35` | `#f2f0e8` | `#1f2a44` | `#f4f6fa` |
+| `--group-rail-soft` | `#c9d3bb` | `#505d52` | `#cdd8e6` | `#425169` |
+| `--group-rail-hover` | `#d4dbc5` | `#455147` | `#d8e1ec` | `#36445a` |
+
+The rail tokens replace the matching rail roles inside `[data-ledger-context="group"]`.
+Personal keeps the deep rail and a group gets a pale one from the same family, so no
+new hue competes with the theme's buttons. `--group-header` fills the desktop page
+header. Phones have no rail, so their header takes `--group-sidebar` and the switcher
+pill `--group-rail-soft`. Cards, primary actions, charts and income/expense colours keep
+the theme's own values, so an action or amount looks the same in both ledgers.
+`group-tint.test.ts` checks every rail and header text pair for 4.5:1.
 
 ## 3) Typography
 
@@ -694,6 +714,21 @@ so switching Personal/Groups cannot inherit rail-local colors. The static SVG
 is a current Vibrant fallback with OS dark-mode support until runtime starts.
 Manifest and installed home-screen icons remain independent OS-cached assets.
 
+### Action buttons on phones
+
+Every labelled action in a form, dialog, settings panel or record detail uses the
+shared `action-button` class (`src/app/action-button.css`). Below 1024px it is full
+width, at least 48px tall, with 10px corners and semibold control-size text, so
+Save, Delete, Refund, Cancel and Invite share one shape. Colour alone separates
+them: filled primary, red outline for destructive, neutral outline for the rest
+(a muted fill in Cozy and Elegant, which have no visible hairline).
+
+- Several actions stack, one per line. A confirmation dialog's two answers share
+  one row equally, and so do the lesser actions of a bar that floats over a list.
+- Icon buttons, pills, tabs, menu items, toolbar tools, actions inside a list row
+  or beside an input, and empty-state links are not action buttons.
+- Desktop is unaffected: each screen's own classes still size the button there.
+
 ### Delete and logout controls
 
 Delete and Log out labels and icons always use `--danger`, including idle,
@@ -808,11 +843,13 @@ desktop, because they draw no border there. Cozy has no colour per type in this 
 pastels stood out more than the selected type. The selected type is a solid primary
 fill without an outline in every appearance and on every screen size.
 
-### Confirmation button hover
+### Action button hover
 
-With a mouse, both buttons in the shared `ConfirmDialog` take a soft tint: Cancel
-gets the muted fill and full ink, and the confirm button an 8% `--danger` wash
-under its red label. The rules live in `hover.css`, so every confirmation shares them.
+With a mouse, every labelled action responds: primary buttons lighten, neutral ones
+such as Cancel take the muted fill and full ink, and red-outlined ones such as
+Delete take an 8% `--danger` wash under their label. The rules live in `hover.css`
+and match the shared `action-button` class and the red outline, so a new button gets
+them without its own hover classes. Disabled buttons and touch screens show none.
 
 ### Text field focus
 

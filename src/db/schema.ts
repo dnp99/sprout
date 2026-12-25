@@ -35,6 +35,8 @@ export const users = pgTable("users", {
   budgetPoolCents: integer("budget_pool_cents").notNull().default(0),
   /** Highest acknowledged curated release; account-scoped across browsers/devices. */
   whatsNewSeenVersion: integer("whats_new_seen_version").notNull().default(0),
+  /** Icon of the Personal space. Null shows the default, so it can change centrally. */
+  personalEmoji: text("personal_emoji"),
   // bcrypt hash; nullable so the pre-auth seed user can exist without one.
   passwordHash: text("password_hash"),
   /** Stable verified Google subject; email alone never links an existing account. */

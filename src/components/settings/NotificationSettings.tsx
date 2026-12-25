@@ -157,7 +157,7 @@ export function NotificationSettings() {
           type="button"
           disabled={!ready || busy || permission === "denied"}
           onClick={() => void save()}
-          className="min-h-11 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-semibold text-onprimary disabled:opacity-50"
+          className="action-button min-h-11 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-semibold text-onprimary disabled:opacity-50"
         >
           {t(busy ? "saving" : data?.subscribed ? "save" : "enable")}
         </button>
@@ -166,7 +166,7 @@ export function NotificationSettings() {
             type="button"
             disabled={busy}
             onClick={() => void disable()}
-            className="min-h-11 rounded-[10px] border border-edge px-4 py-2 text-[13px] font-semibold text-ink disabled:opacity-50"
+            className="action-button min-h-11 rounded-[10px] border border-edge px-4 py-2 text-[13px] font-semibold text-ink disabled:opacity-50"
           >
             {t("disable")}
           </button>

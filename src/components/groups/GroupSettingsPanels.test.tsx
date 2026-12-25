@@ -106,10 +106,14 @@ it.each([
 
 it("tells members who can change what, and keeps owner controls away", () => {
   render(snapshot("member"));
-  expect(host.textContent).toContain("Only the owner, Alex, can rename the group.");
+  expect(host.textContent).not.toContain("rename the group");
   expect(host.textContent).toContain("Only the owner, Alex, can invite or remove people.");
   expect(host.textContent).toContain("Only the owner, Alex, can archive the group.");
-  expect([...host.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Leave group"]);
+  expect([...host.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+    "👥",
+    "Save",
+    "Leave group",
+  ]);
   render(snapshot("owner"));
   expect(host.textContent).not.toContain("Only the owner");
 });
@@ -146,4 +150,30 @@ it("shows a new link only while it still works", async () => {
   expect(host.textContent).toContain("Invite link · expires Dec 29");
   render(snapshot("owner", { invites: [{ ...invites[0], revoked: true }] }));
   expect(host.textContent).not.toContain("Send invite link");
+});
+
+it.each(["owner", "member"] as const)("lets the %s change the emoji and name", async (role) => {
+  render(snapshot(role));
+  const trigger = () => host.querySelector('[aria-label="Choose group emoji"]')!;
+  const pick = async (emoji: string) => {
+    await click("Choose group emoji");
+    await click(emoji, document.querySelector('[role="dialog"]')!);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(trigger().textContent).toBe(emoji);
+    expect(host.querySelector("input")!.value).toBe("Maple House");
+    await click("Save");
+  };
+  const save = () => [...host.querySelectorAll("button")].find((b) => b.textContent === "Save")!;
+  expect(trigger().textContent).toBe("👥");
+  expect(save().disabled).toBe(true);
+  await pick("🏠");
+  // The refresh after saving brings the new name back, so nothing is left to save.
+  const group = snapshot(role).group;
+  render(snapshot(role, { group: { ...group, name: "🏠 Maple House" } }));
+  expect(save().disabled).toBe(true);
+  await pick("👥");
+  expect(act$.mock.calls.map(([op]) => op)).toEqual([
+    { type: "settings", name: "🏠 Maple House", archived: false },
+    { type: "settings", name: "Maple House", archived: false },
+  ]);
 });

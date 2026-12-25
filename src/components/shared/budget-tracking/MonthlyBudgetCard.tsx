@@ -46,7 +46,7 @@ export function MonthlyBudgetCard({
           <button
             type="button"
             onClick={onEdit}
-            className="mt-4 min-h-11 w-full rounded-[12px] bg-primary px-4 text-body font-semibold text-onprimary"
+            className="mt-4 action-button min-h-11 w-full rounded-[12px] bg-primary px-4 text-body font-semibold text-onprimary"
           >
             {t("setBudget")}
           </button>

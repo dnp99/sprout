@@ -8,7 +8,7 @@ export function LogoutAction({ menuItemClassName }: { menuItemClassName?: string
   const t = useTranslations("settingsPage");
   const layout =
     menuItemClassName ??
-    "inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-edge px-4 text-[13px] font-semibold";
+    "action-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-danger px-4 text-[13px] font-semibold";
   return (
     <a
       role={menuItemClassName ? "menuitem" : undefined}

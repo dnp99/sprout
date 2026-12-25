@@ -41,12 +41,28 @@ CREATE TABLE "bank_transactions" (
 	CONSTRAINT "bank_transactions_plaid_transaction_id_unique" UNIQUE("plaid_transaction_id")
 );
 --> statement-breakpoint
+CREATE TABLE "feature_flag_users" (
+	"flag_key" text NOT NULL,
+	"user_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "feature_flag_users_flag_key_user_id_pk" PRIMARY KEY("flag_key","user_id")
+);
+--> statement-breakpoint
+CREATE TABLE "feature_flags" (
+	"key" text PRIMARY KEY NOT NULL,
+	"mode" text DEFAULT 'off' NOT NULL,
+	"description" text,
+	CONSTRAINT "feature_flags_mode_check" CHECK ("feature_flags"."mode" in ('off', 'invited', 'everyone'))
+);
+--> statement-breakpoint
 ALTER TABLE "accounts" ADD COLUMN "bank_connection_id" uuid;--> statement-breakpoint
 ALTER TABLE "accounts" ADD COLUMN "plaid_account_id" text;--> statement-breakpoint
 ALTER TABLE "bank_connections" ADD CONSTRAINT "bank_connections_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bank_transactions" ADD CONSTRAINT "bank_transactions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bank_transactions" ADD CONSTRAINT "bank_transactions_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "bank_transactions" ADD CONSTRAINT "bank_transactions_transaction_id_transactions_id_fk" FOREIGN KEY ("transaction_id") REFERENCES "public"."transactions"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "feature_flag_users" ADD CONSTRAINT "feature_flag_users_flag_key_feature_flags_key_fk" FOREIGN KEY ("flag_key") REFERENCES "public"."feature_flags"("key") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "feature_flag_users" ADD CONSTRAINT "feature_flag_users_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "bank_connections_user_idx" ON "bank_connections" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "bank_token_revocations_due_idx" ON "bank_token_revocations" USING btree ("available_at");--> statement-breakpoint
 CREATE INDEX "bank_transactions_user_state_idx" ON "bank_transactions" USING btree ("user_id","state");--> statement-breakpoint

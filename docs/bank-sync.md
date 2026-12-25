@@ -118,6 +118,12 @@ those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page 
 URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
 sandbox. This has not been tried in the installed phone app yet.
 
+### Buttons
+
+Connect, Save, Cancel, Retry and Disconnect use the shared `action-button` class
+([design system](design-system.md#action-buttons-on-phones)). Disconnect has the red
+outline of other destructive actions.
+
 ## Disconnecting
 
 `DELETE /api/bank-sync/connections/[id]` and account deletion do the same thing:

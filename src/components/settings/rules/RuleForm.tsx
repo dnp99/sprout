@@ -102,7 +102,7 @@ export function RuleForm({
           <button
             type="submit"
             disabled={!merchant.trim() || !categoryId}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
+            className="action-button inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-[12.5px] font-semibold text-onprimary disabled:opacity-50"
           >
             {saving && <LoadingIndicator size={14} />}
             {rule ? t("save") : t("addRule")}
@@ -111,7 +111,7 @@ export function RuleForm({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-edge bg-card px-4 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:opacity-50"
+              className="action-button inline-flex min-h-11 items-center justify-center rounded-[10px] border border-edge bg-card px-4 text-[12.5px] font-semibold text-ink transition hover:bg-track disabled:opacity-50"
             >
               {t("cancel")}
             </button>

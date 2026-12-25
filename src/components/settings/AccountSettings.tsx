@@ -14,6 +14,7 @@ import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { VisualThemePicker } from "./VisualThemePicker";
 import { SecurityPanel } from "./SecurityPanel";
 import { EditedHighlightSetting } from "./EditedHighlightSetting";
+import { HomeNotesSetting } from "./HomeNotesSetting";
 import { NotificationSettings } from "./NotificationSettings";
 
 /** Only account-wide controls belong here. Ledger configuration remains in
@@ -146,6 +147,7 @@ function AccountSectionContent({ section }: { section: AccountSection }) {
           </div>
           <div className="border-t border-edge pt-2">
             <EditedHighlightSetting />
+            <HomeNotesSetting />
           </div>
         </section>
       )}

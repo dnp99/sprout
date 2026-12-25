@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PERSONAL_EMOJIS } from "./personal-emoji";
 import { validateProfileUpdate } from "./validation";
 
 describe("validateProfileUpdate", () => {
@@ -31,4 +32,15 @@ it("accepts published release acknowledgements and rejects unknown or malformed 
   for (const version of [0, -1, 1.5, 9999, "1", null]) {
     expect(validateProfileUpdate({ whatsNewSeenVersion: version }).ok).toBe(false);
   }
+});
+
+it("accepts any offered Personal emoji, or null for the default, and nothing else", () => {
+  expect(new Set(PERSONAL_EMOJIS).size).toBe(PERSONAL_EMOJIS.length);
+  for (const personalEmoji of [...PERSONAL_EMOJIS, null])
+    expect(validateProfileUpdate({ personalEmoji })).toEqual({
+      ok: true,
+      value: { personalEmoji },
+    });
+  for (const personalEmoji of ["", "A", "👩👨", "👩 ", 1, "🧑" + "\u200d🧑".repeat(9)])
+    expect(validateProfileUpdate({ personalEmoji }).ok).toBe(false);
 });

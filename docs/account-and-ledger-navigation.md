@@ -53,10 +53,16 @@ removed. Transactions also omits the Voice & Text entry on mobile and desktop;
 capture remains available through Connected apps and onboarding tasks.
 
 Personal and Group Settings embed `GroupDirectory` membership actions: standard
-Create group / Join group buttons expand one matching form. Existing members
-see only their group choices in the ordinary Group directory. A user with no
-groups gets the same two buttons on the Group homepage after membership loading
-completes. Direct invitations still open the explicit review/accept flow, even
+Create group / Join group buttons expand one matching form, at most 448px wide. Its
+Create button waits for a name; an emoji alone is not one. The Groups page
+(`/groups`) has the same two buttons beside its title, and `GroupCards` below:
+emoji, name, members, this month's group spending and the reader's all-time
+balance. Archived groups come last. The money comes from
+`GET /api/groups/summaries?month=YYYY-MM` (`src/lib/groups/summaries.ts`), which uses
+the group's own calculations. It is separate from the group list because the
+switcher reloads that list on every open. If it fails, the cards still open their
+groups. A user with no groups sees a short explanation with Create group as the
+main action once membership loading completes. Direct invitations still open the explicit review/accept flow, even
 for existing members. Embedded Settings controls never auto-redirect to a sole
 group. Creation retains its retry identity and joining retains the disclosure
 and explicit acceptance; navigation changes do not alter either permission flow.
@@ -152,10 +158,11 @@ apply to mobile and desktop and both appearance palettes.
 
 ## Logout control
 
-Account, Personal and Group settings share `LogoutAction`: a 16px Lucide LogOut
-icon and translated label using `text-primary`, so both follow the active
-Cozy/Vibrant, light/dark and ledger palette. The existing border, rounded corners,
-44px minimum target and `/logout` destination are preserved.
+Every sign-out control is `LogoutAction`: a 16px Lucide LogOut icon and translated
+label in `--danger`, linking to `/logout`. In the account dialog it is an
+`action-button` with the same red outline and hover wash as Delete, filling the
+phone's bottom bar and the desktop section list. In the account menus it is a menu
+row and takes the hover fill of the rows above it.
 
 ## Page-specific header controls
 
@@ -277,8 +284,8 @@ list retain full amounts. Desktop labels and all accounting stay unchanged.
 ## Shared palette, explicit context
 
 Both ledgers share the selected visual theme and mode. The mobile switcher
-shows the current ledger beside the avatar. The desktop Group header shows the
-full group name below the page title. See [context color balance](context-color-balance.md).
+shows the current ledger beside the avatar. Groups use a paler rail and
+header, and the desktop Group header shows the group name below the page title. See [context color balance](context-color-balance.md).
 
 ### Floating mobile tabs
 
@@ -295,21 +302,37 @@ Personal mobile Add opens the [shared transaction dialog](shared-transaction-ent
 over its originating screen, matching Group entry and retaining the active tab
 beneath the modal. Both modes share the numbered keypad and field layout.
 
-## Desktop header eyebrow
+## Showing that a page is shared
 
-Desktop page headers show the ledger above the page title: a small badge and
-name (`DesktopLedgerEyebrow`). Groups use the name's first character in a
-primary-filled circle and the name exactly as typed; Personal uses the person
-icon and "Personal". The eyebrow replaces the old icon beside the title and the
-group name line under it. It stays in the header because the sidebar can
-collapse to icons.
+A group page has to look shared before anyone reads it. Three signals do that, on
+desktop and phones:
+
+1. **Colour.** The desktop rail and the page header change: Personal has a deep rail,
+   a group a pale one in the same colour family (apricot in Cozy). Phones have no rail, so the
+   header and the switcher pill carry it. See
+   [group ledger tokens](design-system.md#group-ledger-tokens).
+2. **People.** `GroupMembersLine` sits under the page title with the active members'
+   initials in overlapping circles and the member count. Desktop adds the group's
+   name; on phones the switcher beside the title already has it. Five or more people
+   show three circles and "+N". Hovering shows the names, and screen readers hear them.
+3. **The switcher**, below.
+
+Personal desktop headers show only the page title. This replaces the emoji and name
+that sat above the title in both ledgers, which repeated the switcher next to it.
 
 ## Ledger switcher
 
-The desktop sidebar trigger shows two lines: a small **Personal space** or
-**Group** caption and the current space name (truncated, full name in its
-accessible label). Its menu lists Personal first, then a **Groups** heading
-above the group ledgers, then **Create / join group**.
+The desktop sidebar trigger shows the current space name (truncated, full name in
+its accessible label). A group has a small **Group** caption above its name;
+Personal has none, because its name already says what it is. Both are 44px tall. Its menu lists Personal first, then a **Groups** heading
+above the group ledgers, then **Create / join group**. Each group shows its
+[emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
+person's own emoji, or 👤.
+
+People choose the Personal emoji beside their name in Account → Profile. It is
+stored in `users.personal_emoji`; null means the default, as for every account that
+has not chosen one. It is an icon for the person's own space and is not sent to group
+members. `PATCH /api/auth/me` accepts exactly one emoji or null.
 
 The mobile page-title badge and desktop sidebar use the same `ContextSwitch`.
 On mobile, the badge shows **Personal** or the current group name. Both open the
@@ -505,7 +528,6 @@ incoming content fades for 140ms, with reduced-motion disabling the animation.
 
 Desktop Personal and Group navigation follows Overview, Transactions, Budget,
 Trends, Goals, Import / Export, Settings. Mobile navigation slots are unchanged.
-
 
 ## Settings sections
 

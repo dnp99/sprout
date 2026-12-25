@@ -60,7 +60,7 @@ export function PwaInstallCard({ onDismiss }: { onDismiss?: () => void }) {
                   type="button"
                   onClick={() => void install()}
                   disabled={busy}
-                  className="mt-3 min-h-11 rounded-[9px] bg-primary px-3.5 py-2 text-[12.5px] font-semibold text-onprimary disabled:opacity-60"
+                  className="action-button mt-3 min-h-11 rounded-[9px] bg-primary px-3.5 py-2 text-[12.5px] font-semibold text-onprimary disabled:opacity-60"
                 >
                   {busy ? t("opening") : t("install")}
                 </button>
@@ -68,7 +68,7 @@ export function PwaInstallCard({ onDismiss }: { onDismiss?: () => void }) {
                 <button
                   type="button"
                   onClick={() => setInstructionsOpen(true)}
-                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-edge px-3.5 py-2 text-[12.5px] font-semibold text-ink"
+                  className="action-button mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[9px] border border-edge px-3.5 py-2 text-[12.5px] font-semibold text-ink"
                 >
                   {t("howToInstall")}
                   <ExternalLink size={13} strokeWidth={2} />
@@ -79,7 +79,7 @@ export function PwaInstallCard({ onDismiss }: { onDismiss?: () => void }) {
                   type="button"
                   onClick={onDismiss}
                   disabled={busy}
-                  className="mt-3 min-h-11 rounded-[9px] px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-track disabled:opacity-60"
+                  className="action-button mt-3 min-h-11 rounded-[9px] px-3.5 py-2 text-[12.5px] font-semibold text-muted hover:bg-track disabled:opacity-60"
                 >
                   {t("notNow")}
                 </button>

@@ -143,6 +143,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
    *  prefers-color-scheme live; "light"/"dark" pin it. Persisted to
    *  localStorage; a no-FOUC script in layout.tsx sets the initial class. */
   editedHighlight: boolean;
+  /** Device preference: show a daily note on Personal Home. */
+  homeNotes: boolean;
   themePref: "system" | "light" | "dark";
   /** The resolved active theme (derived from `themePref` + the OS), applied to
    *  <html> as the `.dark` class. */
@@ -166,6 +168,7 @@ export interface AppActions {
   /** Lock the local session and invalidate in-flight financial reads, preserving device preferences. */
   clearSessionState: () => void;
   setEditedHighlight: (enabled: boolean) => void;
+  setHomeNotes: (enabled: boolean) => void;
   set: (patch: Partial<AppState>) => void;
   /** Set the theme preference, persist it, and update the `.dark` class on
    *  <html>. "system" resumes following the device setting. */

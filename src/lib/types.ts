@@ -11,6 +11,8 @@ export interface User {
   budgetCycle: "monthly" | "weekly" | "biweekly";
   /** Monthly budget pool to allocate across categories, in cents. */
   budgetPoolCents: number;
+  /** Icon of the Personal space; null or absent shows the default. */
+  personalEmoji?: string | null;
   /** Account-scoped release acknowledgement; legacy in-memory users default to zero. */
   whatsNewSeenVersion?: number;
 }

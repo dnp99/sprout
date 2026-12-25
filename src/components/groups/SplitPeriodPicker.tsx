@@ -223,12 +223,16 @@ export function SplitPeriodPicker({
               </p>
             )}
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" className={buttonClass} onClick={() => setDraft(null)}>
+              <button
+                type="button"
+                className={`action-button ${buttonClass}`}
+                onClick={() => setDraft(null)}
+              >
                 {t("cancel")}
               </button>
               <button
                 type="button"
-                className={primaryClass}
+                className={`action-button ${primaryClass}`}
                 disabled={!valid || props.disabled}
                 onClick={() => {
                   props.onChange(draft);

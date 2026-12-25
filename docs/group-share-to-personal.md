@@ -125,16 +125,16 @@ to Personal" on that record again does.
   (`PersonalShareMark`); tapping it never opens the record. The snapshot's `personal` field carries only the requester's prefs,
   links and maps.
 - **Personal ledger:** linked rows are marked two ways (`GroupShareMarks`), on
-  phone and desktop rows and in the category detail list: a small "people"
-  badge on the category icon's corner (`TxnSymbol`), for spotting them while
+  phone and desktop rows and in the category detail list: the group's
+  emoji (👥 by default) on the category icon's corner (`TxnSymbol`), for spotting them while
   scrolling, and the member's share. Desktop rows and the category detail list
   use a tag beside the merchant, e.g. "Maple House · 40%" (`GroupShareTag`).
   Phone rows show only "40%" after the category (`GroupShareInline`), so the
   merchant isn't cut short; members of several groups also see the group's name
-  there, and screen readers always hear it. The badge is a filled disc with a
-  card-coloured ring, so it never blends into the category icon; `.group-share-badge`
+  there, and screen readers always hear it. The badge sits on a
+  card-coloured disc, so it never blends into the category icon; `.group-share-badge`
   exempts it from the rule that strips fills behind lone icons
-  (`cozy-workspaces.css`). The badge and tag use `bg-primary` /
+  (`cozy-workspaces.css`). The badge and tag use the `bg-card` and
   `bg-primary-soft` tokens, so they follow every appearance and mode.
 - **Personal edit form:** for a linked copy, the amount entry, type control and
   date field are replaced by a read-only **From group** panel

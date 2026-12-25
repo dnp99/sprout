@@ -1,0 +1,16 @@
+{
+  "personal": {
+    "spot": ["spot9"],
+    "totalDown": ["totalDown5"],
+    "quiet": ["quiet5"],
+    "budgetStreak": ["budgetStreak4"],
+    "away": ["away4"]
+  },
+  "group": {
+    "spot": ["spot9", "spot10"],
+    "categoryDown": ["categoryDown7"],
+    "totalDown": ["totalDown6"],
+    "quiet": ["quiet5"],
+    "streak": ["streak5"]
+  }
+}

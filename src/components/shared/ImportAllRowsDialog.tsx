@@ -161,7 +161,7 @@ export function ImportAllRowsDialog({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-[10px] bg-track px-4 text-[13px] font-semibold text-ink transition hover:bg-primary-soft"
+            className="action-button min-h-11 rounded-[10px] bg-track px-4 text-[13px] font-semibold text-ink transition hover:bg-primary-soft"
           >
             {t("close")}
           </button>
@@ -173,7 +173,7 @@ export function ImportAllRowsDialog({
                 onClose();
                 onContinue.run();
               }}
-              className="min-h-11 rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-onprimary disabled:opacity-50"
+              className="action-button min-h-11 rounded-[10px] bg-primary px-4 text-[13px] font-semibold text-onprimary disabled:opacity-50"
             >
               {onContinue.label}
             </button>

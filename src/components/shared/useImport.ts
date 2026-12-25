@@ -20,6 +20,7 @@ import {
   MAX_GROUP_IMPORT_ROWS,
   reviewRowsToGroupImport,
 } from "@/lib/groups/import-preview";
+import { noteLedger, rememberImport } from "@/lib/home-notes/pending-import";
 import { reviewRowsToEdited, useImportReview } from "./useImportReview";
 import type { TransactionCategoryOption } from "./TransactionEntryForm";
 import { useStore } from "@/state/store";
@@ -81,10 +82,12 @@ export interface ImportTarget {
   onConflict?: () => Promise<void>;
   disabled?: boolean;
   group?: boolean;
+  groupId?: string;
   aiDescription?: string;
 }
 export function useImport(target?: ImportTarget) {
   const refresh = useStore((s) => s.refresh);
+  const userId = useStore((s) => s.user?.id);
   const categories = useStore((s) => s.categories);
   const groupImport = target?.group ?? false;
   const categoryNames = useMemo(
@@ -245,6 +248,11 @@ export function useImport(target?: ImportTarget) {
     return groupImport ? doGroupImport() : doPersonalImport();
   }
 
+  /** Lets Home joke about this import later; see lib/home-notes/import-joke. */
+  function leaveForHome() {
+    if (userId) rememberImport(noteLedger(userId, target?.groupId), review.reviewRows);
+  }
+
   /** Persist the reviewed, edited rows (personal flow) — the server validates
    *  and upserts them; the CSV never leaves the client at this point. */
   async function doPersonalImport(): Promise<boolean> {
@@ -261,6 +269,7 @@ export function useImport(target?: ImportTarget) {
       if (!active.current) return false;
       setResult(body as ImportSummary);
       setStep("result");
+      leaveForHome();
       await refresh();
       return true;
     } catch (e) {
@@ -300,6 +309,7 @@ export function useImport(target?: ImportTarget) {
       if (!active.current) return false;
       setResult(body as ImportSummary);
       setStep("result");
+      leaveForHome();
       await target?.onSuccess();
       return true;
     } catch (e) {

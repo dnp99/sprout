@@ -95,6 +95,7 @@ export const initialState = (): Omit<
   // SSR defaults; reconciled to localStorage/OS by StoreProvider on mount.
   visualTheme: DEFAULT_VISUAL_THEME,
   editedHighlight: true,
+  homeNotes: true,
   themePref: "system",
   theme: "light",
   // Overridden per request by StoreProvider's initialLocale props (plan 013).

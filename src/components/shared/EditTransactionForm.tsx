@@ -253,7 +253,7 @@ export function EditTransactionForm({
           type="button"
           onClick={() => void remove()}
           disabled={busy}
-          className="min-h-12 rounded-[10px] border border-danger px-4 text-sm font-semibold text-danger disabled:opacity-50"
+          className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
         >
           {tTxns("delete")}
         </ConfirmAction>

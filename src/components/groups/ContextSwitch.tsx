@@ -10,13 +10,16 @@ import {
   useTransition,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { Check, ChevronDown, Plus, UserRound, Users } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
 import { moveMenuFocus } from "@/lib/menu-focus";
+import { GroupEmoji, PersonalEmoji } from "@/components/ui/LedgerEmoji";
+import { splitGroupName } from "@/lib/groups/group-name";
 import { Popover } from "@/components/ui/Popover";
 import {
   contextSection,
@@ -29,7 +32,9 @@ type LedgerLink = {
   label: string;
   href: string;
   active: boolean;
-  icon: typeof UserRound;
+  icon: ReactNode;
+  /** The stored name of a group, emoji included. */
+  groupName?: string;
 };
 
 /** Route-derived selection keeps financial context independent of menu state. */
@@ -82,32 +87,32 @@ export function ContextSwitch({
   const membership = list.find((item) => item.id === id);
   const name = selection?.name || groupName || membership?.name;
   const currentName = name || t("title");
-  const label = isGroup ? currentName : t("personal");
+  const label = isGroup ? splitGroupName(currentName).label : t("personal");
   const namedGroup = Boolean(isGroup && id && name);
-  const Icon = isGroup ? Users : UserRound;
   const knownGroups = id && !membership ? [{ id, name: currentName }, ...list] : list;
   const personal: LedgerLink = {
     key: "personal",
     label: t("personal"),
     href: personalContextPath(section),
     active: !isGroup,
-    icon: UserRound,
+    icon: <PersonalEmoji />,
   };
   const groupEntries: LedgerLink[] = knownGroups
     .filter((item) => !selection || !("archivedAt" in item) || !item.archivedAt)
     .map((item) => ({
       key: item.id,
-      label: item.name,
+      label: splitGroupName(item.name).label,
+      groupName: item.name,
+      icon: <GroupEmoji name={item.name} />,
       href: groupContextPath(item.id, section),
       active: item.id === id,
-      icon: Users,
     }));
   const manage: LedgerLink = {
     key: "manage",
     label: t("manageGroups"),
     href: `/groups?manage=1${section === "overview" ? "" : `&section=${encodeURIComponent(section)}`}`,
     active: pathname === "/groups" && search.get("manage") === "1",
-    icon: Plus,
+    icon: <Plus size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />,
   };
   const entries: LedgerLink[] = [personal, ...groupEntries, ...(!selection ? [manage] : [])];
   const loadingGroups = !listReady && !listFailed;
@@ -241,22 +246,18 @@ export function ContextSwitch({
         }}
         className={`ledger-switch-trigger text-label ${desktop ? "ledger-switch-rail w-full rounded-[10px]" : "ledger-switch-badge max-w-full rounded-full"} ${collapsed ? "justify-center" : ""}`}
       >
-        <Icon
-          size={16}
-          strokeWidth={2}
-          fill={isGroup ? "none" : "currentColor"}
-          aria-hidden="true"
-          className="shrink-0"
-        />
+        {isGroup ? <GroupEmoji name={currentName} /> : <PersonalEmoji />}
         {!collapsed && (
           <>
             {desktop ? (
               // The rail has room to name the space; a generic "Switch" made
               // the current Personal/Group context unreadable at a glance.
               <span className="ledger-switch-label min-w-0 flex-1 text-left">
-                <span className="ledger-switch-kind block truncate">
-                  {t(isGroup ? "groupSpace" : "personalSpace")}
-                </span>
+                {/* A group's name doesn't say it is a group. "Personal", and "Groups" on
+                    the page listing them, speak for themselves. */}
+                {namedGroup && (
+                  <span className="ledger-switch-kind block truncate">{t("groupSpace")}</span>
+                )}
                 <span className="block truncate">{label}</span>
               </span>
             ) : (
@@ -295,13 +296,7 @@ export function ContextSwitch({
               const className = `ledger-switch-option w-full text-left text-label ${entry.key === "manage" ? "ledger-switch-manage" : ""}`;
               const content = (
                 <>
-                  <entry.icon
-                    size={16}
-                    strokeWidth={2}
-                    fill={entry.key === "personal" ? "currentColor" : "none"}
-                    aria-hidden="true"
-                    className="shrink-0"
-                  />
+                  {entry.icon}
                   <span className="min-w-0 flex-1 truncate" title={entry.label}>
                     {entry.label}
                   </span>
@@ -333,7 +328,10 @@ export function ContextSwitch({
                   onClick={() => {
                     closeAndFocus();
                     if (!entry.active)
-                      selection.onSelect(entry.key === "personal" ? null : entry.key, entry.label);
+                      selection.onSelect(
+                        entry.key === "personal" ? null : entry.key,
+                        entry.groupName ?? entry.label,
+                      );
                   }}
                 >
                   {content}

@@ -157,7 +157,7 @@ export function CategoryOrganizer({
           <div role="alert" className="space-y-2 text-sm text-danger">
             <p>{t("treeConflict")}</p>
             <button
-              className={buttonClass}
+              className={`action-button ${buttonClass}`}
               disabled={busy}
               onClick={() => {
                 const next = categoryTreeDraft(data.categories);
@@ -174,7 +174,7 @@ export function CategoryOrganizer({
         )}
         <button
           type="button"
-          className={buttonClass}
+          className={`action-button ${buttonClass}`}
           disabled={busy || conflict}
           onClick={() => {
             try {
@@ -315,10 +315,10 @@ export function CategoryOrganizer({
             {error}
           </p>
         )}
-        <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-edge bg-card py-3">
+        <div className="sticky bottom-0 grid grid-cols-2 gap-2 lg:flex lg:flex-wrap border-t border-edge bg-card py-3">
           <button
             type="button"
-            className={primaryClass}
+            className={`action-button ${primaryClass} max-lg:col-span-2`}
             disabled={!dirty || busy || conflict || moved.some((n) => !choices[n.id])}
             onClick={async () => {
               try {
@@ -341,7 +341,7 @@ export function CategoryOrganizer({
           </button>
           <button
             type="button"
-            className={buttonClass}
+            className={`action-button ${buttonClass}`}
             disabled={!history.length || busy}
             onClick={() => {
               setDraft(history[history.length - 1]);
@@ -351,7 +351,12 @@ export function CategoryOrganizer({
             <Undo2 size={15} />
             {t("treeUndo")}
           </button>
-          <button type="button" className={buttonClass} disabled={busy} onClick={onDone}>
+          <button
+            type="button"
+            className={`action-button ${buttonClass}`}
+            disabled={busy}
+            onClick={onDone}
+          >
             {t("cancel")}
           </button>
         </div>

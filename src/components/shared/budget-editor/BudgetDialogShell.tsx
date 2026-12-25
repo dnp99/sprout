@@ -69,7 +69,7 @@ export function BudgetDialogShell({
               type="button"
               onClick={() => (dirty ? onSave() : onClose())}
               disabled={busy || problem !== null}
-              className="min-h-11 w-full rounded-[12px] bg-primary px-4 text-center text-body font-semibold text-onprimary disabled:opacity-50"
+              className="action-button min-h-11 w-full rounded-[12px] bg-primary px-4 text-center text-body font-semibold text-onprimary disabled:opacity-50"
             >
               {busy ? t("saving") : t("saveChanges")}
             </button>

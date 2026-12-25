@@ -1,6 +1,6 @@
 {
-  "id": "7125d917-5da4-4be2-abc6-e03b561186d0",
-  "prevId": "1d5ecd6e-077e-47e7-a2eb-dd6e1a2011df",
+  "id": "359844db-776f-44ef-9619-d296cfcf5d12",
+  "prevId": "bb3113b2-276b-4b12-9832-373103d64dc0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1761,6 +1761,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "personal_emoji": {
+          "name": "personal_emoji",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "password_hash": {
           "name": "password_hash",

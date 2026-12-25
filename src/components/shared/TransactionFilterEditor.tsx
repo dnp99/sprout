@@ -282,7 +282,7 @@ export function TransactionFilterEditor({
         <div className="transaction-filter-footer bg-card">
           <button
             type="button"
-            className={`${filterField} hover:bg-track`}
+            className={`action-button ${filterField} hover:bg-track`}
             onClick={() => {
               setDraft({
                 ...resetFilterDraft(),
@@ -296,7 +296,7 @@ export function TransactionFilterEditor({
           <button
             type="submit"
             disabled={!valid}
-            className="min-h-11 rounded-[8px] bg-primary px-3 text-control font-semibold text-onprimary hover:brightness-95 disabled:opacity-50"
+            className="action-button min-h-11 rounded-[8px] bg-primary px-3 text-control font-semibold text-onprimary hover:brightness-95 disabled:opacity-50"
           >
             {t("applyFilters")}
           </button>

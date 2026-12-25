@@ -3,14 +3,16 @@
 Elegant uses the supplied abstract painting as its color reference: warm ivory,
 forest green, muted olive and ochre. This palette is preserved from the former artwork-based Cozy theme. Cozy now
 restores the earlier Together-inspired sage/apricot palette and Warm Apricot /
-Stone dark palette. Both ledgers now use the same theme;
+Stone dark palette. Both ledgers use the same theme, and
+groups use a pale sage rail and header ([tokens](design-system.md#group-ledger-tokens));
 Vibrant uses its separate Ink Navy palette in both ledgers.
 
 | Role | Light | Dark |
 | --- | --- | --- |
 | Canvas | Ivory `#f4f0e4` | Forest charcoal `#191f1c` |
 | Card | Warm white `#fcf9ef` | Elevated charcoal `#252d28` |
-| Navigation (both spaces) | Forest `#345448` | Deep forest `#203a30` |
+| Navigation (Personal) | Forest `#345448` | Deep forest `#203a30` |
+| Navigation (groups) | Pale sage `#dfe4d2` | Grey-green `#3a453c` |
 | Actions (both spaces) | Forest `#345448`, ivory text | Pale sage `#b8cba9`, `#1c2921` text |
 
 Forest supplies readable body ink in light mode; warm ivory supplies it in dark
@@ -24,7 +26,7 @@ existing surfaces. Both ledgers and viewport sizes share the same palette.
 Phone record striping and quiet cards use mixtures of these tokens;
 there are no separate phone primary colors. Greetings use readable primary ink,
 rather than a pale action fill. Navigation owns local ink and selection tokens
-so both forest rails use cream/gold. Ivory
+so the forest rail uses cream/gold and the pale group rail uses forest ink (cream in dark mode). Ivory
 controls nested inside a rail restore page ink, including the context switch,
 account menu and collapse control.
 

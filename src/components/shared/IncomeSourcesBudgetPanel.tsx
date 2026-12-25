@@ -306,7 +306,7 @@ function IncomeSourceForm({ source, onDone }: { source?: IncomeSource; onDone: (
       </label>
       <button
         disabled={!valid || busy}
-        className="h-11 w-full rounded-[9px] bg-primary text-[13px] font-semibold text-onprimary disabled:opacity-50"
+        className="action-button h-11 w-full rounded-[9px] bg-primary text-[13px] font-semibold text-onprimary disabled:opacity-50"
       >
         {busy ? t("saving") : source ? t("saveChanges") : t("addIncomeSource")}
       </button>
