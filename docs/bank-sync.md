@@ -324,11 +324,12 @@ Duplicates were checked there too: a typed purchase was linked, one under anothe
 one with a tip were asked about, and disconnecting and connecting the bank again added
 nothing twice.
 
-Reconnecting was checked up to the sign-in itself: a reset login stopped syncing, Reconnect
-opened Plaid's window, closing it changed nothing, and Sprout refused to call it fixed before Plaid did.
+Reconnecting was checked through Plaid's window on 2026-12-25: a reset login
+(`/sandbox/item/reset_login`) stopped syncing, and Sprout refused to call it fixed before
+Plaid did. After signing in again, the same connection continued, a purchase made meanwhile
+arrived, and nothing was added twice.
 
-**Not tried yet:** completing a reconnect in Plaid's window (`/sandbox/item/reset_login`
-forces one), banks with their own sign-in page, and a webhook delivered by Plaid
+**Not tried yet:** banks with their own sign-in page, and a webhook delivered by Plaid
 itself, which needs a public address. The signature check is tested with our own keys.
 
 1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.

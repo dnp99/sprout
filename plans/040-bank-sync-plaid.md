@@ -177,7 +177,7 @@ for new US/Canada Plaid teams without existing production access.
 4. **Duplicates (built and checked in Plaid's sandbox).** Matching, "Check these", group expenses, the CSV check. Also cover a
    bank that is disconnected and connected again with an overlapping start date: Plaid
    gives every transaction a new id, so the overlap would be added twice.
-5. **Reconnect (built; the sign-in itself still to be tried in the sandbox).** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and
+5. **Reconnect (built and checked in Plaid's sandbox).** Handle `ITEM_LOGIN_REQUIRED`, `PENDING_DISCONNECT` and
    `LOGIN_REPAIRED`. Reconnecting keeps the same access token.
 6. **Real accounts.** Connect the first household bank only after 1 to 5 pass in
    Sandbox. Beta members see a plain consent note before connecting.
