@@ -62,6 +62,27 @@ above with its own 30 lines (`homeNotes.groupLines`), chosen by `groupNoteFacts`
 
 Each group has its own history on each device, so members can see different lines.
 
+## After an import
+
+The first time the person opens Home after a CSV import, a toast jokes about that file:
+"84 transactions sorted. 9 of them were Corner Bakery. We need to talk." Personal uses
+`homeNotes.importLines`, groups the edgier `homeNotes.groupImportLines`. `importJoke`
+(`src/lib/home-notes/import-joke.ts`) works it out on the device.
+
+- **Only when everything is sorted.** It waits until each imported expense has a category,
+  however that happened, and shows once per import.
+- **Only the imported rows**, whatever their month. A place or category needs three of
+  them, and a category also a quarter. Files under five rows get no joke.
+- **Same limits as the notes.** Private spending is never named, nor are fixed costs. Over
+  this month's budget, the joke is only about sorting. It never says who paid.
+- **One joke at a time.** The toast takes the place of that day's note.
+- **The Home on screen.** Phone and desktop Home are both mounted, so `HomeNote` takes
+  `visible`; otherwise the hidden one would joke over the import screen.
+- The rows wait in memory (`pending-import.ts`), never in browser storage. Reloading
+  before returning to Home loses the joke. Receipt scans don't get one.
+
+Turning off the daily note turns this off too.
+
 ## Choosing a line
 
 `chooseNote` (`history.ts`) puts milestones and welcome-backs first. Other kinds take

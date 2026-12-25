@@ -1984,6 +1984,30 @@
       "records100": "100 笔共同交易。证据相当充分。",
       "records500": "500 笔共同交易。现在谁也走不了，想想那些手续。",
       "year1": "一起记账一年了，居然还在说话。说真的，佩服。🌱"
+    },
+    "importLines": {
+      "spot1": "{total} 笔交易整理好了，其中 {count} 笔是{place}。我们得谈谈。",
+      "spot2": "导入了 {total} 笔交易，{place}出现了 {count} 次。真低调。",
+      "spot3": "{total} 笔全部归类。{place}出场 {count} 次，要求署名。",
+      "spot4": "{total} 笔交易里有 {count} 笔是{place}。我们没生气，是佩服。",
+      "category1": "{total} 笔交易整理好了，{count} 笔是{category}。策略很大胆。",
+      "category2": "{total} 笔全部归类。{category}占了 {count} 笔，毫无悔意。",
+      "category3": "{total} 笔交易里有 {count} 笔是{category}。至少你很专一。",
+      "any1": "{total} 笔交易全部归类。某位会计刚刚感动落泪。",
+      "any2": "{total} 笔交易都有着落了。你可以歇会儿了。",
+      "any3": "{total} 笔交易归类完毕，一个谜团都不剩。就你会秀。"
+    },
+    "groupImportLines": {
+      "spot1": "{total} 笔交易整理好了，{count} 笔是{place}。你们的口味真专一。",
+      "spot2": "{total} 笔交易里，{place}出现了 {count} 次。就没人拦一下？",
+      "spot3": "{total} 笔全部归类，{place}占了 {count} 笔。干脆搬进去住吧。",
+      "spot4": "{total} 笔交易中有 {count} 笔是{place}。证据已存档。",
+      "category1": "{total} 笔交易整理好了，{count} 笔是{category}。谁都别装惊讶。",
+      "category2": "{total} 笔交易里有 {count} 笔是{category}。群聊里有得聊了。",
+      "category3": "{total} 笔全部归类，{category}占了 {count} 笔。粉丝团都没这么忠诚。",
+      "any1": "{total} 笔交易全部归类。尴尬的对话可以开始了。",
+      "any2": "{total} 笔交易，全部归类。谁也别说自己忘了。",
+      "any3": "{total} 笔全部归类。你们从没这么整齐过，别太习惯。"
     }
   }
 }

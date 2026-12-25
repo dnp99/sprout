@@ -47,6 +47,7 @@ export function GroupImport({
     <Import
       target={{
         group: true,
+        groupId: data.group.id,
         aiDescription: t("groupImportAi"),
         endpoint: `/api/groups/${data.group.id}/import`,
         categoryNames,

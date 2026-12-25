@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, expect, it, vi } from "vitest";
+import { rememberImport } from "@/lib/home-notes/pending-import";
 import { DailyNote, HomeNote } from "./HomeNote";
 
 const state = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
@@ -8,6 +9,8 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { place?: string; count?: number }) =>
     values ? `${key} ${values.place} ${values.count}` : key,
 }));
+const showToast = vi.hoisted(() => vi.fn());
+vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast }) }));
 vi.mock("@/i18n/useFormatters", () => ({ useFormatters: () => ({ money: String }) }));
 vi.mock("@/state/store", () => ({
   useStore: (select: (value: unknown) => unknown) => select(state.current),
@@ -17,6 +20,7 @@ const today = "2026-06-20";
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.clear();
+  showToast.mockClear();
   state.current = {
     homeNotes: true,
     user: { id: "alex" },
@@ -34,10 +38,10 @@ beforeEach(() => {
     })),
   };
 });
-function render() {
+function render(visible = true) {
   const host = document.createElement("div");
   const root = createRoot(host);
-  act(() => root.render(<HomeNote today={today} />));
+  act(() => root.render(<HomeNote today={today} visible={visible} />));
   return { host, unmount: () => act(() => root.unmount()) };
 }
 
@@ -78,4 +82,32 @@ it("keeps a group's note apart from Personal's and from other groups'", () => {
   expect(show("maple").textContent).toBe("");
   expect(show("cedar").textContent).toContain("Corner Bakery");
   expect(render().host.textContent).toContain("lines.spot");
+});
+
+it("jokes once about an import, on the visible Home only, in place of the note", () => {
+  const rows = state.current.transactions as { id: string }[];
+  state.current.transactions = [...rows, { ...rows[0], id: "fifth" }];
+  rememberImport("alex", state.current.transactions as never);
+
+  expect(render(false).host.textContent).toContain("lines.spot");
+  expect(showToast).not.toHaveBeenCalled();
+
+  expect(render().host.textContent).toBe("");
+  expect(showToast).toHaveBeenCalledTimes(1);
+  expect(showToast.mock.calls[0][0]).toMatch(/^importLines\./);
+
+  expect(render().host.textContent).toBe("");
+  expect(showToast).toHaveBeenCalledTimes(1);
+});
+
+it("holds an import's joke back while a row has no category", () => {
+  const rows = state.current.transactions as { id: string }[];
+  const all = [...rows, { ...rows[0], id: "fifth" }];
+  rememberImport("alex", all as never);
+  state.current.transactions = [{ ...all[0], categoryId: null }, ...all.slice(1)];
+  render();
+  expect(showToast).not.toHaveBeenCalled();
+  state.current.transactions = all;
+  render();
+  expect(showToast).toHaveBeenCalledTimes(1);
 });

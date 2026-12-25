@@ -1984,6 +1984,30 @@
       "records100": "100 shared transactions. That’s a lot of evidence.",
       "records500": "500 shared transactions. Nobody can leave now. Think of the paperwork.",
       "year1": "One year of shared expenses and you’re still speaking. Honestly, impressive. 🌱"
+    },
+    "importLines": {
+      "spot1": "{total} transactions sorted. {count} of them were {place}. We need to talk.",
+      "spot2": "{total} transactions in, and {place} shows up {count} times. Subtle.",
+      "spot3": "All {total} sorted. {place} made {count} appearances and wants a credit.",
+      "spot4": "{count} of those {total} transactions were {place}. We’re not mad. We’re impressed.",
+      "category1": "{total} transactions sorted. {count} were {category}. Bold strategy.",
+      "category2": "All {total} sorted. {category} took {count} of them and regrets nothing.",
+      "category3": "{count} of {total} transactions were {category}. At least you’re consistent.",
+      "any1": "{total} transactions, all sorted. Somewhere, an accountant just shed a tear.",
+      "any2": "All {total} transactions have a home now. You can put your feet up.",
+      "any3": "{total} transactions sorted, zero mysteries left. Show-off."
+    },
+    "groupImportLines": {
+      "spot1": "{total} transactions sorted. {count} were {place}. This group has a type.",
+      "spot2": "{place} shows up {count} times in {total} transactions. Nobody tried to stop this?",
+      "spot3": "All {total} sorted. {place} got {count} of them. Just move in already.",
+      "spot4": "{count} of {total} transactions were {place}. The evidence has been filed.",
+      "category1": "{total} transactions sorted, {count} of them {category}. Nobody gets to act surprised.",
+      "category2": "{count} of {total} transactions were {category}. The group chat will be hearing about this.",
+      "category3": "All {total} sorted. {category} took {count}. We’ve seen less loyal fan clubs.",
+      "any1": "All {total} transactions sorted. Let the awkward conversations begin.",
+      "any2": "{total} transactions, all sorted. Nobody can claim they forgot.",
+      "any3": "All {total} sorted. This group has never looked so organized. Don’t get used to it."
     }
   }
 }

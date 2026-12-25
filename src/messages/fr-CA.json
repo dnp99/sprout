@@ -1984,6 +1984,30 @@
       "records100": "100 opérations communes. Ça fait beaucoup de preuves.",
       "records500": "500 opérations communes. Plus personne ne peut partir. Pensez à la paperasse.",
       "year1": "Un an de dépenses communes et vous vous parlez encore. Franchement, chapeau. 🌱"
+    },
+    "importLines": {
+      "spot1": "{total} opérations classées, dont {count} chez {place}. Il faut qu’on se parle.",
+      "spot2": "{total} opérations importées, et {place} revient {count} fois. Très subtil.",
+      "spot3": "Les {total} sont classées. {place} y figure {count} fois et réclame sa place au générique.",
+      "spot4": "{count} de ces {total} opérations viennent de {place}. On n’est pas fâchés. On est impressionnés.",
+      "category1": "{total} opérations classées, dont {count} en {category}. Stratégie audacieuse.",
+      "category2": "Les {total} sont classées. {category} en prend {count} et ne regrette rien.",
+      "category3": "{count} opérations sur {total} : {category}. Au moins, vous êtes constant.",
+      "any1": "{total} opérations, toutes classées. Quelque part, un comptable verse une larme.",
+      "any2": "Les {total} opérations ont toutes trouvé leur place. Vous pouvez vous reposer.",
+      "any3": "{total} opérations classées, plus aucun mystère. Quel talent."
+    },
+    "groupImportLines": {
+      "spot1": "{total} opérations classées, dont {count} chez {place}. Ce groupe a ses faiblesses.",
+      "spot2": "{place} revient {count} fois sur {total} opérations. Personne n’a rien dit?",
+      "spot3": "Les {total} sont classées, dont {count} chez {place}. Emménagez donc, tant qu’à y être.",
+      "spot4": "{count} opérations sur {total} chez {place}. Les preuves sont au dossier.",
+      "category1": "{total} opérations classées, dont {count} en {category}. Interdit de faire les surpris.",
+      "category2": "{count} opérations sur {total} : {category}. Ça va jaser dans la conversation de groupe.",
+      "category3": "Les {total} sont classées. {category} en prend {count}. On a vu des fan-clubs moins fidèles.",
+      "any1": "Les {total} opérations sont classées. Que les conversations gênantes commencent.",
+      "any2": "{total} opérations, toutes classées. Personne ne pourra dire « j’ai oublié ».",
+      "any3": "Les {total} sont classées. Le groupe n’a jamais eu l’air aussi organisé. Ne vous y habituez pas."
     }
   }
 }

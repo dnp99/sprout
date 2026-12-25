@@ -61,6 +61,19 @@ const wholeDollars = (cents: number) => Math.floor(cents / 100) * 100;
 const sum = (rows: Transaction[]) =>
   rows.reduce((total, row) => total + expenseContributionCents(row), 0);
 
+/** Whether this month's recorded spending is already past the budget. */
+export function isOverBudget(transactions: Transaction[], today: string, budgetCents: number) {
+  if (budgetCents <= 0) return false;
+  const spent = transactions.filter(
+    (row) =>
+      !row.isIncome &&
+      !row.excludeFromBudget &&
+      row.occurredAt.startsWith(today.slice(0, 7)) &&
+      dayOf(row) <= today,
+  );
+  return sum(spent) > budgetCents;
+}
+
 /** Every Personal fact that holds today, most notable first. */
 export function noteFacts(input: NoteInput): NoteFact[] {
   return withExtraLines(ownFacts(input), "personal");
@@ -96,7 +109,7 @@ export function ownFacts(input: NoteInput): NoteFact[] {
         ]
       : [];
   // Nobody over budget wants a joke about spending; praise for logging is still kind.
-  if (budgetCents > 0 && sum(thisMonth) > budgetCents) return [...facts, ...streakFact];
+  if (isOverBudget(input.transactions, today, budgetCents)) return [...facts, ...streakFact];
 
   const away = daysAway(own, input.visits, today);
   if (away) facts.push({ kind: "away", lines: keys("away", 1, 2, 3), count: away });
