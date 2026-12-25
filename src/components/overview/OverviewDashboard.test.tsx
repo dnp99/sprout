@@ -16,6 +16,7 @@ const capture = vi.hoisted(() => ({
   summary: {} as Record<string, number>,
   rows: [] as Transaction[],
 }));
+vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("next-intl", () => ({
   useTranslations: () => Object.assign((key: string) => key, { rich: (key: string) => key }),
 }));

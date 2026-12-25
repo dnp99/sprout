@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { ArrowRight, Plus, UserPlus } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
@@ -11,6 +10,8 @@ import {
   soleGroupDestination,
 } from "@/lib/groups/context-navigation";
 import { useSearchParams, useRouter } from "next/navigation";
+import { DEFAULT_GROUP_EMOJI, splitGroupName } from "@/lib/groups/group-name";
+import { GroupCards } from "./GroupCards";
 import { GroupNameField } from "./GroupNameField";
 import { primaryClass, buttonClass, inputClass, Field, Panel } from "./ui";
 
@@ -67,6 +68,46 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
     }
   }, [token]);
 
+  // An invitation link opens the join form by itself.
+  const form = action ?? (token ? "join" : null);
+  const formArea = useRef<HTMLDivElement>(null);
+  const empty = !embedded && loaded && !list.length && !form;
+  /** The empty state's buttons give way to the form, so focus moves into it. */
+  const open = (next: "create" | "join") => {
+    setAction(action === next ? null : next);
+    if (!embedded && action !== next)
+      requestAnimationFrame(() => formArea.current?.querySelector("input")?.focus());
+  };
+  const actions = (primary: boolean) => {
+    const create = (
+      <button
+        key="create"
+        type="button"
+        disabled={busy}
+        aria-expanded={form === "create"}
+        onClick={() => open("create")}
+        className={`action-button ${primary ? primaryClass : buttonClass}`}
+      >
+        <Plus size={16} strokeWidth={2} />
+        {t("create")}
+      </button>
+    );
+    const join = (
+      <button
+        key="join"
+        type="button"
+        disabled={busy}
+        aria-expanded={form === "join"}
+        onClick={() => open("join")}
+        className={`action-button ${buttonClass}`}
+      >
+        <UserPlus size={16} strokeWidth={2} />
+        {t("join")}
+      </button>
+    );
+    return [create, join];
+  };
+
   const submit = async (type: "create" | "preview" | "join") => {
     setBusy(true);
     setError("");
@@ -101,9 +142,15 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className="space-y-5">
       {!embedded && (
-        <div>
-          <h1 className="text-[26px] font-bold">{t("title")}</h1>
-          <p className="mt-2 text-sm text-muted">{t("separate")}</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            {/* The phone header already carries the title. */}
+            <h1 className="hidden text-[26px] font-bold lg:block">{t("title")}</h1>
+            <p className="text-sm text-muted lg:mt-2">{t("separate")}</p>
+          </div>
+          {loaded && !empty && (
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">{actions(!form)}</div>
+          )}
         </div>
       )}
       {error && (
@@ -111,120 +158,100 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
           {error}
         </p>
       )}
-      {!embedded && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((g, index) => (
-            <Link
-              key={g.id}
-              data-group-surface={index % 3 === 2 ? "mint" : "peach"}
-              href={groupContextPath(g.id, section)}
-              className="rounded-[14px] border border-edge bg-card p-5 transition hover:border-primary"
-            >
-              <strong className="text-[15px] font-bold">{g.name}</strong>
-              <p className="mt-2 text-xs text-muted">
-                {g.archivedAt ? t("archived") : t(g.role === "owner" ? "owner" : "member")}
-              </p>
-            </Link>
-          ))}
+      {empty && (
+        <Panel className="mx-auto flex max-w-md flex-col items-center py-8 text-center">
+          <span
+            aria-hidden="true"
+            className="grid h-14 w-14 place-items-center rounded-[14px] bg-track text-3xl"
+          >
+            {DEFAULT_GROUP_EMOJI}
+          </span>
+          <h2 className="mt-4 text-lg font-bold">{t("emptyTitle")}</h2>
+          <p className="mt-2 text-body text-muted">{t("emptyBody")}</p>
+          <div className="mt-5 grid w-full gap-2 sm:flex sm:w-auto">{actions(true)}</div>
+        </Panel>
+      )}
+      {embedded && <div className="flex flex-wrap gap-2">{actions(false)}</div>}
+      {form && (
+        // One short field: a full-width form would only be a longer line to cross.
+        <div
+          ref={formArea}
+          className={`w-full max-w-md space-y-4 ${embedded || list.length ? "" : "mx-auto"}`}
+        >
+          {form === "create" && (
+            <Panel>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submit("create");
+                }}
+              >
+                <h2 className="font-bold">{t("create")}</h2>
+                <GroupNameField value={name} onChange={setName} />
+                <p className="text-xs text-muted">{t("cadOnly")}</p>
+                <button
+                  disabled={busy || !splitGroupName(name).label}
+                  className={`action-button ${primaryClass}`}
+                >
+                  {t("create")}
+                </button>
+              </form>
+            </Panel>
+          )}
+          {form === "join" && (
+            <Panel>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submit(preview ? "join" : "preview");
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <UserPlus size={20} strokeWidth={2} className="text-primary" />
+                  <h2 className="font-bold">{t("join")}</h2>
+                </div>
+                <p className="text-sm text-muted">{t("joinHint")}</p>
+                <Field label={t("inviteCode")}>
+                  <input
+                    required
+                    autoComplete="off"
+                    disabled={busy}
+                    placeholder={t("invitePlaceholder")}
+                    value={token}
+                    onChange={(e) => {
+                      setToken(e.target.value);
+                      setPreview(null);
+                    }}
+                    className={inputClass}
+                  />
+                </Field>
+                {preview && (
+                  <div
+                    role="status"
+                    className="rounded-[10px] border border-primary bg-primary-soft p-4 text-sm"
+                  >
+                    <p className="text-xs font-medium text-muted">{t("joiningGroup")}</p>
+                    <strong className="mt-1 block break-words text-lg">{preview.name}</strong>
+                    <p className="mt-2">{t("historyDisclosure")}</p>
+                  </div>
+                )}
+                <button
+                  ref={invitationAction}
+                  disabled={busy || !token.trim()}
+                  className={`action-button ${primaryClass} w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+                >
+                  <UserPlus size={18} strokeWidth={2} />
+                  {t(busy ? "inviteWorking" : preview ? "acceptInvite" : "reviewInvite")}
+                  <ArrowRight size={18} strokeWidth={2} />
+                </button>
+              </form>
+            </Panel>
+          )}
         </div>
       )}
-      {!embedded && loaded && !list.length && <p className="text-sm text-muted">{t("noGroups")}</p>}
-      {(embedded || (loaded && !list.length) || token) && (
-        <>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              aria-expanded={action === "create"}
-              onClick={() => setAction(action === "create" ? null : "create")}
-              className={`action-button ${buttonClass}`}
-            >
-              <Plus size={16} strokeWidth={2} />
-              {t("create")}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              aria-expanded={action === "join" || (!!token && action !== "create")}
-              onClick={() => setAction(action === "join" ? null : "join")}
-              className={`action-button ${buttonClass}`}
-            >
-              <UserPlus size={16} strokeWidth={2} />
-              {t("join")}
-            </button>
-          </div>
-          <div className="space-y-4">
-            {action === "create" && (
-              <Panel>
-                <form
-                  className="space-y-4"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void submit("create");
-                  }}
-                >
-                  <h2 className="font-bold">{t("create")}</h2>
-                  <GroupNameField value={name} onChange={setName} />
-                  <p className="text-xs text-muted">{t("cadOnly")}</p>
-                  <button disabled={busy} className={`action-button ${primaryClass}`}>
-                    {t("create")}
-                  </button>
-                </form>
-              </Panel>
-            )}
-            {(action === "join" || (!!token && action !== "create")) && (
-              <Panel>
-                <form
-                  className="space-y-4"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void submit(preview ? "join" : "preview");
-                  }}
-                >
-                  <div className="flex items-center gap-2">
-                    <UserPlus size={20} strokeWidth={2} className="text-primary" />
-                    <h2 className="font-bold">{t("join")}</h2>
-                  </div>
-                  <p className="text-sm text-muted">{t("joinHint")}</p>
-                  <Field label={t("inviteCode")}>
-                    <input
-                      required
-                      autoComplete="off"
-                      disabled={busy}
-                      placeholder={t("invitePlaceholder")}
-                      value={token}
-                      onChange={(e) => {
-                        setToken(e.target.value);
-                        setPreview(null);
-                      }}
-                      className={inputClass}
-                    />
-                  </Field>
-                  {preview && (
-                    <div
-                      role="status"
-                      className="rounded-[10px] border border-primary bg-primary-soft p-4 text-sm"
-                    >
-                      <p className="text-xs font-medium text-muted">{t("joiningGroup")}</p>
-                      <strong className="mt-1 block break-words text-lg">{preview.name}</strong>
-                      <p className="mt-2">{t("historyDisclosure")}</p>
-                    </div>
-                  )}
-                  <button
-                    ref={invitationAction}
-                    disabled={busy || !token.trim()}
-                    className={`action-button ${primaryClass} w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-                  >
-                    <UserPlus size={18} strokeWidth={2} />
-                    {t(busy ? "inviteWorking" : preview ? "acceptInvite" : "reviewInvite")}
-                    <ArrowRight size={18} strokeWidth={2} />
-                  </button>
-                </form>
-              </Panel>
-            )}
-          </div>
-        </>
-      )}
+      {!embedded && list.length > 0 && <GroupCards list={list} section={section} />}
     </div>
   );
 }

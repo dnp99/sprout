@@ -90,6 +90,16 @@ export interface GroupListItem {
   memberId: string;
   role: string;
 }
+/** One card on the Groups page. */
+export interface GroupSummary {
+  id: string;
+  /** Active members only. */
+  members: GroupMember[];
+  /** Everyone's spending in the requested month. */
+  spendingCents: number;
+  /** The caller's all-time balance: positive when the group owes them. */
+  balanceCents: number;
+}
 export interface GroupSplitDefault {
   method: string;
   valid: boolean;

@@ -53,10 +53,16 @@ removed. Transactions also omits the Voice & Text entry on mobile and desktop;
 capture remains available through Connected apps and onboarding tasks.
 
 Personal and Group Settings embed `GroupDirectory` membership actions: standard
-Create group / Join group buttons expand one matching form. Existing members
-see only their group choices in the ordinary Group directory. A user with no
-groups gets the same two buttons on the Group homepage after membership loading
-completes. Direct invitations still open the explicit review/accept flow, even
+Create group / Join group buttons expand one matching form, at most 448px wide. Its
+Create button waits for a name; an emoji alone is not one. The Groups page
+(`/groups`) has the same two buttons beside its title, and `GroupCards` below:
+emoji, name, members, this month's group spending and the reader's all-time
+balance. Archived groups come last. The money comes from
+`GET /api/groups/summaries?month=YYYY-MM` (`src/lib/groups/summaries.ts`), which uses
+the group's own calculations. It is separate from the group list because the
+switcher reloads that list on every open. If it fails, the cards still open their
+groups. A user with no groups sees a short explanation with Create group as the
+main action once membership loading completes. Direct invitations still open the explicit review/accept flow, even
 for existing members. Embedded Settings controls never auto-redirect to a sole
 group. Creation retains its retry identity and joining retains the disclosure
 and explicit acceptance; navigation changes do not alter either permission flow.
@@ -522,7 +528,6 @@ incoming content fades for 140ms, with reduced-motion disabling the animation.
 
 Desktop Personal and Group navigation follows Overview, Transactions, Budget,
 Trends, Goals, Import / Export, Settings. Mobile navigation slots are unchanged.
-
 
 ## Settings sections
 

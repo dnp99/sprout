@@ -5,6 +5,7 @@ import { getDb, closeDb } from "@/db";
 import { users, groupMembers, groupEntries, groupRepayments, groupInvites } from "@/db/schema";
 import { createGroup, getGroup, mutateGroup, joinGroup } from "./repository";
 import { deleteUser } from "@/lib/auth/account";
+import { groupSummaries } from "./summaries";
 import { parseOperation, type GroupOperation } from "./validation";
 import { user, snapshot, mutate, fixture, entry } from "./integration-fixtures";
 const url = process.env.GROUP_TEST_DATABASE_URL;
@@ -268,6 +269,44 @@ describe.skipIf(!url)("groups on isolated PostgreSQL", () => {
     expect(
       await getDb().select().from(groupRepayments).where(eq(groupRepayments.groupId, f.g)),
     ).toHaveLength(0);
+  });
+  it("summarizes each group exactly as its own page does, only for current members", async () => {
+    const f = await fixture();
+    await entry(f);
+    const page = await snapshot(f.b, f.g);
+    const [summary] = await groupSummaries(f.b, "2026-10");
+    expect(summary).toMatchObject({
+      id: f.g,
+      spendingCents: page.summary.spendingCents,
+      balanceCents: page.balances[f.bm],
+    });
+    expect(summary.spendingCents).toBe(12000);
+    expect(summary.balanceCents).not.toBe(0);
+    expect(summary.members.map((m) => m.id).sort()).toEqual([f.am, f.bm].sort());
+    expect((await groupSummaries(f.b, "2026-09"))[0].spendingCents).toBe(0);
+    expect(await groupSummaries(f.c, "2026-10")).toEqual([]);
+    await mutate(f.b, f.g, { type: "leave" });
+    expect(await groupSummaries(f.b, "2026-10")).toEqual([]);
+    expect((await groupSummaries(f.a, "2026-10"))[0].members).toHaveLength(1);
+  });
+  it("lets members rename the group but only the owner archive or reopen it", async () => {
+    const f = await fixture();
+    const save = (who: string, name: string, archived: boolean) =>
+      mutate(who, f.g, { type: "settings", name, archived });
+    await save(f.b, "🏠 Maple House", false);
+    expect((await snapshot(f.a, f.g)).group.name).toBe("🏠 Maple House");
+    await expect(save(f.b, "Closed", true)).rejects.toMatchObject({ status: 403 });
+    expect((await snapshot(f.a, f.g)).group).toMatchObject({
+      name: "🏠 Maple House",
+      archivedAt: null,
+    });
+    await save(f.a, "Maple House", true);
+    const { archivedAt } = (await snapshot(f.a, f.g)).group;
+    await expect(save(f.b, "Maple House", false)).rejects.toMatchObject({ status: 403 });
+    // Renaming an archived group keeps the date it was archived.
+    await save(f.b, "Old House", true);
+    expect((await snapshot(f.a, f.g)).group).toMatchObject({ name: "Old House", archivedAt });
+    await expect(save(f.c, "Outsider", true)).rejects.toMatchObject({ status: 404 });
   });
   it("applies group-level revision conflicts across different members/connections", async () => {
     const f = await fixture(),

@@ -1,10 +1,15 @@
 import { expect, it } from "vitest";
 import english from "@/messages/en-CA.json";
+import { frequentSpots, recentWindow } from "../places";
 import type { Category, Transaction } from "../types";
+import extra from "./extra-lines.json";
 import { noteFacts, type NoteInput, type NoteKind } from "./facts";
+import { groupNoteFacts } from "./group-facts";
 import { chooseNote, emptyHistory, recordNote, type NoteHistory } from "./history";
 import { isFixedCost, isSensitive } from "./sensitive";
 
+/** Lines added by `npm run notes:ideas`, on top of the original ones. */
+const approved = (lines: Record<string, string[]>) => Object.values(lines).flat().length;
 const category = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
   name,
@@ -51,7 +56,7 @@ const find = (input: Partial<NoteInput>, kind: NoteKind) =>
 
 it("says nothing without history", () => expect(facts({})).toEqual([]));
 
-it("names a spot after four visits this month, counting a day once", () => {
+it("names a spot after four visits, counting a day once", () => {
   const visits = days("2026-06", 2, 5, 9).map((day) => buy(day, 6));
   expect(find({ transactions: [...visits, buy("2026-06-09", 3)] }, "spot")).toBeUndefined();
   expect(find({ transactions: [...visits, buy("2026-06-12", 6)] }, "spot")).toMatchObject({
@@ -60,14 +65,25 @@ it("names a spot after four visits this month, counting a day once", () => {
   });
 });
 
-it("never jokes about private, uncategorized or shared places", () => {
+it("counts a spot exactly as the Frequent spots card does", () => {
+  const transactions = [
+    buy("2026-05-21", 6), // one day too old
+    ...["2026-05-22", "2026-05-30", "2026-06-02", "2026-06-09"].map((day) => buy(day, 6)),
+    buy("2026-06-12", 6, { groupLink: {} as Transaction["groupLink"] }),
+  ];
+  const window = recentWindow(new Date("2026-06-20T12:00:00"));
+  const [card] = frequentSpots(transactions, { ...window, limit: 1 });
+  expect(card.visits).toBe(5);
+  expect(find({ transactions }, "spot")?.count).toBe(card.visits);
+});
+
+it("never jokes about private or uncategorized places", () => {
   const visits = (extra: Partial<Transaction>) =>
     days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6, extra));
   for (const extra of [
     { categoryId: "health", categoryName: "Healthcare" },
     { merchant: "Maple Pharmacy" },
     { categoryId: null, categoryName: "Uncategorized" },
-    { groupLink: {} as Transaction["groupLink"] },
   ])
     expect(find({ transactions: visits(extra) }, "spot")).toBeUndefined();
 });
@@ -159,10 +175,32 @@ it("marks milestones from what was logged, not when it was spent", () => {
 
 it("has wording for every line a fact can use, and no spare lines", () => {
   const source = Object.keys(english.homeNotes.lines);
-  expect(source).toHaveLength(40);
+  expect(source).toHaveLength(40 + approved(extra.personal));
   const spot = days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6));
   for (const fact of facts({ transactions: [...lastMonth, ...thisMonth, ...spot] }))
     for (const line of fact.lines) expect(source).toContain(line);
+});
+
+it("gives groups their own jokes, and only ones their data can back up", () => {
+  const spots = days("2026-06", 2, 5, 9, 12).map((day) => buy(day, 6));
+  const input = {
+    categories: [dining, groceries, health],
+    budgetCents: 100000,
+    today: "2026-06-20",
+    visits: ["2026-06-01"],
+  };
+  const june = groupNoteFacts({ ...input, transactions: [...lastMonth, ...thisMonth, ...spots] });
+  expect(june.map((fact) => fact.kind).sort()).toEqual(["categoryDown", "spot", "totalDown"]);
+  const lines = Object.keys(english.homeNotes.groupLines);
+  expect(lines).toHaveLength(30 + approved(extra.group));
+  for (const fact of june) for (const line of fact.lines) expect(lines).toContain(line);
+  // Group budgets are saved per month, so a finished month can't be judged by this one's.
+  const start = { ...input, transactions: lastMonth, today: "2026-06-03" };
+  expect(noteFacts(start).map((fact) => fact.kind)).toContain("budgetKept");
+  expect(groupNoteFacts(start).map((fact) => fact.kind)).not.toContain("budgetKept");
+  // Over budget, spending jokes stop here too.
+  const over = { ...input, budgetCents: 100, transactions: [...lastMonth, ...spots] };
+  expect(groupNoteFacts(over)).toEqual([]);
 });
 
 const spot = { kind: "spot" as const, lines: ["spot1", "spot2"], place: "A", count: 4 };

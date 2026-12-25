@@ -1,9 +1,9 @@
 # Home notes
 
 Personal Home can open with one short, light-hearted line about the person's own
-history: "Corner Bakery, 6 times this month. At this point, ask for equity." The tone
-mixes jokes about habits with praise for progress. Groups never show notes, because a
-joke about spending could single someone out.
+history: "Corner Bakery, 6 times in 30 days. At this point, ask for equity." The tone
+mixes jokes about habits with praise for progress.
+Groups have their own, edgier set; see [Groups](#groups).
 
 ## Rules
 
@@ -17,7 +17,7 @@ joke about spending could single someone out.
   name, in English, French and Chinese. An uncategorized place is left out too. When in
   doubt, add a word: a missed joke costs nothing.
 - **On the device.** The browser works out each note from transactions Home has already
-  loaded. No AI or server is involved, matching the landing page's promise about what is
+  loaded. No AI or server sees the spending, matching the landing page's promise about what is
   sent to Anthropic.
 
 ## What it notices
@@ -32,7 +32,7 @@ joke about spending could single someone out.
 | `budgetStreak` | Days 1–10, a category under budget for 3+ finished months           |
 | `totalDown`    | From day 7, $20 and 15% below last month through the same day       |
 | `categoryDown` | The same for the top-level category with the largest drop           |
-| `spot`         | 4+ visits to one place this month                                   |
+| `spot`         | 4+ visits to one place in 30 days                                   |
 | `quiet`        | 3–14 full days without spending, and the person was around          |
 | `streak`       | 5+ days in a row with something logged                              |
 
@@ -40,10 +40,48 @@ joke about spending could single someone out.
   Spending that was never logged is not a saving.
 - "Around" means two Home visits, or another record, during the quiet days.
 - Fixed costs such as rent are left out of category notes; they move with due dates.
-- Rows added from a group share don't count toward spots, streaks or milestones.
+- Spots use the same records and 30 days as the [Frequent spots](overview-dashboard.md)
+  card below the note, so the two counts always match.
+- Rows added from a group share don't count toward streaks or milestones.
 - Past budgets are not stored, so budget notes compare with the current budget, as
   Overview does. Raising a budget can make an earlier month qualify.
 - Amounts are cents, rounded down to whole dollars, so praise never overstates.
+
+## Groups
+
+Group Home shows a note for active groups with two or more members. It uses the rules
+above with its own lines (`homeNotes.groupLines`), chosen by `groupNoteFacts`
+(`src/lib/home-notes/group-facts.ts`).
+
+- **Teases the group, never a member.** Lines name no one and don't use who paid.
+- **Same limits as Personal.** No private spending, and no spending jokes over budget.
+- **No budget praise.** Group budgets are saved per month and Home has only this month's,
+  so a note could congratulate a group on a budget it missed.
+- **No welcome-back or first-month notes.** They are about one person's use of Sprout.
+- Quiet-spell lines say "group spending", because members may be spending on their own.
+
+Each group has its own history on each device, so members can see different lines.
+
+## After an import
+
+The first time the person opens Home after a CSV import, a toast jokes about that file:
+"84 transactions sorted. 9 of them were Corner Bakery. We need to talk." Personal uses
+`homeNotes.importLines`, groups the edgier `homeNotes.groupImportLines`. `importJoke`
+(`src/lib/home-notes/import-joke.ts`) works it out on the device.
+
+- **Only when everything is sorted.** It waits until each imported expense has a category,
+  however that happened, and shows once per import.
+- **Only the imported rows**, whatever their month. A place or category needs three of
+  them, and a category also a quarter. Files under five rows get no joke.
+- **Same limits as the notes.** Private spending is never named, nor are fixed costs. Over
+  this month's budget, the joke is only about sorting. It never says who paid.
+- **One joke at a time.** The toast takes the place of that day's note.
+- **The Home on screen.** Phone and desktop Home are both mounted, so `HomeNote` takes
+  `visible`; otherwise the hidden one would joke over the import screen.
+- The rows wait in memory (`pending-import.ts`), never in browser storage. Reloading
+  before returning to Home loses the joke. Receipt scans don't get one.
+
+Turning off the daily note turns this off too.
 
 ## Choosing a line
 
@@ -51,16 +89,37 @@ joke about spending could single someone out.
 turns, resting two days, and a line rests three weeks. The choice depends only on the
 date, account and history because the phone and desktop layouts are both mounted.
 
-`localStorage` keeps `sprout-home-notes:<user id>`: visit dates, and which line names
+`localStorage` keeps `sprout-home-notes:<user id>`, plus `:<group id>` for a group: visit dates, and which line names
 were shown. It holds no places, categories or amounts. History is per device, so a phone
 and a laptop can show different notes on one day.
 
 ## Adding or changing lines
 
-The 40 lines are `homeNotes.lines` in `src/messages/*.json`. Add a key to all four
+The Personal lines are `homeNotes.lines` in `src/messages/*.json`; the group lines are
+`homeNotes.groupLines`. Approved drafts (below) add to both. Add a key to all four
 locales and to the matching `keys(...)` list in `facts.ts`. Write French and Chinese
 jokes for their readers rather than translating word for word, and keep the same
 placeholders. Say "than this time last month" in every comparison so it stays true.
+
+## Drafting new lines with Claude
+
+`npm run notes:ideas` asks Claude Haiku for new jokes in all four languages, so the notes
+don't go stale. Run it about once a month. It needs `ANTHROPIC_API_KEY` in `.env.local`
+and costs less than a cent.
+
+- **No personal data.** The prompt holds blank templates ("{count} visits to {place}") and
+  the lines Sprout already ships. The script never opens the database.
+- **Checked by code.** `ideaProblem` (`src/lib/home-notes/ideas.ts`) rejects a draft with
+  missing or extra placeholders, invented numbers, a sensitive topic, characters with a
+  meaning in message syntax, or a comparison that doesn't say "than this time last month".
+- **Approved by a person.** Drafts go to `.local/home-note-ideas.json`, which git ignores.
+  Edit any wording, set `"approved": true` on the keepers, then run
+  `npm run notes:ideas -- --apply`. That adds them to the four catalogs and to
+  `src/lib/home-notes/extra-lines.json`. Unapproved drafts stay in the file, and later
+  batches avoid repeating them. A French and a Chinese reader should check those versions.
+
+Extra lines join the original ones for every fact of their kind. A joke that suits only
+some categories still belongs in `facts.ts`.
 
 ## Turning it off
 

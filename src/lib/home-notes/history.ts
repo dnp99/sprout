@@ -66,7 +66,7 @@ export function chooseNote(
     : null;
 }
 
-function hash(value: string): number {
+export function hash(value: string): number {
   let result = 0;
   for (const char of value) result = (result * 31 + char.codePointAt(0)!) >>> 0;
   return result;

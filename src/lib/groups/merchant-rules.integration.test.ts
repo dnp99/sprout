@@ -185,7 +185,7 @@ describe.skipIf(!url)("shared group categorization rules and permissions", () =>
   it("keeps owner-only membership/lifecycle powers and rejects stale, removed and archived rule writes", async () => {
     const f = await fixture();
     for (const op of [
-      { type: "settings", name: "Changed", archived: false },
+      { type: "settings", name: "Changed", archived: true },
       { type: "invite", reactivateMemberId: null },
       { type: "remove", id: f.am },
       { type: "transfer", id: f.am },

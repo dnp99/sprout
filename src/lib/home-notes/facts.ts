@@ -1,8 +1,9 @@
 import { localCalendarDate, shiftCalendarDate } from "../calendar";
-import { frequentSpots } from "../places";
+import { frequentSpots, recentWindow } from "../places";
 import { expenseContributionCents } from "../transactions/reimbursement";
 import { shiftMonthKey } from "../trends";
 import type { Category, Transaction } from "../types";
+import { withExtraLines } from "./extra-lines";
 import { isFixedCost, isSensitive } from "./sensitive";
 
 /** What Sprout noticed. Facts describe recorded history only and never predict.
@@ -60,8 +61,26 @@ const wholeDollars = (cents: number) => Math.floor(cents / 100) * 100;
 const sum = (rows: Transaction[]) =>
   rows.reduce((total, row) => total + expenseContributionCents(row), 0);
 
-/** Every fact that holds today, most notable first. */
+/** Whether this month's recorded spending is already past the budget. */
+export function isOverBudget(transactions: Transaction[], today: string, budgetCents: number) {
+  if (budgetCents <= 0) return false;
+  const spent = transactions.filter(
+    (row) =>
+      !row.isIncome &&
+      !row.excludeFromBudget &&
+      row.occurredAt.startsWith(today.slice(0, 7)) &&
+      dayOf(row) <= today,
+  );
+  return sum(spent) > budgetCents;
+}
+
+/** Every Personal fact that holds today, most notable first. */
 export function noteFacts(input: NoteInput): NoteFact[] {
+  return withExtraLines(ownFacts(input), "personal");
+}
+
+/** The facts with the original lines, whose wording can depend on the fact. */
+export function ownFacts(input: NoteInput): NoteFact[] {
   const { today, budgetCents, categories } = input;
   const month = today.slice(0, 7);
   const dayOfMonth = Number(today.slice(8));
@@ -90,7 +109,7 @@ export function noteFacts(input: NoteInput): NoteFact[] {
         ]
       : [];
   // Nobody over budget wants a joke about spending; praise for logging is still kind.
-  if (budgetCents > 0 && sum(thisMonth) > budgetCents) return [...facts, ...streakFact];
+  if (isOverBudget(input.transactions, today, budgetCents)) return [...facts, ...streakFact];
 
   const away = daysAway(own, input.visits, today);
   if (away) facts.push({ kind: "away", lines: keys("away", 1, 2, 3), count: away });
@@ -164,9 +183,10 @@ export function noteFacts(input: NoteInput): NoteFact[] {
       });
   }
 
-  const spot = frequentSpots(own, {
-    from: `${month}-01`,
-    to: today,
+  // The same rows and 30 days as the Frequent spots card, which sits right below:
+  // two different counts for one place would make both look wrong.
+  const spot = frequentSpots(input.transactions, {
+    ...recentWindow(new Date(`${today}T12:00:00`)),
     limit: 10,
     minVisits: MIN_SPOT_VISITS,
   }).find((place) =>

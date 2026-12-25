@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { Toggle } from "@/components/ui/controls";
 import { useStore } from "@/state/store";
 
-/** Turns the daily note on Personal Home on or off for this device. */
+/** Turns the daily note on Personal and group Home on or off for this device. */
 export function HomeNotesSetting() {
   const t = useTranslations("homeNotes");
   const enabled = useStore((s) => s.homeNotes);

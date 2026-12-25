@@ -3,10 +3,12 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
+import { groupToday } from "@/lib/groups/navigation";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
+import { DailyNote } from "@/components/overview/HomeNote";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
 import { BudgetOverview } from "@/components/overview/BudgetOverview";
 import { BudgetSpendingChart } from "@/components/overview/BudgetSpendingChart";
@@ -68,8 +70,25 @@ export function GroupOverview({
   );
   const spots = useHomeSpots(source.transactions);
   const spotsLoading = loading || source.loading;
+  // The jokes speak to several people, and an archived group has no "today".
+  const showNote =
+    month === groupToday().slice(0, 7) &&
+    !data.group.archivedAt &&
+    data.members.filter((member) => member.status === "active").length > 1;
   return (
     <OverviewDashboard
+      note={
+        showNote && (
+          <DailyNote
+            groupId={data.group.id}
+            transactions={source.transactions}
+            categories={source.categories}
+            budgetCents={data.budget.exists ? data.budget.poolCents : 0}
+            loading={spotsLoading}
+            today={groupToday()}
+          />
+        )
+      }
       calendar={(renderCards) => (
         <GroupCalendar
           renderCards={renderCards}
