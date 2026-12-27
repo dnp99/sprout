@@ -175,6 +175,8 @@ export const accounts = pgTable("accounts", {
   type: text("type").notNull().default("depository"),
   mask: text("mask"),
   institution: text("institution"),
+  // Synced accounts only, once agreed to; as the bank states it, so positive on a card
+  // is money owed. Information only: never part of a budget or report.
   currentBalanceCents: integer("current_balance_cents"),
   // Set only for synced accounts. Disconnecting clears the link and keeps the
   // account, so its past transactions stay where they are.

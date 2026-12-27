@@ -19,6 +19,8 @@ import { TabBar } from "./TabBar";
 import { Add } from "./screens/Add";
 import { AddBill } from "./screens/AddBill";
 import { AddCategory } from "./screens/AddCategory";
+import { Accounts } from "@/components/accounts/Accounts";
+import { AccountDetail } from "@/components/accounts/AccountDetail";
 import { Activity } from "./screens/Activity";
 import { Bills } from "./screens/Bills";
 import { BudgetSetup } from "./screens/BudgetSetup";
@@ -52,6 +54,8 @@ const SCREENS: Record<MobileScreen, () => React.ReactNode> = {
   addBill: AddBill,
   recurring: ManageRecurring,
   history: Activity,
+  accounts: Accounts,
+  accountDetail: AccountDetail,
   txnDetail: TransactionDetail,
   import: Import,
   connectedApps: ConnectedAppsScreen,

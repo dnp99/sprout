@@ -9,17 +9,20 @@ radii and action styles remain in charge of appearance.
 ## Destinations and scope
 
 Both ledgers offer Categories and Categorization rules in their Ledger group.
-Personal also offers Businesses and Personal capture. Group adds Group details,
+Personal also offers Businesses and Siri & WhatsApp (`#settings-connected-apps`), and, for
+people with [bank sync](bank-sync.md#accounts-page), Banks, which links to the Accounts page. Group adds Group details,
 Members & invitations and Activity. Help & app contains Personal learning and
 checklist access and a shared App & updates destination. Installation is shown
 only when the existing PWA controller makes it available. Group "Leave or
 archive" (`#settings-management`) contains archive/reopen, leave, create and join
 controls. See [Group sections](#group-sections).
 
-Account remains accessible from the desktop Account menu and mobile avatar.
-Notifications has one form there. Appearance also contains the existing
-on-device edited-record highlight preference, now using the shared Toggle.
-Log out remains in Account rather than being repeated on ledger pages. Capture
+Your account (`#settings-profile`, `-security`, `-appearance`, `-notifications`)
+sits between the ledger's sections and Help & app on both ledgers' pages. The
+avatar and desktop Account menus open this page, or its Appearance section. See
+[account access](account-and-ledger-navigation.md#account-access).
+Appearance also contains the existing on-device edited-record highlight
+preference, now using the shared Toggle. Log out is only in those menus. Capture
 credentials belong to the user; their records still target Personal. The capture
 section explicitly states that scope and keeps advanced setup in its guide.
 

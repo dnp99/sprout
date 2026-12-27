@@ -16,7 +16,7 @@ import type { Transaction } from "./revocations";
 export async function savePending(
   tx: Transaction,
   connection: { id: string; startDate: string },
-  pending: BankEntry[],
+  pending: (BankEntry & { accountId: string })[],
   settled: string[],
 ) {
   const ids = [...pending.map((entry) => entry.plaidTransactionId), ...settled];
@@ -24,8 +24,9 @@ export async function savePending(
     await tx.delete(bankPending).where(inArray(bankPending.plaidTransactionId, batch));
   const rows = pending
     .filter((entry) => entry.occurredOn >= connection.startDate)
-    .map(({ plaidTransactionId, merchant, amountCents, occurredOn }) => ({
+    .map(({ accountId, plaidTransactionId, merchant, amountCents, occurredOn }) => ({
       connectionId: connection.id,
+      accountId,
       plaidTransactionId,
       merchant,
       amountCents,
@@ -40,6 +41,7 @@ export async function listPending(userId: string): Promise<BankPendingItem[]> {
   return getDb()
     .select({
       id: bankPending.id,
+      accountId: bankPending.accountId,
       merchant: bankPending.merchant,
       amountCents: bankPending.amountCents,
       occurredOn: bankPending.occurredOn,

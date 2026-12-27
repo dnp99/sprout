@@ -10,11 +10,29 @@ vi.mock("next-intl", () => ({
 vi.mock("@/components/ui/DatePicker", () => ({
   DatePicker: ({ value }: { value: string }) => <output>{value}</output>,
 }));
-import { BanksCard } from "./BanksCard";
+const { set } = vi.hoisted(() => ({ set: vi.fn() }));
+vi.mock("@/state/store", async () => {
+  const { create } = await import("zustand");
+  const useStore = create<Record<string, unknown>>()((apply) => ({
+    user: { id: "alex" },
+    locale: "en-CA",
+    bankSync: null,
+    set: (patch: object) => {
+      set(patch);
+      apply(patch);
+    },
+  }));
+  return { useStore };
+});
+import { useStore } from "@/state/store";
+import { AccountList } from "./AccountList";
+import { holdBankReturn } from "./plaid-link";
 
+const select = vi.fn();
 let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
 let status: BankSyncStatus;
 let reconnectFails = false;
+let balancesFail = false;
 let requests: { path: string; method: string; body: unknown }[];
 let plaid: {
   onSuccess(token: string): void;
@@ -27,7 +45,11 @@ const bank = (over: Partial<BankSyncStatus["connections"][number]> = {}) => ({
   institutionName: "Example Bank",
   status: "active" as const,
   startDate: "2026-12-24",
-  accounts: [{ id: "a1", name: "Chequing", mask: "1234" }],
+  lastSyncedAt: "2026-12-26T12:00:00.000Z",
+  showsBalances: true,
+  accounts: [
+    { id: "a1", name: "Chequing", mask: "1234", type: "depository" as const, balanceCents: 150000 },
+  ],
   ...over,
 });
 
@@ -35,8 +57,12 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   requests = [];
   reconnectFails = false;
+  balancesFail = false;
   status = { enabled: true, connections: [] };
   open.mockClear();
+  set.mockClear();
+  select.mockClear();
+  (useStore as unknown as { setState(patch: object): void }).setState({ bankSync: null });
   window.Plaid = {
     create: (options) => {
       plaid = options as never;
@@ -67,6 +93,10 @@ beforeEach(() => {
         latest: "2027-03-24",
       });
     if (path === "/connections/c1/accounts") status = { enabled: true, connections: [bank()] };
+    if (path === "/balances") {
+      if (balancesFail) return Response.json({}, { status: 502 });
+      status = { ...status, connections: [bank()] };
+    }
     if (path === "/connections/c1") status = { enabled: status.enabled, connections: [] };
     return Response.json(path === "" ? status : { ok: true });
   });
@@ -82,21 +112,106 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const render = () => act(async () => root.render(<BanksCard />));
+const render = () => act(async () => root.render(<AccountList onSelect={select} />));
 const button = (text: string) =>
   [...document.querySelectorAll("button")].filter((b) => b.textContent === text).at(-1);
 const click = (text: string) => act(async () => button(text)!.click());
 
-it("shows nothing to people without the feature", async () => {
+const manage = () =>
+  act(async () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="manageBank"]')!.click(),
+  );
+const dialog = () => document.querySelector('[role="dialog"]');
+
+it("sends people without the feature Home", async () => {
   status = { enabled: false, connections: [] };
   await render();
-  expect(container.textContent).toBe("");
+  expect(set).toHaveBeenLastCalledWith({ webView: "overview", mobileScreen: "home" });
+  expect(container.textContent).not.toContain("connect");
+});
+
+it("lists cash accounts before credit cards and opens the chosen one", async () => {
+  const card = {
+    id: "a2",
+    name: "Visa",
+    mask: "5678",
+    type: "credit" as const,
+    balanceCents: 42010,
+  };
+  status = { enabled: true, connections: [bank({ accounts: [card, ...bank().accounts] })] };
+  await render();
+  const groups = [...container.querySelectorAll("section")].map((s) => s.textContent);
+  expect(groups[0]).toMatch(/^cash.*Chequing/);
+  expect(groups[1]).toMatch(/^cards.*Visa/);
+  const row = [...container.querySelectorAll("button")].find((b) =>
+    b.textContent!.includes("Visa"),
+  );
+  await act(async () => row!.click());
+  expect(select).toHaveBeenCalledWith("a2");
+});
+
+it("shows balances with a total, and says which way a card's goes", async () => {
+  const card = (id: string, balanceCents: number | null) => ({
+    id,
+    name: id,
+    mask: null,
+    type: "credit" as const,
+    balanceCents,
+  });
+  const show = async (...cards: ReturnType<typeof card>[]) => {
+    status = { enabled: true, connections: [bank({ accounts: [...bank().accounts, ...cards] })] };
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    return [...container.querySelectorAll("section")].map((s) => s.textContent);
+  };
+  const [cash, owed] = await show(card("a", 42010), card("b", -2000));
+  expect(cash).toMatch(/^cash\$1,500.*\$1,500$/);
+  expect(owed).toMatch(/^cards\$400\.10 owed.*\$420\.10owed.*\$20credit$/);
+  // An unknown balance is never $0, and leaves the group without a total.
+  const [, unknown] = await show(card("a", 42010), card("b", null));
+  expect(unknown).toMatch(/^cardsa/);
+  expect(unknown).toMatch(/noBalance—$/);
+});
+
+it("asks before showing balances for a bank connected earlier", async () => {
+  const before = bank({
+    showsBalances: false,
+    accounts: [{ ...bank().accounts[0], balanceCents: null }],
+  });
+  status = { enabled: true, connections: [before] };
+  await render();
+  expect(container.textContent).toContain("consentPoints.balances");
+  expect(container.textContent).not.toContain("$");
+  balancesFail = true;
+  await click("showBalances");
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe("errBalances");
+  balancesFail = false;
+  await click("showBalances");
+  expect(button("showBalances")).toBeUndefined();
+  expect(container.textContent).toContain("$1,500");
+  act(() => root.unmount());
+  root = createRoot(container);
+  status = { enabled: false, connections: [before] };
+  await render();
+  expect(button("showBalances")).toBeUndefined();
+});
+
+it("offers another try when the banks could not be loaded", async () => {
+  const working = fetch;
+  vi.stubGlobal("fetch", async () => Response.json({}, { status: 500 }));
+  await render();
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe("errAccounts");
+  vi.stubGlobal("fetch", working);
+  await click("retry");
+  expect(button("connect")).toBeDefined();
 });
 
 it("offers only disconnecting once the feature is switched off", async () => {
   status = { enabled: false, connections: [bank(), bank({ id: "c2", status: "choosing" })] };
   await render();
   expect(container.textContent).toContain("paused");
+  await manage();
   expect(button("disconnect")).toBeDefined();
   expect(button("connectAnother") ?? button("save")).toBeUndefined();
 });
@@ -111,7 +226,7 @@ it("connects a bank, then saves the accounts that can sync", async () => {
   expect(requests).toContainEqual({
     path: "/connections",
     method: "POST",
-    body: { publicToken: "public" },
+    body: { publicToken: "public", balances: true },
   });
   const boxes = [...container.querySelectorAll<HTMLInputElement>("input")];
   expect(boxes.map((box) => [box.checked, box.disabled])).toEqual([
@@ -159,16 +274,20 @@ it("does nothing when Plaid's window is closed, and explains a failure", async (
 it("disconnects only after confirmation", async () => {
   status = { enabled: true, connections: [bank()] };
   await render();
+  expect(button("disconnect")).toBeUndefined();
+  await manage();
   await click("disconnect");
   expect(requests.some((r) => r.method === "DELETE")).toBe(false);
   await click("disconnect");
   expect(requests).toContainEqual({ path: "/connections/c1", method: "DELETE", body: undefined });
+  expect(dialog()).toBeNull();
   expect(button("connect")).toBeDefined();
 });
 
 it("continues a sign-in that finished on the bank's own site, once", async () => {
   localStorage.setItem("sprout-bank-link", JSON.stringify({ token: "earlier" }));
   window.history.replaceState(null, "", "/settings?oauth_state_id=abc#settings-connected-apps");
+  holdBankReturn();
   await render();
   expect(plaid.token).toBe("earlier");
   expect(plaid.receivedRedirectUri).toMatch(/\/settings\?oauth_state_id=abc$/);
@@ -182,11 +301,15 @@ it.each(["needs_reconnect", "expiring"] as const)(
   async (s) => {
     status = { enabled: true, connections: [bank({ status: s })] };
     await render();
+    await manage();
     await click("reconnectAction");
+    // Plaid's window must not compete with ours for the keyboard.
+    expect(dialog()).toBeNull();
     expect(plaid.token).toBe("again");
     // Closing the window changes nothing.
     await act(async () => plaid.onExit(null, { link_session_id: "session" }));
     expect(requests.some((r) => r.method === "PUT")).toBe(false);
+    await manage();
     await click("reconnectAction");
     await act(async () => plaid.onSuccess("public"));
     expect(requests).toContainEqual({
@@ -195,7 +318,7 @@ it.each(["needs_reconnect", "expiring"] as const)(
       body: undefined,
     });
     expect(requests.some((r) => r.path === "/connections")).toBe(false);
-    expect(button("reconnectAction")).toBeUndefined();
+    expect(container.querySelector(".page-alert")).toBeNull();
     expect(container.textContent).not.toContain("reconnect");
   },
 );
@@ -204,20 +327,25 @@ it("keeps offering to reconnect when it did not work", async () => {
   status = { enabled: true, connections: [bank({ status: "needs_reconnect" })] };
   reconnectFails = true;
   await render();
-  await click("reconnectAction");
+  const alert = () => container.querySelector<HTMLButtonElement>(".page-alert")!;
+  expect(alert().textContent).toContain("balancesFrom");
+  await act(async () => alert().click());
   await act(async () => plaid.onSuccess("public"));
   expect(container.querySelector('[role="alert"]')?.textContent).toBe("errReconnect");
-  expect(button("reconnectAction")?.disabled).toBe(false);
+  expect(alert()).not.toBeNull();
 });
 
 it("does not offer to reconnect a working bank, or with the feature off", async () => {
   status = { enabled: true, connections: [bank()] };
   await render();
+  await manage();
   expect(button("reconnectAction")).toBeUndefined();
   act(() => root.unmount());
   root = createRoot(container);
   status = { enabled: false, connections: [bank({ status: "needs_reconnect" })] };
   await render();
+  expect(container.querySelector(".page-alert")).toBeNull();
+  await manage();
   expect(button("disconnect")).toBeDefined();
   expect(button("reconnectAction")).toBeUndefined();
 });
@@ -226,6 +354,7 @@ it("finishes reconnecting the right bank after a sign-in on the bank's own site"
   status = { enabled: true, connections: [bank({ status: "needs_reconnect" })] };
   localStorage.setItem("sprout-bank-link", JSON.stringify({ token: "earlier", reconnectId: "c1" }));
   window.history.replaceState(null, "", "/settings?oauth_state_id=abc");
+  holdBankReturn();
   await render();
   expect(plaid.token).toBe("earlier");
   await act(async () => plaid.onSuccess("public"));
@@ -238,7 +367,7 @@ it("does not contact Plaid when the consent note is declined", async () => {
   await render();
   await click("connect");
   const note = document.querySelector('[role="dialog"]')!;
-  expect(note.querySelectorAll("li")).toHaveLength(6);
+  expect(note.querySelectorAll("li")).toHaveLength(7);
   await click("cancel");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(open).not.toHaveBeenCalled();
@@ -248,6 +377,7 @@ it("does not contact Plaid when the consent note is declined", async () => {
 it("says when a bank has not started yet", async () => {
   status = { enabled: true, connections: [bank({ startDate: "2999-01-01" })] };
   await render();
-  expect(container.textContent).toContain("starts");
-  expect(container.textContent).not.toContain("since");
+  await manage();
+  expect(dialog()?.textContent).toContain("starts");
+  expect(dialog()?.textContent).not.toContain("since");
 });

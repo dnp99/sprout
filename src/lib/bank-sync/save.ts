@@ -1,6 +1,7 @@
 import { and, eq, gte, inArray, lt, lte, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bankConnections, bankTransactions, transactions, users } from "@/db/schema";
+import { saveBalances, type Balances } from "./balances";
 import { loadCandidates } from "./candidates";
 import { isEdited, onRemoved, reviseLedger } from "./changes";
 import type { BankEntry } from "./convert";
@@ -14,8 +15,10 @@ export interface SyncResult {
   /** Keyed by Plaid id, with the Sprout account each belongs to. */
   entries: Map<string, BankEntry & { accountId: string }>;
   /** Reported as not posted yet. */
-  pending: BankEntry[];
+  pending: (BankEntry & { accountId: string })[];
   removed: Set<string>;
+  /** Null when the person has not agreed to them. */
+  balances: Balances | null;
   cursor: string | null;
   /** Suggested categories, keyed by `merchantKey`. */
   categoryByMerchant: ReadonlyMap<string, string>;
@@ -51,6 +54,7 @@ export async function saveSync(
       .where(and(eq(bankConnections.id, connection.id), eq(bankConnections.syncLockedUntil, lock)))
       .returning({ id: bankConnections.id });
     if (!held) return false;
+    if (result.balances) await saveBalances(tx, connection.id, result.balances);
     await savePending(tx, connection, result.pending, [
       ...result.entries.keys(),
       ...result.removed,

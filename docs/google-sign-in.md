@@ -44,7 +44,7 @@ belongs to the host that sets it and Google always returns to the configured one
 signs into its existing Sprout account, regardless of a changed Google email.
 A new subject provisions a new account and starter category tree atomically.
 An existing matching email is **not automatically linked**: use the existing
-password login. Existing users can link Google under Account → Security → Link Google account.
+password login. Existing users can link Google under Settings → Security → Link Google account.
 This requires a fresh current-password proof followed by a verified Google account
 with the same email. Never relax this to email-only automatic account merging.
 

@@ -30,6 +30,7 @@ export function DesktopTransactionList({
   toggleOne,
   toggleDay,
   searchingAllDates,
+  startOpen,
 }: {
   rows: Transaction[];
   /** Purchases still pending at the bank, first under Upcoming. */
@@ -38,10 +39,13 @@ export function DesktopTransactionList({
   ascending: boolean;
   /** Changes with the filters and sort, returning the list to its top. */
   resetKey: string;
-  selected: Set<string>;
-  toggleOne: (id: string) => void;
-  toggleDay: (ids: string[]) => void;
+  /** The three selection props go together; without them rows have no checkboxes. */
+  selected?: Set<string>;
+  toggleOne?: (id: string) => void;
+  toggleDay?: (ids: string[]) => void;
   searchingAllDates: boolean;
+  /** Begin with Upcoming expanded. */
+  startOpen?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -54,8 +58,9 @@ export function DesktopTransactionList({
   const days = useLedgerDays(dayRows, dayRows, {
     pending: pending.length,
     byDate,
-    isSelected: (id) => selected.has(id),
-    selection: { onToggle: toggleDay },
+    startOpen,
+    isSelected: (id) => !!selected?.has(id),
+    selection: toggleDay && { onToggle: toggleDay },
   });
 
   const underHeading = (heading: DayHeading): Line[] => [
@@ -88,8 +93,8 @@ export function DesktopTransactionList({
         key={line.txn.id}
         txn={line.txn}
         stripeIndex={line.index}
-        isSelected={selected.has(line.txn.id)}
-        selectionMode={selected.size > 0}
+        isSelected={!!selected?.has(line.txn.id)}
+        selectionMode={!!selected?.size}
         searchingAllDates={searchingAllDates}
         toggleOne={toggleOne}
       />

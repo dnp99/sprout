@@ -71,32 +71,28 @@ The former `GroupSecondaryNavigation` is replaced by these scoped entry points.
 
 ## Account access
 
-Desktop Personal and Group rails use a bottom Account menu instead of an avatar,
-name, or greeting. Its Profile, Appearance, Security, and Notifications entries
-open the corresponding existing account panels without leaving the ledger. Log
-out is a separate final menu item using `/logout`. The collapsed rail keeps a
-user icon with an accessible Account label. Keyboard arrows, Home/End, Escape,
-and outside clicks support menu navigation and dismissal.
+Everything a person can set is on one Settings page per ledger, on phones and
+desktop. It is headed in this order, because the parts affect different people:
 
-Mobile shows the page title/avatar above Personal / Groups on ledger tabs,
-retaining the greeting on Home. The avatar opens `MobileAccountMenu`, the one
-place phones reach settings from. It has two labelled parts, because they affect
-different people:
+1. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
+2. **Your account**: Profile, Security, Appearance and Notifications. These are the
+   same on every ledger's Settings page and affect only the signed-in person.
+3. **Help & app**.
 
-1. **The open space**, headed by its name: Personal settings, or Group settings
-   plus a **Members & invitations** shortcut. These go to the ledger's Settings
-   page. The group directory has no open space, so it omits this part.
-2. **Your account**: Profile, Security, Appearance and Notifications, each
-   opening the account dialog at that section, then Sign out. Sign out stays
-   pinned to the bottom edge of both the menu and the phone account dialog, so
-   long sections never push it out of view.
+Two menus lead there with the same three entries, **Settings**, **Appearance** and
+**Sign out**: the avatar on phones (`MobileAccountMenu`) and the rail's bottom
+Account menu on desktop (`DesktopAccountMenu`), which has no avatar, name or greeting
+and keeps a user icon when collapsed. Appearance opens that section of the same
+page; it is in the menu as well because people change it often. There is no
+separate account dialog.
 
-Group entries use the same leave guard as the tabs and are disabled while a group
-change is saving. `showSettingsSection` moves a Settings page that is already
-open, because a router link to the current page would change nothing. Arrow keys,
-Home and End come from `moveMenuFocus`, shared with the desktop account menu and
-the ledger switcher. Existing account APIs, logout behavior, and permissions
-remain unchanged.
+`SettingsLink` says how a menu reaches the page. Personal uses
+`openPersonalSettings`. Groups use the same leave guard as the tabs and disable
+both entries while a group change is saving; Sign out stays available. The group
+directory has no open group, so its menu opens Personal's Settings.
+`showSettingsSection` moves a Settings page that is already open, because a router
+link to the current page would change nothing. Arrow keys, Home and End come from
+`moveMenuFocus`, shared with the ledger switcher.
 
 ## Ledger settings and planning navigation
 
@@ -123,8 +119,8 @@ safe areas. They use the existing active-ledger composer and disabled rules.
 
 On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
-moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`,
-shared with the bottom bar, which drops its labels at the same moment). It stays in the tab order, and reduced-motion settings
+moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`).
+The bottom bar stays put and doesn't change. The button stays in the tab order, and reduced-motion settings
 remove the fade. On phone Transactions the rows also fade out beneath the resting
 button (`.record-action-fade`), so no visible row menu is half covered; that fade
 leaves with the button.
@@ -159,10 +155,8 @@ apply to mobile and desktop and both appearance palettes.
 ## Logout control
 
 Every sign-out control is `LogoutAction`: a 16px Lucide LogOut icon and translated
-label in `--danger`, linking to `/logout`. In the account dialog it is an
-`action-button` with the same red outline and hover wash as Delete, filling the
-phone's bottom bar and the desktop section list. In the account menus it is a menu
-row and takes the hover fill of the rows above it.
+label in `--danger`, linking to `/logout`. It is the last row of both account
+menus, below a divider, and takes the hover fill of the rows above it.
 
 ## Page-specific header controls
 
@@ -237,7 +231,7 @@ arrangement. Desktop navigation is unchanged. Default app entry remains Home
 (`/home` for Personal and the group root for Group), independently of tab order;
 explicit deep links still open their requested destination.
 
-The active mobile tab uses a primary capsule around its icon and label. Goals
+The active mobile tab uses a soft tinted capsule around its icon. Goals
 highlights the shared Budget & goals tab. See [floating mobile tabs](mobile-bottom-navigation.md).
 
 ### Mobile Group activity history
@@ -263,13 +257,12 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation uses the shared label role,
+final row scrollable above the action. Mobile navigation shows icons only,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 
 Desktop account access uses a bottom **Account** menu with a user icon and no
-avatar, name, or greeting in the rail. Profile, Appearance, Security, and
-Notifications open the existing account panels. Log out uses the same full-width
+avatar, name, or greeting in the rail. See [Account access](#account-access). Log out uses the same full-width
 menu row layout and hover and keyboard focus fills, with danger ink below a
 divider. It goes directly to the existing logout route. Collapsed rails retain the Account
 icon. Mobile places the avatar beside the page title and ledger switcher.
@@ -289,11 +282,10 @@ header, and the desktop Group header shows the group name below the page title. 
 
 ### Floating mobile tabs
 
-Personal and Group use a floating pill aligned with the page gutters. The active
-tab fills its icon-and-label capsule with the appearance's primary color.
-Budget uses a wallet icon with the full Budget & goals accessible name.
-Labels use shared label typography and the columns account for longer
-translations while preserving 44px touch targets. The nav measurement includes
+Personal and Group use a small centred floating pill of icons without visible
+labels. The active tab has a soft tinted capsule. Every tab keeps its accessible
+name (Budget's is Budget & goals) and a 44px touch target. See
+[floating mobile navigation](mobile-bottom-navigation.md). The nav measurement includes
 the gap below the pill and the safe area so Add and pagination clear the bar.
 The mobile account avatar uses primary fill and on-primary ink so it stands
 out beside the ledger switcher on both header surfaces.
@@ -329,7 +321,7 @@ above the group ledgers, then **Create / join group**. Each group shows its
 [emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
 person's own emoji, or 👤.
 
-People choose the Personal emoji beside their name in Account → Profile. It is
+People choose the Personal emoji beside their name in Settings → Profile. It is
 stored in `users.personal_emoji`; null means the default, as for every account that
 has not chosen one. It is an icon for the person's own space and is not sent to group
 members. `PATCH /api/auth/me` accepts exactly one emoji or null.
@@ -364,7 +356,7 @@ move between menu items; Escape returns focus to the trigger. Outside clicks
 and viewport movement dismiss the menu. Group selections use the same
 settlement draft guard and navigation cleanup as sidebar and bottom navigation.
 Modified links retain native browser behavior. The avatar and desktop Account
-menu open account settings independently of the switcher.
+menu open Settings independently of the switcher.
 
 ## Category management in ledger settings
 
@@ -477,28 +469,18 @@ resolving against each dark surface. Desktop live search uses 13px text and adva
 fields/Clear filters use 12px, matching surrounding controls. Mobile editable
 fields retain 16px to avoid automatic input zoom.
 
-### Responsive account dialog
+### Account sections
 
-Account settings shares Profile, Security, Appearance (including language), and
-Notifications across both ledger contexts and all three appearances. On mobile,
-Profile starts expanded and the sections are single-open disclosures with 44px
-minimum targets. On desktop, a left navigation column selects one content panel;
-opening a section from the Account menu selects that panel immediately. The wider
-desktop dialog retains the shared fixed header and internally scrolling body.
-Section content stays mounted while switching to preserve unsaved form input.
-Log out remains separate from the section controls.
+`useAccountSections` adds Profile, Security, Appearance (including language) and
+Notifications to every Settings page. Visited sections stay mounted, so switching
+between them keeps unsaved input. Personal mounts its phone and desktop pages
+together; only the visible one renders these forms, so nothing loads twice.
 
 Password fields are collapsed behind the Password disclosure on both layouts.
 When opened, the three fields form a bounded single column with semantic input
 surfaces and borders. Other devices and account deletion remain separate divided
 sections. Authentication endpoints, validation, and confirmation flows are
 unchanged; opening or switching panels never submits a security action.
-
-The account dialog uses a viewport-capped stable height so expanding mobile
-sections keeps the title/close control anchored. Disclosures animate intrinsic
-height and opacity over 200ms, with reduced-motion opting out; collapsed controls
-are hidden from focus. Pointer clicks do not retain a focus outline, while
-keyboard focus stays visible. Shared Log out text/icons use the danger token.
 
 ### Separate desktop planning pages
 
@@ -507,6 +489,13 @@ with independent active states and their existing page routes. Desktop pages no
 longer show the combined Budget/Goals switch. Mobile retains the shared Budget &
 goals navigation slot and its inner switch. Planning data and permissions remain
 unchanged across the responsive layouts.
+
+### Accounts
+
+The Personal sidebar shows **Accounts** after Transactions, only to people with
+[bank sync](bank-sync.md#accounts-page) or with a bank left to disconnect. Phones open it from
+Settings → Banks. It is not a bottom tab and highlights none. Groups have no accounts:
+switching to a group from Accounts opens that group's Home.
 
 The Personal monthly budget summary uses a shared mobile/desktop heading: the
 Monthly budget label occupies the top row; the pencil aligns with the top edge

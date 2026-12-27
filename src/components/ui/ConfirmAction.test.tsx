@@ -63,7 +63,7 @@ it("renders logout as an immediate native link without a confirmation gate", () 
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  act(() => root.render(<LogoutAction />));
+  act(() => root.render(<LogoutAction className="row" />));
   expect(container.querySelector("a")?.getAttribute("href")).toBe("/logout");
   expect(container.querySelector("a")?.className).toContain("text-danger");
   expect(document.querySelector('[role="alertdialog"]')).toBeNull();

@@ -247,10 +247,14 @@ function Credentials({
   );
 }
 
-/** Base input classes; borders use the shared danger role on error to flag the field inline. */
+/** Base input classes; borders use the shared danger role on error to flag the field inline.
+ * field-focus.css draws the focus edge, so a ring here would show as a second outline. It skips
+ * invalid fields, which draw the same single edge in danger; `!` beats the palettes' offset ring. */
 function inputClass(invalid: boolean) {
-  return `w-full rounded-[14px] border bg-card px-4 py-3.5 text-control font-normal text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-    invalid ? "border-danger" : "border-edge"
+  return `w-full rounded-[14px] border bg-card px-4 py-3.5 text-control font-normal text-ink outline-none placeholder:text-muted ${
+    invalid
+      ? "border-danger focus-visible:!outline focus-visible:!outline-2 focus-visible:!-outline-offset-2 focus-visible:!outline-danger"
+      : "border-edge"
   }`;
 }
 

@@ -81,7 +81,8 @@
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
     "addTransaction": "Ajouter une transaction",
-    "billsShort": "Factures"
+    "billsShort": "Factures",
+    "accounts": "Comptes"
   },
   "titles": {
     "overview": "Aperçu",
@@ -91,7 +92,8 @@
     "goals": "Objectifs",
     "bills": "Factures et récurrents",
     "import": "Importer et exporter",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "accounts": "Comptes"
   },
   "budget": {
     "addCategory": "Ajouter une catégorie de dépenses",
@@ -544,9 +546,10 @@
       "consentPoints": {
         "password": "Vous vous connectez par l’entremise de Plaid. Sprout ne voit jamais votre mot de passe bancaire.",
         "accounts": "Plaid peut transmettre tous vos comptes à cette banque. Sprout ne conserve que les transactions des comptes que vous choisissez.",
+        "balances": "Sprout conserve le solde de chaque compte que vous choisissez. Vous seul pouvez le voir, il ne compte jamais dans un budget et la déconnexion le supprime.",
         "ai": "Les noms de commerçants peuvent être envoyés à l’IA pour choisir une catégorie.",
         "personal": "Les transactions bancaires vont dans votre registre Personnel. Les membres de vos groupes ne les voient pas.",
-        "leave": "Vous pouvez déconnecter la banque dans les Paramètres à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
+        "leave": "Vous pouvez déconnecter la banque à la page Comptes à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
         "beta": "Il s’agit d’une version bêta. Comparez avec votre relevé bancaire."
       },
       "consentContinue": "Continuer vers Plaid",
@@ -583,7 +586,8 @@
       "errReconnect": "Impossible de reconnecter la banque. Réessayez.",
       "errAccounts": "Impossible de charger les comptes.",
       "errSave": "Impossible d’enregistrer les comptes. Réessayez.",
-      "errDisconnect": "Impossible de déconnecter la banque. Réessayez."
+      "errDisconnect": "Impossible de déconnecter la banque. Réessayez.",
+      "errBalances": "Impossible d’afficher vos soldes. Réessayez."
     }
   },
   "importer": {
@@ -1188,7 +1192,7 @@
     "invalidResetLink": "Ce lien de réinitialisation est invalide ou expiré. Demandez un nouveau lien pour continuer.",
     "googleContinue": "Continuer avec Google",
     "orEmail": "ou utilisez votre courriel",
-    "googleExisting": "Ce courriel possède déjà un compte Sprout. Connectez-vous avec votre mot de passe, puis ouvrez Compte → Sécurité → Associer un compte Google.",
+    "googleExisting": "Ce courriel possède déjà un compte Sprout. Connectez-vous avec votre mot de passe, puis ouvrez Paramètres → Sécurité → Associer un compte Google.",
     "googleCancelled": "La connexion Google a été annulée. Vous pouvez réessayer.",
     "googleFailed": "La connexion Google a échoué. Veuillez réessayer.",
     "googleAccount": "Connexion Google",
@@ -1764,14 +1768,13 @@
   },
   "settingsNavigation": {
     "title": "Sections des paramètres",
-    "ledger": "Registre",
     "app": "Aide et application",
     "management": "Gestion",
     "back": "Retour aux paramètres",
     "categories": "Catégories",
     "rules": "Règles de catégorisation",
     "businesses": "Entreprises",
-    "capture": "Saisie personnelle",
+    "capture": "Siri et WhatsApp",
     "captureHint": "Siri, les scripts et WhatsApp ajoutent des écritures à votre registre personnel.",
     "learning": "Apprentissage et liste de tâches",
     "appInfo": "Application et nouveautés",
@@ -1783,10 +1786,9 @@
     "ruleHelp": "Fonctionnement des règles",
     "subcategories": "Sous-catégories",
     "accountMenu": "Compte et réglages",
-    "yourAccount": "Votre compte",
-    "personalSettings": "Réglages personnels",
-    "groupSettings": "Réglages du groupe",
-    "managementPanel": "Quitter ou archiver"
+    "managementPanel": "Quitter ou archiver",
+    "banks": "Banques",
+    "account": "Votre compte"
   },
   "dashboard": {
     "income": "Revenus",
@@ -2152,5 +2154,21 @@
     "confirmWarning": "Tous les membres du groupe verront cette dépense. Cette action est irréversible.",
     "cancel": "Annuler",
     "confirm": "Déplacer"
+  },
+  "accounts": {
+    "cash": "Comptes bancaires",
+    "cards": "Cartes de crédit",
+    "manage": "Gérer",
+    "manageBank": "Gérer {bank}",
+    "working": "La synchronisation fonctionne.",
+    "updated": "Mis à jour le {date}",
+    "notUpdated": "Pas encore mis à jour",
+    "noPurchases": "Aucun achat dans ce compte pour l’instant.",
+    "linkHint": "Vos banques et cartes connectées, et les achats faits avec elles.",
+    "owed": "à payer",
+    "credit": "en votre faveur",
+    "noBalance": "Solde inconnu",
+    "showBalances": "Afficher les soldes",
+    "balancesFrom": "Les soldes datent du {date}."
   }
 }

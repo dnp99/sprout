@@ -33,7 +33,9 @@ afterEach(() => {
 });
 const record = (merchant: string, date: string) =>
   ({ id: merchant, merchant, occurredAt: `${date}T12:00:00Z`, amountCents: -500 }) as Transaction;
-const pending = [{ id: "p", merchant: "Fuel Stop", amountCents: -4000, occurredOn: "2026-12-24" }];
+const pending = [
+  { id: "p", accountId: "a1", merchant: "Fuel Stop", amountCents: -4000, occurredOn: "2026-12-24" },
+];
 const render = (rows: Transaction[], over = {}) => {
   act(() =>
     root.render(
@@ -76,4 +78,13 @@ it("shares Upcoming with later records, counting but not adding pending ones", (
 it("opens when nothing else is listed, and needs date order", () => {
   expect(render([])).toHaveLength(2);
   expect(render([past], { byDate: false })).toEqual(["Market"]);
+});
+
+it("can start with pending purchases showing, and without anything to select", () => {
+  const plain = { selected: undefined, toggleOne: undefined, toggleDay: undefined };
+  expect(render([past], { startOpen: true, ...plain }).slice(0, 2)).toEqual([
+    "upcomingCount 1",
+    "Fuel Stoppending2026-12-24$-40",
+  ]);
+  expect(host.querySelector("input")).toBeNull();
 });

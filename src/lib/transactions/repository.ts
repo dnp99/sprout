@@ -129,7 +129,7 @@ export async function listRecentTransactions(
   );
 }
 
-const bankAccountFields = { name: accounts.name, mask: accounts.mask };
+const bankAccountFields = { id: accounts.id, name: accounts.name, mask: accounts.mask };
 
 /** Add where a row came from: a group share, a bank account, or neither. */
 function withOrigin(

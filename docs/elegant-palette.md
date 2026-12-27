@@ -49,8 +49,8 @@ remain visible and hover uses a quieter mixture of ochre and card.
 
 ## Mobile navigation selection
 
-The active bottom tab is a soft `--primary-soft` capsule with `--primary-ink`
-icon and label, the shared treatment in every palette (see
+The active bottom tab is a soft `--primary-soft` capsule with a `--primary-ink`
+icon, the shared treatment in every palette (see
 [mobile navigation](mobile-bottom-navigation.md)): sage-ivory with forest ink in
 light mode, `#303b33` with pale sage ink in dark mode. This replaces the former
 forest capsule with gold rail-accent ink. The desktop rail keeps forest and gold.

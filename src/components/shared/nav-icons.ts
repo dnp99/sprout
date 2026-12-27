@@ -2,6 +2,7 @@ import {
   ArrowRightLeft,
   FileUp,
   Home,
+  Landmark,
   LayoutGrid,
   Settings as SettingsIcon,
   Target,
@@ -18,6 +19,7 @@ import {
 export const NAV_ICON = {
   overview: Home,
   transactions: ArrowRightLeft,
+  accounts: Landmark,
   budget: LayoutGrid,
   trends: TrendingUp,
   goals: Target,

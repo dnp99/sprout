@@ -81,7 +81,8 @@
     "collapseSidebar": "收起侧栏",
     "expandSidebar": "展开侧栏",
     "addTransaction": "添加交易",
-    "billsShort": "账单"
+    "billsShort": "账单",
+    "accounts": "账户"
   },
   "titles": {
     "overview": "概览",
@@ -91,7 +92,8 @@
     "goals": "目标",
     "bills": "账单与定期收支",
     "import": "导入与导出",
-    "settings": "设置"
+    "settings": "设置",
+    "accounts": "账户"
   },
   "budget": {
     "addCategory": "添加支出分类",
@@ -544,9 +546,10 @@
       "consentPoints": {
         "password": "你通过 Plaid 登录。Sprout 永远不会看到你的银行密码。",
         "accounts": "Plaid 可能会共享你在该银行的所有账户。Sprout 只保留你所选账户的交易。",
+        "balances": "Sprout 会保存你所选每个账户的余额。只有你能看到，它不会计入任何预算，断开连接后会被删除。",
         "ai": "商家名称可能会发送给 AI 以选择类别。",
         "personal": "银行交易会进入你的个人账本，群组成员看不到。",
-        "leave": "你可以随时在设置中断开连接。Sprout 的访问权限随即终止，已添加的交易会保留。",
+        "leave": "你可以随时在“账户”页面断开连接。Sprout 的访问权限随即终止，已添加的交易会保留。",
         "beta": "这是测试版功能，请与银行对账单核对。"
       },
       "consentContinue": "继续前往 Plaid",
@@ -583,7 +586,8 @@
       "errReconnect": "无法重新连接银行，请重试。",
       "errAccounts": "无法加载账户。",
       "errSave": "无法保存账户，请重试。",
-      "errDisconnect": "无法断开银行，请重试。"
+      "errDisconnect": "无法断开银行，请重试。",
+      "errBalances": "无法显示你的余额，请重试。"
     }
   },
   "importer": {
@@ -1188,7 +1192,7 @@
     "invalidResetLink": "重置链接无效或已过期，请重新申请链接。",
     "googleContinue": "使用 Google 继续",
     "orEmail": "或使用电子邮箱",
-    "googleExisting": "此邮箱已有 Sprout 账户。请使用密码登录，然后打开账户 → 安全 → 关联 Google 账户。",
+    "googleExisting": "此邮箱已有 Sprout 账户。请使用密码登录，然后打开设置 → 安全 → 关联 Google 账户。",
     "googleCancelled": "已取消 Google 登录。您可以重试。",
     "googleFailed": "无法完成 Google 登录。请重试。",
     "googleAccount": "Google 登录",
@@ -1764,14 +1768,13 @@
   },
   "settingsNavigation": {
     "title": "设置分区",
-    "ledger": "账本",
     "app": "帮助与应用",
     "management": "管理",
     "back": "返回设置",
     "categories": "分类",
     "rules": "分类规则",
     "businesses": "业务",
-    "capture": "个人记账连接",
+    "capture": "Siri 与 WhatsApp",
     "captureHint": "Siri、脚本和 WhatsApp 将记录添加到个人账本。",
     "learning": "学习与清单",
     "appInfo": "应用与更新",
@@ -1783,10 +1786,9 @@
     "ruleHelp": "规则如何运作",
     "subcategories": "子分类",
     "accountMenu": "账户与设置",
-    "yourAccount": "你的账户",
-    "personalSettings": "个人设置",
-    "groupSettings": "群组设置",
-    "managementPanel": "退出或归档"
+    "managementPanel": "退出或归档",
+    "banks": "银行",
+    "account": "你的账户"
   },
   "dashboard": {
     "income": "收入",
@@ -2152,5 +2154,21 @@
     "confirmWarning": "群组中的所有人都会看到这笔支出。此操作无法撤销。",
     "cancel": "取消",
     "confirm": "移动"
+  },
+  "accounts": {
+    "cash": "现金账户",
+    "cards": "信用卡",
+    "manage": "管理",
+    "manageBank": "管理 {bank}",
+    "working": "同步正常。",
+    "updated": "更新于 {date}",
+    "notUpdated": "尚未更新",
+    "noPurchases": "此账户暂无消费。",
+    "linkHint": "已连接的银行和银行卡，以及用它们支付的消费。",
+    "owed": "欠款",
+    "credit": "溢缴款",
+    "noBalance": "余额未知",
+    "showBalances": "显示余额",
+    "balancesFrom": "余额截至 {date}。"
   }
 }

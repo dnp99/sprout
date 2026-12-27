@@ -104,8 +104,8 @@ of reserving the old fixed-tab offset. Financial controls and confirmations are
 unchanged.
 
 Record rows have a 64px minimum mobile height. Bottom tabs retain at least 44px
-width/56px height and use intrinsic label minimums; long translations or enlarged
-text can scroll sideways instead of overlapping. No font shrinking, new colors,
+width and height and show [icons only](mobile-bottom-navigation.md#icons-only), so
+translations and enlarged text can't overflow them. No font shrinking, new colors,
 card-radius changes or palette-specific layout forks are introduced.
 
 ## Long lists

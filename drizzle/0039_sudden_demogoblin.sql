@@ -1,0 +1,2 @@
+ALTER TABLE "bank_pending" ADD COLUMN "account_id" uuid;--> statement-breakpoint
+ALTER TABLE "bank_pending" ADD CONSTRAINT "bank_pending_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE cascade ON UPDATE no action;

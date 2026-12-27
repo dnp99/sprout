@@ -1,23 +1,23 @@
 @media (max-width: 1023px) {
+  /* Icons only: a small centred pill, on every page and in both ledgers. The
+     bar itself is narrow (not just the pill) so records beside it stay tappable. */
   .mobile-bottom-nav {
     position: absolute;
-    inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    inset-inline: 0;
     bottom: 0;
     z-index: 40;
-    margin-inline: var(--mobile-page-gutter);
+    width: 248px;
+    margin-inline: auto;
     /* Keep the gap inside the measured nav so the pager and Add clear the pill. */
     padding-block: 4px calc(14px + env(safe-area-inset-bottom));
-    transition: padding-top 180ms ease-out, margin 180ms ease-out;
     /* The whole bar takes touches and is never a scroll container. A
        pointer-events:none / overflow-x:auto wrapper over the page scroller let
        iOS hand the first tap to the scroller (stopping its momentum) instead
-       of the tab, so tabs needed a second tap. `clip` trims rather than
-       scrolls if a very narrow phone ever overflows the four tabs. */
+       of the tab, so tabs needed a second tap. */
     overflow-x: clip;
   }
   .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
-    grid-template-columns: repeat(4, minmax(min-content, 1fr));
-    min-width: min-content;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
     gap: 2px;
     padding: 4px;
     border: 1px solid var(--border);
@@ -31,59 +31,18 @@
   [data-ledger-context="group"] .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
     border-color: color-mix(in srgb, var(--primary-outline) 55%, var(--border));
   }
+  /* Active tab mirrors the desktop rail: a soft tinted pill with the accent
+     ink on the glyph, rather than a heavy filled capsule. The fill and ink come
+     from the shared --choice-fill / --choice-ink tokens (per theme). */
   .mobile-bottom-nav .mobile-ledger-tab {
     min-width: 44px;
-    min-height: 50px;
+    min-height: 44px;
     justify-content: center;
-    /* Keep end labels clear of the capsule ends and inset focus ring. */
-    padding: 4px 8px;
     border-radius: 999px;
-    font-weight: 500;
-    transition: min-height 180ms ease-out, gap 180ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
-  }
-  /* Active tab mirrors the desktop rail: a soft tinted pill with the accent
-     ink on the glyph + label, rather than a heavy filled capsule. The fill and
-     ink come from the shared --choice-fill / --choice-ink tokens (per theme). */
-  .mobile-bottom-nav .mobile-ledger-tab[data-active="true"] {
-    font-weight: 600;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
   }
   .mobile-bottom-nav .mobile-ledger-tab:focus-visible {
     outline-offset: -2px;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
-    min-height: 0;
-    width: auto;
-    font-size: var(--font-size-label);
-    line-height: 1.25;
-    font-weight: inherit;
-    overflow-wrap: break-word;
-    max-width: 12em;
-    max-height: 4em;
-    overflow: hidden;
-    /* Height waits for width on the way back, so a label never wraps mid-way. */
-    transition: max-width 180ms ease-out, max-height 90ms ease-out 90ms, opacity 180ms ease-out;
-  }
-  /* Scrolling down leaves the icons only, in a narrower centred pill. The outer
-     height stays the same, so the pager, Add button and end-of-page clearance
-     that use the measured height never move. The bar itself narrows (not just
-     the pill) so records beside it stay tappable; targets stay above 44px. */
-  .mobile-bottom-nav[data-compact="true"] {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: var(--mobile-nav-height);
-    padding-top: 10px;
-    margin-inline: calc(50% - 124px - env(safe-area-inset-left)) calc(50% - 124px - env(safe-area-inset-right));
-  }
-  .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab {
-    min-height: 44px;
-    gap: 0;
-  }
-  .mobile-bottom-nav[data-compact="true"] .mobile-ledger-tab .choice-label {
-    max-width: 0;
-    max-height: 0;
-    opacity: 0;
-    transition: max-width 180ms ease-out, max-height 120ms ease-out, opacity 90ms ease-out;
   }
 
   /* Account initials need their own silhouette against the tinted Group header. */
@@ -94,16 +53,6 @@
   }
   .account-avatar-button .account-avatar svg {
     fill: currentColor;
-  }
-}
-
-@media (max-width: 359px) {
-  .mobile-bottom-nav.choice-track[data-layout="mobile"] > .choice-navigation-track {
-    gap: 1px;
-    padding-inline: 3px;
-  }
-  .mobile-bottom-nav .mobile-ledger-tab {
-    padding-inline: 4px;
   }
 }
 
@@ -136,9 +85,7 @@
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
-  .mobile-bottom-nav,
-  .mobile-bottom-nav .mobile-ledger-tab,
-  .mobile-bottom-nav .mobile-ledger-tab .choice-label {
+  .mobile-bottom-nav .mobile-ledger-tab {
     transition: none;
   }
 }

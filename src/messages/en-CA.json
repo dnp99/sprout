@@ -81,7 +81,8 @@
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "addTransaction": "Add transaction",
-    "billsShort": "Bills"
+    "billsShort": "Bills",
+    "accounts": "Accounts"
   },
   "titles": {
     "overview": "Overview",
@@ -91,7 +92,8 @@
     "goals": "Goals",
     "bills": "Bills & recurring",
     "import": "Import & export",
-    "settings": "Settings"
+    "settings": "Settings",
+    "accounts": "Accounts"
   },
   "budget": {
     "addCategory": "Add expense category",
@@ -544,9 +546,10 @@
       "consentPoints": {
         "password": "You sign in through Plaid. Sprout never sees your bank password.",
         "accounts": "Plaid may share every account at that bank. Sprout keeps transactions only from the accounts you choose.",
+        "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
         "ai": "Merchant names may be sent to AI to choose a category.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
-        "leave": "You can disconnect in Settings at any time. Sprout's access ends; transactions already added stay.",
+        "leave": "You can disconnect on the Accounts page at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."
       },
       "consentContinue": "Continue to Plaid",
@@ -583,7 +586,8 @@
       "errReconnect": "Couldn't reconnect the bank. Try again.",
       "errAccounts": "Couldn't load the accounts.",
       "errSave": "Couldn't save the accounts. Try again.",
-      "errDisconnect": "Couldn't disconnect the bank. Try again."
+      "errDisconnect": "Couldn't disconnect the bank. Try again.",
+      "errBalances": "We couldn't show your balances. Try again."
     }
   },
   "importer": {
@@ -1188,7 +1192,7 @@
     "invalidResetLink": "This reset link is invalid or has expired. Request a new link to continue.",
     "googleContinue": "Continue with Google",
     "orEmail": "or use your email",
-    "googleExisting": "This email already has a Sprout account. Sign in with your password, then open Account → Security → Link Google account.",
+    "googleExisting": "This email already has a Sprout account. Sign in with your password, then open Settings → Security → Link Google account.",
     "googleCancelled": "Google sign-in was cancelled. You can try again.",
     "googleFailed": "Google sign-in could not be completed. Please try again.",
     "googleAccount": "Google sign-in",
@@ -1764,14 +1768,13 @@
   },
   "settingsNavigation": {
     "title": "Settings sections",
-    "ledger": "Ledger",
     "app": "Help & app",
     "management": "Management",
     "back": "Back to settings",
     "categories": "Categories",
     "rules": "Categorization rules",
     "businesses": "Businesses",
-    "capture": "Personal capture",
+    "capture": "Siri & WhatsApp",
     "captureHint": "Siri, scripts and WhatsApp add records to your personal ledger.",
     "learning": "Learning & checklist",
     "appInfo": "App & updates",
@@ -1783,10 +1786,9 @@
     "ruleHelp": "How rules work",
     "subcategories": "Subcategories",
     "accountMenu": "Account and settings",
-    "yourAccount": "Your account",
-    "personalSettings": "Personal settings",
-    "groupSettings": "Group settings",
-    "managementPanel": "Leave or archive"
+    "managementPanel": "Leave or archive",
+    "banks": "Banks",
+    "account": "Your account"
   },
   "dashboard": {
     "income": "Income",
@@ -2152,5 +2154,21 @@
     "confirmWarning": "Everyone in the group will see this expense. You can’t undo this.",
     "cancel": "Cancel",
     "confirm": "Move"
+  },
+  "accounts": {
+    "cash": "Cash",
+    "cards": "Credit cards",
+    "manage": "Manage",
+    "manageBank": "Manage {bank}",
+    "working": "Syncing normally.",
+    "updated": "Updated {date}",
+    "notUpdated": "Not updated yet",
+    "noPurchases": "No purchases from this account yet.",
+    "linkHint": "Your connected banks and cards, and what you bought with them.",
+    "owed": "owed",
+    "credit": "credit",
+    "noBalance": "Balance unknown",
+    "showBalances": "Show balances",
+    "balancesFrom": "Balances are from {date}."
   }
 }

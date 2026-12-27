@@ -10,7 +10,7 @@ export type SettingsSection = {
   id: string;
   label: string;
   icon: LucideIcon;
-  area?: "ledger" | "app" | "management";
+  area?: "ledger" | "management" | "account" | "app";
   content: ReactNode;
 };
 
@@ -36,9 +36,12 @@ export function showSettingsSection(section: string | null) {
 /** Keep visited panels mounted to preserve drafts and one-time token displays.
  * Mobile shows an index; desktop selects the first section beside its rail. */
 export function SettingsWorkspace({
+  ledger,
   sections,
   busy = false,
 }: {
+  /** Names the open ledger, above the sections that belong to it. */
+  ledger: string;
   sections: SettingsSection[];
   busy?: boolean;
 }) {
@@ -115,12 +118,14 @@ export function SettingsWorkspace({
           layout="rail"
           className="rounded-[14px] border border-edge bg-card p-2"
         >
-          {(["ledger", "app", "management"] as const).map((area) => {
+          {(["ledger", "management", "account", "app"] as const).map((area) => {
             const items = sections.filter((section) => (section.area ?? "ledger") === area);
             if (!items.length) return null;
             return (
               <div key={area} className="mb-3 last:mb-0">
-                <p className="px-3 pb-2 pt-3 text-label font-semibold text-muted">{t(area)}</p>
+                <p className="truncate px-3 pb-2 pt-3 text-label font-semibold text-muted">
+                  {area === "ledger" ? ledger : t(area)}
+                </p>
                 {items.map(({ id: key, label, icon: Icon }) => (
                   <NavigationItem
                     key={key}

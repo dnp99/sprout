@@ -1,6 +1,6 @@
 import { and, eq, inArray, lt, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { bankConnections, bankTokenRevocations } from "@/db/schema";
+import { accounts, bankConnections, bankTokenRevocations } from "@/db/schema";
 import { bankSyncConfig } from "./config";
 import { PlaidError } from "./plaid";
 import { removeItem } from "./plaid-api";
@@ -22,6 +22,17 @@ export async function queueRevocations(
   userId: string,
   connectionId?: string,
 ): Promise<string[]> {
+  // The accounts stay for their history, but a balance is of no use without the bank.
+  // Afterwards they can no longer be found by connection.
+  await tx
+    .update(accounts)
+    .set({ currentBalanceCents: null })
+    .where(
+      and(
+        eq(accounts.userId, userId),
+        connectionId ? eq(accounts.bankConnectionId, connectionId) : undefined,
+      ),
+    );
   const removed = await tx
     .delete(bankConnections)
     .where(

@@ -3,6 +3,7 @@ import type { BusinessLedgerState } from "./business-ledger";
 import type { GroupSaveResult, GroupState, GroupWriteTarget } from "./groups";
 import type { GroupOperation } from "@/lib/groups/validation";
 import type { VisualTheme } from "@/lib/appearance";
+import type { BankSyncStatus } from "@/lib/bank-sync/dto";
 import type {
   BacklogResult,
   BusinessInput,
@@ -62,6 +63,11 @@ export interface AppState extends GroupState, BusinessLedgerState {
   addReturnTo: MobileScreen;
   selectedCategoryId: string;
   selectedTxnId: string;
+  /** The bank account open on the Accounts page; "" = none chosen yet. */
+  selectedAccountId: string;
+  /** Banks and accounts as last fetched, and for whom. Shared so the sidebar, Settings
+   *  and the Accounts page agree (see `useBankSync`). */
+  bankSync: { userId: string; status: BankSyncStatus } | null;
 
   // Add flow (shared by mobile Add screen + web Add modal)
   addMode: AddMode;

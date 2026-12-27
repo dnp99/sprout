@@ -29,6 +29,7 @@ vi.mock("@/lib/bank-sync/connections", async () => {
   };
 });
 
+vi.mock("@/lib/bank-sync/balances", () => ({ acceptBalances: vi.fn(async () => [] as string[]) }));
 vi.mock("@/lib/bank-sync/pending", () => ({ listPending: vi.fn() }));
 vi.mock("@/lib/bank-sync/reconnect", () => ({
   createReconnectToken: vi.fn(async () => "again"),
@@ -40,6 +41,8 @@ vi.mock("@/lib/bank-sync/review", async (original) => ({
   answerReview: vi.fn(),
 }));
 
+import { acceptBalances } from "@/lib/bank-sync/balances";
+import { POST as balances } from "./balances/route";
 import { listPending } from "@/lib/bank-sync/pending";
 import { GET as pending } from "./pending/route";
 import { answerReview } from "@/lib/bank-sync/review";
@@ -80,13 +83,14 @@ const gated = () => [
   finish(post(), context()),
   reconnect(post(), context()),
   reconnected(post(), context()),
+  balances(),
 ];
 
 describe("bank sync routes", () => {
   it("require a signed-in person", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(null);
     const all = await Promise.all([status(), disconnect(post(), context()), ...gated()]);
-    expect(all.map((response) => response.status)).toEqual(Array(8).fill(401));
+    expect(all.map((response) => response.status)).toEqual(Array(9).fill(401));
   });
 
   it("list pending purchases only while syncing can clear them", async () => {
@@ -102,10 +106,11 @@ describe("bank sync routes", () => {
   it("hide connecting from people without the feature, but still let them leave", async () => {
     vi.mocked(bankSyncFor).mockResolvedValue(null);
     const all = await Promise.all(gated());
-    expect(all.map((response) => response.status)).toEqual(Array(6).fill(404));
+    expect(all.map((response) => response.status)).toEqual(Array(7).fill(404));
     expect(startConnection).not.toHaveBeenCalled();
     expect(finishConnection).not.toHaveBeenCalled();
     expect(finishReconnect).not.toHaveBeenCalled();
+    expect(acceptBalances).not.toHaveBeenCalled();
     expect(await (await status()).json()).toEqual({ enabled: false, connections: [] });
     expect((await disconnect(post(), context())).status).toBe(200);
     expect(disconnectBank).toHaveBeenCalledWith("alex", id);
@@ -120,6 +125,24 @@ describe("bank sync routes", () => {
     expect((await disconnect(post(), context("nope"))).status).toBe(404);
     expect((await connect(post({ publicToken: 5 }))).status).toBe(400);
     expect(disconnectBank).not.toHaveBeenCalled();
+  });
+
+  it("take a new bank's agreement to balances only when the app says so", async () => {
+    await connect(post({ publicToken: "public", balances: true }));
+    await connect(post({ publicToken: "public" }));
+    await connect(post({ publicToken: "public", balances: "yes" }));
+    expect(vi.mocked(startConnection).mock.calls.map((call) => call[3])).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("sync the banks someone agreed to show balances for", async () => {
+    vi.mocked(acceptBalances).mockResolvedValue([id]);
+    expect((await balances()).status).toBe(200);
+    expect(acceptBalances).toHaveBeenCalledWith("alex");
+    expect(syncConnection).toHaveBeenCalledWith(id);
   });
 
   it("fetch transactions once the accounts are saved, and not before", async () => {

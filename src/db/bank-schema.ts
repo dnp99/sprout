@@ -39,6 +39,8 @@ export const bankConnections = pgTable(
     startDate: date("start_date").notNull(),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     lastErrorCode: text("last_error_code"),
+    // When the person agreed that Sprout saves balances. Null = none may be stored.
+    balancesAcceptedAt: timestamp("balances_accepted_at", { withTimezone: true }),
     // An expiring lock, so a crashed sync cannot block the connection forever.
     syncLockedUntil: timestamp("sync_locked_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -99,6 +101,9 @@ export const bankPending = pgTable(
     connectionId: uuid("connection_id")
       .notNull()
       .references(() => bankConnections.id, { onDelete: "cascade" }),
+    // Null only for purchases saved before this column existed. They go when they
+    // post, so nothing fills it in.
+    accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }),
     plaidTransactionId: text("plaid_transaction_id").notNull().unique(),
     merchant: text("merchant").notNull(),
     amountCents: integer("amount_cents").notNull(),

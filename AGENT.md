@@ -183,6 +183,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   (plus Members in a group), then the person's account and Log out. Keep those
   parts separate. The mobile tabs are Home, Transactions, Trends, Budget;
   Settings is not a tab there, and stays in the desktop rail.
+  Accounts (bank sync) is a Personal-only page for people with that feature: in the
+  desktop rail, and on phones under Settings → Banks, never a tab.
   Budget and Goals share a navigation slot but retain separate pages and data.
   Phone Home keeps a persistent floating record action, which may step aside
   only while scrolling down. Desktop Home (page header) and desktop Transactions
@@ -215,8 +217,11 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   text sizes. Use intrinsic item minimum widths; allow a constrained track to
   scroll rather than compress labels or shrink fonts. Verify shared-control
   changes in Appearance, calendars, transaction types, reports, and content
-  tabs, including long translations. Preserve intentional bottom-navigation
-  label wrapping.
+  tabs, including long translations.
+- **Phone bottom bar** shows icons without visible labels in both ledgers. Every
+  tab keeps a translated accessible name, a 44px target, the tinted active pill
+  and a visible keyboard focus ring. See
+  [`docs/mobile-bottom-navigation.md`](docs/mobile-bottom-navigation.md).
 - **Selection styling** is shared across appearances: filled active
   tabs/segments, no palette-specific persistent inset outlines, and matching
   calendar pill/day geometry. Preserve a distinct keyboard-only focus indicator.

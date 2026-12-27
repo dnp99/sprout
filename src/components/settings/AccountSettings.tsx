@@ -1,94 +1,31 @@
 "use client";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { IconAction } from "@/components/ui/IconAction";
-
-import { LogoutAction } from "./LogoutAction";
-import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { accountSections, type AccountSection } from "./account-sections";
-export type { AccountSection } from "./account-sections";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useStore } from "@/state/store";
 import { EditProfileForm } from "@/components/shared/EditProfileForm";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
-import { VisualThemePicker } from "./VisualThemePicker";
-import { SecurityPanel } from "./SecurityPanel";
+import { IconAction } from "@/components/ui/IconAction";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { useStore } from "@/state/store";
+import { accountSections, type AccountSection } from "./account-sections";
 import { EditedHighlightSetting } from "./EditedHighlightSetting";
 import { HomeNotesSetting } from "./HomeNotesSetting";
 import { NotificationSettings } from "./NotificationSettings";
+import { SecurityPanel } from "./SecurityPanel";
+import type { SettingsSection } from "./SettingsWorkspace";
+import { VisualThemePicker } from "./VisualThemePicker";
 
-/** Only account-wide controls belong here. Ledger configuration remains in
- * each ledger's Settings destination, reachable from its own navigation. */
-/** One content instance per section preserves form drafts when navigating.
- * Responsive visibility gives phones disclosures and desktop a stable side rail. */
-export function AccountSettings({ section = "profile" }: { section?: AccountSection }) {
+/** The signed-in person's own settings, listed on every ledger's Settings page. They
+ *  affect nobody else, so in a group they stay under their own heading. `shown` is false
+ *  in the hidden one of the phone and desktop layouts, whose forms must not load too. */
+export function useAccountSections(shown = true): SettingsSection[] {
   const t = useTranslations("settingsPage");
-  const id = useId();
-  const [active, setActive] = useState<AccountSection>(section);
-  const [expanded, setExpanded] = useState<AccountSection | null>(section);
-  return (
-    <div className="flex flex-1 flex-col pt-2 lg:grid lg:min-h-[360px] lg:grid-cols-[160px_minmax(0,1fr)] lg:gap-5">
-      <nav
-        aria-label={t("account")}
-        className="hidden space-y-1 border-r border-edge pr-4 lg:block"
-      >
-        {accountSections.map(({ id: key, label, icon: Icon }) => (
-          <button
-            key={key}
-            type="button"
-            aria-current={active === key ? "page" : undefined}
-            aria-controls={`${id}-${key}`}
-            onClick={() => setActive(key)}
-            className={`flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-body font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === key ? "bg-primary-soft text-ink" : "text-muted hover:bg-track"}`}
-          >
-            <Icon size={16} strokeWidth={2} />
-            {t(label)}
-          </button>
-        ))}
-        <div className="border-t border-edge pt-3">
-          <LogoutAction />
-        </div>
-      </nav>
-      <div className="min-w-0 space-y-3 pb-4 lg:space-y-0 lg:pb-0">
-        {accountSections.map(({ id: key, label, icon: Icon }) => (
-          <section
-            key={key}
-            className={`rounded-[14px] border border-edge lg:rounded-none lg:border-0 ${active === key ? "lg:block" : "lg:hidden"}`}
-          >
-            <button
-              type="button"
-              aria-expanded={expanded === key}
-              aria-controls={`${id}-${key}`}
-              onClick={() => setExpanded(expanded === key ? null : key)}
-              className="account-section-trigger flex min-h-11 w-full items-center gap-2 px-4 py-3 text-left text-body font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary lg:hidden"
-            >
-              <Icon size={16} strokeWidth={2} />
-              <span className="flex-1">{t(label)}</span>
-              <ChevronDown
-                size={16}
-                className={`transition-transform duration-200 motion-reduce:transition-none ${expanded === key ? "rotate-180" : ""}`}
-              />
-            </button>
-            <div
-              id={`${id}-${key}`}
-              className="account-section-panel"
-              data-expanded={expanded === key}
-            >
-              <div className="min-h-0 overflow-hidden">
-                <h2 className="mb-3 hidden text-[15px] font-semibold text-ink lg:block">
-                  {t(label)}
-                </h2>
-                <AccountSectionContent section={key} />
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-      <div className="account-logout-bar lg:hidden">
-        <LogoutAction />
-      </div>
-    </div>
-  );
+  return accountSections.map(({ id, label, icon }) => ({
+    id,
+    label: t(label),
+    icon,
+    area: "account",
+    content: shown && <AccountSectionContent section={id} />,
+  }));
 }
 
 function AccountSectionContent({ section }: { section: AccountSection }) {

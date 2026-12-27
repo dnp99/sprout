@@ -8,6 +8,7 @@ export type Section = WebView;
 const SECTIONS: Section[] = [
   "overview",
   "transactions",
+  "accounts",
   "categories",
   "trends",
   "goals",
@@ -38,6 +39,7 @@ export const SECTION_PATHS: string[] = SECTIONS.map(pathForSection);
 const SECTION_TO_SCREEN: Record<Section, MobileScreen> = {
   overview: "home",
   transactions: "history",
+  accounts: "accounts",
   categories: "categories",
   trends: "trends",
   goals: "goals",

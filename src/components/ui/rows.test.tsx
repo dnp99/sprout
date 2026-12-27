@@ -118,7 +118,7 @@ it("badges what came from the bank, and leaves group shares their own badge", ()
   const badge = () => container.querySelector(".origin-badge");
   show({});
   expect(badge()).toBeNull();
-  const bankAccount = { name: "Chequing", mask: "1234" };
+  const bankAccount = { id: "a1", name: "Chequing", mask: "1234" };
   show({ bankAccount });
   expect(badge()!.querySelector("svg")).not.toBeNull();
   // The badge is only a picture, so screen readers get words.

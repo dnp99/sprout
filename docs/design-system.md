@@ -17,7 +17,8 @@ comparison, one chart, three supporting figures and one breakdown list. Optional
 choices live behind Filters rather than in a second report.
 
 Mobile bottom tabs below 1024px use the [floating navigation pill](mobile-bottom-navigation.md).
-The active capsule encloses both the icon and label. Its measured height
+It shows icons without visible labels; every tab keeps an accessible name and a
+44px target, and the active one a soft tinted capsule. Its measured height
 reserves clearance for floating actions and pagination.
 
 Transactions category filters use the [shared rail and mobile sheet](transactions-category-rail.md):
@@ -333,8 +334,8 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   label, and muted arrows with 44px hit targets. A fixed label slot keeps the
   arrows from shifting across months. Narrow layouts abbreviate the label.
 - **Mobile (`<lg`):** a centered `max-w-app` column with a floating four-tab
-  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings and
-  the account. Touch targets ≥ 44px. Rendered by
+  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings,
+  Appearance and Sign out. Touch targets ≥ 44px. Rendered by
   [`../src/components/mobile/MobileApp.tsx`](../src/components/mobile/MobileApp.tsx).
 - **Auth screens:** login/signup render as a centered rounded card with a clear
   title, short supporting copy, form fields using 16px mobile-safe input text,
@@ -655,8 +656,8 @@ calendar agenda, report or detail title, in both the personal and group ledgers.
 ### Account header and combined planning navigation
 
 The mobile ledger switcher sits beside page identity. The avatar opens
-global Account settings (profile, security, appearance and language); ledger
-Settings remains a separate navigation destination, at the far right on phones.
+a menu of Settings, Appearance and Sign out; Settings holds the ledger's sections
+and the person's account on one page.
 Budget and Goals share one navigation slot with independent inner pages. Home
 and Transactions keep their floating record button on phones, where it hides only
 while scrolling down; desktop uses a labelled Add transaction button. The calendar agenda has no extra add button. See
@@ -785,8 +786,8 @@ labels. Their container may scroll horizontally when translations or browser
 text scaling exceed available width. Never combine zero flex bases,
 `min-width: 0`, and `overflow-wrap: anywhere` for segment labels: intrinsic-width
 controls then shrink below even short words. Arrow-key navigation reveals the
-focused option in the scroll track. Navigation rail and bottom-nav labels retain
-their intentional wrapping; this sizing rule belongs to segments/content tabs.
+focused option in the scroll track. The bottom bar shows no labels and the
+navigation rail truncates its own; this sizing rule belongs to segments/content tabs.
 
 Local extraction-regression audit (November 5, 2026): Appearance labels stay on
 one line at 320px and 393px across all six palette/mode combinations. Calendar
@@ -830,7 +831,7 @@ muted fill across all appearances and modes. See
 
 Below 1024px, both ledger shells use one bounded visual-viewport page scroller
 and a non-scrolling bottom navigation sibling. Safe areas, keyboard geometry,
-44px tab target minimums, intrinsic label widths, record clearance and 150–200ms
+44px tab target minimums, record clearance and 150–200ms
 reduced-motion-aware entrance effects are shared across all six theme modes.
 Existing colors, typography and card shapes remain authoritative. See
 [mobile PWA experience](mobile-pwa-experience.md) for implementation and device
@@ -866,7 +867,8 @@ border instead of 2px outside it. [`field-focus.css`](../src/app/field-focus.css
 applies this to every bordered `input`, `textarea` and `Select` in all palettes
 and is imported last. Buttons and checkboxes keep the offset ring, invalid fields
 keep their danger edge, and a borderless input inside a bordered wrapper lets the
-wrapper show focus.
+wrapper show focus. Don't add a `focus-visible:ring-*` to such a field: it shows as a
+second outline. The login form draws its invalid focus edge itself, in danger.
 
 ### Transaction field focus boundaries
 

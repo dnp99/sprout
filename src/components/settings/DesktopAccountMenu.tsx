@@ -2,23 +2,26 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { LogoutAction } from "./LogoutAction";
-import { ChevronUp, UserRound } from "lucide-react";
+import { ChevronUp, Palette, Settings, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Popover } from "@/components/ui/Popover";
 import { moveMenuFocus } from "@/lib/menu-focus";
-import { Modal } from "@/components/ui/overlays";
-import { AccountSettings } from "./AccountSettings";
-import { accountSections as sections, type AccountSection } from "./account-sections";
+import type { SettingsLink } from "./MobileAccountMenu";
 
 const menuItemClassName =
-  "flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] font-medium hover:bg-track focus-visible:bg-track focus-visible:outline-none";
+  "flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] font-medium hover:bg-track focus-visible:bg-track focus-visible:outline-none disabled:opacity-50";
 
-/** Account access stays separate from ledger Settings and never navigates away
- * from an active group. Existing account forms and the logout route own changes. */
-export function DesktopAccountMenu({ compact = false }: { compact?: boolean }) {
+/** The rail's Account menu, with the same entries as the phone avatar menu. */
+export function DesktopAccountMenu({
+  settings,
+  compact = false,
+}: {
+  settings: SettingsLink;
+  compact?: boolean;
+}) {
   const t = useTranslations("settingsPage");
+  const nav = useTranslations("nav");
   const [open, setOpen] = useState(false);
-  const [section, setSection] = useState<AccountSection | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -27,74 +30,63 @@ export function DesktopAccountMenu({ compact = false }: { compact?: boolean }) {
     trigger.current?.focus();
   }, []);
   useEffect(() => {
-    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open]);
-  const selected = sections.find((item) => item.id === section);
+  const items = [
+    { section: null, label: nav("settings"), icon: Settings },
+    { section: "appearance", label: t("appearance"), icon: Palette },
+  ];
   return (
-    <>
-      <Popover open={open} onClose={close}>
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={t("account")}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-controls={open ? id : undefined}
-          title={compact ? t("account") : undefined}
-          onClick={() => setOpen(!open)}
-          className={`flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-ink transition hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${compact ? "justify-center px-0" : ""}`}
-        >
-          <UserRound size={17} strokeWidth={2} />
-          {!compact && (
-            <>
-              <span className="flex-1 text-left">{t("account")}</span>
-              <ChevronUp size={15} className={open ? "rotate-180" : ""} />
-            </>
-          )}
-        </button>
-        {open && (
-          <div
-            ref={menu}
-            id={id}
-            role="menu"
-            aria-label={t("account")}
-            className="absolute bottom-full left-0 z-[60] mb-2 w-60 rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg"
-            onKeyDown={(event) => moveMenuFocus(event, menu.current)}
-          >
-            {sections.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  setSection(id);
-                }}
-                className={menuItemClassName}
-              >
-                <Icon size={16} strokeWidth={2} />
-                {t(label)}
-              </button>
-            ))}
-            <div className="mt-1 border-t border-edge pt-1">
-              <LogoutAction menuItemClassName={menuItemClassName} />
-            </div>
-          </div>
+    <Popover open={open} onClose={close}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={t("account")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        title={compact ? t("account") : undefined}
+        onClick={() => setOpen(!open)}
+        className={`flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-ink transition hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${compact ? "justify-center px-0" : ""}`}
+      >
+        <UserRound size={17} strokeWidth={2} />
+        {!compact && (
+          <>
+            <span className="flex-1 text-left">{t("account")}</span>
+            <ChevronUp size={15} className={open ? "rotate-180" : ""} />
+          </>
         )}
-      </Popover>
-      {section && selected && (
-        <Modal
-          title={t("account")}
-          width={880}
-          className="account-settings-dialog"
-          onClose={() => {
-            setSection(null);
-            trigger.current?.focus();
-          }}
+      </button>
+      {open && (
+        <div
+          ref={menu}
+          id={id}
+          role="menu"
+          aria-label={t("account")}
+          className="absolute bottom-full left-0 z-[60] mb-2 w-60 rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg"
+          onKeyDown={(event) => moveMenuFocus(event, menu.current)}
         >
-          <AccountSettings section={section} />
-        </Modal>
+          {items.map(({ section, label, icon: Icon }) => (
+            <button
+              key={label}
+              type="button"
+              role="menuitem"
+              disabled={settings.disabled}
+              onClick={() => {
+                close();
+                settings.onOpen(section);
+              }}
+              className={menuItemClassName}
+            >
+              <Icon size={16} strokeWidth={2} />
+              {label}
+            </button>
+          ))}
+          <div className="mt-1 border-t border-edge pt-1">
+            <LogoutAction className={menuItemClassName} />
+          </div>
+        </div>
       )}
-    </>
+    </Popover>
   );
 }

@@ -7,7 +7,7 @@ import type {
   BankSyncStatus,
 } from "./dto";
 
-/** Browser calls for the Banks card. Failures carry no server wording: the card
+/** Browser calls for the Accounts page. Failures carry no server wording: the page
  *  shows its own translated message for each action. */
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(`/api/bank-sync${path}`, {
@@ -26,7 +26,10 @@ export const createLinkTokenReq = (locale: string) =>
   call<{ linkToken: string }>("/link-token", "POST", { locale });
 
 export const startConnectionReq = (publicToken: string) =>
-  call<{ id: string }>("/connections", "POST", { publicToken });
+  call<{ id: string }>("/connections", "POST", { publicToken, balances: true });
+
+/** Agree to balances for the banks connected before Sprout saved them. */
+export const showBalancesReq = () => call<{ ok: true }>("/balances", "POST");
 
 export const createReconnectTokenReq = (id: string, locale: string) =>
   call<{ linkToken: string }>(`/connections/${id}/reconnect`, "POST", { locale });

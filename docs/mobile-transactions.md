@@ -12,7 +12,7 @@ including each light/dark variant. No accounting, API or permission rules change
   [ledger switcher](account-and-ledger-navigation.md#ledger-switcher). The
   current ledger's 44px trigger grows with its name into the space the title leaves,
   so a name is cut only once the row is full. The adjacent
-  avatar opens account settings.
+  avatar opens the Settings, Appearance and Sign out menu.
 - One row beneath the header holds the month picker, then search, filters and the
   ledger's tools (`MobileTransactionControls`). Search and filters come first
   because they change the list; tools lead to other pages. Personal has one tool,
@@ -80,8 +80,8 @@ including each light/dark variant. No accounting, API or permission rules change
 - Until Personal rows first arrive (`transactionsLoading`), the list shows
   placeholder rows and withholds totals, the count and "No matching transactions",
   none of which are true yet. A later refresh keeps the rows already on screen.
-- Shared mobile tabs show four destinations with labels. The active icon
-  has a compact primary highlight instead of filling the complete label tile.
+- Shared mobile tabs show four destinations as icons, without visible labels.
+  The active icon has a soft tinted capsule.
   Other mobile pages inherit this navigation treatment; desktop navigation does not.
 
 ## Validation

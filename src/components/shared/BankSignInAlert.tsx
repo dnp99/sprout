@@ -3,7 +3,7 @@
 import { Landmark } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { openBanks } from "@/components/settings/banks/open-banks";
+import { openAccounts } from "@/components/accounts/open-accounts";
 import { PageAlert } from "@/components/ui/PageAlert";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useVisitData } from "@/hooks/useVisitData";
@@ -11,7 +11,7 @@ import { fetchBankSync } from "@/lib/bank-sync/client";
 import { useStore } from "@/state/store";
 
 /** Says on Personal's Home and Transactions that a bank stopped syncing, and opens
- *  Settings to reconnect it. It cannot be dismissed: until then purchases are missing
+ *  Accounts to reconnect it. It cannot be dismissed: until then purchases are missing
  *  from every total, so it is there on each visit. */
 export function BankSignInAlert({
   mobile = false,
@@ -41,7 +41,7 @@ export function BankSignInAlert({
         }
         detail={t("detail")}
         action={t("action")}
-        onClick={() => openBanks(router.push)}
+        onClick={() => openAccounts(router.push)}
       />
     </div>
   );

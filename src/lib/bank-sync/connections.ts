@@ -4,7 +4,7 @@ import { accounts, bankConnections, users } from "@/db/schema";
 import { captureToday } from "@/lib/ingest/today";
 import { earliestStart, isValidStart, latestStart, pickAccounts, toChoice } from "./accounts";
 import type { BankSyncConfig } from "./config";
-import type { BankAccountOptions, BankConnection } from "./dto";
+import type { BankAccount, BankAccountOptions, BankConnection } from "./dto";
 import { exchangePublicToken, getAccounts, removeItem } from "./plaid-api";
 import { queueRevocations, revokeNow, type Transaction } from "./revocations";
 import { decryptToken, encryptToken } from "./token-crypto";
@@ -38,21 +38,31 @@ export async function listConnections(userId: string): Promise<BankConnection[]>
     institutionName: row.institutionName,
     status: row.status as BankConnection["status"],
     startDate: row.startDate,
+    lastSyncedAt: row.lastSyncedAt?.toISOString() ?? null,
+    showsBalances: !!row.balancesAcceptedAt,
     accounts: linked
       .filter((account) => account.bankConnectionId === row.id)
-      .map(({ id, name, mask }) => ({ id, name, mask })),
+      .map(({ id, name, mask, type, currentBalanceCents }) => ({
+        id,
+        name,
+        mask,
+        type: type as BankAccount["type"],
+        balanceCents: row.balancesAcceptedAt ? currentBalanceCents : null,
+      })),
   }));
 }
 
 /**
  * Turn a finished Plaid sign-in into a stored connection, still waiting for
  * accounts to be chosen. The token is saved before anything else is attempted,
- * because one we fail to store is access nobody can end.
+ * because one we fail to store is access nobody can end. `balances` says that the note
+ * they agreed to covered balances; an older version of the app shows one that did not.
  */
 export async function startConnection(
   config: BankSyncConfig,
   userId: string,
   publicToken: string,
+  balances = false,
 ): Promise<{ id: string }> {
   const { accessToken, itemId } = await exchangePublicToken(config.plaid, publicToken);
   const db = getDb();
@@ -66,6 +76,7 @@ export async function startConnection(
         institutionName: "Bank",
         ...encryptToken(accessToken, config.tokenKeys),
         status: "choosing",
+        balancesAcceptedAt: balances ? new Date() : null,
         startDate: await captureToday(userId),
       })
       // A repeated request for the same sign-in finds the first one's row.

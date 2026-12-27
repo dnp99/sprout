@@ -102,9 +102,7 @@ it("retains the popup on acknowledgement failure and retries before following a 
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Could not save");
   expect(state.push).not.toHaveBeenCalled();
   await click("Connect a bank");
-  expect(state.push).toHaveBeenCalledWith("/settings#settings-connected-apps", {
-    scroll: false,
-  });
+  expect(state.push).toHaveBeenCalledWith("/accounts", { scroll: false });
   expect(document.querySelector('[role="dialog"]')).toBeNull();
 });
 it("allows replay from Settings without resetting or resaving an acknowledgement", async () => {

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { AccountSettings } from "./AccountSettings";
+import { useAccountSections } from "./AccountSettings";
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/state/store", () => ({
@@ -9,7 +9,7 @@ vi.mock("@/state/store", () => ({
     select({ user: { name: "Alex", email: "alex@example.test" }, themePref: "system" }),
 }));
 vi.mock("./VisualThemePicker", () => ({ VisualThemePicker: () => <div>themes</div> }));
-vi.mock("./NotificationSettings", () => ({ NotificationSettings: () => <div>notifications</div> }));
+vi.mock("./NotificationSettings", () => ({ NotificationSettings: () => <div>push</div> }));
 vi.mock("@/components/shared/LanguageToggle", () => ({
   LanguageToggle: () => <div>language</div>,
 }));
@@ -20,28 +20,37 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-it("switches desktop sections and mobile disclosures without submitting security actions", () => {
+function Sections({ shown }: { shown: boolean }) {
+  return useAccountSections(shown).map(({ id, area, content }) => (
+    <div key={id} data-section={`${area}-${id}`}>
+      {content}
+    </div>
+  ));
+}
+it("lists the person's own sections, loading nothing in the hidden layout", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  act(() => root.render(<AccountSettings section="security" />));
-  const navigation = container.querySelector("nav")!;
-  expect(navigation.querySelector('[aria-current="page"]')?.textContent).toBe("security");
-  const disclosures = container.querySelectorAll<HTMLButtonElement>("button[aria-expanded]");
-  expect(disclosures[1].getAttribute("aria-expanded")).toBe("true");
-  expect(container.querySelector("details")?.open).toBe(false);
-  act(() => disclosures[2].click());
-  expect(disclosures[1].getAttribute("aria-expanded")).toBe("false");
-  expect(disclosures[2].getAttribute("aria-expanded")).toBe("true");
-  act(() => disclosures[2].click());
-  expect(disclosures[2].getAttribute("aria-expanded")).toBe("false");
-  act(() => navigation.querySelectorAll<HTMLButtonElement>("button")[0].click());
-  expect(navigation.querySelector('[aria-current="page"]')?.textContent).toBe("accountProfile");
-  // Reading link status is safe; navigating account panels must never submit
-  // a password check or any account mutation.
+  act(() => root.render(<Sections shown={false} />));
+  const sections = () => [...container.querySelectorAll<HTMLElement>("[data-section]")];
+  expect(sections().map((node) => node.dataset.section)).toEqual([
+    "account-profile",
+    "account-security",
+    "account-appearance",
+    "account-notifications",
+  ]);
+  expect(container.textContent).toBe("");
+  expect(fetch).not.toHaveBeenCalled();
+  act(() => root.render(<Sections shown />));
+  expect(sections()[0].textContent).toContain("alex@example.test");
+  expect(sections()[1].querySelector("details")?.open).toBe(false);
+  expect(sections()[2].textContent).toContain("themes");
+  expect(sections()[3].textContent).toBe("push");
+  // Reading link status is safe; showing the sections must never submit a
+  // password check or any account mutation.
   expect(fetch).toHaveBeenCalledWith(
     "/api/auth/google/link",
     expect.objectContaining({ cache: "no-store" }),

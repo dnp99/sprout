@@ -46,7 +46,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const render = (busy = false) =>
-  act(() => root.render(<SettingsWorkspace sections={sections} busy={busy} />));
+  act(() => root.render(<SettingsWorkspace ledger="Personal" sections={sections} busy={busy} />));
 function click(label: string) {
   const button = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
     (node) => node.textContent === label,
@@ -113,4 +113,8 @@ it("moves an open workspace to a section and back to its index from outside", ()
   act(() => showSettingsSection(null));
   expect(window.location.hash).toBe("");
   expect(container.querySelector('[aria-current="page"]')).toBeNull();
+});
+it("heads the open ledger's own sections with its name", () => {
+  render();
+  expect(container.querySelector("nav p")?.textContent).toBe("Personal");
 });
