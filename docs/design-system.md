@@ -867,7 +867,8 @@ border instead of 2px outside it. [`field-focus.css`](../src/app/field-focus.css
 applies this to every bordered `input`, `textarea` and `Select` in all palettes
 and is imported last. Buttons and checkboxes keep the offset ring, invalid fields
 keep their danger edge, and a borderless input inside a bordered wrapper lets the
-wrapper show focus.
+wrapper show focus. Don't add a `focus-visible:ring-*` to such a field: it shows as a
+second outline. The login form draws its invalid focus edge itself, in danger.
 
 ### Transaction field focus boundaries
 
