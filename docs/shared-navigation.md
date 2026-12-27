@@ -73,7 +73,7 @@ items and indicator inherit the same shape roles (`--choice-shape-track` and
 | `shape` | `pill` (999px track/item/indicator) or `rounded` (10px track, 7px items/indicator). Omit for the preset's existing geometry. |
 | `size` | `compact` uses label typography and 8px inline padding; `regular` uses body typography and 12px padding. Both retain 44px targets. |
 | `appearance` | `standard` primary selection; `surface` existing neutral view-switch treatment; `calendar` existing palette-specific calendar geometry/colors; `choices` separate bordered appearance options. |
-| navigation layout | `rail`, `mobile`, `segments`, or weighted two-link `context`. Mobile keeps five equal slots and 56px targets. |
+| navigation layout | `rail`, `mobile`, `segments`, or weighted two-link `context`. Mobile keeps four equal slots, icons only, and 44px targets. |
 
 Presets are centralized visual roles, not theme conditionals in domain components.
 Calendar retains rounded geometry in Vibrant and pills in Cozy/Elegant; explicit
@@ -85,7 +85,7 @@ width only, never item geometry, focus, disabled or active styling.
 
 Options may supply an `icon` slot alongside a translated label. Use
 `accessibleLabel` when an icon-only option has no visible text. Navigation always
-requires a text `label`, including collapsed/icon-only links. Labels and icons
+requires a text `label`, including collapsed/icon-only links and the phone bar. Labels and icons
 share flex alignment; selection does not change their font weight or geometry.
 
 `NavigationItem` supports real Next links through `href` and button callbacks

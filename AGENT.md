@@ -215,8 +215,11 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   text sizes. Use intrinsic item minimum widths; allow a constrained track to
   scroll rather than compress labels or shrink fonts. Verify shared-control
   changes in Appearance, calendars, transaction types, reports, and content
-  tabs, including long translations. Preserve intentional bottom-navigation
-  label wrapping.
+  tabs, including long translations.
+- **Phone bottom bar** shows icons without visible labels in both ledgers. Every
+  tab keeps a translated accessible name, a 44px target, the tinted active pill
+  and a visible keyboard focus ring. See
+  [`docs/mobile-bottom-navigation.md`](docs/mobile-bottom-navigation.md).
 - **Selection styling** is shared across appearances: filled active
   tabs/segments, no palette-specific persistent inset outlines, and matching
   calendar pill/day geometry. Preserve a distinct keyboard-only focus indicator.

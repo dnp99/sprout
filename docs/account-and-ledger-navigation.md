@@ -123,8 +123,8 @@ safe areas. They use the existing active-ledger composer and disabled rules.
 
 On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
-moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`,
-shared with the bottom bar, which drops its labels at the same moment). It stays in the tab order, and reduced-motion settings
+moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`).
+The bottom bar stays put and doesn't change. The button stays in the tab order, and reduced-motion settings
 remove the fade. On phone Transactions the rows also fade out beneath the resting
 button (`.record-action-fade`), so no visible row menu is half covered; that fade
 leaves with the button.
@@ -237,7 +237,7 @@ arrangement. Desktop navigation is unchanged. Default app entry remains Home
 (`/home` for Personal and the group root for Group), independently of tab order;
 explicit deep links still open their requested destination.
 
-The active mobile tab uses a primary capsule around its icon and label. Goals
+The active mobile tab uses a soft tinted capsule around its icon. Goals
 highlights the shared Budget & goals tab. See [floating mobile tabs](mobile-bottom-navigation.md).
 
 ### Mobile Group activity history
@@ -263,7 +263,7 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation uses the shared label role,
+final row scrollable above the action. Mobile navigation shows icons only,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 
@@ -289,11 +289,10 @@ header, and the desktop Group header shows the group name below the page title. 
 
 ### Floating mobile tabs
 
-Personal and Group use a floating pill aligned with the page gutters. The active
-tab fills its icon-and-label capsule with the appearance's primary color.
-Budget uses a wallet icon with the full Budget & goals accessible name.
-Labels use shared label typography and the columns account for longer
-translations while preserving 44px touch targets. The nav measurement includes
+Personal and Group use a small centred floating pill of icons without visible
+labels. The active tab has a soft tinted capsule. Every tab keeps its accessible
+name (Budget's is Budget & goals) and a 44px touch target. See
+[floating mobile navigation](mobile-bottom-navigation.md). The nav measurement includes
 the gap below the pill and the safe area so Add and pagination clear the bar.
 The mobile account avatar uses primary fill and on-primary ink so it stands
 out beside the ledger switcher on both header surfaces.

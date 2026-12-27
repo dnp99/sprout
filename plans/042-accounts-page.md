@@ -1,6 +1,6 @@
 # 042: Accounts page and icon-only bottom bar
 
-**Status:** draft for review, 2026-12-26. Nothing is built.
+**Status:** approved. Step 1 (icon-only bottom bar) built 2026-12-27; steps 2 to 4 are not started.
 
 People with [bank sync](040-bank-sync-plaid.md) get a page for their bank accounts: what is in
 each one, what was bought from it, and whether syncing works. Today that is a card inside
@@ -76,7 +76,8 @@ Settings, which lists accounts on one line and gives Disconnect the most weight.
 
 Each is tested and shown before the next one starts.
 
-1. **Icon-only bottom bar.** Independent of the rest.
+1. **Icon-only bottom bar.** Independent of the rest. Built; see
+   [mobile navigation](../docs/mobile-bottom-navigation.md).
 2. **Accounts page without balances:** list, purchases for one account, Manage, sidebar item and
    the Settings link.
 3. **Balances:** consent wording, migration, saving them on sync, showing them.

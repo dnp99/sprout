@@ -25,8 +25,9 @@ lives in [`../docs/`](../docs/) instead.
   **Remaining:** step 6 of the beta, then the public launch.
 - [`041-bank-sync-landing-page.md`](041-bank-sync-landing-page.md) — draft landing page
   wording for when bank sync opens to everyone.
-- [`042-accounts-page.md`](042-accounts-page.md) — draft: a page for connected bank
+- [`042-accounts-page.md`](042-accounts-page.md) — a page for connected bank
   accounts with balances, a Home card on phones, and an icon-only bottom bar.
+  Step 1 (the bottom bar) built. **Remaining:** steps 2 to 4.
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
   Steps 1 to 4 built. Standing doc:

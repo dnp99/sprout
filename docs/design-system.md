@@ -17,7 +17,8 @@ comparison, one chart, three supporting figures and one breakdown list. Optional
 choices live behind Filters rather than in a second report.
 
 Mobile bottom tabs below 1024px use the [floating navigation pill](mobile-bottom-navigation.md).
-The active capsule encloses both the icon and label. Its measured height
+It shows icons without visible labels; every tab keeps an accessible name and a
+44px target, and the active one a soft tinted capsule. Its measured height
 reserves clearance for floating actions and pagination.
 
 Transactions category filters use the [shared rail and mobile sheet](transactions-category-rail.md):
@@ -785,8 +786,8 @@ labels. Their container may scroll horizontally when translations or browser
 text scaling exceed available width. Never combine zero flex bases,
 `min-width: 0`, and `overflow-wrap: anywhere` for segment labels: intrinsic-width
 controls then shrink below even short words. Arrow-key navigation reveals the
-focused option in the scroll track. Navigation rail and bottom-nav labels retain
-their intentional wrapping; this sizing rule belongs to segments/content tabs.
+focused option in the scroll track. The bottom bar shows no labels and the
+navigation rail truncates its own; this sizing rule belongs to segments/content tabs.
 
 Local extraction-regression audit (November 5, 2026): Appearance labels stay on
 one line at 320px and 393px across all six palette/mode combinations. Calendar
@@ -830,7 +831,7 @@ muted fill across all appearances and modes. See
 
 Below 1024px, both ledger shells use one bounded visual-viewport page scroller
 and a non-scrolling bottom navigation sibling. Safe areas, keyboard geometry,
-44px tab target minimums, intrinsic label widths, record clearance and 150–200ms
+44px tab target minimums, record clearance and 150–200ms
 reduced-motion-aware entrance effects are shared across all six theme modes.
 Existing colors, typography and card shapes remain authoritative. See
 [mobile PWA experience](mobile-pwa-experience.md) for implementation and device
