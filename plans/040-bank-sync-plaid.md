@@ -215,6 +215,7 @@ Over at least one full month with real accounts:
 ## Not included
 
 Balances, net worth, investments, bank sync for groups, and moving money.
+Balances are now planned separately in [042](042-accounts-page.md).
 
 ## Open questions
 
