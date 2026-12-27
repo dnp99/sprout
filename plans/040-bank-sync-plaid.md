@@ -30,7 +30,7 @@ Approved 2026-12-24. The open questions at the end are still open.
 to beta members. Connect opens Plaid's own window; Sprout never sees the bank
 password. The person then chooses which accounts to sync and a start date.
 
-**Everyday use.** Bank transactions look like any other, with their account name.
+**Everyday use.** Bank transactions look like any other, marked with a small bank badge, and name their account when opened.
 Categories are chosen in the existing order: their rule, their history, then AI.
 
 **Possible duplicates.** A "Check these" list shows the bank transaction beside
@@ -215,6 +215,7 @@ Over at least one full month with real accounts:
 ## Not included
 
 Balances, net worth, investments, bank sync for groups, and moving money.
+Balances are now planned separately in [042](042-accounts-page.md).
 
 ## Open questions
 

@@ -82,7 +82,7 @@ it("uses a bounded anchored popover without a drawer backdrop on desktop", () =>
   act(() => host.querySelector("button")!.click());
   const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
   expect(dialog.style.width).toBe("340px");
-  expect(dialog.style.maxHeight).toBe("360px");
+  expect(dialog.style.maxHeight).toBe("440px");
   expect(dialog.parentElement?.classList.contains("modal-backdrop")).toBe(false);
   expect(dialog.querySelector("input")?.hasAttribute("data-initial-focus")).toBe(true);
 });

@@ -68,6 +68,24 @@ export function possibleMatches(bank: Subject, candidates: readonly Candidate[])
     .map(({ candidate }) => candidate);
 }
 
+/** Whether these matches leave no real doubt that a group expense covers this purchase,
+ *  so it may be answered together with others. `records` is every bank transaction that
+ *  could use up that expense, this one included: two coffees and one group expense for
+ *  a coffee must not both be left out. */
+export function clearlyGroupExpense(
+  bank: Subject,
+  matches: readonly Candidate[],
+  records: readonly Subject[],
+): boolean {
+  const [expense] = matches;
+  if (matches.length !== 1 || expense.type !== "expense" || bank.amountCents >= 0) return false;
+  const fits = (record: Subject) =>
+    record.amountCents === expense.amountCents &&
+    sameMerchant(record.merchant, expense.merchant) &&
+    daysApart(record.occurredOn, expense.occurredOn) <= WINDOW_DAYS;
+  return fits(bank) && records.filter(fits).length === 1;
+}
+
 export type Decision = { type: "link"; transactionId: string } | { type: "ask" } | { type: "add" };
 
 /** Decide for every new bank transaction together, because one existing entry can

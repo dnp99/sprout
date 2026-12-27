@@ -6,7 +6,8 @@ import { orderGroupCategories } from "@/lib/groups/category-tree";
 import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Trash2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
@@ -31,12 +32,25 @@ import {
   transactionInputClass as entryInputClass,
 } from "@/components/shared/TransactionEntryForm";
 
-type DraftFields = {
+export type DraftFields = {
   cents: number;
   merchant: string;
   note: string;
   date: string;
   kind: string;
+};
+
+/** Recording an existing Personal purchase here instead (see MoveToGroupDialog). */
+type MovingPurchase = {
+  id: string;
+  picker: ReactNode;
+  submitLabel: string;
+  groupCategoryId: string;
+  personalCategoryId: string | null;
+  /** Says what happens to the purchase, given the share Personal will keep. */
+  outcome: (shareCents: number) => string;
+  /** Asked before saving: others see the expense at once, and there is no undo. */
+  confirm: { title: string; warning: string; action: string; cancel: string };
 };
 
 type Run = (op: GroupOperation) => Promise<{ id?: string; token?: string } | null>;
@@ -52,6 +66,7 @@ export function EntryForm({
   onRefund,
   draft,
   destinationNotice,
+  move,
 }: {
   data: GroupSnapshot;
   existing: GroupEntry | null;
@@ -62,6 +77,7 @@ export function EntryForm({
   initialDate?: string;
   onRefund?: (entry: GroupEntry) => void;
   destinationNotice?: string;
+  move?: MovingPurchase;
   draft?: DraftFields & {
     onChange: (patch: Partial<DraftFields>) => void;
     onAmountKey: (key: string) => void;
@@ -86,7 +102,9 @@ export function EntryForm({
     else setLocalDraft((previous) => ({ ...previous, ...patch }));
   };
   const [payer, setPayer] = useState(existing ? (existing.payerId ?? "") : data.group.memberId),
-    [category, setCategory] = useState(existing?.categoryId ?? refund?.categoryId ?? "");
+    [category, setCategory] = useState(
+      existing?.categoryId ?? refund?.categoryId ?? move?.groupCategoryId ?? "",
+    );
   const [sourceId, setSourceId] = useState(existing?.incomeSourceId ?? "");
   const income = kind === "income";
   const categoryId = income ? null : category || null;
@@ -137,9 +155,23 @@ export function EntryForm({
     },
     existing,
     refund,
+    move?.personalCategoryId ?? undefined,
   );
+  // Compared with the record, so undoing an edit by hand counts as no change.
+  const unchanged =
+    !!existing &&
+    cents === Math.abs(existing.amountCents) &&
+    merchant.trim() === existing.merchant.trim() &&
+    note.trim() === (existing.note ?? "").trim() &&
+    date === existing.occurredOn &&
+    payer === (existing.payerId ?? "") &&
+    category === (existing.categoryId ?? "") &&
+    sourceId === (existing.incomeSourceId ?? "") &&
+    (custom.payload === undefined || sameCustomSplit(existing.customSplit, custom.payload)) &&
+    !share.changed;
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const save = async (removalConfirmed = false) => {
+  const [confirmMove, setConfirmMove] = useState(false);
+  const save = async (removalConfirmed = false, moveConfirmed = false) => {
     if (busy || data.group.archivedAt) return;
     if (share.needsRemoveConfirm && !removalConfirmed) {
       setConfirmRemove(true);
@@ -151,6 +183,11 @@ export function EntryForm({
     if (custom.blocked) return;
     if (!cents || cents < 0) {
       setError(t("validAmount"));
+      return;
+    }
+    // Last, so the question is only asked about a move that can be saved.
+    if (move && !moveConfirmed) {
+      setConfirmMove(true);
       return;
     }
     try {
@@ -176,6 +213,7 @@ export function EntryForm({
           reason: "",
         },
         ...(share.payload && { personalShare: share.payload }),
+        ...(move && { movePersonalId: move.id }),
       });
       if (result) onDone();
     } catch (e) {
@@ -200,23 +238,37 @@ export function EntryForm({
     !(income || kind === "refund"),
   );
   const categoryForMerchant = useGroupCategoryLookup(data);
+  const moveOutcome = move?.outcome(share.enabled ? (share.basis?.shareCents ?? 0) : 0);
   const submitLabel =
-    !existing && cents > 0
+    move?.submitLabel ??
+    (!existing && cents > 0
       ? entry(income ? "saveIncomeAmount" : "saveExpenseAmount", { amount: fmt.money(cents) })
-      : undefined;
+      : undefined);
   return (
     <TransactionEntryForm
       submitLabel={submitLabel}
       onSubmit={() => {
         void save();
       }}
-      disabled={busy || !!data.group.archivedAt}
+      disabled={busy || !!data.group.archivedAt || unchanged}
       incomplete={!cents || custom.blocked || (!existing && newEntryIssues.length > 0)}
       busy={busy}
       editing={!!existing}
       error={error}
       secondaryActions={
         <>
+          {existing && (
+            <button
+              type="button"
+              disabled={busy || !!data.group.archivedAt}
+              data-destructive-action=""
+              className={`action-button lg:mr-auto ${dangerClass}`}
+              onClick={() => void deleteEntry(existing, onDone)}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {txns("delete")}
+            </button>
+          )}
           {existing?.kind === "expense" && onRefund && (
             <button
               type="button"
@@ -224,24 +276,15 @@ export function EntryForm({
               disabled={busy || !!data.group.archivedAt}
               onClick={() => onRefund(existing)}
             >
+              <Undo2 size={16} aria-hidden="true" />
               {t("refund")}
-            </button>
-          )}
-          {existing && (
-            <button
-              type="button"
-              disabled={busy || !!data.group.archivedAt}
-              data-destructive-action=""
-              className={`action-button ${dangerClass}`}
-              onClick={() => void deleteEntry(existing, onDone)}
-            >
-              {txns("delete")}
             </button>
           )}
         </>
       }
     >
       <TransactionEntryFields
+        context={move?.picker}
         frequentCategories={frequentCategories}
         recentMerchants={recentMerchants}
         categoryForMerchant={existing || kind !== "expense" ? undefined : categoryForMerchant}
@@ -295,7 +338,7 @@ export function EntryForm({
         noteMaxLength={1000}
         mode={kind}
         modeOptions={
-          !existing && !refund
+          !existing && !refund && !move
             ? [
                 { value: "expense", label: t("expense") },
                 { value: "income", label: t("income") },
@@ -358,6 +401,33 @@ export function EntryForm({
             disabled={busy || !!data.group.archivedAt}
             incomplete={cents <= 0}
             splitIssue={!!custom.issue}
+          />
+        )}
+        {moveOutcome && (
+          <p
+            role="status"
+            data-move-outcome=""
+            className="rounded-[10px] bg-track p-3 text-sm text-ink"
+          >
+            {moveOutcome}
+          </p>
+        )}
+        {move && confirmMove && (
+          <ConfirmDialog
+            title={move.confirm.title}
+            message={
+              <>
+                {moveOutcome} {move.confirm.warning}
+              </>
+            }
+            confirmLabel={move.confirm.action}
+            cancelLabel={move.confirm.cancel}
+            destructive={false}
+            onCancel={() => setConfirmMove(false)}
+            onConfirm={() => {
+              setConfirmMove(false);
+              void save(false, true);
+            }}
           />
         )}
         {share.refundEffect !== null && share.refundEffect > 0 && (

@@ -2,6 +2,7 @@ import type {
   BankAccountOptions,
   BankPendingItem,
   BankReviewAnswer,
+  BankReviewCovered,
   BankReviewItem,
   BankSyncStatus,
 } from "./dto";
@@ -44,6 +45,9 @@ export const disconnectBankReq = (id: string) => call<{ ok: true }>(`/connection
 export const fetchBankPending = () => call<{ items: BankPendingItem[] }>("/pending");
 
 export const fetchBankReview = () => call<{ items: BankReviewItem[] }>("/review");
+
+export const answerCoveredReq = (covered: BankReviewCovered[]) =>
+  call<{ failed: number }>("/review", "POST", { covered });
 
 export const answerBankReviewReq = (id: string, answer: BankReviewAnswer) =>
   call<{ ok: true }>(`/review/${id}`, "POST", answer);

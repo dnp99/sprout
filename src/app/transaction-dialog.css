@@ -19,6 +19,9 @@
   background: var(--muted-bg);
 }
 @media (min-width: 1024px) {
+  .transaction-entry-actions {
+    justify-content: flex-end;
+  }
   :root[data-visual-theme] .transaction-category-trigger[aria-expanded="true"]:not([aria-invalid="true"]) {
     border-color: var(--focus-ring, var(--primary-outline));
     outline: 2px solid var(--focus-ring, var(--primary-outline));
@@ -46,9 +49,6 @@
   .transaction-amount-error,
   .transaction-keypad {
     grid-column: 1 / -1;
-  }
-  .transaction-entry-actions {
-    justify-content: flex-end;
   }
   .transaction-entry-save {
     flex: 0 0 auto;
@@ -273,4 +273,16 @@
     animation: none;
   }
   .receipt-scan-spinner { border-top-color: var(--border); }
+}
+
+/* Personal, each group and the loading state have different content heights.
+   Phones already fill the screen; on desktop one height keeps the window still
+   when the ledger changes. Shorter viewports are capped by the modal itself. */
+@media (min-width: 1024px) {
+  .transaction-dialog-steady {
+    height: 720px;
+  }
+  .transaction-dialog-steady :is(.modal-body, .transaction-entry-form, .transaction-entry-scroll) {
+    flex: 1 1 auto;
+  }
 }

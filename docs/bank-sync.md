@@ -201,6 +201,21 @@ again, which is why a connection already syncing answers 503.
   changed by hand.
 - Rows have `source = 'bank'` and `external_id = 'plaid:<id>'`.
 
+### Bank badge
+
+What the bank reported carries a small bank badge on its category icon, on phone and desktop
+rows and in the category detail list (`TxnSymbol`). Opening it names the account, for example
+"Bank account: Chequing 1234" (`BankAccountLine`).
+
+- The transactions API adds `bankAccount` (name and last digits) to every row that has a bank
+  record, so entries the person typed and Sprout matched get the badge too. It is not read from
+  `source`, which matched entries don't have.
+- It stays after disconnecting, and goes away if the bank withdraws a purchase that only
+  matched a typed entry.
+- A group share keeps its group's badge, since both use the same corner. Its editor still names
+  the account.
+- Pending purchases have a clock instead. Calendar and Home's recent list show neither badge.
+
 ### Pending purchases
 
 Shown in Personal's transaction list under **Upcoming**, marked **Pending**, on phone and
@@ -276,6 +291,21 @@ opens a list. The code is in `src/components/shared/bank-review/` and `review.ts
 | In Personal, and a group expense was recorded later | **Group expense** deletes it, after confirmation. **Keep both** leaves it            |
 | Removed by the bank after they edited it            | **Keep it**, or **Delete** after confirmation                                        |
 
+**Several at once.** Two or more clear group expenses are listed first, ticked, under one
+button with one confirmation (`BankReviewLikely.tsx`). Unticked ones stay in the list or can be
+kept there. `clearlyGroupExpense` in `match.ts` decides, and a wrong answer would hide real
+spending, so all of this must hold:
+
+- it is a purchase, with the same amount and merchant as a group expense they paid;
+- nothing else in Sprout could be it;
+- no other bank transaction, answered or not, could be that same group expense. With two
+  identical coffees and one group expense, both are asked about one by one.
+
+Each is saved in its own database transaction and only if the group expense that was shown still
+matches. The rest are saved even when one fails, and the failed ones stay in the list.
+
+For every question:
+
 - A new transaction is **not in Personal, and not in any total, until it is answered**.
 - Possible matches are worked out whenever the list is read, never stored. If they have all
   gone, the answers are **Add to Personal** and **Leave out**.
@@ -285,9 +315,13 @@ opens a list. The code is in `src/components/shared/bank-review/` and `review.ts
   person changed the amount or excluded the row.
 - Group data is only read, never changed.
 
+Bank purchases never sync to a group. To put one there, use
+[Move to group](group-share-to-personal.md#move-to-group).
+
 `GET /api/bank-sync/review` lists the questions and `POST /api/bank-sync/review/[id]` takes
 `{"action": "same", "transactionId": …}`, `{"action": "keep"}` or `{"action": "leaveOut"}`.
-Both work with the flag off, so transactions already received can still be answered.
+`POST /api/bank-sync/review` takes `{"covered": [{"id": …, "matchId": …}]}`, at most 100, and
+returns how many `failed`. All work with the flag off, so transactions already received can still be answered.
 
 `bank_transactions.state`:
 
@@ -295,7 +329,7 @@ Both work with the flag off, so transactions already received can still be answe
 | ----------- | ---------------------------------------------------------------------- |
 | `linked`    | Has a row in Personal, or had one that the person deleted              |
 | `review`    | Waiting in Check these                                                 |
-| `dismissed` | Left out of Personal                                                   |
+| `dismissed` | Left out of Personal, or moved to a group                              |
 | `kept`      | In Personal, and they said it is separate from a matching group record |
 
 Importing a statement for a connected account runs the reverse check; see

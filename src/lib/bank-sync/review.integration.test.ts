@@ -16,7 +16,7 @@ import {
 import { previewImport, persistResolvedRows } from "@/lib/import/run";
 import type { DerivedRow } from "@/lib/import/types";
 import { shiftCalendarDate } from "@/lib/calendar";
-import { answerReview, listReview } from "./review";
+import { answerCovered, answerReview, listReview } from "./review";
 
 vi.mock("@/lib/import/ai-categorize", () => ({ categorizeMerchants: async () => new Map() }));
 
@@ -137,6 +137,7 @@ describe.skipIf(!url)("Check these in isolated PostgreSQL", () => {
             groupName: null,
           },
         ],
+        clear: false,
       },
     ]);
     const other = await person("Taylor");
@@ -239,6 +240,47 @@ describe.skipIf(!url)("Check these in isolated PostgreSQL", () => {
     await answerReview(user, both, { action: "keep" });
     expect(await ledger()).toHaveLength(1);
     expect(await listReview(user)).toEqual([]);
+  });
+
+  it("answers several clear group expenses, keeping any that changed", async () => {
+    const { paid, alex } = await household();
+    const spent = async (merchant: string, amountCents: number, inPersonal = false) => {
+      await paid(alex, { merchant, amountCents });
+      const own = inPersonal && {
+        transactionId: await typed(merchant, amountCents, { source: "bank" }),
+        createdLedgerRow: true,
+        state: "linked" as const,
+      };
+      return reported({ merchant, amountCents, ...own });
+    };
+    const cafe = await spent("Maple Cafe", -2000, true);
+    const market = await spent("Maple Market", -4310);
+    const fuel = await spent("Corner Fuel", -5200, true);
+    const listed = await listReview(user);
+    expect(listed.map((item) => item.clear)).toEqual([true, true, true]);
+    const covered = listed.map(({ id, matches }) => ({ id, matchId: matches[0].id }));
+
+    // Deleted from the group after the list was shown.
+    await getDb()
+      .update(groupEntries)
+      .set({ voidedAt: new Date() })
+      .where(eq(groupEntries.id, covered.find(({ id }) => id === market)!.matchId));
+    expect(await answerCovered(await person("Taylor"), covered)).toEqual({ failed: 3 });
+    expect(await answerCovered(user, covered)).toEqual({ failed: 1 });
+    expect(await ledger()).toEqual([]);
+    expect((await record(cafe)).state).toBe("dismissed");
+    expect((await record(fuel)).state).toBe("dismissed");
+    expect((await record(market)).state).toBe("review");
+  });
+
+  it("is not clear once another purchase has used up the group expense", async () => {
+    const { paid, alex } = await household();
+    await paid(alex, { merchant: "Lakeside Grill" });
+    const first = await synced();
+    expect((await listReview(user))[0].clear).toBe(true);
+    await answerReview(user, first, { action: "leaveOut" });
+    await synced();
+    expect(await listReview(user)).toMatchObject([{ question: "group", clear: false }]);
   });
 
   it("does not ask again about an amount they already cut to their share", async () => {

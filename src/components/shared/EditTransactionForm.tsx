@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Users } from "lucide-react";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { appendAmountKey } from "@/lib/amount-entry";
 import {
@@ -10,6 +11,7 @@ import {
 } from "./TransactionEntryForm";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useMoveToGroup } from "@/hooks/useMoveToGroup";
 import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
@@ -20,6 +22,7 @@ import { useTransactionToast } from "./useTransactionToast";
 import { useToast } from "@/components/ui/Toast";
 import { merchantKey } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { BankAccountLine } from "./BankAccountLine";
 import { GroupLinkPanel } from "./GroupLinkPanel";
 import type { TxnKind } from "@/lib/import/types";
 import type { Transaction } from "@/lib/types";
@@ -72,9 +75,9 @@ export function EditTransactionForm({
   const [categoryId, setCategoryId] = useState(txn.categoryId ?? "");
   const [incomeSourceId, setIncomeSourceId] = useState(txn.incomeSourceId ?? "");
   const [businessId, setBusinessId] = useState(txn.businessId ?? "");
-  const [kind, setKind] = useState<TxnKind>(
-    txn.kind === "reimbursement" ? "reimbursement" : txn.isIncome ? "income" : "expense",
-  );
+  const savedKind: TxnKind =
+    txn.kind === "reimbursement" ? "reimbursement" : txn.isIncome ? "income" : "expense";
+  const [kind, setKind] = useState<TxnKind>(savedKind);
   const [note, setNote] = useState(txn.note ?? "");
   const [excludeFromBudget, setExcludeFromBudget] = useState(Boolean(txn.excludeFromBudget));
   const [applyToMerchant, setApplyToMerchant] = useState(true);
@@ -120,10 +123,21 @@ export function EditTransactionForm({
 
   // A group share's amount, date and type mirror the group record (plan 036).
   const groupLink = txn.groupLink;
-  async function save() {
-    const magnitude = groupLink
-      ? Math.abs(txn.amountCents)
-      : (parseMoneyInput(amount, locale) ?? 0);
+  const canMove = useMoveToGroup()(txn) !== undefined;
+  const openMove = useStore((s) => s.set);
+  const magnitude = groupLink ? Math.abs(txn.amountCents) : (parseMoneyInput(amount, locale) ?? 0);
+  // Compared with the record, so undoing an edit by hand counts as no change.
+  const edited =
+    merchant.trim() !== txn.merchant.trim() ||
+    magnitude !== Math.abs(txn.amountCents) ||
+    kind !== savedKind ||
+    date !== occurredAtInputValue(txn.occurredAt) ||
+    categoryId !== (txn.categoryId ?? "") ||
+    incomeSourceId !== (txn.incomeSourceId ?? "") ||
+    businessId !== (txn.businessId ?? "") ||
+    note.trim() !== (txn.note ?? "").trim() ||
+    excludeFromBudget !== Boolean(txn.excludeFromBudget);
+  async function save(thenMove = false) {
     if (!merchant.trim()) return setError(t("merchantRequired"));
     if (!(magnitude > 0)) return setError(t("amountGt0"));
 
@@ -145,13 +159,31 @@ export function EditTransactionForm({
         occurredAt: groupLink ? undefined : date || undefined,
         applyToMerchant: offerApply && applyToMerchant,
       });
-      toast.saved(saved);
       onDone();
+      if (thenMove)
+        openMove({
+          groupMoveTxn: {
+            ...txn,
+            ...saved,
+            categoryId: categoryId || null,
+            categoryName: categories.find((c) => c.id === categoryId)?.name ?? "",
+            note: note.trim() || null,
+            occurredAt: date ? `${date}T12:00:00.000Z` : txn.occurredAt,
+          },
+        });
+      else toast.saved(saved);
     } catch (e) {
       showToast(tTxns("transactionUpdateFailed"), "error");
       setError(e instanceof Error ? e.message : t("saveError"));
       setBusy(false);
     }
+  }
+
+  // Unsaved edits are saved first, so moving never drops what was just typed.
+  function moveToGroup() {
+    if (edited) return void save(true);
+    onDone();
+    openMove({ groupMoveTxn: txn });
   }
 
   async function remove() {
@@ -239,27 +271,42 @@ export function EditTransactionForm({
       </span>
     </button>
   );
-  const magnitude = groupLink ? Math.abs(txn.amountCents) : (parseMoneyInput(amount, locale) ?? 0);
   const changeAmount = (cents: number) => setAmount(formatBudgetInput(cents, locale));
   return (
     <TransactionEntryForm
       editing
       onSubmit={() => void save()}
+      disabled={!edited}
       incomplete={!merchant.trim() || magnitude <= 0}
       busy={busy}
       error={error}
       secondaryActions={
-        <ConfirmAction
-          type="button"
-          onClick={() => void remove()}
-          disabled={busy}
-          className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
-        >
-          {tTxns("delete")}
-        </ConfirmAction>
+        <>
+          <ConfirmAction
+            type="button"
+            onClick={() => void remove()}
+            disabled={busy}
+            className="action-button min-h-11 lg:mr-auto rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            {tTxns("delete")}
+          </ConfirmAction>
+          {canMove && kind === "expense" && (
+            <button
+              type="button"
+              onClick={moveToGroup}
+              disabled={busy}
+              className="action-button min-h-11 rounded-[10px] border border-edge bg-card px-4 text-control font-semibold text-ink disabled:opacity-50"
+            >
+              <Users size={16} aria-hidden="true" />
+              {tTxns("moveToGroup")}
+            </button>
+          )}
+        </>
       }
     >
       <TransactionEntryFields
+        context={<BankAccountLine account={txn.bankAccount} />}
         extrasInDetails
         companionInDetails
         detailsOpen={detailsOpen}

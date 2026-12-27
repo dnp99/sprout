@@ -2,7 +2,15 @@ import { alias } from "drizzle-orm/pg-core";
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { NO_BUSINESS } from "@/lib/businesses/activity";
 import { getDb } from "@/db";
-import { businesses, categories, incomeSources, transactions, users } from "@/db/schema";
+import {
+  accounts,
+  bankTransactions,
+  businesses,
+  categories,
+  incomeSources,
+  transactions,
+  users,
+} from "@/db/schema";
 import { merchantKey } from "@/lib/import/normalize";
 import { upsertManualRule } from "@/lib/rules/repository";
 import type { BudgetSummary, Category, Transaction } from "@/lib/types";
@@ -79,11 +87,15 @@ export async function listRecentTransactions(
       category: categories,
       incomeSource: incomeSources,
       business: businesses,
+      bankAccount: bankAccountFields,
     })
     .from(transactions)
     .leftJoin(categories, eq(transactions.categoryId, categories.id))
     .leftJoin(incomeSources, eq(transactions.incomeSourceId, incomeSources.id))
     .leftJoin(businesses, eq(transactions.businessId, businesses.id))
+    // At most one bank record per row (unique index), so this never repeats rows.
+    .leftJoin(bankTransactions, eq(bankTransactions.transactionId, transactions.id))
+    .leftJoin(accounts, eq(accounts.id, bankTransactions.accountId))
     .where(
       and(
         eq(transactions.userId, userId),
@@ -108,17 +120,25 @@ export async function listRecentTransactions(
     userId,
     rows.flatMap(({ txn }) => (txn.source === "group" ? [txn.id] : [])),
   );
-  return rows.map(({ txn, category, incomeSource, business }) =>
-    withGroupLink(
+  return rows.map(({ txn, category, incomeSource, business, bankAccount }) =>
+    withOrigin(
       toTransaction(txn, category ?? null, incomeSource ?? null, business ?? null),
       links,
+      bankAccount,
     ),
   );
 }
 
-function withGroupLink(txn: Transaction, links: Map<string, TransactionGroupLink>): Transaction {
+const bankAccountFields = { name: accounts.name, mask: accounts.mask };
+
+/** Add where a row came from: a group share, a bank account, or neither. */
+function withOrigin(
+  txn: Transaction,
+  links: Map<string, TransactionGroupLink>,
+  bankAccount: Transaction["bankAccount"] | null,
+): Transaction {
   const groupLink = links.get(txn.id);
-  return groupLink ? { ...txn, groupLink } : txn;
+  return { ...txn, ...(groupLink && { groupLink }), ...(bankAccount && { bankAccount }) };
 }
 
 /** All of a user's transactions from `start` (inclusive), or all if null, as
@@ -269,7 +289,12 @@ export async function updateTransaction(
     ? ((await db.select().from(businesses).where(eq(businesses.id, row.businessId)))[0] ?? null)
     : null;
   const links = await linksForTransactions(db, userId, row.source === "group" ? [id] : []);
-  return withGroupLink(toTransaction(row, category, incomeSource, business), links);
+  const [bankAccount] = await db
+    .select(bankAccountFields)
+    .from(bankTransactions)
+    .innerJoin(accounts, eq(accounts.id, bankTransactions.accountId))
+    .where(eq(bankTransactions.transactionId, id));
+  return withOrigin(toTransaction(row, category, incomeSource, business), links, bankAccount);
 }
 
 /** Apply a category to every transaction from the same merchant (matched by the

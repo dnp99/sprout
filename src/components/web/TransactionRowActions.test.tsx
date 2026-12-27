@@ -13,7 +13,7 @@ afterEach(() => {
   container.remove();
   vi.unstubAllGlobals();
 });
-function start(width: number, height: number) {
+function start(width: number, height: number, onMove?: () => void) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("innerWidth", width);
   vi.stubGlobal("innerHeight", height);
@@ -28,6 +28,7 @@ function start(width: number, height: number) {
         txn={{ merchant: "Maple Market", amountCents: -1800 }}
         excluded
         onEdit={onEdit}
+        onMove={onMove}
         onDelete={onDelete}
         onExclude={vi.fn()}
       />,
@@ -61,5 +62,22 @@ it("dismisses a detached popup when the ledger scrolls and supports Escape", () 
   expect(container.querySelector("div.fixed")).toBeNull();
   act(() => trigger.click());
   act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+  expect(container.querySelector("div.fixed")).toBeNull();
+});
+
+it("adds Move to group after Edit and keeps the taller menu on screen", () => {
+  const onMove = vi.fn();
+  start(320, 568, onMove);
+  const menu = container.querySelector<HTMLDivElement>("div.fixed")!;
+  expect(Number.parseFloat(menu.style.top) + 200).toBeLessThanOrEqual(568 - 8);
+  const buttons = [...menu.querySelectorAll("button")];
+  expect(buttons.map((b) => b.textContent)).toEqual([
+    "edit",
+    "moveToGroup",
+    "excludeFromBudget",
+    "delete",
+  ]);
+  act(() => buttons[1].click());
+  expect(onMove).toHaveBeenCalledOnce();
   expect(container.querySelector("div.fixed")).toBeNull();
 });

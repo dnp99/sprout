@@ -55,7 +55,6 @@
 }
 :root:not([data-visual-theme="cozy"]) .ledger-switch-badge[data-ledger-kind="group"]::before {
   background: var(--group-rail-soft);
-  border-color: transparent;
 }
 @media (min-width: 1024px) {
   :root:not([data-visual-theme="cozy"]) .group-ledger-desktop-header {

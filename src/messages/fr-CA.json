@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "À venir ({count})",
     "pending": "En attente",
+    "fromBank": "De votre banque",
+    "bankAccount": "Compte bancaire :",
     "monthCount": "{month} : {count} opérations",
     "hiddenSelected": "{count} masquées par les filtres",
     "mobileActions": "Actions",
@@ -1056,7 +1058,8 @@
     "pickEndDate": "Choisir la date de fin",
     "dateScopeHint": "Affichage : {scope}",
     "backToFilters": "Retour aux filtres",
-    "moreFiltersBelow": "Autres filtres plus bas"
+    "moreFiltersBelow": "Autres filtres plus bas",
+    "moveToGroup": "Déplacer vers un groupe"
   },
   "addFlow": {
     "chooseCategory": "Choisir une catégorie",
@@ -1852,7 +1855,19 @@
     "delete": "Supprimer",
     "deleteTitle": "Supprimer {merchant}?",
     "deleteMessage": "Votre banque a retiré cet achat, mais vous l’aviez modifié. Il sera supprimé de Personnel.",
-    "coveredMessage": "Le montant total sera supprimé de Personnel. Rien ne change dans le groupe."
+    "coveredMessage": "Le montant total sera supprimé de Personnel. Rien ne change dans le groupe.",
+    "likely": "Dépenses de groupe probables",
+    "oneByOne": "Répondre une à la fois ({count})",
+    "covered": "{count, plural, one {# est une dépense de groupe} other {# sont des dépenses de groupe}}",
+    "tickSome": "Cochez les dépenses de groupe",
+    "removeTitle": "Retirer {count} de Personnel?",
+    "leaveOutTitle": "Ne pas ajouter {count} à Personnel?",
+    "removeAmount": "Cela retire {amount} de Personnel.",
+    "waitingLeftOut": "{count, plural, one {# achat en attente de réponse ne sera pas ajouté.} other {# achats en attente de réponse ne seront pas ajoutés.}}",
+    "groupUnchanged": "Les parts que vous avez ajoutées restent, et rien ne change dans le groupe.",
+    "remove": "Retirer",
+    "cancel": "Annuler",
+    "someFailed": "{count, plural, one {# réponse n’a pas été enregistrée. Vérifiez-la et réessayez.} other {# réponses n’ont pas été enregistrées. Vérifiez-les et réessayez.}}"
   },
   "groupPersonal": {
     "optionLabel": "Ajouter ma part à Personnel",
@@ -2121,5 +2136,21 @@
       "any2": "{total} opérations, toutes classées. Personne ne pourra dire « j’ai oublié ».",
       "any3": "Les {total} sont classées. Le groupe n’a jamais eu l’air aussi organisé. Ne vous y habituez pas."
     }
+  },
+  "moveToGroup": {
+    "title": "Déplacer vers un groupe",
+    "group": "Groupe",
+    "chooseGroup": "Choisir un groupe",
+    "submit": "Déplacer vers {name}",
+    "done": "Déplacé vers {name}",
+    "view": "Voir",
+    "loadFailed": "Impossible de charger ce groupe. Réessayez.",
+    "replaced": "Les {total} dans Personnel sont remplacés par votre part de {share}.",
+    "leaves": "L’achat de {total} quitte complètement Personnel.",
+    "leavesWithNote": "L’achat de {total} quitte complètement Personnel et sa note privée est supprimée.",
+    "confirmTitle": "Déplacer vers {name} ?",
+    "confirmWarning": "Tous les membres du groupe verront cette dépense. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "confirm": "Déplacer"
   }
 }

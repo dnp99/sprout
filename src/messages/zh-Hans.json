@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "之后（{count}）",
     "pending": "待入账",
+    "fromBank": "来自您的银行",
+    "bankAccount": "银行账户：",
     "monthCount": "{month}：{count} 笔交易",
     "hiddenSelected": "筛选隐藏了 {count} 笔",
     "mobileActions": "操作",
@@ -1056,7 +1058,8 @@
     "pickEndDate": "选择结束日期",
     "dateScopeHint": "显示范围：{scope}",
     "backToFilters": "返回筛选",
-    "moreFiltersBelow": "向下滚动查看更多筛选条件"
+    "moreFiltersBelow": "向下滚动查看更多筛选条件",
+    "moveToGroup": "移到群组"
   },
   "addFlow": {
     "chooseCategory": "选择分类",
@@ -1852,7 +1855,19 @@
     "delete": "删除",
     "deleteTitle": "删除 {merchant}？",
     "deleteMessage": "银行已移除这笔消费，但你曾编辑过它。它将从个人账本中删除。",
-    "coveredMessage": "这会从个人账本中删除全额。群组不会有任何变化。"
+    "coveredMessage": "这会从个人账本中删除全额。群组不会有任何变化。",
+    "likely": "可能是群组支出",
+    "oneByOne": "逐笔确认（{count}）",
+    "covered": "{count, plural, other {# 笔是群组支出}}",
+    "tickSome": "勾选群组支出",
+    "removeTitle": "从个人账本移除 {count} 笔？",
+    "leaveOutTitle": "{count} 笔不添加到个人账本？",
+    "removeAmount": "这会从个人账本中移除 {amount}。",
+    "waitingLeftOut": "{count, plural, other {# 笔待确认的消费不会添加。}}",
+    "groupUnchanged": "你已添加的份额会保留，群组不会有任何变化。",
+    "remove": "移除",
+    "cancel": "取消",
+    "someFailed": "{count, plural, other {# 笔未能保存。请核对后重试。}}"
   },
   "groupPersonal": {
     "optionLabel": "将我的份额加入个人账本",
@@ -2121,5 +2136,21 @@
       "any2": "{total} 笔交易，全部归类。谁也别说自己忘了。",
       "any3": "{total} 笔全部归类。你们从没这么整齐过，别太习惯。"
     }
+  },
+  "moveToGroup": {
+    "title": "移到群组",
+    "group": "群组",
+    "chooseGroup": "选择群组",
+    "submit": "移到 {name}",
+    "done": "已移到 {name}",
+    "view": "查看",
+    "loadFailed": "无法加载此群组，请重试。",
+    "replaced": "个人账本中的 {total} 将替换为你的份额 {share}。",
+    "leaves": "这笔 {total} 的消费将完全移出个人账本。",
+    "leavesWithNote": "这笔 {total} 的消费将完全移出个人账本，其私人备注也会被删除。",
+    "confirmTitle": "移到 {name}？",
+    "confirmWarning": "群组中的所有人都会看到这笔支出。此操作无法撤销。",
+    "cancel": "取消",
+    "confirm": "移动"
   }
 }

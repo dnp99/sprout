@@ -9,6 +9,7 @@ vi.mock("@/state/store", () => ({
   useStore: (select: (value: unknown) => unknown) =>
     select({
       transactions: [],
+      groupList: [],
       transactionsLoading: state.transactionsLoading,
       categories: [],
       incomeSources: [],

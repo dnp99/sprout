@@ -99,6 +99,12 @@ const submit = () =>
       .querySelector("form")!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
+const type = (selector: string, value: string) =>
+  act(() => {
+    const input = container.querySelector<HTMLTextAreaElement>(selector)!;
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 const save = () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
 it("records an expense for another payer with a one-off split", async () => {
@@ -168,6 +174,7 @@ it("blocks a changed total until the dollar split is rebalanced", async () => {
 
 it("leaves an untouched split out of the save and sends null after Reset", async () => {
   const run = render(existing);
+  type("textarea", "Birthday");
   await submit();
   expect(run.mock.calls[0][0].entry).not.toHaveProperty("customSplit");
   click("customSplitEdit");
@@ -194,6 +201,22 @@ it("explains a departed member without blocking unrelated edits", () => {
     ],
   });
   expect(container.textContent).toContain("customSplitIssue_formerMember");
+  type("textarea", "Birthday");
   expect(save().disabled).toBe(false);
   expect(field("customSplitFor Sam")).not.toBeNull();
+});
+
+it("has nothing to save until something differs from the record", () => {
+  render(existing);
+  expect(save().disabled).toBe(true);
+  type("textarea", "Birthday");
+  expect(save().disabled).toBe(false);
+  type("textarea", "");
+  expect(save().disabled).toBe(true);
+  choose("paidBy", "b");
+  expect(save().disabled).toBe(false);
+  choose("paidBy", "a");
+  click("customSplitEdit");
+  click("customSplitReset");
+  expect(save().disabled).toBe(false);
 });

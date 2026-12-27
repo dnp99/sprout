@@ -44,12 +44,15 @@ export function TransactionDialog({
   title,
   groupName,
   ledgerSwitcher,
+  steady = Boolean(ledgerSwitcher),
   onClose,
   children,
 }: {
   title?: string;
   groupName?: string;
   ledgerSwitcher?: ReactNode;
+  /** One desktop height, for dialogs whose ledger can change while they are open. */
+  steady?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -76,7 +79,7 @@ export function TransactionDialog({
           title={title ?? t("addTransaction")}
           titleAccessory={desktop ? ledgerSwitcher : undefined}
           width="var(--transaction-dialog-width, 400px)"
-          className="transaction-dialog"
+          className={`transaction-dialog ${steady ? "transaction-dialog-steady" : ""}`}
           onClose={onClose}
         >
           {children}
@@ -126,7 +129,7 @@ export function TransactionEntryForm({
 }: {
   children: ReactNode;
   onSubmit: () => void;
-  /** Saving can't happen right now (archived, scanning, note too long). */
+  /** Saving can't happen right now (archived, scanning, note too long, nothing changed). */
   disabled?: boolean;
   /** Something required is missing. Desktop disables Save; phones keep it
    * tappable and take the person to the first field that needs them. */
@@ -216,7 +219,9 @@ export function TransactionEntryForm({
               {error}
             </p>
           )}
-          {!desktop && secondaryActions && <div className="flex gap-3">{secondaryActions}</div>}
+          {!desktop && secondaryActions && (
+            <div className="lesser-actions flex gap-3">{secondaryActions}</div>
+          )}
         </div>
         {actions}
       </form>

@@ -338,6 +338,21 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         await removeTransactions([id], () => apiDeleteTransaction(id));
       },
 
+      // The server swaps the purchase for the group expense in one save, so the row
+      // leaves like a deletion and comes back if that save fails.
+      moveToGroup: async (id, operation, group) => {
+        const result = await removeTransactions([id], () => get().saveGroup(operation, group));
+        // Opening the group next shows the month the purchase was in.
+        if (operation.type === "entry")
+          set((prev) => ({
+            groupMonths: {
+              ...prev.groupMonths,
+              [group.id]: operation.entry.occurredOn.slice(0, 7),
+            },
+          }));
+        return result;
+      },
+
       acknowledgeRelease: async (version) => {
         const accountId = get().user.id;
         const user = await acknowledgeReleaseApi(version);

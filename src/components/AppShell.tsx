@@ -11,6 +11,7 @@ import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { GroupApp } from "@/components/groups/GroupApp";
+import { MoveToGroupDialog } from "@/components/groups/MoveToGroupDialog";
 import { groupReturnPath, isGroupPath } from "@/lib/groups/navigation";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { MobileApp } from "@/components/mobile/MobileApp";
@@ -116,6 +117,9 @@ export function AppShell() {
       </div>
       <div className="hidden lg:block">
         <WebApp loading={!loaded} />
+      </div>
+      <div data-ledger-context="personal">
+        <MoveToGroupDialog />
       </div>
       <GoogleLinkFeedback />
       <PwaSignInPrompt />

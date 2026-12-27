@@ -88,6 +88,7 @@ export const initialState = (): Omit<
   webDateTo: "",
   webBudgets: {},
   webEditTxnId: null,
+  groupMoveTxn: null,
   trendMonthKey: "",
   trendPeriod: "month",
   trendSide: "spending",

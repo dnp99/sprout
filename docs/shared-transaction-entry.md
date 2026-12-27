@@ -178,6 +178,16 @@ buttons use themed keyboard focus outlines, with system outlines in forced
 colors. `transaction-dialog.css` owns responsive geometry for both appearances
 and ledgers; other modal widths remain unchanged.
 
+Dialogs whose ledger can change while open (Add transaction and Move to group) keep one
+height on desktop, 720px or less on a short screen (`transaction-dialog-steady`), so the
+window doesn't resize between Personal, a group and its loading state. Phones fill the
+screen anyway.
+
+On desktop the category list opens below its field, or above it when there is less than
+360px below and more room above (`pickerPosition` in `src/lib/picker-position.ts`). It is up
+to 440px tall and never covers the field. Opening only downward used to leave one visible row
+near the bottom of a laptop screen.
+
 The amount input nominates itself as the modal's initial focus target. The focus
 boundary honors this after mounting instead of moving focus to Close, so typing
 works immediately in both viewport layouts. Other dialogs retain their existing
@@ -191,6 +201,12 @@ Save is reachable without scrolling. The legacy desktop Edit layout (uppercase
 labels, stacked full-width fields, Save at the bottom of the scroll) and the
 `sharedLayout` switch on `EditTransactionForm` were removed.
 
+- **Edit actions:** on desktop Delete is on the far left and Save on the far right, with
+  Move to group beside Save, so Delete is never next to it. Phones keep Save in the
+  pinned footer and the others below the fields, Delete first, under a line. All but Save
+  are filled with no outline, so they don't read as more fields (`action-button.css`).
+- **Nothing to save:** when editing, Save stays disabled until a value differs from the
+  record, and again if the edit is undone by hand.
 - **Date row:** Personal passes **Business** as `dateCompanion`, the slot Group
   uses for **Paid by**. With a companion the Today/Yesterday shortcuts are
   omitted, as in Group.

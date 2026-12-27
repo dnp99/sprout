@@ -100,6 +100,8 @@ export type GroupOperation =
       entry: EntryInput;
       /** Plan 036: the signed-in author's own "Add my share to Personal" choice. */
       personalShare?: { enabled: boolean; personalCategoryId?: string | null };
+      /** The author's own Personal purchase that this new expense replaces. */
+      movePersonalId?: string;
     }
   | { type: "incomeSource"; name: string }
   | { type: "void"; id: string; version: number; reason: string }
@@ -274,6 +276,8 @@ export function parseOperation(value: unknown): {
         throw new GroupError("Duplicate participant.");
       if (e.incomeSourceId != null && e.kind !== "income")
         throw new GroupError("Only income can have an income source.");
+      if (o.movePersonalId !== undefined && (e.id || e.kind !== "expense"))
+        throw new GroupError("Only a new expense can replace a Personal purchase.");
       operation = {
         type: "entry",
         entry: {
@@ -300,6 +304,7 @@ export function parseOperation(value: unknown): {
           }),
         },
         ...(o.personalShare !== undefined && { personalShare: personalShare(o.personalShare) }),
+        ...(o.movePersonalId !== undefined && { movePersonalId: id(o.movePersonalId) }),
       };
       break;
     }

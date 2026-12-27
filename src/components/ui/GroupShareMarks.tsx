@@ -1,5 +1,6 @@
 "use client";
 
+import { Landmark } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { splitGroupName } from "@/lib/groups/group-name";
 import { GroupEmoji } from "./LedgerEmoji";
@@ -30,21 +31,29 @@ function useShareLabel() {
 }
 
 /**
- * A Personal row's category symbol, with the group's emoji on its corner
- * when the row is the member's share of a group expense (plan 036). The badge
- * lets these rows be spotted while scrolling; GroupShareTag names the group.
+ * A Personal row's category symbol, with a badge on its corner saying where the
+ * row came from: the group's emoji for a share of a group expense (plan 036), or
+ * a bank for one that bank sync added or matched. The badge lets these rows be
+ * spotted while scrolling; GroupShareTag names the group, and the editor names
+ * the account. A group share keeps its own badge even when a bank matched it.
  */
 export function TxnSymbol({ txn, children }: { txn: Transaction; children: ReactNode }) {
-  if (!txn.groupLink) return <>{children}</>;
+  const t = useTranslations("txns");
+  if (!txn.groupLink && !txn.bankAccount) return <>{children}</>;
   return (
-    <span data-group-share-symbol="" className="relative inline-flex">
+    <span className="relative inline-flex">
       {children}
       <span
         aria-hidden="true"
-        className="group-share-badge absolute -bottom-[9px] -right-[5px] flex h-4 w-4 items-center justify-center rounded-full bg-card"
+        className="origin-badge absolute -bottom-[9px] -right-[5px] flex h-4 w-4 items-center justify-center rounded-full bg-card text-muted"
       >
-        <GroupEmoji name={txn.groupLink.groupName} size={13} />
+        {txn.groupLink ? (
+          <GroupEmoji name={txn.groupLink.groupName} size={13} />
+        ) : (
+          <Landmark size={11} strokeWidth={2.25} />
+        )}
       </span>
+      {!txn.groupLink && <span className="sr-only">{t("fromBank")}</span>}
     </span>
   );
 }

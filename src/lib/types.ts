@@ -95,6 +95,9 @@ export interface Transaction {
   roundupSwept?: boolean;
   /** Plan 036: present when this row is the member's own share of a group expense. */
   groupLink?: TransactionGroupLink;
+  /** The bank account that reported it. Set only when bank sync added this row or
+   *  matched it to one the person entered. */
+  bankAccount?: { name: string; mask: string | null };
 }
 
 export interface Goal {

@@ -36,6 +36,7 @@ import { MobileRecordList } from "../MobileRecordList";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
+import { useMoveToGroup } from "@/hooks/useMoveToGroup";
 import { TransactionRowActions } from "@/components/web/TransactionRowActions";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { TransactionCard } from "@/components/ui/rows";
@@ -50,6 +51,7 @@ const PENDING_ONLY = "pending";
 
 export function Activity() {
   const t = useTranslations("txns");
+  const moveToGroup = useMoveToGroup();
   const { showToast } = useToast();
   const {
     transactions,
@@ -468,6 +470,7 @@ export function Activity() {
                         txn={txn}
                         excluded={!!txn.excludeFromBudget}
                         onEdit={() => openTransaction(txn.id)}
+                        onMove={moveToGroup(txn)}
                         onExclude={async () => {
                           await bulkExclude([txn.id]);
                         }}

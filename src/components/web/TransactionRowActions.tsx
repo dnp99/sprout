@@ -2,7 +2,7 @@
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
-import { CircleMinus, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CircleMinus, MoreHorizontal, Pencil, Trash2, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Popover } from "@/components/ui/Popover";
@@ -15,12 +15,21 @@ interface Props {
   excluded: boolean;
   onEdit: () => void;
   onExclude: () => Promise<void>;
+  /** Left out when the row can't move or there is no group to move it to. */
+  onMove?: () => void;
   onDelete: () => Promise<void>;
 }
 
 /** Per-row actions keep destructive controls discoverable without making every
  * transaction row visually noisy. Small deletions apply directly. */
-export function TransactionRowActions({ txn, excluded, onEdit, onExclude, onDelete }: Props) {
+export function TransactionRowActions({
+  txn,
+  excluded,
+  onEdit,
+  onMove,
+  onExclude,
+  onDelete,
+}: Props) {
   const t = useTranslations("txns");
   const { showToast } = useToast();
   const toast = useTransactionToast();
@@ -81,7 +90,7 @@ export function TransactionRowActions({ txn, excluded, onEdit, onExclude, onDele
           event.stopPropagation();
           const box = event.currentTarget.getBoundingClientRect();
           const width = Math.min(224, window.innerWidth - 16);
-          const height = Math.min(156, window.innerHeight - 16);
+          const height = Math.min(onMove ? 200 : 156, window.innerHeight - 16);
           setPosition({
             left: Math.max(8, Math.min(box.right - width, window.innerWidth - width - 8)),
             top: Math.max(
@@ -119,6 +128,20 @@ export function TransactionRowActions({ txn, excluded, onEdit, onExclude, onDele
             <Pencil size={14} aria-hidden="true" />
             {t("edit")}
           </button>
+          {onMove && (
+            <button
+              type="button"
+              disabled={busy !== null}
+              className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-[12.5px] font-medium text-ink hover:bg-track disabled:opacity-45"
+              onClick={() => {
+                close();
+                onMove();
+              }}
+            >
+              <Users size={14} aria-hidden="true" />
+              {t("moveToGroup")}
+            </button>
+          )}
           <button
             type="button"
             disabled={excluded || busy !== null}

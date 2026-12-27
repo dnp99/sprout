@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clearlyGroupExpense,
   decideNew,
   pairWithEarlier,
   possibleMatches,
@@ -145,5 +146,29 @@ describe("pairWithEarlier", () => {
         others.map((record) => ({ record, maxDays: 4 })),
       ).size,
     ).toBe(0);
+  });
+});
+
+describe("clearlyGroupExpense", () => {
+  const clear = (over = {}, matches = [expense("g")], others: ReturnType<typeof bank>[] = []) =>
+    clearlyGroupExpense(bank("b", over), matches, [bank("b", over), ...others]);
+
+  it("needs one group expense, at the same place", () => {
+    expect(clear()).toBe(true);
+    expect(clear({}, [])).toBe(false);
+    expect(clear({}, [expense("g"), expense("g2")])).toBe(false);
+    expect(clear({}, [entry("e")])).toBe(false);
+    expect(clear({}, [entry("r", { type: "repayment" })])).toBe(false);
+    expect(clear({ merchant: "Snack" })).toBe(false);
+  });
+
+  it("leaves refunds to be answered alone", () => {
+    expect(clear({ amountCents: 1000 }, [expense("g", { amountCents: 1000 })])).toBe(false);
+  });
+
+  it("is in doubt when another purchase could be the same expense", () => {
+    expect(clear({}, undefined, [bank("b2", { occurredOn: "2026-12-12" })])).toBe(false);
+    expect(clear({}, undefined, [bank("b2", { occurredOn: "2026-12-20" })])).toBe(true);
+    expect(clear({}, undefined, [bank("b2", { merchant: "Snack" })])).toBe(true);
   });
 });

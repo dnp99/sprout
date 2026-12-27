@@ -4,6 +4,8 @@ import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { useStore } from "@/state/store";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { useEdited } from "@/hooks/useEdited";
 import { useTranslations } from "next-intl";
 import type { Goal } from "@/lib/types";
 import { useLedgerFeatures } from "@/components/shared/LedgerFeatures";
@@ -24,6 +26,15 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
   const [saved, setSaved] = useState(goal ? formatBudgetInput(goal.savedCents, locale) : "0");
   const [month, setMonth] = useState(goal?.targetDate ? goal.targetDate.slice(0, 7) : "");
   const [isRoundupTarget, setIsRoundupTarget] = useState(goal?.isRoundupTarget ?? false);
+  const edited = useEdited({
+    name: name.trim(),
+    emoji: emoji.trim(),
+    color,
+    target: parseMoneyInput(target, locale) ?? 0,
+    saved: parseMoneyInput(saved, locale) ?? 0,
+    month,
+    isRoundupTarget,
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -145,19 +156,22 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
 
       <div className="mt-1 flex flex-wrap gap-2.5 lg:flex-nowrap">
         {goal && (
-          <ConfirmAction
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
-          >
-            {t("delete")}
-          </ConfirmAction>
+          <div className="lesser-actions flex w-full lg:contents">
+            <ConfirmAction
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {t("delete")}
+            </ConfirmAction>
+          </div>
         )}
         <button
           type="button"
           onClick={save}
-          disabled={busy}
+          disabled={busy || (!!goal && !edited)}
           className="action-button flex-1 rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
         >
           {busy ? t("saving") : goal ? t("saveChanges") : t("create")}

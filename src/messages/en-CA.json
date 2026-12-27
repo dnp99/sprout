@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "Upcoming ({count})",
     "pending": "Pending",
+    "fromBank": "From your bank",
+    "bankAccount": "Bank account:",
     "monthCount": "{month}: {count, plural, one {# transaction} other {# transactions}}",
     "hiddenSelected": "{count} hidden by filters",
     "mobileActions": "Actions",
@@ -1056,7 +1058,8 @@
     "pickEndDate": "Choose the last date",
     "dateScopeHint": "Showing: {scope}",
     "backToFilters": "Back to filters",
-    "moreFiltersBelow": "More filters below"
+    "moreFiltersBelow": "More filters below",
+    "moveToGroup": "Move to group"
   },
   "addFlow": {
     "chooseCategory": "Choose a category",
@@ -1852,7 +1855,19 @@
     "delete": "Delete",
     "deleteTitle": "Delete {merchant}?",
     "deleteMessage": "Your bank removed this purchase, but you had edited it. This deletes it from Personal.",
-    "coveredMessage": "This deletes the full amount from Personal. Nothing changes in the group."
+    "coveredMessage": "This deletes the full amount from Personal. Nothing changes in the group.",
+    "likely": "Likely group expenses",
+    "oneByOne": "Answer one by one ({count})",
+    "covered": "{count, plural, one {# is a group expense} other {# are group expenses}}",
+    "tickSome": "Tick the group expenses",
+    "removeTitle": "Remove {count} from Personal?",
+    "leaveOutTitle": "Leave {count} out of Personal?",
+    "removeAmount": "This takes {amount} out of Personal.",
+    "waitingLeftOut": "{count, plural, one {# purchase waiting for an answer won’t be added.} other {# purchases waiting for an answer won’t be added.}}",
+    "groupUnchanged": "Any shares you added stay, and nothing changes in the group.",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "someFailed": "{count, plural, one {# answer wasn’t saved. Check it and try again.} other {# answers weren’t saved. Check them and try again.}}"
   },
   "groupPersonal": {
     "optionLabel": "Add my share to Personal",
@@ -2121,5 +2136,21 @@
       "any2": "{total} transactions, all sorted. Nobody can claim they forgot.",
       "any3": "All {total} sorted. This group has never looked so organized. Don’t get used to it."
     }
+  },
+  "moveToGroup": {
+    "title": "Move to group",
+    "group": "Group",
+    "chooseGroup": "Choose a group",
+    "submit": "Move to {name}",
+    "done": "Moved to {name}",
+    "view": "View",
+    "loadFailed": "This group couldn’t load. Try again.",
+    "replaced": "The {total} in Personal is replaced by your {share} share.",
+    "leaves": "The {total} purchase leaves Personal completely.",
+    "leavesWithNote": "The {total} purchase leaves Personal completely, and its private note is deleted.",
+    "confirmTitle": "Move to {name}?",
+    "confirmWarning": "Everyone in the group will see this expense. You can’t undo this.",
+    "cancel": "Cancel",
+    "confirm": "Move"
   }
 }

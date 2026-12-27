@@ -8,6 +8,7 @@ import { GroupShareTag, TxnSymbol } from "@/components/ui/GroupShareMarks";
 import { TransactionRowActions } from "./TransactionRowActions";
 import { formatMoney } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
+import { useMoveToGroup } from "@/hooks/useMoveToGroup";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useTranslations } from "next-intl";
@@ -43,6 +44,7 @@ export function DesktopTransactionRow({
   const bulkDelete = useStore((s) => s.bulkDelete);
   const fmt = useFormatters();
   const t = useTranslations("txns");
+  const moveToGroup = useMoveToGroup();
   const openEdit = () => set({ webEditTxnId: txn.id });
 
   return (
@@ -129,6 +131,7 @@ export function DesktopTransactionRow({
         txn={txn}
         excluded={Boolean(txn.excludeFromBudget)}
         onEdit={openEdit}
+        onMove={moveToGroup(txn)}
         onExclude={async () => {
           await bulkExclude([txn.id]);
         }}
