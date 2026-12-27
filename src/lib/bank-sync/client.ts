@@ -7,7 +7,7 @@ import type {
   BankSyncStatus,
 } from "./dto";
 
-/** Browser calls for the Banks card. Failures carry no server wording: the card
+/** Browser calls for the Accounts page. Failures carry no server wording: the page
  *  shows its own translated message for each action. */
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(`/api/bank-sync${path}`, {

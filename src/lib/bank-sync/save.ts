@@ -14,7 +14,7 @@ export interface SyncResult {
   /** Keyed by Plaid id, with the Sprout account each belongs to. */
   entries: Map<string, BankEntry & { accountId: string }>;
   /** Reported as not posted yet. */
-  pending: BankEntry[];
+  pending: (BankEntry & { accountId: string })[];
   removed: Set<string>;
   cursor: string | null;
   /** Suggested categories, keyed by `merchantKey`. */

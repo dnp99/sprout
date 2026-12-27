@@ -178,7 +178,7 @@ async function prepare(
     const entry = account && toEntry(plaid, account.type === "credit");
     if (entry) entries.set(id, { ...entry, accountId: account.id });
     const waiting = account && toPending(plaid, account.type === "credit");
-    if (waiting) pending.push(waiting);
+    if (waiting) pending.push({ ...waiting, accountId: account.id });
   }
 
   const known = await knownIds(connection.userId, [...entries.keys()]);

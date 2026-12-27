@@ -4,7 +4,7 @@ import { accounts, bankConnections, users } from "@/db/schema";
 import { captureToday } from "@/lib/ingest/today";
 import { earliestStart, isValidStart, latestStart, pickAccounts, toChoice } from "./accounts";
 import type { BankSyncConfig } from "./config";
-import type { BankAccountOptions, BankConnection } from "./dto";
+import type { BankAccount, BankAccountOptions, BankConnection } from "./dto";
 import { exchangePublicToken, getAccounts, removeItem } from "./plaid-api";
 import { queueRevocations, revokeNow, type Transaction } from "./revocations";
 import { decryptToken, encryptToken } from "./token-crypto";
@@ -38,9 +38,10 @@ export async function listConnections(userId: string): Promise<BankConnection[]>
     institutionName: row.institutionName,
     status: row.status as BankConnection["status"],
     startDate: row.startDate,
+    lastSyncedAt: row.lastSyncedAt?.toISOString() ?? null,
     accounts: linked
       .filter((account) => account.bankConnectionId === row.id)
-      .map(({ id, name, mask }) => ({ id, name, mask })),
+      .map(({ id, name, mask, type }) => ({ id, name, mask, type: type as BankAccount["type"] })),
   }));
 }
 

@@ -99,6 +99,9 @@ export const bankPending = pgTable(
     connectionId: uuid("connection_id")
       .notNull()
       .references(() => bankConnections.id, { onDelete: "cascade" }),
+    // Null only for purchases saved before this column existed. They go when they
+    // post, so nothing fills it in.
+    accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }),
     plaidTransactionId: text("plaid_transaction_id").notNull().unique(),
     merchant: text("merchant").notNull(),
     amountCents: integer("amount_cents").notNull(),

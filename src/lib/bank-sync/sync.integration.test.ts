@@ -236,7 +236,7 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
   it("forgets pending purchases when the bank is disconnected", async () => {
     replies = [{ added: [plaid("hold", { pending: true })] }];
     await syncConnection(connection);
-    expect(await listPending(user)).toHaveLength(1);
+    expect(await listPending(user)).toMatchObject([{ accountId: chequing }]);
     await disconnectBank(user, connection);
     expect(await getDb().select().from(bankPending)).toEqual([]);
   });
@@ -460,8 +460,8 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     const account = Object.fromEntries(rows.map((row) => [row.merchant, row.bankAccount]));
     expect(rows).toHaveLength(3);
     expect(account).toEqual({
-      "Corner Cafe": { name: "Chequing", mask: null },
-      "Typed lunch": { name: "Visa", mask: null },
+      "Corner Cafe": { id: chequing, name: "Chequing", mask: null },
+      "Typed lunch": { id: visa, name: "Visa", mask: null },
       "Cash only": undefined,
     });
     const cafe = rows.find((row) => row.merchant === "Corner Cafe")!;
@@ -474,7 +474,7 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
       kind: "expense",
       excludeFromBudget: false,
     });
-    expect(edited!.bankAccount).toEqual({ name: "Chequing", mask: null });
+    expect(edited!.bankAccount).toEqual({ id: chequing, name: "Chequing", mask: null });
     // Disconnecting ends syncing, not where these came from.
     await disconnectBank(user, connection);
     const after = await listRecentTransactions(user);

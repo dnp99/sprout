@@ -1,4 +1,4 @@
-/** Shapes shared by the bank sync API and the Banks card. No tokens or Plaid ids
+/** Shapes shared by the bank sync API and the Accounts page. No tokens or Plaid ids
  *  for connections ever appear here. */
 
 export interface BankConnection {
@@ -8,7 +8,17 @@ export interface BankConnection {
    *  "expiring" = still syncing, but the bank will want a new sign-in soon. */
   status: "choosing" | "active" | "expiring" | "needs_reconnect";
   startDate: string;
-  accounts: { id: string; name: string; mask: string | null }[];
+  /** When a sync last worked, or null before the first one. */
+  lastSyncedAt: string | null;
+  accounts: BankAccount[];
+}
+
+/** Only deposit and credit card accounts can be connected. */
+export interface BankAccount {
+  id: string;
+  name: string;
+  mask: string | null;
+  type: "depository" | "credit";
 }
 
 export interface BankSyncStatus {
@@ -38,6 +48,8 @@ export interface BankAccountOptions {
 /** Reported by the bank but not posted yet: shown under Upcoming, counted nowhere. */
 export interface BankPendingItem {
   id: string;
+  /** Null when an earlier version of Sprout saved it. */
+  accountId: string | null;
   merchant: string;
   amountCents: number;
   occurredOn: string;

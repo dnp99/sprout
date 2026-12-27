@@ -140,7 +140,10 @@ describe.skipIf(!url)("bank connections in isolated PostgreSQL", () => {
     const { id } = await connected();
     const [connection] = await listConnections(user);
     expect(connection).toMatchObject({ id, status: "active" });
-    expect(connection.accounts).toMatchObject([{ name: "Chequing", mask: "1234" }]);
+    expect(connection).toMatchObject({
+      lastSyncedAt: null,
+      accounts: [{ name: "Chequing", mask: "1234", type: "depository" }],
+    });
     await expect(accountOptions(config(), user, id)).rejects.toMatchObject({ status: 409 });
   });
 
