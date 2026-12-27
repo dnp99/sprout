@@ -183,6 +183,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   (plus Members in a group), then the person's account and Log out. Keep those
   parts separate. The mobile tabs are Home, Transactions, Trends, Budget;
   Settings is not a tab there, and stays in the desktop rail.
+  Accounts (bank sync) is a Personal-only page for people with that feature: in the
+  desktop rail, and on phones under Settings → Banks, never a tab.
   Budget and Goals share a navigation slot but retain separate pages and data.
   Phone Home keeps a persistent floating record action, which may step aside
   only while scrolling down. Desktop Home (page header) and desktop Transactions
