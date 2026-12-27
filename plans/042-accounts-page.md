@@ -1,7 +1,7 @@
 # 042: Accounts page and icon-only bottom bar
 
-**Status:** approved. Steps 1 (icon-only bottom bar) and 2 (Accounts page) built 2026-12-27;
-steps 3 and 4 are not started.
+**Status:** approved. Steps 1 (icon-only bottom bar), 2 (Accounts page) and 3 (balances) built
+2026-12-27; step 4 is not started.
 
 People with [bank sync](040-bank-sync-plaid.md) get a page for their bank accounts: what is in
 each one, what was bought from it, and whether syncing works. Today that is a card inside
@@ -39,8 +39,8 @@ Settings, which lists accounts on one line and gives Disconnect the most weight.
 
 ## Balances
 
-- **No extra Plaid charge.** `/transactions/sync` already returns each account's balance, and
-  `/accounts/get` is free. The paid call is `/accounts/balance/get`, for live balances, which
+- **No extra Plaid charge.** `/accounts/get` is free. (`/transactions/sync` returns balances too,
+  but only for accounts with something new.) The paid call is `/accounts/balance/get`, for live balances, which
   this does not use.
 - **They can be behind the bank's app.** Plaid usually refreshes them about once a day, so the
   page always says when they were updated. There is no "Refresh" button, which would need the
@@ -82,7 +82,8 @@ Each is tested and shown before the next one starts.
 2. **Accounts page without balances:** list, purchases for one account, Manage, sidebar item and
    the Settings link. Built; see [Accounts page](../docs/bank-sync.md#accounts-page). At the
    user's request it also split Settings' "Personal capture" into Banks and Siri & WhatsApp.
-3. **Balances:** consent wording, migration, saving them on sync, showing them.
+3. **Balances:** consent wording, migration, saving them on sync, showing them. Built; see
+   [Balances](../docs/bank-sync.md#balances).
 4. **Accounts card on phone Home.**
 
 Every step covers Cozy, Elegant and Vibrant, light and dark, all four languages, and docs

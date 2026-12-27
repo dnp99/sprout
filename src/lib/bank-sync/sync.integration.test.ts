@@ -16,8 +16,9 @@ import {
   transactions,
   users,
 } from "@/db/schema";
+import { acceptBalances } from "./balances";
 import { bankSyncConfig } from "./config";
-import { disconnectBank } from "./connections";
+import { disconnectBank, listConnections } from "./connections";
 import type { PlaidTransaction, TransactionsPage } from "./plaid-api";
 import { listPending } from "./pending";
 import { claimSync, runSync, syncAllConnections, syncConnection } from "./sync";
@@ -41,6 +42,9 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
   let replies: (Partial<TransactionsPage> | string)[];
   let cursors: (string | undefined)[];
   let onCall: (() => Promise<unknown>) | null;
+  /** What /accounts/get says each account holds; a string is a Plaid error code. */
+  let held: Record<string, number | null> | string;
+  let balanceCalls: number;
   let user: string, connection: string, chequing: string, visa: string;
 
   beforeAll(async () => {
@@ -61,10 +65,23 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     replies = [];
     cursors = [];
     onCall = null;
+    held = {};
+    balanceCalls = 0;
     categorizeMerchants.mockReset().mockResolvedValue(new Map());
     vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
       const path = new URL(input).pathname;
       if (path === "/item/remove") return Response.json({});
+      if (path === "/accounts/get") {
+        balanceCalls++;
+        if (typeof held === "string") return Response.json({ error_code: held }, { status: 400 });
+        return Response.json({
+          accounts: Object.entries(held).map(([name, current]) => ({
+            account_id: `${name}-${connection}`,
+            balances: { current, iso_currency_code: "CAD" },
+          })),
+          item: {},
+        });
+      }
       if (path !== "/transactions/sync") throw new Error(`Unexpected Plaid call ${path}`);
       cursors.push(JSON.parse(String(init.body)).cursor);
       await onCall?.();
@@ -336,6 +353,49 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
         .where(eq(notificationPreferences.userId, user));
       expect(await deliver()).toEqual([]);
     });
+  });
+
+  it("saves balances only after the person agrees, and deletes them on disconnecting", async () => {
+    const shown = async () => {
+      const [bank] = await listConnections(user);
+      return [bank.showsBalances, ...bank.accounts.map((account) => account.balanceCents)];
+    };
+    const stored = async () =>
+      (await getDb().select().from(accounts).where(eq(accounts.userId, user))).map(
+        (row) => row.currentBalanceCents,
+      );
+    held = { Chequing: 1500.29, Visa: 420.1, Unchosen: 5 };
+    await sync({});
+    expect(balanceCalls).toBe(0);
+    expect(await shown()).toEqual([false, null, null]);
+
+    expect(await acceptBalances(user)).toEqual([connection]);
+    expect(await acceptBalances(user)).toEqual([]);
+    await sync({});
+    expect(await shown()).toEqual([true, 150029, 42010]);
+    held = { Chequing: -20, Visa: null };
+    await sync({});
+    expect(await shown()).toEqual([true, -2000, null]);
+
+    // Purchases still arrive, and an old balance is not passed off as today's.
+    held = "INTERNAL_SERVER_ERROR";
+    expect(await sync({ added: [plaid("a")] })).toBe(true);
+    expect(await ledger()).toHaveLength(1);
+    expect(await shown()).toEqual([true, null, null]);
+
+    // A bank that needs signing in to keeps the balances of its last sync.
+    held = { Chequing: 10, Visa: 0 };
+    await sync({});
+    await sync("ITEM_LOGIN_REQUIRED");
+    expect(await shown()).toEqual([true, 1000, 0]);
+
+    const [other] = await getDb()
+      .insert(accounts)
+      .values({ userId: user, name: "Other", currentBalanceCents: 700 })
+      .returning();
+    await disconnectBank(user, connection);
+    expect((await stored()).filter((cents) => cents !== null)).toEqual([700]);
+    expect(other.currentBalanceCents).toBe(700);
   });
 
   it("keeps waiting while Plaid is still preparing a new bank", async () => {

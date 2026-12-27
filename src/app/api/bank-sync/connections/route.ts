@@ -10,6 +10,8 @@ export function POST(request: Request) {
     const publicToken = body?.publicToken;
     if (typeof publicToken !== "string" || !publicToken || publicToken.length > 500)
       return badRequest("A bank sign-in is required.");
-    return ok(await startConnection(config, user.id, publicToken), { status: 201 });
+    return ok(await startConnection(config, user.id, publicToken, body.balances === true), {
+      status: 201,
+    });
   });
 }

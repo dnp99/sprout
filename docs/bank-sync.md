@@ -108,7 +108,8 @@ switched off, someone with a bank left keeps the page, to disconnect.
   there, and the list is not a bank statement.
 - Below, each bank says when a sync last worked (`last_synced_at`) and has **Manage**
   (`ManageBank.tsx`): its state, start date, Reconnect when needed, and Disconnect.
-- A bank in `needs_reconnect` has an alert with **Reconnect** at the top of the page.
+- A bank in `needs_reconnect` has an alert with **Reconnect** at the top of the page. It gives
+  the date its balances are from.
 - With no bank, the page says what connecting does and offers **Connect a bank**.
 - After disconnecting, the account leaves the page. Its purchases stay in Transactions.
 - `useBankSync` keeps the banks in the store, so the sidebar, Settings and this page agree. It
@@ -117,6 +118,30 @@ switched off, someone with a bank left keeps the page, to disconnect.
 People get there from the desktop sidebar, Settings → **Banks**, the reconnect alert and
 What's new. Settings keeps banks apart from **Siri & WhatsApp**, which add records another way.
 
+### Balances
+
+`balances.ts`, stored in `accounts.current_balance_cents` and shown only on this page.
+
+- **Agreement comes first.** `bank_connections.balances_accepted_at` records it. The consent
+  note covers it for new banks (the browser says so with `balances: true`, since an older
+  installed app shows a note that does not). Banks connected earlier get **Show balances** with
+  the same wording; `POST /api/bank-sync/balances` then records it and syncs. Until then
+  nothing is asked for or stored.
+- **Read with every sync** from `/accounts/get`, which is free, and saved in the same database
+  transaction, so `last_synced_at` is their date. The `/transactions/sync` reply has balances
+  too, but only of accounts with something new. The paid call, `/accounts/balance/get`, is not
+  used.
+- **They can be a day behind the bank's app**, because Plaid caches them. Each account says when
+  it was updated, and there is no Refresh button.
+- It is the **current** balance. On a card, positive is money **owed** and negative is a
+  **credit**. When the bank gives none, or reading it failed, the page shows a dash and never
+  $0. A failure does not hold back purchases.
+- **Cash** and **Credit cards** each have a total, left out unless every balance in the group is
+  known. There is no combined total, because Sprout knows only the accounts someone connected.
+- They will not equal the purchases listed, which begin at the start date.
+- **Information only.** Never use them in a budget, report, export, alert or AI request, or show
+  them to a group. Disconnecting deletes them.
+
 ## Connecting
 
 On the [Accounts page](#accounts-page), with **Connect a bank**, on phone and desktop. The
@@ -124,7 +149,7 @@ steps are in `src/components/accounts/useBanks.ts`.
 
 1. Connect first opens a note (`BankConsent.tsx`) on what Plaid and Sprout receive, what may
    go to AI, who can see it and how to leave. Nothing reaches Plaid before **Continue**.
-   Agreement is not recorded. Reconnecting does not show the note again. Update it whenever
+   Only agreement to [balances](#balances) is recorded. Reconnecting does not show the note again. Update it whenever
    bank sync stores or shares something new.
 2. `POST /api/bank-sync/link-token` creates a short-lived token and the browser opens
    Plaid's window with it. Plaid's script loads from Plaid only when someone presses

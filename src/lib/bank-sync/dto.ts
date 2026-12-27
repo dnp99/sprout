@@ -10,6 +10,8 @@ export interface BankConnection {
   startDate: string;
   /** When a sync last worked, or null before the first one. */
   lastSyncedAt: string | null;
+  /** They agreed that Sprout saves balances, which date from `lastSyncedAt`. */
+  showsBalances: boolean;
   accounts: BankAccount[];
 }
 
@@ -19,6 +21,9 @@ export interface BankAccount {
   name: string;
   mask: string | null;
   type: "depository" | "credit";
+  /** Money in the account, or owed on a credit card (negative = in their favour). Null
+   *  when unknown or not agreed to. */
+  balanceCents: number | null;
 }
 
 export interface BankSyncStatus {

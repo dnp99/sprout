@@ -39,6 +39,8 @@ export const bankConnections = pgTable(
     startDate: date("start_date").notNull(),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     lastErrorCode: text("last_error_code"),
+    // When the person agreed that Sprout saves balances. Null = none may be stored.
+    balancesAcceptedAt: timestamp("balances_accepted_at", { withTimezone: true }),
     // An expiring lock, so a crashed sync cannot block the connection forever.
     syncLockedUntil: timestamp("sync_locked_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

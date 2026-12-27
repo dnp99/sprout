@@ -2,6 +2,8 @@
 import { useTranslations } from "next-intl";
 import { AccountList } from "@/components/accounts/AccountList";
 import { AccountOrigin } from "@/components/accounts/AccountRows";
+import { Balance } from "@/components/accounts/Balance";
+import { LastUpdated } from "@/components/accounts/ManageBank";
 import { useAccountPurchases } from "@/components/accounts/useAccountPurchases";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { useBankStatus } from "@/hooks/useBankSync";
@@ -23,7 +25,7 @@ export function Accounts() {
     <div className="flex min-h-0 flex-1 gap-4 pt-4">
       <div
         className={`slim-scrollbar min-h-0 overflow-y-auto ${
-          selected ? "w-[272px] flex-none xl:w-[300px]" : "mx-auto w-full max-w-[560px]"
+          selected ? "w-[272px] flex-none xl:w-[340px]" : "mx-auto w-full max-w-[560px]"
         }`}
       >
         <AccountList
@@ -44,9 +46,13 @@ function AccountPurchases({ account }: { account: ListedAccount }) {
       aria-label={account.name}
       className="account-purchases desktop-transactions flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card"
     >
-      <header className="flex-none px-4 py-3">
-        <h2 className="truncate text-[15px] font-bold text-ink">{account.name}</h2>
-        <AccountOrigin account={account} />
+      <header className="flex flex-none items-center justify-between gap-4 px-4 py-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-[15px] font-bold text-ink">{account.name}</h2>
+          <AccountOrigin account={account} />
+          <LastUpdated account={account} />
+        </div>
+        <Balance account={account} large />
       </header>
       {loading ? (
         <SkeletonRows rows={6} className="px-4" />

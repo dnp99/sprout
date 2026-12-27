@@ -546,6 +546,7 @@
       "consentPoints": {
         "password": "你通过 Plaid 登录。Sprout 永远不会看到你的银行密码。",
         "accounts": "Plaid 可能会共享你在该银行的所有账户。Sprout 只保留你所选账户的交易。",
+        "balances": "Sprout 会保存你所选每个账户的余额。只有你能看到，它不会计入任何预算，断开连接后会被删除。",
         "ai": "商家名称可能会发送给 AI 以选择类别。",
         "personal": "银行交易会进入你的个人账本，群组成员看不到。",
         "leave": "你可以随时在“账户”页面断开连接。Sprout 的访问权限随即终止，已添加的交易会保留。",
@@ -585,7 +586,8 @@
       "errReconnect": "无法重新连接银行，请重试。",
       "errAccounts": "无法加载账户。",
       "errSave": "无法保存账户，请重试。",
-      "errDisconnect": "无法断开银行，请重试。"
+      "errDisconnect": "无法断开银行，请重试。",
+      "errBalances": "无法显示你的余额，请重试。"
     }
   },
   "importer": {
@@ -2165,6 +2167,11 @@
     "updated": "更新于 {date}",
     "notUpdated": "尚未更新",
     "noPurchases": "此账户暂无消费。",
-    "linkHint": "已连接的银行和银行卡，以及用它们支付的消费。"
+    "linkHint": "已连接的银行和银行卡，以及用它们支付的消费。",
+    "owed": "欠款",
+    "credit": "溢缴款",
+    "noBalance": "余额未知",
+    "showBalances": "显示余额",
+    "balancesFrom": "余额截至 {date}。"
   }
 }

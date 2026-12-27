@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { Modal } from "@/components/ui/overlays";
 import { useFormatters } from "@/i18n/useFormatters";
+import type { ListedAccount } from "@/lib/bank-sync/account-list";
 import type { BankConnection } from "@/lib/bank-sync/dto";
 import { formatPickerDay } from "@/lib/date-picker";
 import { localCalendarDate } from "@/lib/calendar";
@@ -94,4 +95,17 @@ export function useLastUpdated(bank: BankConnection): string {
     new Date(bank.lastSyncedAt),
   );
   return t("updated", { date });
+}
+
+/** Beside a balance, which can be a day behind the bank's own app. */
+export function LastUpdated({
+  account,
+  className = "",
+}: {
+  account: ListedAccount;
+  className?: string;
+}) {
+  const updated = useLastUpdated(account.bank);
+  if (!account.bank.showsBalances) return null;
+  return <p className={`text-meta text-muted ${className}`}>{updated}</p>;
 }

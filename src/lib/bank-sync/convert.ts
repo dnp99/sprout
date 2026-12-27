@@ -8,7 +8,7 @@ import type { PlaidTransaction, TransactionsPage } from "./plaid-api";
 /** Same limit as typed entries. */
 const MAX_MERCHANT = 120;
 /** What an integer column holds. */
-const MAX_CENTS = 2_147_483_647;
+export const MAX_CENTS = 2_147_483_647;
 
 export interface BankEntry {
   plaidTransactionId: string;

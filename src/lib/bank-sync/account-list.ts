@@ -14,3 +14,14 @@ export function listAccounts(status: BankSyncStatus | null): ListedAccount[] {
     ...all.filter((account) => account.type === "credit"),
   ];
 }
+
+/** What a group of accounts adds up to, or null unless every balance is known: a total
+ *  that skips one would look complete. */
+export function totalBalance(accounts: BankAccount[]): number | null {
+  let total = 0;
+  for (const { balanceCents } of accounts) {
+    if (balanceCents === null) return null;
+    total += balanceCents;
+  }
+  return accounts.length ? total : null;
+}

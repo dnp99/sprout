@@ -1,0 +1,1 @@
+ALTER TABLE "bank_connections" ADD COLUMN "balances_accepted_at" timestamp with time zone;

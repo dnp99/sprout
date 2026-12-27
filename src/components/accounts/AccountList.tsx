@@ -5,13 +5,17 @@ import { useTranslations } from "next-intl";
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { PageAlert } from "@/components/ui/PageAlert";
 import { hasBankAccess, useBankSync } from "@/hooks/useBankSync";
+import { useFormatters } from "@/i18n/useFormatters";
 import { listAccounts } from "@/lib/bank-sync/account-list";
 import type { BankConnection } from "@/lib/bank-sync/dto";
+import { formatPickerDay } from "@/lib/date-picker";
+import { localCalendarDate } from "@/lib/calendar";
 import { useStore } from "@/state/store";
 import { AccountRows } from "./AccountRows";
 import { BankAccountPicker } from "./BankAccountPicker";
 import { BankConsent } from "./BankConsent";
 import { ManageBank, useLastUpdated } from "./ManageBank";
+import { ShowBalances } from "./ShowBalances";
 import { useBanks } from "./useBanks";
 
 const PRIMARY =
@@ -30,6 +34,7 @@ export function AccountList({
   const a = useTranslations("accounts");
   const alert = useTranslations("bankSignIn");
   const set = useStore((s) => s.set);
+  const { locale } = useFormatters();
   const { status, failed, reload, retry } = useBankSync(true);
   const banks = useBanks(reload);
   const [consenting, setConsenting] = useState(false);
@@ -57,6 +62,11 @@ export function AccountList({
   const { enabled, connections } = status;
   const accounts = listAccounts(status);
   const choosing = (bank: BankConnection) => enabled && bank.status === "choosing";
+  // Under a sign-in alert, since these balances will not change until it is dealt with.
+  const stale = ({ accounts: held, lastSyncedAt }: BankConnection) =>
+    lastSyncedAt && held.some((account) => account.balanceCents !== null)
+      ? ` ${a("balancesFrom", { date: formatPickerDay(localCalendarDate(new Date(lastSyncedAt)), locale) })}`
+      : "";
   const managed = connections.find((bank) => bank.id === managing);
   const errorLine = banks.error && (
     <p role="alert" className="text-body text-danger">
@@ -90,11 +100,15 @@ export function AccountList({
                 key={bank.id}
                 icon={Landmark}
                 title={alert("one", { bank: bank.institutionName })}
-                detail={alert("detail")}
+                detail={`${alert("detail")}${stale(bank)}`}
                 action={alert("action")}
                 onClick={() => !banks.busy && void banks.reconnect(bank.id)}
               />
             ))}
+        {enabled &&
+          connections.some((bank) => bank.status !== "choosing" && !bank.showsBalances) && (
+            <ShowBalances busy={!!banks.busy} onAccept={() => void banks.showBalances()} />
+          )}
         <AccountRows
           title={a("cash")}
           accounts={accounts.filter((account) => account.type !== "credit")}

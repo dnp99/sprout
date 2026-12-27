@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { accounts, bankConnections, bankTransactions, type BankConnectionRow } from "@/db/schema";
 import { resolveMerchantCategories } from "@/lib/ingest/resolve";
 import { bankSyncFor } from "./access";
+import { fetchBalances } from "./balances";
 import type { BankSyncConfig, PlaidCredentials } from "./config";
 import { collapsePages, toEntry, toPending } from "./convert";
 import { PlaidError } from "./plaid";
@@ -67,7 +68,11 @@ export async function runSync({ connection, config, lock }: SyncClaim): Promise<
   try {
     const token = decryptToken(connection, config.tokenKeys);
     const pages = await fetchChanges(config.plaid, token, connection.cursor);
-    return await saveSync(connection, lock, await prepare(connection, pages));
+    const [result, balances] = await Promise.all([
+      prepare(connection, pages),
+      fetchBalances(connection, config.plaid, token),
+    ]);
+    return await saveSync(connection, lock, { ...result, balances });
   } catch (error) {
     const code = error instanceof PlaidError ? error.code : "SYNC_FAILED";
     // By name and code only: a database error quotes the values of its query.
@@ -160,7 +165,7 @@ async function fetchChanges(
 async function prepare(
   connection: BankConnectionRow,
   pages: TransactionsPage[],
-): Promise<SyncResult> {
+): Promise<Omit<SyncResult, "balances">> {
   const { current, removed } = collapsePages(pages);
   const linked = await getDb()
     .select({ id: accounts.id, plaidId: accounts.plaidAccountId, type: accounts.type })

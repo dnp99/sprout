@@ -2,6 +2,7 @@
 import { ChevronRight, CreditCard, Landmark } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ListedAccount } from "@/lib/bank-sync/account-list";
+import { Balance, BalanceTotal } from "./Balance";
 
 /** One kind of account under its heading. `selectedId` marks the one open beside it. */
 export function AccountRows({
@@ -18,7 +19,10 @@ export function AccountRows({
   if (!accounts.length) return null;
   return (
     <section aria-label={title}>
-      <h2 className="px-1 pb-1.5 text-label font-semibold text-muted">{title}</h2>
+      <div className="flex items-baseline justify-between gap-3 px-1 pb-1.5 text-label font-semibold">
+        <h2 className="text-muted">{title}</h2>
+        <BalanceTotal accounts={accounts} />
+      </div>
       <div className="overflow-hidden rounded-[14px] border border-edge bg-card">
         {accounts.map((account) => (
           <button
@@ -43,12 +47,16 @@ export function AccountRows({
               </span>
               <AccountOrigin account={account} />
             </span>
-            <ChevronRight
-              size={16}
-              strokeWidth={2}
-              aria-hidden="true"
-              className="flex-none text-muted"
-            />
+            {account.bank.showsBalances ? (
+              <Balance account={account} />
+            ) : (
+              <ChevronRight
+                size={16}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="flex-none text-muted"
+              />
+            )}
           </button>
         ))}
       </div>
@@ -60,7 +68,7 @@ export function AccountRows({
 export function AccountOrigin({ account }: { account: ListedAccount }) {
   const t = useTranslations("settingsPage.banks");
   return (
-    <span className="block truncate text-meta text-muted">
+    <span className="block break-words text-meta text-muted">
       {[account.bank.institutionName, account.mask && t("endsIn", { mask: account.mask })]
         .filter(Boolean)
         .join(" · ")}

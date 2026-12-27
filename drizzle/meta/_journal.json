@@ -281,6 +281,13 @@
       "when": 1798380865509,
       "tag": "0039_sudden_demogoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798386194297,
+      "tag": "0040_yellow_odin",
+      "breakpoints": true
     }
   ]
 }

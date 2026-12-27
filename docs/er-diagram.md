@@ -440,6 +440,7 @@ erDiagram
     date start_date
     timestamptz last_synced_at
     text last_error_code
+    timestamptz balances_accepted_at "null = store no balances"
     timestamptz sync_locked_until
     timestamptz created_at
     timestamptz updated_at

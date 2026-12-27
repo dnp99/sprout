@@ -6,12 +6,13 @@ import {
   createReconnectTokenReq,
   disconnectBankReq,
   finishReconnectReq,
+  showBalancesReq,
   startConnectionReq,
 } from "@/lib/bank-sync/client";
 import type { AppLocale } from "@/lib/locale";
 import { openPlaidLink, takeBankReturn, type BankReturn } from "./plaid-link";
 
-export type BankError = "errConnect" | "errReconnect" | "errDisconnect";
+export type BankError = "errConnect" | "errReconnect" | "errDisconnect" | "errBalances";
 
 /** Connecting, reconnecting and disconnecting a bank. `reload` refreshes what is shown
  *  after each. Use it in the visible layout only: it also continues a sign-in that
@@ -74,6 +75,12 @@ export function useBanks(reload: () => Promise<void>) {
   /** Resolves to whether it worked. */
   const disconnect = (id: string) => run("other", "errDisconnect", () => cancel(id));
 
+  const showBalances = () =>
+    run("other", "errBalances", async () => {
+      await showBalancesReq();
+      await reload();
+    });
+
   useEffect(() => {
     const resume = takeBankReturn();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- continues once, on return
@@ -82,5 +89,5 @@ export function useBanks(reload: () => Promise<void>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
   }, []);
 
-  return { busy, error, connect, reconnect, cancel, disconnect };
+  return { busy, error, connect, reconnect, cancel, disconnect, showBalances };
 }

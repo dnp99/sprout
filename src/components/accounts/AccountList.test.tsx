@@ -32,6 +32,7 @@ const select = vi.fn();
 let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
 let status: BankSyncStatus;
 let reconnectFails = false;
+let balancesFail = false;
 let requests: { path: string; method: string; body: unknown }[];
 let plaid: {
   onSuccess(token: string): void;
@@ -45,7 +46,10 @@ const bank = (over: Partial<BankSyncStatus["connections"][number]> = {}) => ({
   status: "active" as const,
   startDate: "2026-12-24",
   lastSyncedAt: "2026-12-26T12:00:00.000Z",
-  accounts: [{ id: "a1", name: "Chequing", mask: "1234", type: "depository" as const }],
+  showsBalances: true,
+  accounts: [
+    { id: "a1", name: "Chequing", mask: "1234", type: "depository" as const, balanceCents: 150000 },
+  ],
   ...over,
 });
 
@@ -53,6 +57,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   requests = [];
   reconnectFails = false;
+  balancesFail = false;
   status = { enabled: true, connections: [] };
   open.mockClear();
   set.mockClear();
@@ -88,6 +93,10 @@ beforeEach(() => {
         latest: "2027-03-24",
       });
     if (path === "/connections/c1/accounts") status = { enabled: true, connections: [bank()] };
+    if (path === "/balances") {
+      if (balancesFail) return Response.json({}, { status: 502 });
+      status = { ...status, connections: [bank()] };
+    }
     if (path === "/connections/c1") status = { enabled: status.enabled, connections: [] };
     return Response.json(path === "" ? status : { ok: true });
   });
@@ -122,7 +131,13 @@ it("sends people without the feature Home", async () => {
 });
 
 it("lists cash accounts before credit cards and opens the chosen one", async () => {
-  const card = { id: "a2", name: "Visa", mask: "5678", type: "credit" as const };
+  const card = {
+    id: "a2",
+    name: "Visa",
+    mask: "5678",
+    type: "credit" as const,
+    balanceCents: 42010,
+  };
   status = { enabled: true, connections: [bank({ accounts: [card, ...bank().accounts] })] };
   await render();
   const groups = [...container.querySelectorAll("section")].map((s) => s.textContent);
@@ -133,6 +148,53 @@ it("lists cash accounts before credit cards and opens the chosen one", async () 
   );
   await act(async () => row!.click());
   expect(select).toHaveBeenCalledWith("a2");
+});
+
+it("shows balances with a total, and says which way a card's goes", async () => {
+  const card = (id: string, balanceCents: number | null) => ({
+    id,
+    name: id,
+    mask: null,
+    type: "credit" as const,
+    balanceCents,
+  });
+  const show = async (...cards: ReturnType<typeof card>[]) => {
+    status = { enabled: true, connections: [bank({ accounts: [...bank().accounts, ...cards] })] };
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    return [...container.querySelectorAll("section")].map((s) => s.textContent);
+  };
+  const [cash, owed] = await show(card("a", 42010), card("b", -2000));
+  expect(cash).toMatch(/^cash\$1,500.*\$1,500$/);
+  expect(owed).toMatch(/^cards\$400\.10 owed.*\$420\.10owed.*\$20credit$/);
+  // An unknown balance is never $0, and leaves the group without a total.
+  const [, unknown] = await show(card("a", 42010), card("b", null));
+  expect(unknown).toMatch(/^cardsa/);
+  expect(unknown).toMatch(/noBalance—$/);
+});
+
+it("asks before showing balances for a bank connected earlier", async () => {
+  const before = bank({
+    showsBalances: false,
+    accounts: [{ ...bank().accounts[0], balanceCents: null }],
+  });
+  status = { enabled: true, connections: [before] };
+  await render();
+  expect(container.textContent).toContain("consentPoints.balances");
+  expect(container.textContent).not.toContain("$");
+  balancesFail = true;
+  await click("showBalances");
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe("errBalances");
+  balancesFail = false;
+  await click("showBalances");
+  expect(button("showBalances")).toBeUndefined();
+  expect(container.textContent).toContain("$1,500");
+  act(() => root.unmount());
+  root = createRoot(container);
+  status = { enabled: false, connections: [before] };
+  await render();
+  expect(button("showBalances")).toBeUndefined();
 });
 
 it("offers another try when the banks could not be loaded", async () => {
@@ -164,7 +226,7 @@ it("connects a bank, then saves the accounts that can sync", async () => {
   expect(requests).toContainEqual({
     path: "/connections",
     method: "POST",
-    body: { publicToken: "public" },
+    body: { publicToken: "public", balances: true },
   });
   const boxes = [...container.querySelectorAll<HTMLInputElement>("input")];
   expect(boxes.map((box) => [box.checked, box.disabled])).toEqual([
@@ -266,6 +328,7 @@ it("keeps offering to reconnect when it did not work", async () => {
   reconnectFails = true;
   await render();
   const alert = () => container.querySelector<HTMLButtonElement>(".page-alert")!;
+  expect(alert().textContent).toContain("balancesFrom");
   await act(async () => alert().click());
   await act(async () => plaid.onSuccess("public"));
   expect(container.querySelector('[role="alert"]')?.textContent).toBe("errReconnect");
@@ -304,7 +367,7 @@ it("does not contact Plaid when the consent note is declined", async () => {
   await render();
   await click("connect");
   const note = document.querySelector('[role="dialog"]')!;
-  expect(note.querySelectorAll("li")).toHaveLength(6);
+  expect(note.querySelectorAll("li")).toHaveLength(7);
   await click("cancel");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(open).not.toHaveBeenCalled();
