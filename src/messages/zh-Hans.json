@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "之后（{count}）",
     "pending": "待入账",
+    "fromBank": "来自您的银行",
+    "bankAccount": "银行账户：",
     "monthCount": "{month}：{count} 笔交易",
     "hiddenSelected": "筛选隐藏了 {count} 笔",
     "mobileActions": "操作",

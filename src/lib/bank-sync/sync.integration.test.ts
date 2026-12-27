@@ -25,6 +25,7 @@ import { encryptToken } from "./token-crypto";
 import { createSession } from "@/lib/auth/sessionRepository";
 import { dispatchNotifications } from "@/lib/notifications/delivery";
 import { savePreferences, subscribe } from "@/lib/notifications/repository";
+import { listRecentTransactions, updateTransaction } from "@/lib/transactions/repository";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("web-push", () => ({ default: { sendNotification: push } }));
@@ -430,6 +431,54 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     await sync({ added: [plaid("cafe")] });
     expect(await ledger()).toEqual([]);
     expect(await records()).toMatchObject([{ transactionId: null }]);
+  });
+
+  it("names the account on what the bank added or matched, also after an edit", async () => {
+    await getDb()
+      .insert(transactions)
+      .values([
+        {
+          userId: user,
+          merchant: "Typed lunch",
+          amountCents: -2500,
+          occurredAt: new Date("2026-12-04T12:00:00Z"),
+        },
+        {
+          userId: user,
+          merchant: "Cash only",
+          amountCents: -300,
+          occurredAt: new Date("2026-12-04T12:00:00Z"),
+        },
+      ]);
+    await sync({
+      added: [
+        plaid("cafe"),
+        plaid("lunch", { name: "Typed lunch", amount: 25, account_id: `Visa-${connection}` }),
+      ],
+    });
+    const rows = await listRecentTransactions(user);
+    const account = Object.fromEntries(rows.map((row) => [row.merchant, row.bankAccount]));
+    expect(rows).toHaveLength(3);
+    expect(account).toEqual({
+      "Corner Cafe": { name: "Chequing", mask: null },
+      "Typed lunch": { name: "Visa", mask: null },
+      "Cash only": undefined,
+    });
+    const cafe = rows.find((row) => row.merchant === "Corner Cafe")!;
+    const edited = await updateTransaction(user, cafe.id, {
+      merchant: "Cafe",
+      amountCents: -1000,
+      categoryId: null,
+      incomeSourceId: null,
+      note: null,
+      kind: "expense",
+      excludeFromBudget: false,
+    });
+    expect(edited!.bankAccount).toEqual({ name: "Chequing", mask: null });
+    // Disconnecting ends syncing, not where these came from.
+    await disconnectBank(user, connection);
+    const after = await listRecentTransactions(user);
+    expect(after.filter((row) => row.bankAccount)).toHaveLength(2);
   });
 
   it("starts again from the first page when the data changes meanwhile", async () => {

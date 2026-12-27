@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "À venir ({count})",
     "pending": "En attente",
+    "fromBank": "De votre banque",
+    "bankAccount": "Compte bancaire :",
     "monthCount": "{month} : {count} opérations",
     "hiddenSelected": "{count} masquées par les filtres",
     "mobileActions": "Actions",

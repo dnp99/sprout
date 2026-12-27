@@ -201,6 +201,21 @@ again, which is why a connection already syncing answers 503.
   changed by hand.
 - Rows have `source = 'bank'` and `external_id = 'plaid:<id>'`.
 
+### Bank badge
+
+What the bank reported carries a small bank badge on its category icon, on phone and desktop
+rows and in the category detail list (`TxnSymbol`). Opening it names the account, for example
+"Bank account: Chequing 1234" (`BankAccountLine`).
+
+- The transactions API adds `bankAccount` (name and last digits) to every row that has a bank
+  record, so entries the person typed and Sprout matched get the badge too. It is not read from
+  `source`, which matched entries don't have.
+- It stays after disconnecting, and goes away if the bank withdraws a purchase that only
+  matched a typed entry.
+- A group share keeps its group's badge, since both use the same corner. Its editor still names
+  the account.
+- Pending purchases have a clock instead. Calendar and Home's recent list show neither badge.
+
 ### Pending purchases
 
 Shown in Personal's transaction list under **Upcoming**, marked **Pending**, on phone and

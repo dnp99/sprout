@@ -174,3 +174,30 @@ it("moves phone Business into More details, opened when one is already set", () 
   expect(details.hasAttribute("open")).toBe(true);
   expect(container.querySelector(".transaction-entry-scroll")?.textContent).toContain("delete");
 });
+
+it("names the bank account above the fields, only for what came from the bank", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const txn = {
+    id: "record",
+    merchant: "Maple Market",
+    amountCents: -1234,
+    kind: "expense",
+    occurredAt: "2026-11-02T12:00:00Z",
+  } as Transaction;
+  const line = () => container.querySelector("[data-bank-account]");
+  const show = (bankAccount?: Transaction["bankAccount"]) =>
+    act(() =>
+      root.render(<EditTransactionForm txn={{ ...txn, bankAccount }} onDone={mocks.done} />),
+    );
+  show();
+  expect(line()).toBeNull();
+  show({ name: "Chequing", mask: "1234" });
+  expect(line()!.textContent).toContain("Chequing 1234");
+  // Not tucked away in More details, which starts closed.
+  expect(line()!.closest("details")).toBeNull();
+  show({ name: "Visa", mask: null });
+  expect(line()!.textContent).not.toContain("null");
+});

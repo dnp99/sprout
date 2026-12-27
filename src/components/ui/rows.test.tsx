@@ -88,7 +88,7 @@ it("shows only the share of a group expense, naming the group when there are sev
   act(() => root.render(<TransactionCard key="one" txn={txn} />));
   expect(share().querySelector("[aria-hidden]")!.textContent).toBe("60%");
   // The badge carries the group's emoji, so the text never repeats it.
-  expect(container.querySelector(".group-share-badge")!.textContent).toBe("🏠");
+  expect(container.querySelector(".origin-badge")!.textContent).toBe("🏠");
   // A row that keeps its date shows it in the merchant's ink.
   const date = [...container.querySelectorAll("span")].find((s) => s.textContent === "Today")!;
   expect(date.className).toContain("text-ink");
@@ -98,4 +98,34 @@ it("shows only the share of a group expense, naming the group when there are sev
   act(() => root.render(<TransactionCard key="two" txn={txn} />));
   expect(share().textContent).toBe("Maple House · 60%");
   expect(share().querySelector(".sr-only")).toBeNull();
+});
+
+it("badges what came from the bank, and leaves group shares their own badge", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const txn = {
+    id: "row",
+    merchant: "Maple Market",
+    amountCents: -1234,
+    categoryName: "Groceries",
+    emoji: "🛒",
+    occurredAt: "2026-11-03T12:00:00Z",
+  } as Transaction;
+  const show = (over: Partial<Transaction>) =>
+    act(() => root.render(<TransactionCard txn={{ ...txn, ...over }} />));
+  const badge = () => container.querySelector(".origin-badge");
+  show({});
+  expect(badge()).toBeNull();
+  const bankAccount = { name: "Chequing", mask: "1234" };
+  show({ bankAccount });
+  expect(badge()!.querySelector("svg")).not.toBeNull();
+  // The badge is only a picture, so screen readers get words.
+  expect(container.querySelector(".sr-only")!.textContent).toBe("fromBank");
+  show({
+    bankAccount,
+    groupLink: { groupName: "🏠 Maple House", basis: { weight: 6000 } },
+  } as Partial<Transaction>);
+  expect(badge()!.textContent).toBe("🏠");
 });

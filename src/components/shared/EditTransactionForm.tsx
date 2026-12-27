@@ -20,6 +20,7 @@ import { useTransactionToast } from "./useTransactionToast";
 import { useToast } from "@/components/ui/Toast";
 import { merchantKey } from "@/lib/import/normalize";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
+import { BankAccountLine } from "./BankAccountLine";
 import { GroupLinkPanel } from "./GroupLinkPanel";
 import type { TxnKind } from "@/lib/import/types";
 import type { Transaction } from "@/lib/types";
@@ -260,6 +261,7 @@ export function EditTransactionForm({
       }
     >
       <TransactionEntryFields
+        context={<BankAccountLine account={txn.bankAccount} />}
         extrasInDetails
         companionInDetails
         detailsOpen={detailsOpen}

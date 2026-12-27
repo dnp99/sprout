@@ -912,6 +912,8 @@
   "txns": {
     "upcomingCount": "Upcoming ({count})",
     "pending": "Pending",
+    "fromBank": "From your bank",
+    "bankAccount": "Bank account:",
     "monthCount": "{month}: {count, plural, one {# transaction} other {# transactions}}",
     "hiddenSelected": "{count} hidden by filters",
     "mobileActions": "Actions",
