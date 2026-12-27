@@ -44,12 +44,15 @@ export function TransactionDialog({
   title,
   groupName,
   ledgerSwitcher,
+  steady = Boolean(ledgerSwitcher),
   onClose,
   children,
 }: {
   title?: string;
   groupName?: string;
   ledgerSwitcher?: ReactNode;
+  /** One desktop height, for dialogs whose ledger can change while they are open. */
+  steady?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -76,7 +79,7 @@ export function TransactionDialog({
           title={title ?? t("addTransaction")}
           titleAccessory={desktop ? ledgerSwitcher : undefined}
           width="var(--transaction-dialog-width, 400px)"
-          className="transaction-dialog"
+          className={`transaction-dialog ${steady ? "transaction-dialog-steady" : ""}`}
           onClose={onClose}
         >
           {children}

@@ -178,6 +178,11 @@ buttons use themed keyboard focus outlines, with system outlines in forced
 colors. `transaction-dialog.css` owns responsive geometry for both appearances
 and ledgers; other modal widths remain unchanged.
 
+Dialogs whose ledger can change while open (Add transaction and Move to group) keep one
+height on desktop, 720px or less on a short screen (`transaction-dialog-steady`), so the
+window doesn't resize between Personal, a group and its loading state. Phones fill the
+screen anyway.
+
 The amount input nominates itself as the modal's initial focus target. The focus
 boundary honors this after mounting instead of moving focus to Close, so typing
 works immediately in both viewport layouts. Other dialogs retain their existing

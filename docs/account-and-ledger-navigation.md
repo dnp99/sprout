@@ -339,6 +339,10 @@ On mobile, the badge shows **Personal** or the current group name. Both open the
 same menu in one tap: Personal, the groups, then **Create / join group**. The
 header never changes shape.
 
+The badge is outlined with the control edge (`--control-border`, else `--muted`) in every
+appearance, not the hairline `--border`. Its fill nearly matches the headers it sits on, so
+the outline is what shows it can be pressed.
+
 The switcher loads the groups as soon as it is on screen (`groupListReady` in the
 store), so the menu opens complete. Opening it refreshes the list quietly. Only a
 first open that outruns that request shows a placeholder, sized like one group so

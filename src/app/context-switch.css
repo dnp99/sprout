@@ -37,7 +37,9 @@
   position: absolute;
   z-index: -1;
   inset: 6px 0;
-  border: 1px solid var(--border);
+  /* The control edge, not the hairline: the badge often sits on a surface with
+     almost its own fill, and only the outline says it can be pressed. */
+  border: 1px solid var(--control-border, var(--muted));
   border-radius: inherit;
   background: var(--muted-bg);
   content: "";
@@ -135,5 +137,4 @@
 
 .ledger-switch-badge[data-ledger-kind="group"]::before {
   background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--border), var(--primary) 30%);
 }
