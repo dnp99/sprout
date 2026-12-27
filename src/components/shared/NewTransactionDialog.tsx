@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
-import { groupFetch } from "@/state/groups";
-import { groupToday } from "@/lib/groups/navigation";
+import { readGroup } from "@/state/groups";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import { localCalendarDate } from "@/lib/calendar";
 import { transactionRequiredIssues } from "@/lib/transactions/requirements";
@@ -23,14 +22,6 @@ import { useTransactionToast } from "./useTransactionToast";
 
 type Destination = { id: string; name: string };
 type Read = { destination: Destination; data?: GroupSnapshot };
-
-function readDestination(id: string, signal?: AbortSignal) {
-  return groupFetch<GroupSnapshot>(
-    `/api/groups/${id}?month=${groupToday().slice(0, 7)}`,
-    undefined,
-    signal,
-  );
-}
 
 /** Changing the target replaces ledger-specific controls without navigating the
  * workspace or changing which ledger owns its existing data. */
@@ -86,7 +77,7 @@ export function NewTransactionDialog({
   useEffect(() => {
     if (!destination || sameGroup) return;
     const controller = new AbortController();
-    void readDestination(destination.id, controller.signal).then(
+    void readGroup(destination.id, controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setRead({ destination, data });
       },
@@ -103,7 +94,7 @@ export function NewTransactionDialog({
     } else if (destination) {
       // A write can commit even if the follow-up read fails. Do not report the
       // write as failed or retry it just because its snapshot is unavailable.
-      const data = await readDestination(destination.id).catch(() => undefined);
+      const data = await readGroup(destination.id).catch(() => undefined);
       setRead({ destination, data });
     }
   });

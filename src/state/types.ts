@@ -1,6 +1,7 @@
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type { BusinessLedgerState } from "./business-ledger";
-import type { GroupState } from "./groups";
+import type { GroupSaveResult, GroupState, GroupWriteTarget } from "./groups";
+import type { GroupOperation } from "@/lib/groups/validation";
 import type { VisualTheme } from "@/lib/appearance";
 import type {
   BacklogResult,
@@ -124,6 +125,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   webBudgets: Record<string, number>;
   // Transaction id being edited in the web edit modal, or null when closed.
   webEditTxnId: string | null;
+  // The Personal purchase being moved to a group, on either surface.
+  groupMoveTxn: Transaction | null;
   // Selected month on the Trends view ("2026-06"); "" = use the default month.
   // Used when drilling the Trends "month" period into a specific month.
   trendMonthKey: string;
@@ -196,6 +199,12 @@ export interface AppActions {
   bulkInclude: (ids: string[]) => Promise<number>;
   bulkDelete: (ids: string[]) => Promise<number>;
   deleteTransaction: (id: string) => Promise<void>;
+  /** Save a new group expense that replaces one Personal purchase. */
+  moveToGroup: (
+    id: string,
+    operation: GroupOperation,
+    group: GroupWriteTarget,
+  ) => Promise<GroupSaveResult>;
   updateProfile: (input: ProfileInput) => Promise<void>;
   acknowledgeRelease: (version: number) => Promise<void>;
   saveGoal: (input: GoalInput, id?: string) => Promise<void>;

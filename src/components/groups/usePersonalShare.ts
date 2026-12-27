@@ -24,6 +24,8 @@ export function usePersonalShare(
   draft: ShareDraft,
   existing: GroupEntry | null,
   refund: GroupEntry | null,
+  /** A moved purchase keeps the category its owner already gave it. */
+  startCategoryId?: string,
 ) {
   const personalCategories = useStore((s) => s.categories) ?? NO_CATEGORIES;
   const context = data.personal;
@@ -32,7 +34,7 @@ export function usePersonalShare(
   const [enabled, setEnabled] = useState(existing ? linked : prefs.lastChecked);
   // undefined = untouched, so the remembered/same-name category keeps following
   // the group category the member is picking.
-  const [chosen, setChosen] = useState<string | undefined>(undefined);
+  const [chosen, setChosen] = useState<string | undefined>(startCategoryId);
 
   const isRefund = draft.kind === "refund";
   const original =

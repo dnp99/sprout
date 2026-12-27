@@ -63,7 +63,8 @@ Settings, which lists accounts on one line and gives Disconnect the most weight.
   a flag to `bank_connections` recording that balances were accepted.
 - **API:** extend `GET /api/bank-sync` with account type, balance and last update. Add the
   account id to a transaction's `bankAccount` and to pending purchases, so the page can filter
-  what is already loaded.
+  what is already loaded. `bank_pending` stores only the connection today, so step 2 needs a
+  small migration that adds its account.
 - **UI:** a new `/accounts` route, desktop view and phone screen. Move the connect, reconnect
   and disconnect logic out of `BanksCard.tsx` into a hook so it exists once.
 - **Returning from a bank's own site** lands on a fixed address registered with Plaid. Keep that

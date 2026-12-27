@@ -1058,7 +1058,8 @@
     "pickEndDate": "Choisir la date de fin",
     "dateScopeHint": "Affichage : {scope}",
     "backToFilters": "Retour aux filtres",
-    "moreFiltersBelow": "Autres filtres plus bas"
+    "moreFiltersBelow": "Autres filtres plus bas",
+    "moveToGroup": "Déplacer vers un groupe"
   },
   "addFlow": {
     "chooseCategory": "Choisir une catégorie",
@@ -2123,5 +2124,17 @@
       "any2": "{total} opérations, toutes classées. Personne ne pourra dire « j’ai oublié ».",
       "any3": "Les {total} sont classées. Le groupe n’a jamais eu l’air aussi organisé. Ne vous y habituez pas."
     }
+  },
+  "moveToGroup": {
+    "title": "Déplacer vers un groupe",
+    "group": "Groupe",
+    "chooseGroup": "Choisir un groupe",
+    "submit": "Déplacer vers {name}",
+    "done": "Déplacé vers {name}",
+    "view": "Voir",
+    "loadFailed": "Impossible de charger ce groupe. Réessayez.",
+    "replaced": "Les {total} dans Personnel sont remplacés par votre part de {share}.",
+    "leaves": "L’achat de {total} quitte complètement Personnel.",
+    "leavesWithNote": "L’achat de {total} quitte complètement Personnel et sa note privée est supprimée."
   }
 }

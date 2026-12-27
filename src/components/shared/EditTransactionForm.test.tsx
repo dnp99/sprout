@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn().mockResolvedValue(undefined),
   remove: vi.fn(),
   done: vi.fn(),
+  set: vi.fn(),
+  groups: [] as { archivedAt: string | null }[],
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
@@ -23,6 +25,8 @@ vi.mock("@/state/store", () => ({
       transactions: [],
       updateTransaction: mocks.update,
       deleteTransaction: mocks.remove,
+      groupList: mocks.groups,
+      set: mocks.set,
     }),
 }));
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
@@ -200,4 +204,42 @@ it("names the bank account above the fields, only for what came from the bank", 
   expect(line()!.closest("details")).toBeNull();
   show({ name: "Visa", mask: null });
   expect(line()!.textContent).not.toContain("null");
+});
+
+function open(over: Partial<Transaction> = {}) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const txn = {
+    id: "record",
+    merchant: "Maple Market",
+    amountCents: -1234,
+    isIncome: false,
+    kind: "expense",
+    categoryId: "groceries",
+    occurredAt: "2026-11-02T12:00:00Z",
+    ...over,
+  } as Transaction;
+  act(() => root.render(<EditTransactionForm txn={txn} onDone={mocks.done} />));
+  const move = [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === "moveToGroup",
+  );
+  return { txn, move };
+}
+it("offers Move to group only for an expense, and only with an active group", () => {
+  mocks.groups = [{ archivedAt: "2026-11-01T00:00:00Z" }];
+  expect(open().move).toBeUndefined();
+  act(() => root.unmount());
+  container.remove();
+  mocks.groups = [{ archivedAt: null }];
+  expect(open({ kind: "income", amountCents: 1234, isIncome: true }).move).toBeUndefined();
+});
+it("opens the move with an untouched purchase, without saving it", async () => {
+  mocks.groups = [{ archivedAt: null }];
+  const { txn, move } = open();
+  await act(async () => move!.click());
+  expect(mocks.update).not.toHaveBeenCalled();
+  expect(mocks.done).toHaveBeenCalledOnce();
+  expect(mocks.set).toHaveBeenCalledWith({ groupMoveTxn: txn });
 });

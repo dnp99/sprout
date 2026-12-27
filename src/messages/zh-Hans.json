@@ -1058,7 +1058,8 @@
     "pickEndDate": "选择结束日期",
     "dateScopeHint": "显示范围：{scope}",
     "backToFilters": "返回筛选",
-    "moreFiltersBelow": "向下滚动查看更多筛选条件"
+    "moreFiltersBelow": "向下滚动查看更多筛选条件",
+    "moveToGroup": "移到群组"
   },
   "addFlow": {
     "chooseCategory": "选择分类",
@@ -2123,5 +2124,17 @@
       "any2": "{total} 笔交易，全部归类。谁也别说自己忘了。",
       "any3": "{total} 笔全部归类。你们从没这么整齐过，别太习惯。"
     }
+  },
+  "moveToGroup": {
+    "title": "移到群组",
+    "group": "群组",
+    "chooseGroup": "选择群组",
+    "submit": "移到 {name}",
+    "done": "已移到 {name}",
+    "view": "查看",
+    "loadFailed": "无法加载此群组，请重试。",
+    "replaced": "个人账本中的 {total} 将替换为你的份额 {share}。",
+    "leaves": "这笔 {total} 的消费将完全移出个人账本。",
+    "leavesWithNote": "这笔 {total} 的消费将完全移出个人账本，其私人备注也会被删除。"
   }
 }

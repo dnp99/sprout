@@ -1058,7 +1058,8 @@
     "pickEndDate": "Choose the last date",
     "dateScopeHint": "Showing: {scope}",
     "backToFilters": "Back to filters",
-    "moreFiltersBelow": "More filters below"
+    "moreFiltersBelow": "More filters below",
+    "moveToGroup": "Move to group"
   },
   "addFlow": {
     "chooseCategory": "Choose a category",
@@ -2123,5 +2124,17 @@
       "any2": "{total} transactions, all sorted. Nobody can claim they forgot.",
       "any3": "All {total} sorted. This group has never looked so organized. Don’t get used to it."
     }
+  },
+  "moveToGroup": {
+    "title": "Move to group",
+    "group": "Group",
+    "chooseGroup": "Choose a group",
+    "submit": "Move to {name}",
+    "done": "Moved to {name}",
+    "view": "View",
+    "loadFailed": "This group couldn’t load. Try again.",
+    "replaced": "The {total} in Personal is replaced by your {share} share.",
+    "leaves": "The {total} purchase leaves Personal completely.",
+    "leavesWithNote": "The {total} purchase leaves Personal completely, and its private note is deleted."
   }
 }

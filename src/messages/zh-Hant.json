@@ -1058,7 +1058,8 @@
     "pickEndDate": "選擇結束日期",
     "dateScopeHint": "顯示範圍：{scope}",
     "backToFilters": "返回篩選",
-    "moreFiltersBelow": "向下捲動查看更多篩選條件"
+    "moreFiltersBelow": "向下捲動查看更多篩選條件",
+    "moveToGroup": "移到群組"
   },
   "addFlow": {
     "chooseCategory": "選擇分類",
@@ -2123,5 +2124,17 @@
       "any2": "{total} 筆交易，全部歸類。誰也別說自己忘了。",
       "any3": "{total} 筆全部歸類。你們從沒這麼整齊過，別太習慣。"
     }
+  },
+  "moveToGroup": {
+    "title": "移到群組",
+    "group": "群組",
+    "chooseGroup": "選擇群組",
+    "submit": "移到 {name}",
+    "done": "已移到 {name}",
+    "view": "查看",
+    "loadFailed": "無法載入此群組，請重試。",
+    "replaced": "個人帳本中的 {total} 將替換為你的份額 {share}。",
+    "leaves": "這筆 {total} 的消費將完全移出個人帳本。",
+    "leavesWithNote": "這筆 {total} 的消費將完全移出個人帳本，其私人備註也會被刪除。"
   }
 }

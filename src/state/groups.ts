@@ -1,4 +1,5 @@
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
+import { groupToday } from "@/lib/groups/navigation";
 import type { GroupListItem, GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import type { AppStore } from "./types";
@@ -64,6 +65,14 @@ export async function groupFetch<T>(url: string, body?: unknown, signal?: AbortS
   if (!res.ok)
     throw new GroupApiError(data.error ?? "Unable to reach group.", res.status, data.details);
   return data as T;
+}
+/** One group's current records and rules, without changing what is on screen. */
+export function readGroup(id: string, signal?: AbortSignal) {
+  return groupFetch<GroupSnapshot>(
+    `/api/groups/${id}?month=${groupToday().slice(0, 7)}`,
+    undefined,
+    signal,
+  );
 }
 /** Request generations prevent a late group/account response repainting another
  * context. Failed network writes retain their mutation identity for safe retry. */

@@ -10,6 +10,7 @@ import {
 } from "./TransactionEntryForm";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useMoveToGroup } from "@/hooks/useMoveToGroup";
 import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
@@ -121,7 +122,9 @@ export function EditTransactionForm({
 
   // A group share's amount, date and type mirror the group record (plan 036).
   const groupLink = txn.groupLink;
-  async function save() {
+  const canMove = useMoveToGroup()(txn) !== undefined;
+  const openMove = useStore((s) => s.set);
+  async function save(thenMove = false) {
     const magnitude = groupLink
       ? Math.abs(txn.amountCents)
       : (parseMoneyInput(amount, locale) ?? 0);
@@ -146,13 +149,39 @@ export function EditTransactionForm({
         occurredAt: groupLink ? undefined : date || undefined,
         applyToMerchant: offerApply && applyToMerchant,
       });
-      toast.saved(saved);
       onDone();
+      if (thenMove)
+        openMove({
+          groupMoveTxn: {
+            ...txn,
+            ...saved,
+            categoryId: categoryId || null,
+            categoryName: categories.find((c) => c.id === categoryId)?.name ?? "",
+            note: note.trim() || null,
+            occurredAt: date ? `${date}T12:00:00.000Z` : txn.occurredAt,
+          },
+        });
+      else toast.saved(saved);
     } catch (e) {
       showToast(tTxns("transactionUpdateFailed"), "error");
       setError(e instanceof Error ? e.message : t("saveError"));
       setBusy(false);
     }
+  }
+
+  // Unsaved edits are saved first, so moving never drops what was just typed.
+  function moveToGroup() {
+    const edited =
+      merchant.trim() !== txn.merchant ||
+      amount !== formatBudgetInput(Math.abs(txn.amountCents), locale) ||
+      date !== occurredAtInputValue(txn.occurredAt) ||
+      categoryId !== (txn.categoryId ?? "") ||
+      businessId !== (txn.businessId ?? "") ||
+      note.trim() !== (txn.note ?? "") ||
+      excludeFromBudget !== Boolean(txn.excludeFromBudget);
+    if (edited) return void save(true);
+    onDone();
+    openMove({ groupMoveTxn: txn });
   }
 
   async function remove() {
@@ -250,14 +279,26 @@ export function EditTransactionForm({
       busy={busy}
       error={error}
       secondaryActions={
-        <ConfirmAction
-          type="button"
-          onClick={() => void remove()}
-          disabled={busy}
-          className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
-        >
-          {tTxns("delete")}
-        </ConfirmAction>
+        <>
+          {canMove && kind === "expense" && (
+            <button
+              type="button"
+              onClick={moveToGroup}
+              disabled={busy}
+              className="action-button min-h-11 rounded-[10px] border border-edge bg-card px-4 text-control font-semibold text-ink disabled:opacity-50"
+            >
+              {tTxns("moveToGroup")}
+            </button>
+          )}
+          <ConfirmAction
+            type="button"
+            onClick={() => void remove()}
+            disabled={busy}
+            className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
+          >
+            {tTxns("delete")}
+          </ConfirmAction>
+        </>
       }
     >
       <TransactionEntryFields

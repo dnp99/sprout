@@ -6,7 +6,7 @@ import { orderGroupCategories } from "@/lib/groups/category-tree";
 import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
@@ -31,12 +31,23 @@ import {
   transactionInputClass as entryInputClass,
 } from "@/components/shared/TransactionEntryForm";
 
-type DraftFields = {
+export type DraftFields = {
   cents: number;
   merchant: string;
   note: string;
   date: string;
   kind: string;
+};
+
+/** Recording an existing Personal purchase here instead (see MoveToGroupDialog). */
+type MovingPurchase = {
+  id: string;
+  picker: ReactNode;
+  submitLabel: string;
+  groupCategoryId: string;
+  personalCategoryId: string | null;
+  /** Says what happens to the purchase, given the share Personal will keep. */
+  outcome: (shareCents: number) => ReactNode;
 };
 
 type Run = (op: GroupOperation) => Promise<{ id?: string; token?: string } | null>;
@@ -52,6 +63,7 @@ export function EntryForm({
   onRefund,
   draft,
   destinationNotice,
+  move,
 }: {
   data: GroupSnapshot;
   existing: GroupEntry | null;
@@ -62,6 +74,7 @@ export function EntryForm({
   initialDate?: string;
   onRefund?: (entry: GroupEntry) => void;
   destinationNotice?: string;
+  move?: MovingPurchase;
   draft?: DraftFields & {
     onChange: (patch: Partial<DraftFields>) => void;
     onAmountKey: (key: string) => void;
@@ -86,7 +99,9 @@ export function EntryForm({
     else setLocalDraft((previous) => ({ ...previous, ...patch }));
   };
   const [payer, setPayer] = useState(existing ? (existing.payerId ?? "") : data.group.memberId),
-    [category, setCategory] = useState(existing?.categoryId ?? refund?.categoryId ?? "");
+    [category, setCategory] = useState(
+      existing?.categoryId ?? refund?.categoryId ?? move?.groupCategoryId ?? "",
+    );
   const [sourceId, setSourceId] = useState(existing?.incomeSourceId ?? "");
   const income = kind === "income";
   const categoryId = income ? null : category || null;
@@ -137,6 +152,7 @@ export function EntryForm({
     },
     existing,
     refund,
+    move?.personalCategoryId ?? undefined,
   );
   const [confirmRemove, setConfirmRemove] = useState(false);
   const save = async (removalConfirmed = false) => {
@@ -176,6 +192,7 @@ export function EntryForm({
           reason: "",
         },
         ...(share.payload && { personalShare: share.payload }),
+        ...(move && { movePersonalId: move.id }),
       });
       if (result) onDone();
     } catch (e) {
@@ -201,9 +218,10 @@ export function EntryForm({
   );
   const categoryForMerchant = useGroupCategoryLookup(data);
   const submitLabel =
-    !existing && cents > 0
+    move?.submitLabel ??
+    (!existing && cents > 0
       ? entry(income ? "saveIncomeAmount" : "saveExpenseAmount", { amount: fmt.money(cents) })
-      : undefined;
+      : undefined);
   return (
     <TransactionEntryForm
       submitLabel={submitLabel}
@@ -242,6 +260,7 @@ export function EntryForm({
       }
     >
       <TransactionEntryFields
+        context={move?.picker}
         frequentCategories={frequentCategories}
         recentMerchants={recentMerchants}
         categoryForMerchant={existing || kind !== "expense" ? undefined : categoryForMerchant}
@@ -295,7 +314,7 @@ export function EntryForm({
         noteMaxLength={1000}
         mode={kind}
         modeOptions={
-          !existing && !refund
+          !existing && !refund && !move
             ? [
                 { value: "expense", label: t("expense") },
                 { value: "income", label: t("income") },
@@ -360,6 +379,7 @@ export function EntryForm({
             splitIssue={!!custom.issue}
           />
         )}
+        {move?.outcome(share.enabled ? (share.basis?.shareCents ?? 0) : 0)}
         {share.refundEffect !== null && share.refundEffect > 0 && (
           <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
             {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}

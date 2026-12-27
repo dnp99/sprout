@@ -300,6 +300,9 @@ opens a list. The code is in `src/components/shared/bank-review/` and `review.ts
   person changed the amount or excluded the row.
 - Group data is only read, never changed.
 
+Bank purchases never sync to a group. To put one there, use
+[Move to group](group-share-to-personal.md#move-to-group).
+
 `GET /api/bank-sync/review` lists the questions and `POST /api/bank-sync/review/[id]` takes
 `{"action": "same", "transactionId": …}`, `{"action": "keep"}` or `{"action": "leaveOut"}`.
 Both work with the flag off, so transactions already received can still be answered.
@@ -310,7 +313,7 @@ Both work with the flag off, so transactions already received can still be answe
 | ----------- | ---------------------------------------------------------------------- |
 | `linked`    | Has a row in Personal, or had one that the person deleted              |
 | `review`    | Waiting in Check these                                                 |
-| `dismissed` | Left out of Personal                                                   |
+| `dismissed` | Left out of Personal, or moved to a group                              |
 | `kept`      | In Personal, and they said it is separate from a matching group record |
 
 Importing a statement for a connected account runs the reverse check; see

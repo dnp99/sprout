@@ -158,11 +158,38 @@ to Personal" on that record again does.
     editor (phone screen or desktop modal); with several it applies the
     existing Uncategorized filter on Transactions.
 
+## Move to group
+
+A purchase already in Personal can become a group expense, so nobody has to sync or
+share their own accounts. It covers typed, imported and bank purchases, one at a time.
+
+- **Where:** **Move to group** in the row's … menu and in the transaction editor, on
+  phones and desktop (`useMoveToGroup`). Only expenses have it, and only when the person
+  has an active group. Income, transfers, payments, reimbursements and group shares don't
+  (`canMoveToGroup`). Unsaved edits in the editor are saved before the move opens.
+- **The form** (`MoveToGroupDialog`) is the ordinary group form with the merchant, amount
+  and date filled in and the person as payer. With one group it is already chosen; with
+  several nothing is, because a wrong guess would share a private purchase. The category
+  starts from what the group uses for that merchant, else one with the same name
+  (`moveGroupCategory`). A line under the share option says what Personal will keep.
+- **The save** is the group's `entry` operation plus `movePersonalId`. `mutateGroup` deletes
+  the purchase (`takePurchase`), records the expense and adds the share in one database
+  transaction, so a failure changes nothing. A purchase that is already gone fails the
+  save, and a retried request returns the first result, so it can never move twice.
+- **Private details:** the note, business, budget exclusion, schedule link and round-up
+  mark go to the person's own share (`keepPrivateDetails`). The group never receives them,
+  the bank account, or the fact that the record was moved.
+- **Without a share** ("Add my share to Personal" off, or a share of zero) the purchase
+  leaves Personal completely. If it has a private note, the form says that is deleted too.
+- **Bank purchases:** the bank record becomes `dismissed`, so the bank never adds it back.
+- **No undo.** Delete the group expense and add the purchase to Personal again by hand.
+  Importing an old statement that contains the purchase can also add it again.
+
 ## API
 
 | Route                                       | Purpose                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------- |
-| `POST /api/groups/[id]` (`entry` operation) | Accepts `personalShare`; returns `personalShare` result for the toast |
+| `POST /api/groups/[id]` (`entry` operation) | Accepts `personalShare` and `movePersonalId`; returns `personalShare` |
 | `GET/PUT/DELETE /api/groups/[id]/personal`  | Read/save own prefs; remove own linked shares                         |
 | `GET/POST /api/group-personal/notices`      | Unseen notices; mark seen                                             |
 
@@ -172,7 +199,8 @@ Prefs and removals never bump the group revision — they are personal data.
 
 - Group APIs return only the requester's own Personal context; Personal APIs
   never expose other members' shares or settings.
-- No group row is created, changed or deleted by this feature.
+- No group row is created, changed or deleted by syncing shares. Move to group creates
+  one expense, which the person fills in and saves themselves.
 - Account deletion cascades the member's copies, links, maps, prefs and
   notices; group history is untouched.
 - Personal CSV export includes the copies; group CSV is unchanged.
