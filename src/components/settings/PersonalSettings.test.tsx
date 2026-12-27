@@ -2,7 +2,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const { banks, set } = vi.hoisted(() => ({
+const { accounts, banks, set } = vi.hoisted(() => ({
+  accounts: [] as boolean[],
   banks: { on: true, asked: [] as boolean[] },
   set: vi.fn(),
 }));
@@ -24,6 +25,12 @@ vi.mock("./BusinessesPanel", () => ({ BusinessesPanel: () => null }));
 vi.mock("./GettingStartedPanel", () => ({ GettingStartedPanel: () => null }));
 vi.mock("./PwaInstallCard", () => ({ PwaInstallCard: () => null }));
 vi.mock("./WhatsNew", () => ({ WhatsNewCard: () => null }));
+vi.mock("./AccountSettings", () => ({
+  useAccountSections: (shown: boolean) => {
+    accounts.push(shown);
+    return [{ id: "profile", label: "profile", icon: () => null, area: "account", content: null }];
+  },
+}));
 import { takeBankReturn } from "@/components/accounts/plaid-link";
 import { PersonalSettings } from "./PersonalSettings";
 
@@ -76,4 +83,12 @@ it("keeps banks apart from Siri and WhatsApp, for people who have bank sync", as
   await render();
   expect(labels()).not.toContain("banks");
   expect(labels()).toContain("capture");
+});
+
+it("lists the account after the ledger, live only in the visible layout", async () => {
+  accounts.length = 0;
+  await render();
+  expect(accounts).toEqual([false, true]);
+  const headings = [...container.querySelector("nav")!.querySelectorAll("p")];
+  expect(headings.map((p) => p.textContent)).toEqual(["personal", "account", "app"]);
 });

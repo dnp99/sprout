@@ -4,8 +4,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { MobileAccountHeader } from "./MobileAccountHeader";
 import { MobileHeader } from "./MobileHeader";
 import { GroupAccountHeader } from "@/components/groups/GroupAccountHeader";
+import { openPersonalSettings, settingsPath } from "@/components/settings/open-settings";
 import type { MobileScreen } from "@/lib/types";
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next-intl", () => ({
   useTranslations: (namespace?: string) => (key: string, values?: { name?: string }) =>
     key === "home.greeting" ? `Hi, ${values?.name}` : namespace ? `${namespace}.${key}` : key,
@@ -25,7 +27,7 @@ vi.mock("@/components/groups/ContextSwitch", () => ({
     </button>
   ),
 }));
-vi.mock("@/components/settings/AccountSettings", () => ({ AccountSettings: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button>month</button> }));
 vi.mock("@/components/shared/TransactionTools", () => ({
   TransactionTools: () => <button>transaction tools</button>,
@@ -58,6 +60,7 @@ it.each(tabs)("uses one page identity for Personal %s and Group %s", (screen, se
             name="Maple House"
             disabled={false}
             beforeNavigate={() => true}
+            settings={{ context: "group", onOpen: vi.fn() }}
           />
         ) : (
           <>
@@ -91,6 +94,7 @@ it.each([false, true])("uses the compact Overview identity on Home (group=%s)", 
           name="Maple House"
           disabled={false}
           beforeNavigate={() => true}
+          settings={{ context: "group", onOpen: vi.fn() }}
         />
       ) : (
         <MobileAccountHeader screen={"home" as MobileScreen} />
@@ -100,4 +104,16 @@ it.each([false, true])("uses the compact Overview identity on Home (group=%s)", 
   expect(host.querySelector("h1")?.textContent).toBe("nav.overview");
   expect(host.querySelector(".transaction-page-identity")).not.toBeNull();
   expect(host.querySelector(".account-greeting")).toBeNull();
+});
+it("links to a Settings page, or moves the one already open", () => {
+  expect(settingsPath("appearance", "/groups/maple-house")).toBe(
+    "/groups/maple-house/settings#settings-appearance",
+  );
+  openPersonalSettings(null, false, push);
+  expect(push).toHaveBeenCalledExactlyOnceWith("/settings", { scroll: false });
+  window.history.replaceState(null, "", "/settings");
+  openPersonalSettings("appearance", true, push);
+  expect(push).toHaveBeenCalledOnce();
+  expect(window.location.hash).toBe("#settings-appearance");
+  window.history.replaceState(null, "", "/");
 });

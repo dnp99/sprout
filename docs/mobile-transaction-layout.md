@@ -168,7 +168,7 @@ bounded independent scroll layout.
 The shared [ledger switcher](account-and-ledger-navigation.md#ledger-switcher)
 sits beside the mobile avatar and in the desktop sidebar. The mobile badge
 shows the active ledger and opens the shared menu. Desktop shows the group name below the page title. Mobile
-account settings remain on the avatar.
+Settings opens from the avatar.
 
 ## Desktop title identity icons
 

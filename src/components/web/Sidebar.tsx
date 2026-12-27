@@ -1,10 +1,12 @@
 "use client";
 
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
+import { openPersonalSettings } from "@/components/settings/open-settings";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
 import { ChevronLeft, ChevronRight, Sprout, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,6 +32,7 @@ const NAV: { view: WebView; icon: LucideIcon; labelKey: string }[] = [
 ];
 
 export function Sidebar() {
+  const router = useRouter();
   const { webView, set } = useStore(
     useShallow((s) => ({
       webView: s.webView,
@@ -95,7 +98,13 @@ export function Sidebar() {
         })}
       </Navigation>
       <div className="mt-auto border-t border-edge pt-3">
-        <DesktopAccountMenu compact={collapsed} />
+        <DesktopAccountMenu
+          compact={collapsed}
+          settings={{
+            context: "personal",
+            onOpen: (section) => openPersonalSettings(section, webView === "settings", router.push),
+          }}
+        />
       </div>
     </div>
   );

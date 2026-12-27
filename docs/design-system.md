@@ -334,8 +334,8 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   label, and muted arrows with 44px hit targets. A fixed label slot keeps the
   arrows from shifting across months. Narrow layouts abbreviate the label.
 - **Mobile (`<lg`):** a centered `max-w-app` column with a floating four-tab
-  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings and
-  the account. Touch targets ≥ 44px. Rendered by
+  bar (Home, Transactions, Trends, Budget). The avatar menu holds Settings,
+  Appearance and Sign out. Touch targets ≥ 44px. Rendered by
   [`../src/components/mobile/MobileApp.tsx`](../src/components/mobile/MobileApp.tsx).
 - **Auth screens:** login/signup render as a centered rounded card with a clear
   title, short supporting copy, form fields using 16px mobile-safe input text,
@@ -656,8 +656,8 @@ calendar agenda, report or detail title, in both the personal and group ledgers.
 ### Account header and combined planning navigation
 
 The mobile ledger switcher sits beside page identity. The avatar opens
-global Account settings (profile, security, appearance and language); ledger
-Settings remains a separate navigation destination, at the far right on phones.
+a menu of Settings, Appearance and Sign out; Settings holds the ledger's sections
+and the person's account on one page.
 Budget and Goals share one navigation slot with independent inner pages. Home
 and Transactions keep their floating record button on phones, where it hides only
 while scrolling down; desktop uses a labelled Add transaction button. The calendar agenda has no extra add button. See

@@ -1,6 +1,7 @@
 "use client";
 import { GroupActivityHistory } from "./GroupActivityHistory";
 import { GroupDirectory } from "./GroupDirectory";
+import { useAccountSections } from "@/components/settings/AccountSettings";
 import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
 import { Settings, Users, Tags, History, Sparkles, Shield, Wallet } from "lucide-react";
 import { GroupPersonalSettings } from "./GroupPersonalSettings";
@@ -36,6 +37,7 @@ export function GroupSettings({
 }) {
   const navigation = useTranslations("settingsNavigation");
   const personalText = useTranslations("groupPersonal");
+  const account = useAccountSections();
   const { confirm, confirmation } = useGroupConfirmation();
   const t = useTranslations("groups"),
     settings = useTranslations("groupSettings"),
@@ -59,6 +61,7 @@ export function GroupSettings({
         </p>
       )}
       <SettingsWorkspace
+        ledger={data.group.name}
         busy={busy}
         sections={[
           {
@@ -102,6 +105,7 @@ export function GroupSettings({
             icon: History,
             content: <GroupActivityHistory key={data.group.id} data={data} />,
           },
+          ...account,
           {
             id: "app",
             label: navigation("appInfo"),

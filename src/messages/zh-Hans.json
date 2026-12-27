@@ -1192,7 +1192,7 @@
     "invalidResetLink": "重置链接无效或已过期，请重新申请链接。",
     "googleContinue": "使用 Google 继续",
     "orEmail": "或使用电子邮箱",
-    "googleExisting": "此邮箱已有 Sprout 账户。请使用密码登录，然后打开账户 → 安全 → 关联 Google 账户。",
+    "googleExisting": "此邮箱已有 Sprout 账户。请使用密码登录，然后打开设置 → 安全 → 关联 Google 账户。",
     "googleCancelled": "已取消 Google 登录。您可以重试。",
     "googleFailed": "无法完成 Google 登录。请重试。",
     "googleAccount": "Google 登录",
@@ -1768,7 +1768,6 @@
   },
   "settingsNavigation": {
     "title": "设置分区",
-    "ledger": "账本",
     "app": "帮助与应用",
     "management": "管理",
     "back": "返回设置",
@@ -1787,11 +1786,9 @@
     "ruleHelp": "规则如何运作",
     "subcategories": "子分类",
     "accountMenu": "账户与设置",
-    "yourAccount": "你的账户",
-    "personalSettings": "个人设置",
-    "groupSettings": "群组设置",
     "managementPanel": "退出或归档",
-    "banks": "银行"
+    "banks": "银行",
+    "account": "你的账户"
   },
   "dashboard": {
     "income": "收入",

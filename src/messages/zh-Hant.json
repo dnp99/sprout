@@ -1192,7 +1192,7 @@
     "invalidResetLink": "重置連結無效或已過期，請重新申請連結。",
     "googleContinue": "使用 Google 繼續",
     "orEmail": "或使用電子郵件",
-    "googleExisting": "此信箱已有 Sprout 帳戶。請使用密碼登入，然後開啟帳戶 → 安全 → 連結 Google 帳戶。",
+    "googleExisting": "此信箱已有 Sprout 帳戶。請使用密碼登入，然後開啟設定 → 安全 → 連結 Google 帳戶。",
     "googleCancelled": "已取消 Google 登入。您可以重試。",
     "googleFailed": "無法完成 Google 登入。請重試。",
     "googleAccount": "Google 登入",
@@ -1768,7 +1768,6 @@
   },
   "settingsNavigation": {
     "title": "設定分區",
-    "ledger": "帳本",
     "app": "說明與應用程式",
     "management": "管理",
     "back": "返回設定",
@@ -1787,11 +1786,9 @@
     "ruleHelp": "規則如何運作",
     "subcategories": "子分類",
     "accountMenu": "帳戶與設定",
-    "yourAccount": "你的帳戶",
-    "personalSettings": "個人設定",
-    "groupSettings": "群組設定",
     "managementPanel": "退出或歸檔",
-    "banks": "銀行"
+    "banks": "銀行",
+    "account": "你的帳戶"
   },
   "dashboard": {
     "income": "收入",

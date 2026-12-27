@@ -19,7 +19,6 @@ import "./group-transactions.css";
 import "./loading-indicator.css";
 import "./elegant-dark.css";
 import "./typography.css";
-import "./account-settings.css";
 import "./budget-tabs.css";
 import "./selection-controls.css";
 import "./mobile-app.css";

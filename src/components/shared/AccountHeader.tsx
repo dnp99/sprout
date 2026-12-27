@@ -4,13 +4,9 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
 import { LedgerContextLabel } from "./LedgerContextLabel";
-import {
-  MobileAccountMenu,
-  type SpaceSettingsLinks,
-} from "@/components/settings/MobileAccountMenu";
+import { MobileAccountMenu, type SettingsLink } from "@/components/settings/MobileAccountMenu";
 
-/** Account settings are independent of the active ledger: opening them must
- * not navigate out of a group or turn account preferences into ledger data. */
+/** The phone header: whose page this is, the ledger switcher and the avatar menu. */
 export function AccountHeader({
   compact = false,
   responsiveCompact = false,
@@ -18,7 +14,7 @@ export function AccountHeader({
   transactionContext,
   identityTitle,
   identityDetail,
-  space,
+  settings,
 }: {
   compact?: boolean;
   responsiveCompact?: boolean;
@@ -28,8 +24,7 @@ export function AccountHeader({
   identityTitle?: string;
   /** A quiet line under the page title, such as who shares a group. */
   identityDetail?: ReactNode;
-  /** Adds the open ledger's own settings to the avatar menu. */
-  space?: SpaceSettingsLinks;
+  settings: SettingsLink;
 }) {
   const user = useStore((s) => s.user);
   const t = useTranslations();
@@ -63,7 +58,7 @@ export function AccountHeader({
           </div>
         )
       )}
-      <MobileAccountMenu space={space} />
+      <MobileAccountMenu settings={settings} />
     </div>
   );
 }

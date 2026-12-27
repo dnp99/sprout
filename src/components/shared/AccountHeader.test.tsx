@@ -7,18 +7,22 @@ vi.mock("@/state/store", () => ({
   useStore: (select: (s: unknown) => unknown) =>
     select({ user: { name: "Alex", greetingName: "Alex" } }),
 }));
-vi.mock("@/components/settings/AccountSettings", () => ({
-  AccountSettings: ({ section }: { section: string }) => <div>account-{section}</div>,
-}));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
+const onOpen = vi.fn();
+const settings = { context: "group" as const, onOpen };
 afterEach(() => {
   act(() => root?.unmount());
   container?.remove();
   vi.unstubAllGlobals();
+  onOpen.mockReset();
 });
 const openMenu = () =>
-  act(() => container.querySelector<HTMLButtonElement>('[aria-label="accountMenu"]')!.click());
+  act(() =>
+    container
+      .querySelector<HTMLButtonElement>('[aria-label="settingsNavigation.accountMenu"]')!
+      .click(),
+  );
 const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 const choose = (label: string) =>
   act(() =>
@@ -36,6 +40,7 @@ it.each([undefined, "nav.trends"])(
     act(() =>
       root.render(
         <AccountHeader
+          settings={settings}
           identityTitle={identityTitle}
           transactionContext={<button type="button">Maple House with a long shared name</button>}
         />,
@@ -47,74 +52,37 @@ it.each([undefined, "nav.trends"])(
       "Maple House with a long shared name",
     );
     openMenu();
-    choose("appearance");
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain("account-appearance");
+    choose("settingsPage.appearance");
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith("appearance");
   },
 );
-it("opens account settings locally from the avatar without replacing the ledger", () => {
+it("offers Settings, Appearance and Sign out, holding the first two while saving", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  act(() =>
-    root.render(
-      <section data-ledger-context="group">
-        <AccountHeader />
-        <p>group-workspace</p>
-      </section>,
-    ),
-  );
+  const render = (disabled: boolean) =>
+    act(() => root.render(<AccountHeader settings={{ ...settings, disabled }} />));
+  render(false);
   openMenu();
-  // Without an open space (the group directory) only account entries remain.
   expect(menuItems().map((item) => item.textContent)).toEqual([
-    "accountProfile",
-    "security",
-    "appearance",
-    "notifications",
+    "nav.settings",
+    "settingsPage.appearance",
     "logout",
   ]);
-  choose("security");
-  expect(document.querySelector('[role="menu"]')).toBeNull();
-  expect(container.querySelector('[role="dialog"]')?.textContent).toContain("account-security");
-  expect(container.textContent).toContain("group-workspace");
-  act(() => container.querySelector<HTMLButtonElement>('button[aria-label="close"]')!.click());
-  expect(container.querySelector('[role="dialog"]')).toBeNull();
-});
-it("offers the open space's settings first and runs them without an account dialog", () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
-  const onOpen = vi.fn();
-  const onMembers = vi.fn();
-  const render = (disabled = false) =>
-    act(() =>
-      root.render(
-        <AccountHeader
-          space={{ kind: "group", name: "Maple House", disabled, onOpen, onMembers }}
-        />,
-      ),
-    );
-  render();
-  openMenu();
-  expect(document.querySelector('[role="menu"]')?.textContent).toMatch(
-    /^Maple HousegroupSettingsmembersyourAccount/,
-  );
-  expect(document.activeElement?.textContent).toBe("groupSettings");
+  expect(document.activeElement).toBe(menuItems()[0]);
   act(() => {
     document.activeElement!.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
     );
   });
-  expect(document.activeElement?.textContent).toBe("members");
-  choose("members");
-  expect(onMembers).toHaveBeenCalledOnce();
-  expect(container.querySelector('[role="dialog"]')).toBeNull();
-  openMenu();
-  choose("groupSettings");
-  expect(onOpen).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(menuItems()[1]);
+  choose("nav.settings");
+  expect(document.querySelector('[role="menu"]')).toBeNull();
+  expect(onOpen).toHaveBeenCalledExactlyOnceWith(null);
   render(true);
   openMenu();
-  choose("groupSettings");
+  choose("nav.settings");
+  choose("settingsPage.appearance");
   expect(onOpen).toHaveBeenCalledOnce();
 });

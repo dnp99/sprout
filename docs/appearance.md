@@ -173,17 +173,17 @@ The approved full-page combination is **Sky Blue (晴空蓝)** for Personal and
 existing Vibrant setting; Cozy remains independent. This replaces the earlier
 botanical Personal palette, sand-orange Group palette and desktop-only scope.
 
-| Role | Personal light | Group light |
-| --- | --- | --- |
-| Accent / primary fill | `#38a2ca` | `#f5ac64` |
-| Navigation rail | `#95cadc` | `#fad7b5` |
-| Canvas / soft selection | `#d4e8ed` | `#fff4e8` |
-| Lightest card / field | `#fdfeff` | `#fffffd` |
-| Text / logo | `#1e5570` | `#925721` |
-| Secondary text | `#507b8e` | `#91633e` |
-| Border | `#c2d8df` | `#f2dfc9` |
-| Track / muted fill | `#f1f7f9` | `#fff8f0` |
-| Text on primary | `#073448` | `#704315` |
+| Role                    | Personal light | Group light |
+| ----------------------- | -------------- | ----------- |
+| Accent / primary fill   | `#38a2ca`      | `#f5ac64`   |
+| Navigation rail         | `#95cadc`      | `#fad7b5`   |
+| Canvas / soft selection | `#d4e8ed`      | `#fff4e8`   |
+| Lightest card / field   | `#fdfeff`      | `#fffffd`   |
+| Text / logo             | `#1e5570`      | `#925721`   |
+| Secondary text          | `#507b8e`      | `#91633e`   |
+| Border                  | `#c2d8df`      | `#f2dfc9`   |
+| Track / muted fill      | `#f1f7f9`      | `#fff8f0`   |
+| Text on primary         | `#073448`      | `#704315`   |
 
 Cards are the lightest surfaces with a very faint blue/orange tint; they are not
 pure white. Secondary ink and text-primary use stronger family colors for
@@ -206,9 +206,9 @@ live in `cozy-workspaces.css` to keep the palette stylesheet focused and small.
 
 ## Current account entry point
 
-Appearance and language controls now live in the account avatar dialog above the
-Personal / Groups switch on both device layouts. Ledger Settings remains scoped
-to the selected ledger. See [account and ledger navigation](account-and-ledger-navigation.md).
+Appearance and language controls live in Settings → Appearance, under Your account,
+on every ledger's Settings page. The avatar menu and the desktop Account menu link
+straight to them. See [account and ledger navigation](account-and-ledger-navigation.md).
 
 ## Orange-dominant Group controls
 

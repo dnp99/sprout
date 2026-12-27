@@ -143,5 +143,5 @@ issues opened by the workflow. Nothing reaches the app until it is applied and r
 
 ## Turning it off
 
-Account → Appearance → **Daily note on Home**. It is a device setting
+Settings → Appearance → **Daily note on Home**. It is a device setting
 (`sprout-home-notes`), like the edited-record highlight, and is on by default.

@@ -1192,7 +1192,7 @@
     "invalidResetLink": "Ce lien de réinitialisation est invalide ou expiré. Demandez un nouveau lien pour continuer.",
     "googleContinue": "Continuer avec Google",
     "orEmail": "ou utilisez votre courriel",
-    "googleExisting": "Ce courriel possède déjà un compte Sprout. Connectez-vous avec votre mot de passe, puis ouvrez Compte → Sécurité → Associer un compte Google.",
+    "googleExisting": "Ce courriel possède déjà un compte Sprout. Connectez-vous avec votre mot de passe, puis ouvrez Paramètres → Sécurité → Associer un compte Google.",
     "googleCancelled": "La connexion Google a été annulée. Vous pouvez réessayer.",
     "googleFailed": "La connexion Google a échoué. Veuillez réessayer.",
     "googleAccount": "Connexion Google",
@@ -1768,7 +1768,6 @@
   },
   "settingsNavigation": {
     "title": "Sections des paramètres",
-    "ledger": "Registre",
     "app": "Aide et application",
     "management": "Gestion",
     "back": "Retour aux paramètres",
@@ -1787,11 +1786,9 @@
     "ruleHelp": "Fonctionnement des règles",
     "subcategories": "Sous-catégories",
     "accountMenu": "Compte et réglages",
-    "yourAccount": "Votre compte",
-    "personalSettings": "Réglages personnels",
-    "groupSettings": "Réglages du groupe",
     "managementPanel": "Quitter ou archiver",
-    "banks": "Banques"
+    "banks": "Banques",
+    "account": "Votre compte"
   },
   "dashboard": {
     "income": "Revenus",
