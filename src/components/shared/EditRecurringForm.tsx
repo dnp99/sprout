@@ -6,6 +6,8 @@ import { Select } from "@/components/ui/Select";
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { useStore } from "@/state/store";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { useEdited } from "@/hooks/useEdited";
 import { useTranslations } from "next-intl";
 import { monthName, weekdayName } from "@/components/shared/useRecurringLabels";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -40,6 +42,18 @@ export function EditRecurringForm({ item, onDone }: { item?: RecurringItem; onDo
   const [monthOfYear, setMonthOfYear] = useState(String(item?.monthOfYear ?? 1));
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? "");
   const [paused, setPaused] = useState(item?.paused ?? false);
+  const edited = useEdited({
+    name: name.trim(),
+    emoji: emoji.trim(),
+    kind,
+    amount: parseMoneyInput(amount, locale) ?? 0,
+    cadence,
+    day,
+    dayOfWeek,
+    monthOfYear,
+    categoryId,
+    paused,
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -253,19 +267,22 @@ export function EditRecurringForm({ item, onDone }: { item?: RecurringItem; onDo
 
       <div className="mt-1 flex flex-wrap gap-2.5 lg:flex-nowrap">
         {item && (
-          <ConfirmAction
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
-          >
-            {t("delete")}
-          </ConfirmAction>
+          <div className="lesser-actions flex w-full lg:contents">
+            <ConfirmAction
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
+            >
+              <Trash2 size={16} aria-hidden="true" className="lg:hidden" />
+              {t("delete")}
+            </ConfirmAction>
+          </div>
         )}
         <button
           type="button"
           onClick={save}
-          disabled={busy}
+          disabled={busy || (!!item && !edited)}
           className="action-button flex-1 rounded-2xl bg-primary py-3 text-[14px] font-semibold text-onprimary disabled:opacity-50"
         >
           {busy ? t("saving") : item ? t("saveChanges") : t("add")}

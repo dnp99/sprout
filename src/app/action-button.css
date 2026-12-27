@@ -25,3 +25,37 @@
     background: var(--muted-bg);
   }
 }
+
+/* On phones, lesser actions sit right under fields that are outlined boxes of the same
+   size. A line and a fill without an outline say these are buttons. The line is mixed
+   because two palettes have no visible hairline. */
+@media (max-width: 1023px) {
+  .lesser-actions {
+    border-top: 1px solid color-mix(in srgb, var(--fg) 16%, var(--card));
+    padding-top: 16px;
+  }
+  /* A new record has none. */
+  .lesser-actions:empty {
+    display: none;
+  }
+  :root .lesser-actions .action-button {
+    /* Room follows the label, so the longer one stays on one line. */
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline: 12px;
+  }
+  /* The filter footer already has its line. */
+  :root[data-visual-theme]
+    :is(.lesser-actions, .transaction-filter-footer)
+    .action-button:not([class~="bg-primary"]) {
+    /* Transparent, not none: high-contrast mode draws it. */
+    border-color: transparent;
+    background: color-mix(in srgb, var(--fg) 10%, var(--card));
+  }
+  /* Lighter, because the red label is near the contrast minimum in Vibrant. */
+  :root[data-visual-theme]
+    .lesser-actions
+    .action-button[data-destructive-action]:not([class~="bg-primary"]) {
+    background: color-mix(in srgb, var(--danger) 6%, var(--card));
+  }
+}

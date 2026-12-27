@@ -220,7 +220,7 @@ export function TransactionEntryForm({
             </p>
           )}
           {!desktop && secondaryActions && (
-            <div className="transaction-entry-secondary flex gap-3">{secondaryActions}</div>
+            <div className="lesser-actions flex gap-3">{secondaryActions}</div>
           )}
         </div>
         {actions}
