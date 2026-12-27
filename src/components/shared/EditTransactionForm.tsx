@@ -74,9 +74,9 @@ export function EditTransactionForm({
   const [categoryId, setCategoryId] = useState(txn.categoryId ?? "");
   const [incomeSourceId, setIncomeSourceId] = useState(txn.incomeSourceId ?? "");
   const [businessId, setBusinessId] = useState(txn.businessId ?? "");
-  const [kind, setKind] = useState<TxnKind>(
-    txn.kind === "reimbursement" ? "reimbursement" : txn.isIncome ? "income" : "expense",
-  );
+  const savedKind: TxnKind =
+    txn.kind === "reimbursement" ? "reimbursement" : txn.isIncome ? "income" : "expense";
+  const [kind, setKind] = useState<TxnKind>(savedKind);
   const [note, setNote] = useState(txn.note ?? "");
   const [excludeFromBudget, setExcludeFromBudget] = useState(Boolean(txn.excludeFromBudget));
   const [applyToMerchant, setApplyToMerchant] = useState(true);
@@ -124,10 +124,19 @@ export function EditTransactionForm({
   const groupLink = txn.groupLink;
   const canMove = useMoveToGroup()(txn) !== undefined;
   const openMove = useStore((s) => s.set);
+  const magnitude = groupLink ? Math.abs(txn.amountCents) : (parseMoneyInput(amount, locale) ?? 0);
+  // Compared with the record, so undoing an edit by hand counts as no change.
+  const edited =
+    merchant.trim() !== txn.merchant.trim() ||
+    magnitude !== Math.abs(txn.amountCents) ||
+    kind !== savedKind ||
+    date !== occurredAtInputValue(txn.occurredAt) ||
+    categoryId !== (txn.categoryId ?? "") ||
+    incomeSourceId !== (txn.incomeSourceId ?? "") ||
+    businessId !== (txn.businessId ?? "") ||
+    note.trim() !== (txn.note ?? "").trim() ||
+    excludeFromBudget !== Boolean(txn.excludeFromBudget);
   async function save(thenMove = false) {
-    const magnitude = groupLink
-      ? Math.abs(txn.amountCents)
-      : (parseMoneyInput(amount, locale) ?? 0);
     if (!merchant.trim()) return setError(t("merchantRequired"));
     if (!(magnitude > 0)) return setError(t("amountGt0"));
 
@@ -171,14 +180,6 @@ export function EditTransactionForm({
 
   // Unsaved edits are saved first, so moving never drops what was just typed.
   function moveToGroup() {
-    const edited =
-      merchant.trim() !== txn.merchant ||
-      amount !== formatBudgetInput(Math.abs(txn.amountCents), locale) ||
-      date !== occurredAtInputValue(txn.occurredAt) ||
-      categoryId !== (txn.categoryId ?? "") ||
-      businessId !== (txn.businessId ?? "") ||
-      note.trim() !== (txn.note ?? "") ||
-      excludeFromBudget !== Boolean(txn.excludeFromBudget);
     if (edited) return void save(true);
     onDone();
     openMove({ groupMoveTxn: txn });
@@ -269,17 +270,25 @@ export function EditTransactionForm({
       </span>
     </button>
   );
-  const magnitude = groupLink ? Math.abs(txn.amountCents) : (parseMoneyInput(amount, locale) ?? 0);
   const changeAmount = (cents: number) => setAmount(formatBudgetInput(cents, locale));
   return (
     <TransactionEntryForm
       editing
       onSubmit={() => void save()}
+      disabled={!edited}
       incomplete={!merchant.trim() || magnitude <= 0}
       busy={busy}
       error={error}
       secondaryActions={
         <>
+          <ConfirmAction
+            type="button"
+            onClick={() => void remove()}
+            disabled={busy}
+            className="action-button min-h-11 lg:mr-auto rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
+          >
+            {tTxns("delete")}
+          </ConfirmAction>
           {canMove && kind === "expense" && (
             <button
               type="button"
@@ -290,14 +299,6 @@ export function EditTransactionForm({
               {tTxns("moveToGroup")}
             </button>
           )}
-          <ConfirmAction
-            type="button"
-            onClick={() => void remove()}
-            disabled={busy}
-            className="action-button min-h-11 rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
-          >
-            {tTxns("delete")}
-          </ConfirmAction>
         </>
       }
     >

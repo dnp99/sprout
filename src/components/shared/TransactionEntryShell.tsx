@@ -129,7 +129,7 @@ export function TransactionEntryForm({
 }: {
   children: ReactNode;
   onSubmit: () => void;
-  /** Saving can't happen right now (archived, scanning, note too long). */
+  /** Saving can't happen right now (archived, scanning, note too long, nothing changed). */
   disabled?: boolean;
   /** Something required is missing. Desktop disables Save; phones keep it
    * tappable and take the person to the first field that needs them. */

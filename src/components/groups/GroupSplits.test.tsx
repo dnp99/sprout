@@ -114,6 +114,7 @@ it("offers optional review when a calculated record's category changes", () => {
     categoryId: null,
     payerId: "a",
     authorId: "a",
+    merchant: "Dinner",
     amountCents: -10000,
     occurredOn: "2026-10-01",
     settlement: true,

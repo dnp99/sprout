@@ -36,6 +36,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+const type = (selector: string, value: string) =>
+  act(() => {
+    const input = container.querySelector<HTMLTextAreaElement>(selector)!;
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 it.each(["expense", "income", "reimbursement"] as const)(
   "preserves %s accounting in the shared mobile editor",
   async (kind) => {
@@ -62,6 +68,7 @@ it.each(["expense", "income", "reimbursement"] as const)(
     expect(
       container.querySelector('.transaction-entry-actions button[type="submit"]'),
     ).not.toBeNull();
+    type("textarea", "Weekly shop");
     await act(async () => {
       container
         .querySelector("form")!
@@ -76,7 +83,7 @@ it.each(["expense", "income", "reimbursement"] as const)(
         businessId: "studio",
         kind,
         excludeFromBudget: true,
-        note: "Sample note",
+        note: "Weekly shop",
       }),
     );
     expect(mocks.done).toHaveBeenCalledOnce();
@@ -146,10 +153,24 @@ it("puts desktop Business beside the date and Delete in the pinned actions", () 
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+  mocks.groups = [{ archivedAt: null }];
   renderEdit(base);
   const row = container.querySelector(".transaction-date-details")!;
   expect(row.querySelector('select[aria-label="business"]')).not.toBeNull();
-  expect(container.querySelector(".transaction-entry-actions")?.textContent).toContain("delete");
+  // Delete first and Save last, at opposite ends.
+  expect(
+    [...container.querySelectorAll(".transaction-entry-actions button")].map((b) => b.textContent),
+  ).toEqual(["delete", "moveToGroup", "saveChanges"]);
+});
+
+it("has nothing to save until something differs from the record", () => {
+  renderEdit(base);
+  const save = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  expect(save.disabled).toBe(true);
+  type("textarea", "Weekly shop");
+  expect(save.disabled).toBe(false);
+  type("textarea", " ");
+  expect(save.disabled).toBe(true);
 });
 
 it("keeps More details collapsed unless the record has a note or is excluded", () => {

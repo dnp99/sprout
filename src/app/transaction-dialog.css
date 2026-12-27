@@ -19,6 +19,9 @@
   background: var(--muted-bg);
 }
 @media (min-width: 1024px) {
+  .transaction-entry-actions {
+    justify-content: flex-end;
+  }
   :root[data-visual-theme] .transaction-category-trigger[aria-expanded="true"]:not([aria-invalid="true"]) {
     border-color: var(--focus-ring, var(--primary-outline));
     outline: 2px solid var(--focus-ring, var(--primary-outline));
@@ -46,9 +49,6 @@
   .transaction-amount-error,
   .transaction-keypad {
     grid-column: 1 / -1;
-  }
-  .transaction-entry-actions {
-    justify-content: flex-end;
   }
   .transaction-entry-save {
     flex: 0 0 auto;

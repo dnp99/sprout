@@ -74,6 +74,8 @@ export function usePersonalShare(
     showCategory,
     personalCategories,
     refundEffect,
+    /** Ticked or unticked since the record was opened. */
+    changed: visible && enabled !== linked,
     /** Unchecking an existing linked record deletes a Personal row: confirm first. */
     needsRemoveConfirm: linked && !enabled,
     linkedAmountCents: basis ? basis.refundShareCents - basis.shareCents : 0,

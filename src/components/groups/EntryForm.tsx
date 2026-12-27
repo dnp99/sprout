@@ -156,6 +156,18 @@ export function EntryForm({
     refund,
     move?.personalCategoryId ?? undefined,
   );
+  // Compared with the record, so undoing an edit by hand counts as no change.
+  const unchanged =
+    !!existing &&
+    cents === Math.abs(existing.amountCents) &&
+    merchant.trim() === existing.merchant.trim() &&
+    note.trim() === (existing.note ?? "").trim() &&
+    date === existing.occurredOn &&
+    payer === (existing.payerId ?? "") &&
+    category === (existing.categoryId ?? "") &&
+    sourceId === (existing.incomeSourceId ?? "") &&
+    (custom.payload === undefined || sameCustomSplit(existing.customSplit, custom.payload)) &&
+    !share.changed;
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmMove, setConfirmMove] = useState(false);
   const save = async (removalConfirmed = false, moveConfirmed = false) => {
@@ -237,13 +249,24 @@ export function EntryForm({
       onSubmit={() => {
         void save();
       }}
-      disabled={busy || !!data.group.archivedAt}
+      disabled={busy || !!data.group.archivedAt || unchanged}
       incomplete={!cents || custom.blocked || (!existing && newEntryIssues.length > 0)}
       busy={busy}
       editing={!!existing}
       error={error}
       secondaryActions={
         <>
+          {existing && (
+            <button
+              type="button"
+              disabled={busy || !!data.group.archivedAt}
+              data-destructive-action=""
+              className={`action-button lg:mr-auto ${dangerClass}`}
+              onClick={() => void deleteEntry(existing, onDone)}
+            >
+              {txns("delete")}
+            </button>
+          )}
           {existing?.kind === "expense" && onRefund && (
             <button
               type="button"
@@ -252,17 +275,6 @@ export function EntryForm({
               onClick={() => onRefund(existing)}
             >
               {t("refund")}
-            </button>
-          )}
-          {existing && (
-            <button
-              type="button"
-              disabled={busy || !!data.group.archivedAt}
-              data-destructive-action=""
-              className={`action-button ${dangerClass}`}
-              onClick={() => void deleteEntry(existing, onDone)}
-            >
-              {txns("delete")}
             </button>
           )}
         </>

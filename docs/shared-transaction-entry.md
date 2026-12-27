@@ -201,6 +201,11 @@ Save is reachable without scrolling. The legacy desktop Edit layout (uppercase
 labels, stacked full-width fields, Save at the bottom of the scroll) and the
 `sharedLayout` switch on `EditTransactionForm` were removed.
 
+- **Edit actions:** on desktop Delete is on the far left and Save on the far right, with
+  Move to group beside Save, so Delete is never next to it. Phones keep Save in the
+  pinned footer and the others below the fields, Delete first.
+- **Nothing to save:** when editing, Save stays disabled until a value differs from the
+  record, and again if the edit is undone by hand.
 - **Date row:** Personal passes **Business** as `dateCompanion`, the slot Group
   uses for **Paid by**. With a companion the Today/Yesterday shortcuts are
   omitted, as in Group.
