@@ -183,6 +183,11 @@ height on desktop, 720px or less on a short screen (`transaction-dialog-steady`)
 window doesn't resize between Personal, a group and its loading state. Phones fill the
 screen anyway.
 
+On desktop the category list opens below its field, or above it when there is less than
+360px below and more room above (`pickerPosition` in `src/lib/picker-position.ts`). It is up
+to 440px tall and never covers the field. Opening only downward used to leave one visible row
+near the bottom of a laptop screen.
+
 The amount input nominates itself as the modal's initial focus target. The focus
 boundary honors this after mounting instead of moving focus to Close, so typing
 works immediately in both viewport layouts. Other dialogs retain their existing

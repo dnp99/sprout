@@ -9,6 +9,7 @@ import { useModalFocus } from "@/hooks/useModalFocus";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { CategoryBranchTrigger } from "./CategoryBranchTrigger";
 import { categoryLabel } from "@/lib/categories/labels";
+import { pickerPosition, type PickerPosition } from "@/lib/picker-position";
 import type { TransactionCategoryOption } from "./TransactionEntryForm";
 
 type Props = {
@@ -30,12 +31,7 @@ type Props = {
 export function TransactionCategoryPicker(props: Props) {
   const [open, setOpen] = useState(false);
   const desktop = useDesktop();
-  const [position, setPosition] = useState<{
-    left: number;
-    top: number;
-    width: number;
-    maxHeight: number;
-  }>();
+  const [position, setPosition] = useState<PickerPosition>();
   const [context, setContext] = useState<string | undefined>();
   const dialogId = useId();
   const selected = props.categories.find((category) => category.id === props.value);
@@ -76,18 +72,12 @@ export function TransactionCategoryPicker(props: Props) {
             event.currentTarget.closest<HTMLElement>("[data-ledger-context]")?.dataset
               .ledgerContext,
           );
-          const rect = event.currentTarget.getBoundingClientRect();
-          const width = Math.min(Math.max(rect.width, 340), window.innerWidth - 24);
-          const below = window.innerHeight - rect.bottom - 18;
-          // The full-width category row leaves room for a downward menu;
-          // constrain its list rather than covering earlier fields by flipping.
-          const height = Math.min(360, Math.max(96, below));
-          setPosition({
-            left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
-            top: rect.bottom + 6,
-            width,
-            maxHeight: height,
-          });
+          setPosition(
+            pickerPosition(event.currentTarget.getBoundingClientRect(), {
+              width: window.innerWidth,
+              height: window.innerHeight,
+            }),
+          );
           setOpen(true);
         }}
         className={`${props.className} transaction-category-trigger flex items-center justify-between gap-2 text-left`}
@@ -134,11 +124,12 @@ function CategoryDrawer({
   context?: string;
   dialogId: string;
   desktop: boolean;
-  position?: { left: number; top: number; width: number; maxHeight: number };
+  position?: PickerPosition;
 }) {
   const t = useTranslations("categoryPicker");
   const close = useTranslations("mobile");
   const ref = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const title = useId();
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(
@@ -252,13 +243,17 @@ function CategoryDrawer({
               aria-label={t("search")}
               placeholder={t("search")}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                // New results start at the first one, wherever the list was scrolled to.
+                if (list.current) list.current.scrollTop = 0;
+              }}
               className="ledger-search-input min-h-11 min-w-0 flex-1 bg-transparent text-control font-normal text-ink outline-none placeholder:text-muted"
             />
           </label>
           <p className="mt-2 text-meta text-muted">{t("hint")}</p>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+        <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {!required && (
             <button
               type="button"
