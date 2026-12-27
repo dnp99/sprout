@@ -172,6 +172,9 @@ share their own accounts. It covers typed, imported and bank purchases, one at a
   several nothing is, because a wrong guess would share a private purchase. The category
   starts from what the group uses for that merchant, else one with the same name
   (`moveGroupCategory`). A line under the share option says what Personal will keep.
+- **Confirmation:** the save button first asks, repeating what Personal keeps and that the
+  whole group will see the expense. It is asked only once the form can be saved, and Cancel
+  returns to the form unchanged.
 - **The save** is the group's `entry` operation plus `movePersonalId`. `mutateGroup` deletes
   the purchase (`takePurchase`), records the expense and adds the share in one database
   transaction, so a failure changes nothing. A purchase that is already gone fails the

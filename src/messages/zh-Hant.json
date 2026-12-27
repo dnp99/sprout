@@ -2135,6 +2135,10 @@
     "loadFailed": "無法載入此群組，請重試。",
     "replaced": "個人帳本中的 {total} 將替換為你的份額 {share}。",
     "leaves": "這筆 {total} 的消費將完全移出個人帳本。",
-    "leavesWithNote": "這筆 {total} 的消費將完全移出個人帳本，其私人備註也會被刪除。"
+    "leavesWithNote": "這筆 {total} 的消費將完全移出個人帳本，其私人備註也會被刪除。",
+    "confirmTitle": "移到 {name}？",
+    "confirmWarning": "群組中的所有人都會看到這筆支出。此操作無法復原。",
+    "cancel": "取消",
+    "confirm": "移動"
   }
 }

@@ -134,7 +134,7 @@ function MoveDialog({ txn }: { txn: Transaction }) {
           txn={txn}
           data={current.data}
           picker={picker}
-          submitLabel={t("submit", { name })}
+          name={name}
           busy={busy}
           run={run}
           onDone={close}
@@ -174,14 +174,14 @@ function MoveForm({
   txn,
   data,
   picker,
-  submitLabel,
+  name,
   draft,
   onChange,
   ...form
 }: Pick<ComponentProps<typeof EntryForm>, "data" | "busy" | "run" | "onDone"> & {
   txn: Transaction;
   picker: ReactNode;
-  submitLabel: string;
+  name: string;
   draft: DraftFields;
   onChange: (patch: Partial<DraftFields>) => void;
 }) {
@@ -203,24 +203,23 @@ function MoveForm({
       move={{
         id: txn.id,
         picker,
-        submitLabel,
+        submitLabel: t("submit", { name }),
         groupCategoryId: moveGroupCategory(
           data.categories,
           txn.categoryId ? txn.categoryName : undefined,
           known,
         ),
         personalCategoryId: txn.categoryId,
-        outcome: (shareCents) => (
-          <p
-            role="status"
-            data-move-outcome=""
-            className="rounded-[10px] bg-track p-3 text-sm text-ink"
-          >
-            {shareCents > 0
-              ? t("replaced", { total, share: fmt.money(shareCents) })
-              : t(txn.note?.trim() ? "leavesWithNote" : "leaves", { total })}
-          </p>
-        ),
+        outcome: (shareCents) =>
+          shareCents > 0
+            ? t("replaced", { total, share: fmt.money(shareCents) })
+            : t(txn.note?.trim() ? "leavesWithNote" : "leaves", { total }),
+        confirm: {
+          title: t("confirmTitle", { name }),
+          warning: t("confirmWarning"),
+          action: t("confirm"),
+          cancel: t("cancel"),
+        },
       }}
     />
   );

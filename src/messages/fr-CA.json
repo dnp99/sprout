@@ -2135,6 +2135,10 @@
     "loadFailed": "Impossible de charger ce groupe. Réessayez.",
     "replaced": "Les {total} dans Personnel sont remplacés par votre part de {share}.",
     "leaves": "L’achat de {total} quitte complètement Personnel.",
-    "leavesWithNote": "L’achat de {total} quitte complètement Personnel et sa note privée est supprimée."
+    "leavesWithNote": "L’achat de {total} quitte complètement Personnel et sa note privée est supprimée.",
+    "confirmTitle": "Déplacer vers {name} ?",
+    "confirmWarning": "Tous les membres du groupe verront cette dépense. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "confirm": "Déplacer"
   }
 }

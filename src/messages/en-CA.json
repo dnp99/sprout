@@ -2135,6 +2135,10 @@
     "loadFailed": "This group couldn’t load. Try again.",
     "replaced": "The {total} in Personal is replaced by your {share} share.",
     "leaves": "The {total} purchase leaves Personal completely.",
-    "leavesWithNote": "The {total} purchase leaves Personal completely, and its private note is deleted."
+    "leavesWithNote": "The {total} purchase leaves Personal completely, and its private note is deleted.",
+    "confirmTitle": "Move to {name}?",
+    "confirmWarning": "Everyone in the group will see this expense. You can’t undo this.",
+    "cancel": "Cancel",
+    "confirm": "Move"
   }
 }

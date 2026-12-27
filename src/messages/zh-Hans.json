@@ -2135,6 +2135,10 @@
     "loadFailed": "无法加载此群组，请重试。",
     "replaced": "个人账本中的 {total} 将替换为你的份额 {share}。",
     "leaves": "这笔 {total} 的消费将完全移出个人账本。",
-    "leavesWithNote": "这笔 {total} 的消费将完全移出个人账本，其私人备注也会被删除。"
+    "leavesWithNote": "这笔 {total} 的消费将完全移出个人账本，其私人备注也会被删除。",
+    "confirmTitle": "移到 {name}？",
+    "confirmWarning": "群组中的所有人都会看到这笔支出。此操作无法撤销。",
+    "cancel": "取消",
+    "confirm": "移动"
   }
 }

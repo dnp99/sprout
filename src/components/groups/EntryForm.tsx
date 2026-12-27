@@ -47,7 +47,9 @@ type MovingPurchase = {
   groupCategoryId: string;
   personalCategoryId: string | null;
   /** Says what happens to the purchase, given the share Personal will keep. */
-  outcome: (shareCents: number) => ReactNode;
+  outcome: (shareCents: number) => string;
+  /** Asked before saving: others see the expense at once, and there is no undo. */
+  confirm: { title: string; warning: string; action: string; cancel: string };
 };
 
 type Run = (op: GroupOperation) => Promise<{ id?: string; token?: string } | null>;
@@ -155,7 +157,8 @@ export function EntryForm({
     move?.personalCategoryId ?? undefined,
   );
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const save = async (removalConfirmed = false) => {
+  const [confirmMove, setConfirmMove] = useState(false);
+  const save = async (removalConfirmed = false, moveConfirmed = false) => {
     if (busy || data.group.archivedAt) return;
     if (share.needsRemoveConfirm && !removalConfirmed) {
       setConfirmRemove(true);
@@ -167,6 +170,11 @@ export function EntryForm({
     if (custom.blocked) return;
     if (!cents || cents < 0) {
       setError(t("validAmount"));
+      return;
+    }
+    // Last, so the question is only asked about a move that can be saved.
+    if (move && !moveConfirmed) {
+      setConfirmMove(true);
       return;
     }
     try {
@@ -217,6 +225,7 @@ export function EntryForm({
     !(income || kind === "refund"),
   );
   const categoryForMerchant = useGroupCategoryLookup(data);
+  const moveOutcome = move?.outcome(share.enabled ? (share.basis?.shareCents ?? 0) : 0);
   const submitLabel =
     move?.submitLabel ??
     (!existing && cents > 0
@@ -379,7 +388,33 @@ export function EntryForm({
             splitIssue={!!custom.issue}
           />
         )}
-        {move?.outcome(share.enabled ? (share.basis?.shareCents ?? 0) : 0)}
+        {moveOutcome && (
+          <p
+            role="status"
+            data-move-outcome=""
+            className="rounded-[10px] bg-track p-3 text-sm text-ink"
+          >
+            {moveOutcome}
+          </p>
+        )}
+        {move && confirmMove && (
+          <ConfirmDialog
+            title={move.confirm.title}
+            message={
+              <>
+                {moveOutcome} {move.confirm.warning}
+              </>
+            }
+            confirmLabel={move.confirm.action}
+            cancelLabel={move.confirm.cancel}
+            destructive={false}
+            onCancel={() => setConfirmMove(false)}
+            onConfirm={() => {
+              setConfirmMove(false);
+              void save(false, true);
+            }}
+          />
+        )}
         {share.refundEffect !== null && share.refundEffect > 0 && (
           <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
             {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
