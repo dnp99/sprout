@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/overlays";
 import { PageAlert } from "@/components/ui/PageAlert";
 import { useDesktop } from "@/hooks/useDesktop";
-import { answerBankReviewReq, fetchBankReview } from "@/lib/bank-sync/client";
-import type { BankReviewAnswer, BankReviewItem } from "@/lib/bank-sync/dto";
+import { answerBankReviewReq, answerCoveredReq, fetchBankReview } from "@/lib/bank-sync/client";
+import { MAX_COVERED, type BankReviewItem } from "@/lib/bank-sync/dto";
 import { useStore } from "@/state/store";
+import { BankReviewLikely } from "./BankReviewLikely";
 import { BankReviewQuestion } from "./BankReviewQuestion";
 
 /** "Check these" (plan 040): an alert on Personal's Home and Transactions while bank
@@ -28,7 +29,7 @@ export function BankReview({
   const [items, setItems] = useState<BankReviewItem[]>([]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { items } = await fetchBankReview();
@@ -48,22 +49,40 @@ export function BankReview({
     };
   }, [userId, shown]);
 
-  async function answer(id: string, choice: BankReviewAnswer) {
+  /** `save` returns what to tell the person, if part of it was not saved. */
+  async function submit(save: () => Promise<string | null>) {
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
-      await answerBankReviewReq(id, choice);
-      setItems((all) => all.filter((item) => item.id !== id));
+      setError(await save());
       void refresh();
     } catch {
-      setError(true);
+      setError(t("error"));
     }
     // One answer can change what the others might match.
     await load().catch(() => {});
     setBusy(false);
   }
 
+  const answer = (id: string, choice: Parameters<typeof answerBankReviewReq>[1]) =>
+    submit(async () => {
+      await answerBankReviewReq(id, choice);
+      setItems((all) => all.filter((item) => item.id !== id));
+      return null;
+    });
+  const answerTogether = (covered: BankReviewItem[]) =>
+    submit(async () => {
+      const { failed } = await answerCoveredReq(
+        covered.map(({ id, matches }) => ({ id, matchId: matches[0].id })),
+      );
+      return failed ? t("someFailed", { count: failed }) : null;
+    });
+
   if (!shown || !items.length) return null;
+  const clear = items.filter((item) => item.clear).slice(0, MAX_COVERED);
+  // One alone is quicker to answer the usual way.
+  const likely = clear.length > 1 ? clear : [];
+  const single = items.filter((item) => !likely.includes(item));
   return (
     <div className={className}>
       <PageAlert
@@ -77,11 +96,24 @@ export function BankReview({
         <Modal title={t("title")} width={480} onClose={() => setOpen(false)}>
           {error && (
             <p role="alert" className="mb-3 text-body text-danger">
-              {t("error")}
+              {error}
             </p>
           )}
+          {likely.length > 0 && (
+            <BankReviewLikely
+              items={likely}
+              busy={busy}
+              onCovered={(covered) => void answerTogether(covered)}
+              onKeep={(id) => void answer(id, { action: "keep" })}
+            />
+          )}
+          {likely.length > 0 && single.length > 0 && (
+            <h3 className="mb-3 mt-6 text-body font-semibold text-ink">
+              {t("oneByOne", { count: single.length })}
+            </h3>
+          )}
           <ul className="divide-y divide-edge">
-            {items.map((item) => (
+            {single.map((item) => (
               <li key={item.id} className="py-4 first:pt-0 last:pb-0">
                 <BankReviewQuestion
                   item={item}

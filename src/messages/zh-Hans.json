@@ -1855,7 +1855,19 @@
     "delete": "删除",
     "deleteTitle": "删除 {merchant}？",
     "deleteMessage": "银行已移除这笔消费，但你曾编辑过它。它将从个人账本中删除。",
-    "coveredMessage": "这会从个人账本中删除全额。群组不会有任何变化。"
+    "coveredMessage": "这会从个人账本中删除全额。群组不会有任何变化。",
+    "likely": "可能是群组支出",
+    "oneByOne": "逐笔确认（{count}）",
+    "covered": "{count, plural, other {# 笔是群组支出}}",
+    "tickSome": "勾选群组支出",
+    "removeTitle": "从个人账本移除 {count} 笔？",
+    "leaveOutTitle": "{count} 笔不添加到个人账本？",
+    "removeAmount": "这会从个人账本中移除 {amount}。",
+    "waitingLeftOut": "{count, plural, other {# 笔待确认的消费不会添加。}}",
+    "groupUnchanged": "你已添加的份额会保留，群组不会有任何变化。",
+    "remove": "移除",
+    "cancel": "取消",
+    "someFailed": "{count, plural, other {# 笔未能保存。请核对后重试。}}"
   },
   "groupPersonal": {
     "optionLabel": "将我的份额加入个人账本",

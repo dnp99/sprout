@@ -4,13 +4,19 @@ import { accounts, bankTransactions, transactions, users } from "@/db/schema";
 import { shiftCalendarDate } from "@/lib/calendar";
 import { resolveMerchantCategories } from "@/lib/ingest/resolve";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
-import { loadCandidates, loadGroupCandidates } from "./candidates";
+import { loadBankRecords, loadCandidates, loadGroupCandidates } from "./candidates";
 import { BankSyncError } from "./connections";
 import { everydayType } from "./convert";
-import type { BankReviewAnswer, BankReviewItem } from "./dto";
+import {
+  MAX_COVERED,
+  type BankReviewAnswer,
+  type BankReviewCovered,
+  type BankReviewItem,
+} from "./dto";
 import { insertLedgerRows, needsCategory } from "./ledger-rows";
-import { possibleMatches } from "./match";
+import { clearlyGroupExpense, possibleMatches } from "./match";
 import type { Transaction } from "./revocations";
+import { isUuid } from "./route";
 
 /**
  * "Check these": bank transactions only the person can place. What each might match
@@ -74,6 +80,14 @@ async function loadItems(
     userId,
     inPersonal.map((row) => row.record.occurredOn),
   );
+  // Only the whole list offers answering together.
+  const records = recordId
+    ? []
+    : await loadBankRecords(
+        tx,
+        userId,
+        [...asNew, ...inPersonal].map((row) => row.record.occurredOn),
+      );
 
   const item = (
     { record, accountName }: (typeof rows)[number],
@@ -87,6 +101,7 @@ async function loadItems(
     amountCents: record.amountCents,
     occurredOn: record.occurredOn,
     matches: [],
+    clear: clearlyGroupExpense(record, rest.matches ?? [], records),
     ...rest,
   });
   return [
@@ -132,6 +147,12 @@ export async function answerReview(
     const [item] = await loadItems(tx, userId, recordId);
     if (!item) throw stale();
     const { record, ledger, accountType } = await loadRecord(tx, userId, recordId);
+    if (
+      answer.action === "leaveOut" &&
+      answer.matchId &&
+      !item.matches.some(({ id }) => id === answer.matchId)
+    )
+      throw stale();
     const now = new Date();
     const update = (set: Partial<typeof bankTransactions.$inferInsert>) =>
       tx
@@ -173,6 +194,33 @@ export async function answerReview(
     // may be matched again if the bank reports the purchase anew.
     await tx.delete(bankTransactions).where(eq(bankTransactions.id, recordId));
   });
+}
+
+export function parseCovered(body: unknown): BankReviewCovered[] | null {
+  const { covered } = (body ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(covered) || !covered.length || covered.length > MAX_COVERED) return null;
+  const valid = covered.every((one) => isUuid(one?.id) && isUuid(one?.matchId));
+  return valid ? covered.map(({ id, matchId }) => ({ id, matchId })) : null;
+}
+
+/** Leave out several purchases a group covers. Each stands alone, so one that has
+ *  changed since it was shown does not hold back the rest. */
+export async function answerCovered(
+  userId: string,
+  covered: readonly BankReviewCovered[],
+): Promise<{ failed: number }> {
+  let failed = 0;
+  for (const { id, matchId } of covered) {
+    try {
+      await answerReview(userId, id, { action: "leaveOut", matchId });
+    } catch (error) {
+      failed++;
+      // By name only: a database error quotes the values of its query.
+      if (!(error instanceof BankSyncError))
+        console.error("Bank review answer:", error instanceof Error ? error.name : "unknown error");
+    }
+  }
+  return { failed };
 }
 
 async function loadRecord(tx: Transaction, userId: string, recordId: string) {

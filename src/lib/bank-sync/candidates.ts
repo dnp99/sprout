@@ -10,7 +10,7 @@ import {
 } from "@/db/schema";
 import { shiftCalendarDate } from "@/lib/calendar";
 import { occurredAtInputValue } from "@/lib/transactions/occurredAt";
-import { WINDOW_DAYS, type Candidate } from "./match";
+import { WINDOW_DAYS, type Candidate, type Subject } from "./match";
 import type { Transaction } from "./revocations";
 
 /** The days in which something matching any of these dates could lie. */
@@ -20,6 +20,32 @@ function searchRange(days: readonly string[]) {
     from: shiftCalendarDate(sorted[0], -WINDOW_DAYS),
     to: shiftCalendarDate(sorted.at(-1)!, WINDOW_DAYS),
   };
+}
+
+/** Bank transactions near these days that a group expense could stand for, answered or
+ *  not. "kept" ones were said to be separate from the group's record. */
+export async function loadBankRecords(
+  tx: Transaction,
+  userId: string,
+  days: readonly string[],
+): Promise<Subject[]> {
+  if (days.length === 0) return [];
+  const { from, to } = searchRange(days);
+  return tx
+    .select({
+      merchant: bankTransactions.merchant,
+      amountCents: bankTransactions.amountCents,
+      occurredOn: bankTransactions.occurredOn,
+    })
+    .from(bankTransactions)
+    .where(
+      and(
+        eq(bankTransactions.userId, userId),
+        ne(bankTransactions.state, "kept"),
+        gte(bankTransactions.occurredOn, from),
+        lte(bankTransactions.occurredOn, to),
+      ),
+    );
 }
 
 /** Everything already in Sprout near these days. */

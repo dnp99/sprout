@@ -37,6 +37,7 @@ const item = (over: Partial<BankReviewItem> = {}): BankReviewItem => ({
   amountCents: -5750,
   occurredOn: "2026-12-12",
   matches: [match()],
+  clear: false,
   ...over,
 });
 
@@ -51,6 +52,12 @@ beforeEach(() => {
     if (init.method !== "POST") return Response.json({ items });
     answers.push([path.split("/").at(-1), JSON.parse(String(init.body))]);
     if (fails) return Response.json({}, { status: 409 });
+    if (path.endsWith("/review")) {
+      // The first is saved, and any after it has changed meanwhile.
+      const { covered } = JSON.parse(String(init.body));
+      items = items.filter((i) => i.id !== covered[0].id);
+      return Response.json({ failed: covered.length - 1 });
+    }
     items = items.filter((i) => !path.endsWith(i.id));
     return Response.json({ ok: true });
   });
@@ -147,4 +154,50 @@ it("says so when an answer was not saved, and keeps the question", async () => {
   expect(document.querySelector('[role="alert"]')?.textContent).toBe("error");
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   expect(refresh).not.toHaveBeenCalled();
+});
+
+const covered = (id: string, over: Partial<BankReviewItem> = {}) =>
+  item({
+    id,
+    question: "group",
+    clear: true,
+    matches: [match({ id: `g-${id}`, type: "expense", groupName: "Maple House" })],
+    ...over,
+  });
+
+it("answers the ticked group expenses together, after confirming", async () => {
+  items = [covered("b1"), covered("b2", { question: "new" }), covered("b3"), item({ id: "b4" })];
+  await open();
+  expect(document.body.textContent).toContain("oneByOne");
+  await act(async () => document.querySelectorAll<HTMLInputElement>("input")[2].click());
+  await click("covered");
+  const dialog = document.querySelector('[role="alertdialog"]')!;
+  expect(dialog.textContent).toContain("removeAmount waitingLeftOut groupUnchanged");
+  await click("cancel");
+  expect(answers).toEqual([]);
+  await click("covered");
+  await click("remove");
+  expect(answers).toEqual([
+    [
+      "review",
+      {
+        covered: [
+          { id: "b1", matchId: "g-b1" },
+          { id: "b2", matchId: "g-b2" },
+        ],
+      },
+    ],
+  ]);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(document.querySelector('[role="alert"]')?.textContent).toBe("someFailed");
+});
+
+it("keeps an unticked one in Personal, and asks about a single one as usual", async () => {
+  items = [covered("b1"), covered("b2")];
+  await open();
+  await act(async () => document.querySelectorAll<HTMLInputElement>("input")[0].click());
+  await click("keepBoth");
+  expect(answers).toEqual([["b1", { action: "keep" }]]);
+  expect(document.body.textContent).not.toContain("likely");
+  expect(buttons().some((b) => b.textContent === "groupExpense")).toBe(true);
 });

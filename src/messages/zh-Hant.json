@@ -1855,7 +1855,19 @@
     "delete": "刪除",
     "deleteTitle": "刪除 {merchant}？",
     "deleteMessage": "銀行已移除這筆消費，但你曾編輯過它。它將從個人帳本中刪除。",
-    "coveredMessage": "這會從個人帳本中刪除全額。群組不會有任何變化。"
+    "coveredMessage": "這會從個人帳本中刪除全額。群組不會有任何變化。",
+    "likely": "可能是群組支出",
+    "oneByOne": "逐筆確認（{count}）",
+    "covered": "{count, plural, other {# 筆是群組支出}}",
+    "tickSome": "勾選群組支出",
+    "removeTitle": "從個人帳本移除 {count} 筆？",
+    "leaveOutTitle": "{count} 筆不加入個人帳本？",
+    "removeAmount": "這會從個人帳本中移除 {amount}。",
+    "waitingLeftOut": "{count, plural, other {# 筆待確認的消費不會加入。}}",
+    "groupUnchanged": "你已加入的份額會保留，群組不會有任何變化。",
+    "remove": "移除",
+    "cancel": "取消",
+    "someFailed": "{count, plural, other {# 筆未能儲存。請核對後重試。}}"
   },
   "groupPersonal": {
     "optionLabel": "將我的份額加入個人帳本",

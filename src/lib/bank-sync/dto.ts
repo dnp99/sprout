@@ -67,7 +67,19 @@ export interface BankReviewItem {
   occurredOn: string;
   /** Likeliest first. Empty for "removed", or when they were deleted meanwhile. */
   matches: BankReviewMatch[];
+  /** Its only match is almost certainly it, so it can be answered along with others. */
+  clear: boolean;
 }
+
+/** "This group expense covers it", said about several purchases at once. */
+export interface BankReviewCovered {
+  id: string;
+  /** The group expense that was shown. */
+  matchId: string;
+}
+
+/** Each is saved in turn while the person waits. */
+export const MAX_COVERED = 100;
 
 export type BankReviewAnswer =
   /** It is this Personal entry. */
@@ -75,4 +87,4 @@ export type BankReviewAnswer =
   /** It belongs in Personal as well, or stays there. */
   | { action: "keep" }
   /** It does not belong in Personal, for example because a group covers it. */
-  | { action: "leaveOut" };
+  | { action: "leaveOut"; /** Refuse if this is no longer a match. */ matchId?: string };

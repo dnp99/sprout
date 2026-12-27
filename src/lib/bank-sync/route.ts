@@ -8,6 +8,9 @@ import { PlaidError } from "./plaid";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+export const isUuid = (value: unknown): value is string =>
+  typeof value === "string" && UUID.test(value);
+
 /** Sign-in and error handling shared by every bank sync route. Unexpected errors
  *  are logged by name only: a database error quotes the values of its query. */
 export async function bankRoute(
@@ -53,6 +56,6 @@ export async function linkLanguage(request: Request): Promise<"en" | "fr"> {
 /** The id from the path, refused before a malformed one becomes a database error. */
 export async function idParam(params: Promise<{ id: string }>): Promise<string> {
   const { id } = await params;
-  if (!UUID.test(id)) throw new BankSyncError("Not found.", 404);
+  if (!isUuid(id)) throw new BankSyncError("Not found.", 404);
   return id;
 }

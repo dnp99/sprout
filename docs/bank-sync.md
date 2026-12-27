@@ -291,6 +291,21 @@ opens a list. The code is in `src/components/shared/bank-review/` and `review.ts
 | In Personal, and a group expense was recorded later | **Group expense** deletes it, after confirmation. **Keep both** leaves it            |
 | Removed by the bank after they edited it            | **Keep it**, or **Delete** after confirmation                                        |
 
+**Several at once.** Two or more clear group expenses are listed first, ticked, under one
+button with one confirmation (`BankReviewLikely.tsx`). Unticked ones stay in the list or can be
+kept there. `clearlyGroupExpense` in `match.ts` decides, and a wrong answer would hide real
+spending, so all of this must hold:
+
+- it is a purchase, with the same amount and merchant as a group expense they paid;
+- nothing else in Sprout could be it;
+- no other bank transaction, answered or not, could be that same group expense. With two
+  identical coffees and one group expense, both are asked about one by one.
+
+Each is saved in its own database transaction and only if the group expense that was shown still
+matches. The rest are saved even when one fails, and the failed ones stay in the list.
+
+For every question:
+
 - A new transaction is **not in Personal, and not in any total, until it is answered**.
 - Possible matches are worked out whenever the list is read, never stored. If they have all
   gone, the answers are **Add to Personal** and **Leave out**.
@@ -305,7 +320,8 @@ Bank purchases never sync to a group. To put one there, use
 
 `GET /api/bank-sync/review` lists the questions and `POST /api/bank-sync/review/[id]` takes
 `{"action": "same", "transactionId": …}`, `{"action": "keep"}` or `{"action": "leaveOut"}`.
-Both work with the flag off, so transactions already received can still be answered.
+`POST /api/bank-sync/review` takes `{"covered": [{"id": …, "matchId": …}]}`, at most 100, and
+returns how many `failed`. All work with the flag off, so transactions already received can still be answered.
 
 `bank_transactions.state`:
 
