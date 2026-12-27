@@ -286,3 +286,30 @@
     flex: 1 1 auto;
   }
 }
+
+/* Phones list the lesser actions right under the fields, which are outlined boxes of
+   the same size. A line and a fill without an outline say these are buttons. The line
+   is mixed because two palettes have no visible hairline. */
+@media (max-width: 1023px) {
+  .transaction-entry-secondary {
+    border-top: 1px solid color-mix(in srgb, var(--fg) 16%, var(--card));
+    padding-top: 16px;
+  }
+  /* A new group record has none. */
+  .transaction-entry-secondary:empty {
+    display: none;
+  }
+  :root[data-visual-theme] .transaction-entry-secondary .action-button {
+    /* Room follows the label, so the longer one stays on one line. */
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline: 12px;
+    /* Transparent, not none: high-contrast mode draws it. */
+    border-color: transparent;
+    background: color-mix(in srgb, var(--fg) 10%, var(--card));
+  }
+  /* Lighter, because the red label is near the contrast minimum in Vibrant. */
+  :root[data-visual-theme] .transaction-entry-secondary .action-button[data-destructive-action] {
+    background: color-mix(in srgb, var(--danger) 6%, var(--card));
+  }
+}

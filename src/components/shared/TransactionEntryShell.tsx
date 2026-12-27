@@ -219,7 +219,9 @@ export function TransactionEntryForm({
               {error}
             </p>
           )}
-          {!desktop && secondaryActions && <div className="flex gap-3">{secondaryActions}</div>}
+          {!desktop && secondaryActions && (
+            <div className="transaction-entry-secondary flex gap-3">{secondaryActions}</div>
+          )}
         </div>
         {actions}
       </form>

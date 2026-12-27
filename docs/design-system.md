@@ -723,6 +723,8 @@ Save, Delete, Refund, Cancel and Invite share one shape. Colour alone separates
 them: filled primary, red outline for destructive, neutral outline for the rest
 (a muted fill in Cozy and Elegant, which have no visible hairline).
 
+- The lesser actions under a transaction's fields are filled with no outline, below a
+  line, because the fields beside them are outlined boxes of the same size.
 - Several actions stack, one per line. A confirmation dialog's two answers share
   one row equally, and so do the lesser actions of a bar that floats over a list.
 - Icon buttons, pills, tabs, menu items, toolbar tools, actions inside a list row

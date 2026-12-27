@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
 import { useMemo, useState, type ReactNode } from "react";
+import { Trash2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
@@ -264,6 +265,7 @@ export function EntryForm({
               className={`action-button lg:mr-auto ${dangerClass}`}
               onClick={() => void deleteEntry(existing, onDone)}
             >
+              <Trash2 size={16} aria-hidden="true" className="lg:hidden" />
               {txns("delete")}
             </button>
           )}
@@ -274,6 +276,7 @@ export function EntryForm({
               disabled={busy || !!data.group.archivedAt}
               onClick={() => onRefund(existing)}
             >
+              <Undo2 size={16} aria-hidden="true" />
               {t("refund")}
             </button>
           )}
