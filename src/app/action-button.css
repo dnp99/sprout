@@ -26,9 +26,39 @@
   }
 }
 
-/* On phones, lesser actions sit right under fields that are outlined boxes of the same
-   size. A line and a fill without an outline say these are buttons. The line is mixed
-   because two palettes have no visible hairline. */
+/* Lesser actions sit near fields that are outlined boxes of much the same size, so a
+   fill without an outline says these are buttons. Transaction windows on desktop keep
+   them in the Save row, and the filters in their footer. */
+:root[data-visual-theme]
+  :is(.lesser-actions, .transaction-entry-actions, .transaction-filter-footer)
+  .action-button:not([class~="bg-primary"]) {
+  /* Transparent, not none: it keeps the size, and high-contrast mode draws it. */
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fg) 10%, var(--card));
+}
+/* Lighter, because the red label is near the contrast minimum in Vibrant. */
+:root[data-visual-theme]
+  :is(.lesser-actions, .transaction-entry-actions)
+  .action-button[data-destructive-action]:not([class~="bg-primary"]) {
+  background: color-mix(in srgb, var(--danger) 6%, var(--card));
+}
+/* These outrank the shared hover in hover.css, so they bring their own. */
+@media (hover: hover) {
+  :root[data-visual-theme]
+    :is(.lesser-actions, .transaction-entry-actions, .transaction-filter-footer)
+    .action-button:not([class~="bg-primary"]):not(:disabled):hover {
+    background: color-mix(in srgb, var(--fg) 17%, var(--card));
+  }
+  /* An edge rather than a stronger fill, for the same contrast reason. */
+  :root[data-visual-theme]
+    :is(.lesser-actions, .transaction-entry-actions)
+    .action-button[data-destructive-action]:not([class~="bg-primary"]):not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--danger) 55%, var(--card));
+    background: color-mix(in srgb, var(--danger) 6%, var(--card));
+  }
+}
+/* On phones they are also directly under the fields, so a line separates them. It is
+   mixed because two palettes have no visible hairline. */
 @media (max-width: 1023px) {
   .lesser-actions {
     border-top: 1px solid color-mix(in srgb, var(--fg) 16%, var(--card));
@@ -44,18 +74,16 @@
     width: auto;
     padding-inline: 12px;
   }
-  /* The filter footer already has its line. */
-  :root[data-visual-theme]
-    :is(.lesser-actions, .transaction-filter-footer)
-    .action-button:not([class~="bg-primary"]) {
-    /* Transparent, not none: high-contrast mode draws it. */
-    border-color: transparent;
-    background: color-mix(in srgb, var(--fg) 10%, var(--card));
-  }
-  /* Lighter, because the red label is near the contrast minimum in Vibrant. */
-  :root[data-visual-theme]
-    .lesser-actions
-    .action-button[data-destructive-action]:not([class~="bg-primary"]) {
-    background: color-mix(in srgb, var(--danger) 6%, var(--card));
+}
+/* On desktop most are not flex boxes, so the icon sits in the line of text. Group
+   buttons are, and bring their own gap. */
+@media (min-width: 1024px) {
+  :root
+    :is(.lesser-actions, .transaction-entry-actions)
+    .action-button:not([class~="inline-flex"])
+    > svg {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: -3px;
   }
 }

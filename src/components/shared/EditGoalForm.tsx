@@ -163,7 +163,7 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
               disabled={busy}
               className="action-button rounded-2xl border border-danger bg-card px-4 py-3 text-[14px] font-semibold text-danger disabled:opacity-50"
             >
-              <Trash2 size={16} aria-hidden="true" className="lg:hidden" />
+              <Trash2 size={16} aria-hidden="true" />
               {t("delete")}
             </ConfirmAction>
           </div>

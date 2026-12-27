@@ -265,7 +265,7 @@ export function EntryForm({
               className={`action-button lg:mr-auto ${dangerClass}`}
               onClick={() => void deleteEntry(existing, onDone)}
             >
-              <Trash2 size={16} aria-hidden="true" className="lg:hidden" />
+              <Trash2 size={16} aria-hidden="true" />
               {txns("delete")}
             </button>
           )}

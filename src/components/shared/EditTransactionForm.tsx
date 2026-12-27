@@ -288,7 +288,7 @@ export function EditTransactionForm({
             disabled={busy}
             className="action-button min-h-11 lg:mr-auto rounded-[10px] border border-danger px-4 text-control font-semibold text-danger disabled:opacity-50"
           >
-            <Trash2 size={16} aria-hidden="true" className="lg:hidden" />
+            <Trash2 size={16} aria-hidden="true" />
             {tTxns("delete")}
           </ConfirmAction>
           {canMove && kind === "expense" && (
@@ -298,7 +298,7 @@ export function EditTransactionForm({
               disabled={busy}
               className="action-button min-h-11 rounded-[10px] border border-edge bg-card px-4 text-control font-semibold text-ink disabled:opacity-50"
             >
-              <Users size={16} aria-hidden="true" className="lg:hidden" />
+              <Users size={16} aria-hidden="true" />
               {tTxns("moveToGroup")}
             </button>
           )}

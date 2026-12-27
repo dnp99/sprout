@@ -723,9 +723,10 @@ Save, Delete, Refund, Cancel and Invite share one shape. Colour alone separates
 them: filled primary, red outline for destructive, neutral outline for the rest
 (a muted fill in Cozy and Elegant, which have no visible hairline).
 
-- Lesser actions directly under fields go in `lesser-actions`: a line, then buttons filled
-  with no outline, because the fields are outlined boxes of the same size. Transactions,
-  goals and recurring items use it, and Reset in the transaction filters has the same fill.
+- Lesser actions near fields are filled with no outline on every screen size, because the
+  fields are outlined boxes of much the same size. Transactions, goals, recurring items and
+  Reset in the transaction filters do this. On phones `lesser-actions` also puts a line above
+  them; desktop keeps their compact place. All but Reset carry an icon on every screen size.
 - When editing a transaction, goal or recurring item, Save stays disabled until something
   differs from what was opened (`useEdited` for the last two).
 - Several actions stack, one per line. A confirmation dialog's two answers share
