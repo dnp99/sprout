@@ -24,34 +24,24 @@ import { TransactionFilters, amountBoundToCents } from "@/components/web/Transac
 import { Select } from "@/components/ui/Select";
 
 import { ArrowLeftRight, CircleMinus, Trash2 } from "lucide-react";
-import { Fragment, useState, useMemo } from "react";
-import type { Transaction } from "@/lib/types";
+import { useState, useMemo } from "react";
 import { personalLedgerViewIdentity } from "@/lib/pwa/ledger-view";
-import { LedgerDayHeading, LedgerDayItem } from "@/components/shared/LedgerDayHeading";
-import { PendingRow } from "@/components/shared/PendingRow";
 import { useBankPending } from "@/hooks/useBankPending";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import { dayRowTotals, personalDayRow } from "@/lib/transactions/day-groups";
-import { MobileRecordList } from "../MobileRecordList";
+import { MobileTransactionList } from "../MobileTransactionList";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
-import { useMoveToGroup } from "@/hooks/useMoveToGroup";
-import { TransactionRowActions } from "@/components/web/TransactionRowActions";
 import { SkeletonRows } from "@/components/ui/Skeleton";
-import { TransactionCard } from "@/components/ui/rows";
 import { formatMoney } from "@/lib/format";
 import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 
-/** Stands in the list for Upcoming when only pending purchases are under it. */
-const PENDING_ONLY = "pending";
-
 export function Activity() {
   const t = useTranslations("txns");
-  const moveToGroup = useMoveToGroup();
   const { showToast } = useToast();
   const {
     transactions,
@@ -61,7 +51,6 @@ export function Activity() {
     mobileTxnScope,
     txnCategory,
     set,
-    openTransaction,
     bulkCategorize,
     bulkDelete,
     bulkSetIncomeSource,
@@ -75,7 +64,6 @@ export function Activity() {
       mobileTxnScope: s.mobileTxnScope,
       txnCategory: s.txnCategory,
       set: s.set,
-      openTransaction: s.openTransaction,
       bulkCategorize: s.bulkCategorize,
       bulkDelete: s.bulkDelete,
       bulkSetIncomeSource: s.bulkSetIncomeSource,
@@ -170,13 +158,6 @@ export function Activity() {
   });
   const viewIdentity = useStore(personalLedgerViewIdentity);
   const listScope = JSON.stringify([viewIdentity, sort, incomeSourceFilter]);
-  const pendingRows =
-    !selectMode && pending.map((item) => <PendingRow key={item.id} item={item} />);
-  const items: (Transaction | typeof PENDING_ONLY)[] = days?.pendingOnly
-    ? sortMeta.dir === "asc"
-      ? [...rows, PENDING_ONLY]
-      : [PENDING_ONLY, ...rows]
-    : rows;
   const monthlyCount = sourceRows.filter(
     (row) => row.occurredAt.slice(0, 7) === selectedMonth,
   ).length;
@@ -421,7 +402,7 @@ export function Activity() {
 
       {loading ? (
         <SkeletonRows rows={6} className="mt-2" />
-      ) : items.length === 0 ? (
+      ) : rows.length === 0 && !days?.pendingOnly ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">
             <ArrowLeftRight size={26} strokeWidth={1.8} className="text-muted" />
@@ -443,51 +424,13 @@ export function Activity() {
           </button>
         </div>
       ) : (
-        <MobileRecordList
-          key={listScope}
+        <MobileTransactionList
           scope={listScope}
-          items={items}
-          renderItem={(txn) =>
-            txn === PENDING_ONLY ? (
-              <Fragment key={txn}>
-                <LedgerDayHeading heading={days!.pendingOnly!} days={days!} />
-                {days!.upcomingOpen && pendingRows}
-              </Fragment>
-            ) : (
-              <LedgerDayItem
-                key={txn.id}
-                id={txn.id}
-                date={txn.occurredAt.slice(0, 10)}
-                days={days}
-                pending={pendingRows}
-              >
-                {(showDate) => (
-                  <TransactionCard
-                    txn={txn}
-                    showDate={showDate}
-                    actions={
-                      <TransactionRowActions
-                        txn={txn}
-                        excluded={!!txn.excludeFromBudget}
-                        onEdit={() => openTransaction(txn.id)}
-                        onMove={moveToGroup(txn)}
-                        onExclude={async () => {
-                          await bulkExclude([txn.id]);
-                        }}
-                        onDelete={async () => {
-                          await bulkDelete([txn.id]);
-                        }}
-                      />
-                    }
-                    selectable={selectMode}
-                    selected={selected.has(txn.id)}
-                    onToggle={() => toggleOne(txn.id)}
-                    onClick={() => openTransaction(txn.id)}
-                  />
-                )}
-              </LedgerDayItem>
-            )
-          }
+          rows={rows}
+          pending={pending}
+          days={days}
+          ascending={sortMeta.dir === "asc"}
+          selection={selectMode ? { selected, onToggle: toggleOne } : undefined}
         />
       )}
     </div>

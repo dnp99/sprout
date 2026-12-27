@@ -88,10 +88,24 @@ export interface BankReturn {
   reconnectId?: string;
 }
 
-/** What is needed to continue after returning from a bank's own site, or null.
- *  Also clears the address, so a reload does not try to continue twice. */
+let held: BankReturn | null = null;
+
+/** Keep what is needed to continue after returning from a bank's own site. Plaid
+ *  allows only one fixed return address, Settings, and must be told the exact address
+ *  used, so it is read there before moving on to Accounts. This also clears it, so a
+ *  reload does not try to continue twice. */
+export function holdBankReturn(): void {
+  held = readBankReturn();
+}
+
+/** The return kept by `holdBankReturn`, once. */
 export function takeBankReturn(): BankReturn | null {
-  if (!isBankReturn()) return null;
+  const taken = held;
+  held = null;
+  return taken;
+}
+
+function readBankReturn(): BankReturn | null {
   const { origin, pathname, search, hash } = window.location;
   window.history.replaceState(window.history.state, "", `${pathname}${hash}`);
   try {

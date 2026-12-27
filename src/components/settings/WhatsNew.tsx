@@ -10,7 +10,7 @@ import { Modal } from "@/components/ui/overlays";
 import { fetchBankSync } from "@/lib/bank-sync/client";
 import { CURRENT_RELEASE, hasUnseenRelease } from "@/lib/whats-new";
 import { useStore } from "@/state/store";
-import { openBanks } from "./banks/open-banks";
+import { openAccounts } from "@/components/accounts/open-accounts";
 
 const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
@@ -79,7 +79,7 @@ function WhatsNewDialog({ onDone }: { onDone: () => void }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void finish(() => openBanks(router.push))}
+                onClick={() => void finish(() => openAccounts(router.push))}
                 className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
               >
                 {t("banks.action")}

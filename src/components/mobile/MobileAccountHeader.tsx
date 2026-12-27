@@ -9,6 +9,8 @@ import { useStore } from "@/state/store";
 const titles: Partial<Record<MobileScreen, string>> = {
   home: "overview",
   history: "transactions",
+  accounts: "accounts",
+  accountDetail: "accounts",
   categories: "budget",
   goals: "goals",
   trends: "trends",

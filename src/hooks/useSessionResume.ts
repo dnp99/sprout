@@ -65,8 +65,10 @@ export function useSessionResume(group: boolean) {
         }
         const desktop = window.matchMedia("(min-width: 1024px)").matches;
         const reading = desktop
-          ? ["overview", "transactions", "trends"].includes(webView)
-          : ["home", "history", "search", "trends"].includes(mobileScreen);
+          ? ["overview", "transactions", "accounts", "trends"].includes(webView)
+          : ["home", "history", "search", "accounts", "accountDetail", "trends"].includes(
+              mobileScreen,
+            );
         if (
           reading &&
           !webAddOpen &&

@@ -49,6 +49,8 @@ export const initialState = (): Omit<
   addReturnTo: "home",
   selectedCategoryId: "",
   selectedTxnId: "",
+  selectedAccountId: "",
+  bankSync: null,
   addMode: "expense",
   addAmountCents: 0,
   addMerchant: "",

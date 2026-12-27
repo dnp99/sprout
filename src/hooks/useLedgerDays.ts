@@ -44,6 +44,7 @@ export function useLedgerDays(
     isSelected,
     selection,
     pending = 0,
+    startOpen = false,
   }: {
     byDate: boolean;
     selecting?: boolean;
@@ -51,9 +52,11 @@ export function useLedgerDays(
     selection?: DaySelection;
     /** Bank purchases still pending, shown first under Upcoming. */
     pending?: number;
+    /** Show what is under Upcoming from the start; it can still be collapsed. */
+    startOpen?: boolean;
   },
 ): LedgerDays | null {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   if (!byDate) return null;
   const today = localCalendarDate();
   const headings = dayHeadings(shown, all, today);

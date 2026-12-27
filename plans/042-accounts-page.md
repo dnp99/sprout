@@ -1,6 +1,7 @@
 # 042: Accounts page and icon-only bottom bar
 
-**Status:** approved. Step 1 (icon-only bottom bar) built 2026-12-27; steps 2 to 4 are not started.
+**Status:** approved. Steps 1 (icon-only bottom bar) and 2 (Accounts page) built 2026-12-27;
+steps 3 and 4 are not started.
 
 People with [bank sync](040-bank-sync-plaid.md) get a page for their bank accounts: what is in
 each one, what was bought from it, and whether syncing works. Today that is a card inside
@@ -79,7 +80,8 @@ Each is tested and shown before the next one starts.
 1. **Icon-only bottom bar.** Independent of the rest. Built; see
    [mobile navigation](../docs/mobile-bottom-navigation.md).
 2. **Accounts page without balances:** list, purchases for one account, Manage, sidebar item and
-   the Settings link.
+   the Settings link. Built; see [Accounts page](../docs/bank-sync.md#accounts-page). At the
+   user's request it also split Settings' "Personal capture" into Banks and Siri & WhatsApp.
 3. **Balances:** consent wording, migration, saving them on sync, showing them.
 4. **Accounts card on phone Home.**
 

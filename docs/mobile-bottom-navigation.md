@@ -16,7 +16,8 @@ outline around the full pill as a persistent ledger cue.
 The four tabs, in order, are **Home, Transactions, Trends, Budget**. Home and
 Transactions are the everyday pair; Trends and Budget answer "how am I doing?".
 Settings is not a tab: it opens from the avatar, so no tab is highlighted on a
-settings page. See [the account menu](account-and-ledger-navigation.md#account-access).
+settings page. [Accounts](account-and-ledger-navigation.md#accounts) isn't a tab either: groups
+share the bar and have no accounts, and most people have no bank sync. See [the account menu](account-and-ledger-navigation.md#account-access).
 
 The glyphs are stroked **lucide** icons shared with the desktop sidebar through
 `src/components/shared/nav-icons.ts` (`NAV_ICON`), so the two bars never drift:

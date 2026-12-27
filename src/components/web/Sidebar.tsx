@@ -10,6 +10,8 @@ import { ChevronLeft, ChevronRight, Sprout, type LucideIcon } from "lucide-react
 import { useTranslations } from "next-intl";
 import type { WebView } from "@/lib/types";
 import { NAV_ICON } from "@/components/shared/nav-icons";
+import { hasBankAccess, useBankSync } from "@/hooks/useBankSync";
+import { useDesktop } from "@/hooks/useDesktop";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 
@@ -19,6 +21,7 @@ import { useShallow } from "zustand/react/shallow";
 const NAV: { view: WebView; icon: LucideIcon; labelKey: string }[] = [
   { view: "overview", icon: NAV_ICON.overview, labelKey: "overview" },
   { view: "transactions", icon: NAV_ICON.transactions, labelKey: "transactions" },
+  { view: "accounts", icon: NAV_ICON.accounts, labelKey: "accounts" },
   { view: "categories", icon: NAV_ICON.budget, labelKey: "budget" },
   { view: "trends", icon: NAV_ICON.trends, labelKey: "trends" },
   { view: "goals", icon: NAV_ICON.goals, labelKey: "goals" },
@@ -35,6 +38,8 @@ export function Sidebar() {
   );
   const t = useTranslations("nav");
   const { collapsed, toggle } = useSidebarCollapsed();
+  // Accounts is only for people with bank sync, or with a bank left to disconnect.
+  const banks = hasBankAccess(useBankSync(useDesktop()).status);
   return (
     <div
       className={`relative z-30 flex flex-none flex-col border-r border-edge bg-sidebar py-5 transition-[width] duration-200 ${
@@ -73,7 +78,7 @@ export function Sidebar() {
         <ContextSwitch desktop collapsed={collapsed} />
       </div>
       <Navigation layout="rail" className="mt-[22px]" aria-label={t("overview")}>
-        {NAV.map((item) => {
+        {NAV.filter((item) => banks || item.view !== "accounts").map((item) => {
           const active =
             webView === item.view || (item.view === "transactions" && webView === "bills");
           const Icon = item.icon;

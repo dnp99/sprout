@@ -507,6 +507,13 @@ longer show the combined Budget/Goals switch. Mobile retains the shared Budget &
 goals navigation slot and its inner switch. Planning data and permissions remain
 unchanged across the responsive layouts.
 
+### Accounts
+
+The Personal sidebar shows **Accounts** after Transactions, only to people with
+[bank sync](bank-sync.md#accounts-page) or with a bank left to disconnect. Phones open it from
+Settings → Banks. It is not a bottom tab and highlights none. Groups have no accounts:
+switching to a group from Accounts opens that group's Home.
+
 The Personal monthly budget summary uses a shared mobile/desktop heading: the
 Monthly budget label occupies the top row; the pencil aligns with the top edge
 of the heading block, and the amount sits on its own row below, inside the card. A

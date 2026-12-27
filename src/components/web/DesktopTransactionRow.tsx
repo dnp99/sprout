@@ -37,7 +37,8 @@ export function DesktopTransactionRow({
   isSelected: boolean;
   selectionMode: boolean;
   searchingAllDates: boolean;
-  toggleOne: (id: string) => void;
+  /** Without it the row has no checkbox. */
+  toggleOne?: (id: string) => void;
 }) {
   const set = useStore((s) => s.set);
   const bulkExclude = useStore((s) => s.bulkExclude);
@@ -62,19 +63,21 @@ export function DesktopTransactionRow({
         if (!selectionMode) return;
         event.preventDefault();
         event.stopPropagation();
-        toggleOne(txn.id);
+        toggleOne?.(txn.id);
       }}
       className={`record-row txrow group ${TRANSACTION_GRID} cursor-pointer border-t border-edge px-3 transition ${
         isSelected ? "bg-track" : "hover:bg-track"
       }`}
     >
       <span className="flex h-full items-center">
-        <Checkbox
-          record
-          checked={isSelected}
-          onChange={() => toggleOne(txn.id)}
-          label={`Select ${txn.merchant}`}
-        />
+        {toggleOne && (
+          <Checkbox
+            record
+            checked={isSelected}
+            onChange={() => toggleOne(txn.id)}
+            label={`Select ${txn.merchant}`}
+          />
+        )}
       </span>
       <button
         type="button"

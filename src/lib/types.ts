@@ -97,7 +97,7 @@ export interface Transaction {
   groupLink?: TransactionGroupLink;
   /** The bank account that reported it. Set only when bank sync added this row or
    *  matched it to one the person entered. */
-  bankAccount?: { name: string; mask: string | null };
+  bankAccount?: { id: string; name: string; mask: string | null };
 }
 
 export interface Goal {
@@ -202,6 +202,8 @@ export type MobileScreen =
   | "addBill"
   | "recurring"
   | "history"
+  | "accounts"
+  | "accountDetail"
   | "txnDetail"
   | "import"
   | "connectedApps"
@@ -212,7 +214,15 @@ export type MobileScreen =
 export type TabKey = "home" | "categories" | "goals" | "bills";
 
 export type WebView =
-  "overview" | "transactions" | "categories" | "trends" | "goals" | "bills" | "import" | "settings";
+  | "overview"
+  | "transactions"
+  | "accounts"
+  | "categories"
+  | "trends"
+  | "goals"
+  | "bills"
+  | "import"
+  | "settings";
 
 /** Modes available in the manual add flow. A reimbursement is positive cash
  * tied to an expense category, rather than earned income. */

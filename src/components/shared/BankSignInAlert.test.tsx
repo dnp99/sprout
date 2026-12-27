@@ -40,12 +40,12 @@ const render = (mobile = false) =>
   act(async () => root.render(<BankSignInAlert mobile={mobile} />));
 const alert = () => container.querySelector<HTMLButtonElement>(".page-alert");
 
-it.each([false, true])("names the bank and opens its settings (phone: %s)", async (mobile) => {
+it.each([false, true])("names the bank and opens Accounts (phone: %s)", async (mobile) => {
   desktop = !mobile;
   await render(mobile);
   expect(alert()?.textContent).toContain('one{"bank":"Example Bank"}');
   await act(async () => alert()!.click());
-  expect(push).toHaveBeenCalledWith("/settings#settings-connected-apps", { scroll: false });
+  expect(push).toHaveBeenCalledWith("/accounts", { scroll: false });
 });
 
 it("counts several banks", async () => {

@@ -18,6 +18,7 @@ import { AddCategoryModal } from "./AddCategoryModal";
 import { EditBudgetModal } from "./EditBudgetModal";
 import { EditTransactionModal } from "./EditTransactionModal";
 import { Sidebar } from "./Sidebar";
+import { Accounts } from "./views/Accounts";
 import { Bills } from "./views/Bills";
 import { Categories } from "./views/Categories";
 import { Goals } from "./views/Goals";
@@ -33,6 +34,7 @@ import { Trends } from "./views/Trends";
 const VIEWS: Record<WebView, () => React.ReactNode> = {
   overview: Overview,
   transactions: Transactions,
+  accounts: Accounts,
   categories: Categories,
   trends: Trends,
   goals: Goals,
@@ -83,7 +85,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
 
   const title = webView === "settings" ? nav("settings") : t(webView);
 
-  const scrollRowsWithinView = webView === "transactions";
+  const scrollRowsWithinView = webView === "transactions" || webView === "accounts";
   const searchingAllDates =
     webView === "transactions" &&
     txnQuery.trim().length > 0 &&
@@ -134,7 +136,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
             ) : webView === "import" ? (
               // Import/Export portals its toggle here; a month doesn't apply.
               <HeaderActionsSlot />
-            ) : webView === "trends" || webView === "settings" || webView === "goals" ? null : (
+            ) : ["accounts", "trends", "settings", "goals"].includes(webView) ? null : (
               <MonthSelector label={periodLabel} />
             )}
           </div>

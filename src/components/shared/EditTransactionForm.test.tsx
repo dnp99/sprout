@@ -219,11 +219,11 @@ it("names the bank account above the fields, only for what came from the bank", 
     );
   show();
   expect(line()).toBeNull();
-  show({ name: "Chequing", mask: "1234" });
+  show({ id: "a1", name: "Chequing", mask: "1234" });
   expect(line()!.textContent).toContain("Chequing 1234");
   // Not tucked away in More details, which starts closed.
   expect(line()!.closest("details")).toBeNull();
-  show({ name: "Visa", mask: null });
+  show({ id: "a1", name: "Visa", mask: null });
   expect(line()!.textContent).not.toContain("null");
 });
 

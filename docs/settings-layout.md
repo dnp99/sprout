@@ -9,7 +9,8 @@ radii and action styles remain in charge of appearance.
 ## Destinations and scope
 
 Both ledgers offer Categories and Categorization rules in their Ledger group.
-Personal also offers Businesses and Personal capture. Group adds Group details,
+Personal also offers Businesses and Siri & WhatsApp (`#settings-connected-apps`), and, for
+people with [bank sync](bank-sync.md#accounts-page), Banks, which links to the Accounts page. Group adds Group details,
 Members & invitations and Activity. Help & app contains Personal learning and
 checklist access and a shared App & updates destination. Installation is shown
 only when the existing PWA controller makes it available. Group "Leave or

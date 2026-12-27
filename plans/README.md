@@ -27,7 +27,8 @@ lives in [`../docs/`](../docs/) instead.
   wording for when bank sync opens to everyone.
 - [`042-accounts-page.md`](042-accounts-page.md) — a page for connected bank
   accounts with balances, a Home card on phones, and an icon-only bottom bar.
-  Step 1 (the bottom bar) built. **Remaining:** steps 2 to 4.
+  Steps 1 (the bottom bar) and 2 (the page) built. **Remaining:** balances and the
+  Home card.
 - [`039-smarter-category-rules.md`](039-smarter-category-rules.md) — keep only
   rules people make, and learn everything else from their transactions.
   Steps 1 to 4 built. Standing doc:

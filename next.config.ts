@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
       "/api/:path*",
       "/home",
       "/transactions",
+      "/accounts",
       "/categories",
       "/trends",
       "/goals",

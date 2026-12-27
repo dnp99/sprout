@@ -16,6 +16,7 @@ describe("pathForSection / sectionForPath", () => {
   it("maps other sections to /<name> and round-trips", () => {
     for (const s of [
       "transactions",
+      "accounts",
       "categories",
       "trends",
       "goals",
@@ -39,7 +40,7 @@ describe("pathForSection / sectionForPath", () => {
   it("lists every section route path", () => {
     expect(SECTION_PATHS).toContain("/home");
     expect(SECTION_PATHS).toContain("/settings");
-    expect(SECTION_PATHS).toHaveLength(8);
+    expect(SECTION_PATHS).toHaveLength(9);
   });
 });
 
@@ -54,6 +55,7 @@ describe("section ↔ mobile screen", () => {
   it("returns null for detail/transient mobile screens", () => {
     expect(sectionForMobileScreen("txnDetail")).toBeNull();
     expect(sectionForMobileScreen("catDetail")).toBeNull();
+    expect(sectionForMobileScreen("accountDetail")).toBeNull();
     expect(sectionForMobileScreen("addBill")).toBeNull();
     expect(sectionForMobileScreen("search")).toBeNull();
   });

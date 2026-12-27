@@ -94,10 +94,33 @@ Defined in `src/db/bank-schema.ts`; columns are in
 | A connection         | Accounts, transactions and bank records stay; the account is unlinked. Pending purchases go |
 | The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms                           |
 
+## Accounts page
+
+`/accounts`, in Personal only (`src/components/accounts/`, plan 042). Only people with bank
+sync see a way to it, and anyone else who opens the address goes Home. If the feature is
+switched off, someone with a bank left keeps the page, to disconnect.
+
+- Accounts are listed as **Cash** and **Credit cards**. Choosing one shows its purchases,
+  pending ones first, in the same rows as Transactions. Desktop shows both side by side, with
+  the first account open; a phone opens the account on its own screen (`accountDetail`).
+- The purchases are the ledger rows whose `bankAccount.id` is that account, already loaded in
+  the browser. So a purchase someone deleted, moved to a group or was never added is not
+  there, and the list is not a bank statement.
+- Below, each bank says when a sync last worked (`last_synced_at`) and has **Manage**
+  (`ManageBank.tsx`): its state, start date, Reconnect when needed, and Disconnect.
+- A bank in `needs_reconnect` has an alert with **Reconnect** at the top of the page.
+- With no bank, the page says what connecting does and offers **Connect a bank**.
+- After disconnecting, the account leaves the page. Its purchases stay in Transactions.
+- `useBankSync` keeps the banks in the store, so the sidebar, Settings and this page agree. It
+  asks again whenever the app comes back into view.
+
+People get there from the desktop sidebar, Settings → **Banks**, the reconnect alert and
+What's new. Settings keeps banks apart from **Siri & WhatsApp**, which add records another way.
+
 ## Connecting
 
-Settings → Personal capture → **Banks** (`src/components/settings/banks/`), on phone
-and desktop.
+On the [Accounts page](#accounts-page), with **Connect a bank**, on phone and desktop. The
+steps are in `src/components/accounts/useBanks.ts`.
 
 1. Connect first opens a note (`BankConsent.tsx`) on what Plaid and Sprout receive, what may
    go to AI, who can see it and how to leave. Nothing reaches Plaid before **Continue**.
@@ -142,6 +165,10 @@ those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page 
 `https://www.sprout-money.ca/settings`) and add the same address under **Allowed redirect
 URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
 sandbox. This has not been tried in the installed phone app yet.
+
+Settings only passes the return on (`holdBankReturn` in `plaid-link.ts`): it notes the exact
+address, which Plaid must be told, and opens Accounts, which finishes the connection. The
+registered address stays Settings, so nothing in the Plaid dashboard depends on our pages.
 
 ### Buttons
 
@@ -207,7 +234,7 @@ What the bank reported carries a small bank badge on its category icon, on phone
 rows and in the category detail list (`TxnSymbol`). Opening it names the account, for example
 "Bank account: Chequing 1234" (`BankAccountLine`).
 
-- The transactions API adds `bankAccount` (name and last digits) to every row that has a bank
+- The transactions API adds `bankAccount` (id, name and last digits) to every row that has a bank
   record, so entries the person typed and Sprout matched get the badge too. It is not read from
   `source`, which matched entries don't have.
 - It stays after disconnecting, and goes away if the bank withdraws a purchase that only
@@ -221,6 +248,8 @@ rows and in the category detail list (`TxnSymbol`). Opening it names the account
 Shown in Personal's transaction list under **Upcoming**, marked **Pending**, on phone and
 desktop (`pending.ts`, `useBankPending`, `PendingRow`).
 
+- Each remembers its account, for the [Accounts page](#accounts-page). Rows saved before
+  `account_id` existed have none and appear only in Transactions until they post.
 - They are **not in the ledger**: no total, budget, report, export or alert includes them, and
   they cannot be opened or selected. The amount can still change and some never happen.
 - Each sync replaces what it reports. Plaid removes a pending purchase when it posts, under a
@@ -337,8 +366,8 @@ Importing a statement for a connected account runs the reverse check; see
 
 ## Reconnecting
 
-Banks sometimes ask for a new sign-in, for example after a password change. The bank's row
-in Settings then says so and offers **Reconnect** (`reconnect.ts`).
+Banks sometimes ask for a new sign-in, for example after a password change. The
+[Accounts page](#accounts-page) then says so and offers **Reconnect** (`reconnect.ts`).
 
 | `status`          | Means                                             | How it gets there                                                          |
 | ----------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -363,10 +392,10 @@ to the link token, so the return finishes the right one.
 
 Reconnect is hidden, and its routes answer 404, while the feature is off.
 **The alert.** While a bank is in `needs_reconnect`, Personal's Home and Transactions show
-"… needs a new sign-in", which opens the Banks card (`BankSignInAlert.tsx`). It returns on
+"… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It returns on
 every visit and cannot be dismissed, because purchases are missing until the person
 reconnects. It checks again whenever the app comes back into view, since an installed app is
-rarely opened anew. An `expiring` bank still syncs, so only Settings mentions it.
+rarely opened anew. An `expiring` bank still syncs, so only Accounts mentions it.
 
 ## Disconnecting
 
@@ -428,7 +457,7 @@ itself, which needs a public address. The signature check is tested with our own
 
 1. Put the four settings above in `.env.local`, with `PLAID_ENV="sandbox"`.
 2. Turn the `bank_sync` flag on for your account ([how](feature-flags.md)).
-3. Restart the dev server and open Settings → Personal capture.
+3. Restart the dev server and open Accounts in the sidebar.
 4. Choose any bank. Plaid's sandbox accepts the username `user_good` and password
    `pass_good`. Never type a real bank password in the sandbox.
 5. Plaid cannot reach localhost, so fetch transactions by calling
@@ -436,7 +465,7 @@ itself, which needs a public address. The signature check is tested with our own
 
 ## Tests
 
-The unit, route, `BanksCard`, `BankSignInAlert` and `BankReview` tests run with `npm run test`.
+The unit, route, `AccountList`, `BankSignInAlert` and `BankReview` tests run with `npm run test`.
 `schema`, `connections`, `sync` and `review.integration.test.ts` cover the deletion rules,
 connecting, reconnecting, disconnecting, syncing, duplicates and Check these against simulated Plaid
 replies. Like the group suites, they run only with `GROUP_TEST_DATABASE_URL` pointing at a

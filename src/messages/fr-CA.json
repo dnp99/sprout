@@ -81,7 +81,8 @@
     "collapseSidebar": "Réduire la barre latérale",
     "expandSidebar": "Développer la barre latérale",
     "addTransaction": "Ajouter une transaction",
-    "billsShort": "Factures"
+    "billsShort": "Factures",
+    "accounts": "Comptes"
   },
   "titles": {
     "overview": "Aperçu",
@@ -91,7 +92,8 @@
     "goals": "Objectifs",
     "bills": "Factures et récurrents",
     "import": "Importer et exporter",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "accounts": "Comptes"
   },
   "budget": {
     "addCategory": "Ajouter une catégorie de dépenses",
@@ -546,7 +548,7 @@
         "accounts": "Plaid peut transmettre tous vos comptes à cette banque. Sprout ne conserve que les transactions des comptes que vous choisissez.",
         "ai": "Les noms de commerçants peuvent être envoyés à l’IA pour choisir une catégorie.",
         "personal": "Les transactions bancaires vont dans votre registre Personnel. Les membres de vos groupes ne les voient pas.",
-        "leave": "Vous pouvez déconnecter la banque dans les Paramètres à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
+        "leave": "Vous pouvez déconnecter la banque à la page Comptes à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
         "beta": "Il s’agit d’une version bêta. Comparez avec votre relevé bancaire."
       },
       "consentContinue": "Continuer vers Plaid",
@@ -1771,7 +1773,7 @@
     "categories": "Catégories",
     "rules": "Règles de catégorisation",
     "businesses": "Entreprises",
-    "capture": "Saisie personnelle",
+    "capture": "Siri et WhatsApp",
     "captureHint": "Siri, les scripts et WhatsApp ajoutent des écritures à votre registre personnel.",
     "learning": "Apprentissage et liste de tâches",
     "appInfo": "Application et nouveautés",
@@ -1786,7 +1788,8 @@
     "yourAccount": "Votre compte",
     "personalSettings": "Réglages personnels",
     "groupSettings": "Réglages du groupe",
-    "managementPanel": "Quitter ou archiver"
+    "managementPanel": "Quitter ou archiver",
+    "banks": "Banques"
   },
   "dashboard": {
     "income": "Revenus",
@@ -2152,5 +2155,16 @@
     "confirmWarning": "Tous les membres du groupe verront cette dépense. Cette action est irréversible.",
     "cancel": "Annuler",
     "confirm": "Déplacer"
+  },
+  "accounts": {
+    "cash": "Comptes bancaires",
+    "cards": "Cartes de crédit",
+    "manage": "Gérer",
+    "manageBank": "Gérer {bank}",
+    "working": "La synchronisation fonctionne.",
+    "updated": "Mis à jour le {date}",
+    "notUpdated": "Pas encore mis à jour",
+    "noPurchases": "Aucun achat dans ce compte pour l’instant.",
+    "linkHint": "Vos banques et cartes connectées, et les achats faits avec elles."
   }
 }
