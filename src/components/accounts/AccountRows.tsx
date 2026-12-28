@@ -1,8 +1,43 @@
 "use client";
-import { ChevronRight, CreditCard, Landmark } from "lucide-react";
+import { ChevronRight, CreditCard, Landmark, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ListedAccount } from "@/lib/bank-sync/account-list";
 import { Balance, BalanceTotal } from "./Balance";
+
+const rowClass = (selected: boolean) =>
+  `flex min-h-14 w-full items-center gap-3 border-t border-edge px-4 py-2.5 text-left transition first:border-t-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+    selected ? "bg-primary-soft" : "hover:bg-track"
+  }`;
+
+/** Opens the activity of every account together. */
+export function AllAccountsRow({
+  selected,
+  onSelect,
+}: {
+  selected: boolean;
+  onSelect: (id: null) => void;
+}) {
+  const t = useTranslations("accounts");
+  return (
+    <div className="overflow-hidden rounded-[14px] border border-edge bg-card">
+      <button
+        type="button"
+        aria-current={selected || undefined}
+        onClick={() => onSelect(null)}
+        className={rowClass(selected)}
+      >
+        <Layers size={17} strokeWidth={2} aria-hidden="true" className="flex-none text-primary" />
+        <span className="min-w-0 flex-1 text-body font-semibold text-ink">{t("all")}</span>
+        <ChevronRight
+          size={16}
+          strokeWidth={2}
+          aria-hidden="true"
+          className="flex-none text-muted"
+        />
+      </button>
+    </div>
+  );
+}
 
 /** One kind of account under its heading. `selectedId` marks the one open beside it. */
 export function AccountRows({
@@ -13,7 +48,7 @@ export function AccountRows({
 }: {
   title: string;
   accounts: ListedAccount[];
-  selectedId?: string;
+  selectedId?: string | null;
   onSelect: (id: string) => void;
 }) {
   if (!accounts.length) return null;
@@ -56,9 +91,7 @@ export function AccountRow({
       type="button"
       aria-current={selected || undefined}
       onClick={() => onSelect(account.id)}
-      className={`flex min-h-14 w-full items-center gap-3 border-t border-edge px-4 py-2.5 text-left transition first:border-t-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
-        selected ? "bg-primary-soft" : "hover:bg-track"
-      }`}
+      className={rowClass(selected)}
     >
       <Icon size={17} strokeWidth={2} aria-hidden="true" className="flex-none text-primary" />
       <span className="min-w-0 flex-1">

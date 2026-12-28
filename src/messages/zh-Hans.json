@@ -2164,7 +2164,6 @@
     "working": "同步正常。",
     "updated": "更新于 {date}",
     "notUpdated": "尚未更新",
-    "noPurchases": "此账户暂无消费。",
     "owed": "欠款",
     "credit": "溢缴款",
     "noBalance": "余额未知",
@@ -2173,6 +2172,11 @@
     "manageBanks": "管理银行",
     "hideBalances": "隐藏余额",
     "revealBalances": "显示余额",
-    "balanceHidden": "余额已隐藏"
+    "balanceHidden": "余额已隐藏",
+    "chequing": "支票账户",
+    "savings": "储蓄账户",
+    "all": "所有账户",
+    "noActivity": "暂无交易记录",
+    "noActivityHint": "{date}起的消费、存款和转账在银行入账后会显示在这里。"
   }
 }

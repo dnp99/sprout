@@ -2164,7 +2164,6 @@
     "working": "同步正常。",
     "updated": "更新於 {date}",
     "notUpdated": "尚未更新",
-    "noPurchases": "此帳戶暫無消費。",
     "owed": "欠款",
     "credit": "溢繳款",
     "noBalance": "餘額未知",
@@ -2173,6 +2172,11 @@
     "manageBanks": "管理銀行",
     "hideBalances": "隱藏餘額",
     "revealBalances": "顯示餘額",
-    "balanceHidden": "餘額已隱藏"
+    "balanceHidden": "餘額已隱藏",
+    "chequing": "支票帳戶",
+    "savings": "儲蓄帳戶",
+    "all": "所有帳戶",
+    "noActivity": "暫無交易記錄",
+    "noActivityHint": "{date}起的消費、存款和轉帳在銀行入帳後會顯示在這裡。"
   }
 }

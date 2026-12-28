@@ -2,11 +2,15 @@
    is nothing to select here, so the checkbox column goes and the rest fits the narrower
    panel. */
 @media (min-width: 1024px) {
-  .desktop-transactions.account-purchases { margin-top: 0; }
+  .desktop-transactions.account-purchases {
+    margin-top: 0;
+  }
   .account-purchases .record-list .txrow {
     grid-template-columns: minmax(90px, 1.5fr) minmax(95px, 1.2fr) minmax(70px, 0.9fr) 84px 44px;
   }
-  .account-purchases .txrow > :first-child { display: none; }
+  .account-purchases .txrow > :first-child {
+    display: none;
+  }
 }
 /* On small laptops the day heading is enough of a date, and the category needs the room.
    Pending rows sit under Upcoming, which states no day, so they keep theirs. */
@@ -14,5 +18,16 @@
   .account-purchases .record-list .txrow:has(> .desktop-transaction-date) {
     grid-template-columns: minmax(90px, 1.3fr) minmax(130px, 1.2fr) 84px 44px;
   }
-  .account-purchases .txrow > .desktop-transaction-date { display: none; }
+  .account-purchases .txrow > .desktop-transaction-date {
+    display: none;
+  }
+}
+/* Beside the $ of a hidden balance. One width for every amount, so it gives nothing away, and
+   not dots, which look like the menu beside each transaction. */
+.hidden-balance {
+  display: inline-block;
+  width: 3.25rem;
+  height: 0.7em;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--fg) 18%, transparent);
 }

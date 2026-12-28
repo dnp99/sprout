@@ -100,10 +100,16 @@ Defined in `src/db/bank-schema.ts`; columns are in
 sync see a way to it, and anyone else who opens the address goes Home. If the feature is
 switched off, someone with a bank left keeps the page, to disconnect.
 
-- Accounts are listed as **Cash** and **Credit cards**. Choosing one shows its purchases,
-  pending ones first, in the same rows as Transactions. Desktop shows both side by side, with
-  the first account open; a phone opens the account on its own screen (`accountDetail`).
-- The purchases are the ledger rows whose `bankAccount.id` is that account, already loaded in
+- Accounts are listed as **Chequing**, **Savings** and **Credit cards** (`accountKind`). The kind
+  is Plaid's `subtype`, saved when an account is connected and with each read of balances. One
+  that is neither, or connected before the kind was kept and not synced since, is under **Cash**.
+- Desktop shows the list beside the activity, pending first, in the same rows as Transactions. It
+  opens on **All accounts**, where each row names its account (`RowAccounts` in
+  `src/components/shared/row-account.ts`), until one is chosen. A phone opens either on its own
+  screen (`accountDetail`). With one account there is no All accounts.
+- An account without activity, as savings often are, gets a short card (`NoActivity`) that says
+  what would appear and from which date.
+- The activity is the ledger rows whose `bankAccount.id` is that account, already loaded in
   the browser. So a purchase someone deleted, moved to a group or was never added is not
   there, and the list is not a bank statement.
 - **Manage banks** opens [Settings → Banks](#settings--banks), where banks are looked after.
@@ -148,10 +154,11 @@ Settings → Banks.
 - It is the **current** balance. On a card, positive is money **owed** and negative is a
   **credit**. When the bank gives none, or reading it failed, the page shows a dash and never
   $0. A failure does not hold back purchases.
-- **Cash** and **Credit cards** each have a total, left out unless every balance in the group is
+- Each kind of account has a total, left out unless every balance in the group is
   known. There is no combined total, because Sprout knows only the accounts someone connected.
 - They will not equal the purchases listed, which begin at the start date.
-- **The eye** (`BalanceEye`) turns every balance and total into dots, for when someone is nearby.
+- **The eye** (`BalanceEye`) turns every balance and total into a $ and a grey bar, for when
+  someone is nearby. The bar is the same width for every amount.
   It is a device preference (`src/lib/hidden-balances.ts`), shown by default, and only hides
   them on screen.
 - **Information only.** Never use them in a budget, report, export, alert or AI request, or show

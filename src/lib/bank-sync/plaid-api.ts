@@ -48,6 +48,8 @@ export interface PlaidAccount {
   name: string;
   mask: string | null;
   type: string;
+  /** "checking", "savings" and so on. Null when the bank does not say. */
+  subtype: string | null;
   /** Cached by Plaid, usually from the last day. Null when the bank gives none. */
   balances: { current?: number | null; iso_currency_code: string | null };
 }

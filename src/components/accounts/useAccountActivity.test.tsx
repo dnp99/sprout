@@ -19,11 +19,11 @@ const store = {
   ],
 };
 vi.mock("@/state/store", () => ({ useStore: (pick: (s: unknown) => unknown) => pick(store) }));
-import { useAccountPurchases } from "./useAccountPurchases";
+import { useAccountActivity } from "./useAccountActivity";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("keeps to one account, newest first, and leaves out pending ones without an account", async () => {
+it("keeps to the accounts asked for, newest first, and leaves out pending ones without an account", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const items = [
     { id: "p1", accountId: "a1" },
@@ -31,16 +31,19 @@ it("keeps to one account, newest first, and leaves out pending ones without an a
     { id: "p3", accountId: null },
   ];
   vi.stubGlobal("fetch", async () => Response.json({ items }));
-  let seen: ReturnType<typeof useAccountPurchases> | undefined;
-  function Probe({ id }: { id?: string }) {
-    seen = useAccountPurchases(id, true);
+  let seen: ReturnType<typeof useAccountActivity> | undefined;
+  function Probe({ ids }: { ids: string[] }) {
+    seen = useAccountActivity(ids.map((id) => ({ id })) as never, true);
     return null;
   }
   const root = createRoot(document.createElement("div"));
-  await act(async () => root.render(<Probe id="a1" />));
+  await act(async () => root.render(<Probe ids={["a1"]} />));
   expect(seen!.rows.map((row) => row.id)).toEqual(["new", "old"]);
   expect(seen!.pending.map((item) => item.id)).toEqual(["p1"]);
-  await act(async () => root.render(<Probe />));
+  await act(async () => root.render(<Probe ids={["a1", "a2"]} />));
+  expect(seen!.rows.map((row) => row.id)).toEqual(["new", "card", "old"]);
+  expect(seen!.pending.map((item) => item.id)).toEqual(["p1", "p2"]);
+  await act(async () => root.render(<Probe ids={[]} />));
   expect([seen!.rows, seen!.pending]).toEqual([[], []]);
   act(() => root.unmount());
 });

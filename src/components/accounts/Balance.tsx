@@ -4,23 +4,29 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { totalBalance, type ListedAccount } from "@/lib/bank-sync/account-list";
 import { formatMoney } from "@/lib/format";
+import type { AppLocale } from "@/lib/locale";
 import { useStore } from "@/state/store";
 
-const DOTS = "••••";
-
 /** An amount and, for a card, whether it is owed or in their favour. `unread` replaces
- *  an amount that would be read aloud as symbols. */
+ *  an amount that cannot be read aloud. */
 function useBalance(cents: number | null, card: boolean) {
   const t = useTranslations("accounts");
   const { locale } = useFormatters();
   const hidden = useStore((s) => s.balancesHidden);
   if (cents === null) return { amount: "—", note: null, unread: t("noBalance") };
-  if (hidden) return { amount: DOTS, note: null, unread: t("balanceHidden") };
+  if (hidden)
+    return { amount: <HiddenAmount locale={locale} />, note: null, unread: t("balanceHidden") };
   return {
     unread: null,
     amount: formatMoney(card ? Math.abs(cents) : cents, { locale }),
     note: !card || cents === 0 ? null : cents > 0 ? t("owed") : t("credit"),
   };
+}
+
+/** "$" and a bar, with the "$" on the side this language writes it. */
+function HiddenAmount({ locale }: { locale: AppLocale }) {
+  const bar = <span className="hidden-balance" />;
+  return formatMoney(0, { locale }).startsWith("$") ? <>$ {bar}</> : <>{bar} $</>;
 }
 
 /** One account's balance. Nothing until the person agreed to balances, and a dash when

@@ -1,4 +1,5 @@
 "use client";
+import { useRowNote } from "@/components/shared/row-account";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineCategoryPicker } from "@/components/shared/InlineCategoryPicker";
@@ -46,6 +47,7 @@ export function DesktopTransactionRow({
   const fmt = useFormatters();
   const t = useTranslations("txns");
   const moveToGroup = useMoveToGroup();
+  const note = useRowNote(txn.bankAccount?.id, txn.note);
   const openEdit = () => set({ webEditTxnId: txn.id });
 
   return (
@@ -98,9 +100,9 @@ export function DesktopTransactionRow({
             <span className="truncate text-[13.5px] font-semibold">{recordName(txn.merchant)}</span>
             <GroupShareTag txn={txn} />
           </span>
-          {txn.note && (
-            <span className="block truncate text-[11px] font-normal text-muted" title={txn.note}>
-              {txn.note}
+          {note && (
+            <span className="block truncate text-[11px] font-normal text-muted" title={note}>
+              {note}
             </span>
           )}
         </span>

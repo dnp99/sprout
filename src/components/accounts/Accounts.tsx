@@ -13,7 +13,7 @@ export function Accounts() {
     <div className="px-4 pb-4">
       <AccountsReturn />
       <AccountList
-        onSelect={(id) => set({ selectedAccountId: id, mobileScreen: "accountDetail" })}
+        onSelect={(id) => set({ selectedAccountId: id ?? "", mobileScreen: "accountDetail" })}
       />
     </div>
   );

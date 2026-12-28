@@ -173,6 +173,8 @@ export const accounts = pgTable("accounts", {
   name: text("name").notNull(),
   // "depository" | "credit" | "loan" | "investment"
   type: text("type").notNull().default("depository"),
+  // Plaid's finer kind, such as "checking" or "savings". Null when never reported.
+  subtype: text("subtype"),
   mask: text("mask"),
   institution: text("institution"),
   // Synced accounts only, once agreed to; as the bank states it, so positive on a card

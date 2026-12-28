@@ -2164,7 +2164,6 @@
     "working": "La synchronisation fonctionne.",
     "updated": "Mis à jour le {date}",
     "notUpdated": "Pas encore mis à jour",
-    "noPurchases": "Aucun achat dans ce compte pour l’instant.",
     "owed": "à payer",
     "credit": "en votre faveur",
     "noBalance": "Solde inconnu",
@@ -2173,6 +2172,11 @@
     "manageBanks": "Gérer les banques",
     "hideBalances": "Masquer les soldes",
     "revealBalances": "Afficher les soldes",
-    "balanceHidden": "Solde masqué"
+    "balanceHidden": "Solde masqué",
+    "chequing": "Chèques",
+    "savings": "Épargne",
+    "all": "Tous les comptes",
+    "noActivity": "Aucune activité pour le moment",
+    "noActivityHint": "Les achats, dépôts et virements à partir du {date} s’affichent ici une fois comptabilisés par votre banque."
   }
 }

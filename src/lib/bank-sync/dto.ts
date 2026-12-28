@@ -21,6 +21,8 @@ export interface BankAccount {
   name: string;
   mask: string | null;
   type: "depository" | "credit";
+  /** Plaid's finer kind, or null until a sync has reported it. */
+  subtype: string | null;
   /** Money in the account, or owed on a credit card (negative = in their favour). Null
    *  when unknown or not agreed to. */
   balanceCents: number | null;

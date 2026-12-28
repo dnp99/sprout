@@ -5,75 +5,87 @@ import { AccountOrigin } from "@/components/accounts/AccountRows";
 import { AccountsReturn } from "@/components/accounts/AccountsReturn";
 import { Balance } from "@/components/accounts/Balance";
 import { LastUpdated } from "@/components/accounts/ManageBank";
-import { useAccountPurchases } from "@/components/accounts/useAccountPurchases";
+import { NoActivity } from "@/components/accounts/NoActivity";
+import { useAccountActivity } from "@/components/accounts/useAccountActivity";
+import { RowAccounts } from "@/components/shared/row-account";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { useBankStatus } from "@/hooks/useBankSync";
 import { useDesktop } from "@/hooks/useDesktop";
-import { listAccounts, type ListedAccount } from "@/lib/bank-sync/account-list";
+import { accountNames, listAccounts, type ListedAccount } from "@/lib/bank-sync/account-list";
 import { useStore } from "@/state/store";
 import { DesktopTransactionList } from "../DesktopTransactionList";
 
-/** Desktop: every account beside the purchases of the chosen one, each scrolling on
- *  its own. The first account is open until another is chosen. */
+/** Desktop: every account beside the activity of the chosen one, or of all of them until
+ *  one is chosen, each scrolling on its own. */
 export function Accounts() {
   const desktop = useDesktop();
   const set = useStore((s) => s.set);
   const id = useStore((s) => s.selectedAccountId);
   const accounts = listAccounts(useBankStatus());
-  const selected = accounts.find((account) => account.id === id) ?? accounts[0];
+  const chosen = accounts.find((account) => account.id === id);
+  // One account needs no choice between it and all of them.
+  const open = chosen ? [chosen] : accounts;
   if (!desktop) return null;
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-4">
       <AccountsReturn />
-      <div className="flex min-h-0 flex-1 gap-4">
+      <div className="flex min-h-0 flex-1 items-start gap-4">
         <div
-          className={`slim-scrollbar min-h-0 overflow-y-auto ${
-            selected ? "w-[272px] flex-none xl:w-[340px]" : "mx-auto w-full max-w-[560px]"
+          className={`slim-scrollbar max-h-full min-h-0 overflow-y-auto ${
+            open.length ? "w-[272px] flex-none xl:w-[340px]" : "mx-auto w-full max-w-[560px]"
           }`}
         >
           <AccountList
-            selectedId={selected?.id}
-            onSelect={(next) => set({ selectedAccountId: next })}
+            selectedId={open.length === 1 ? open[0].id : null}
+            onSelect={(next) => set({ selectedAccountId: next ?? "" })}
           />
         </div>
-        {selected && <AccountPurchases key={selected.id} account={selected} />}
+        {open.length > 0 && <AccountActivity key={chosen?.id ?? "all"} accounts={open} />}
       </div>
     </div>
   );
 }
 
-function AccountPurchases({ account }: { account: ListedAccount }) {
+/** Fills the height only when there is a list to scroll. */
+function AccountActivity({ accounts }: { accounts: ListedAccount[] }) {
   const t = useTranslations("accounts");
-  const { rows, pending, loading } = useAccountPurchases(account.id, true);
+  const { rows, pending, loading } = useAccountActivity(accounts, true);
+  const single = accounts.length === 1 ? accounts[0] : null;
+  const empty = !loading && !rows.length && !pending.length;
+  const title = single?.name ?? t("all");
   return (
     <section
-      aria-label={account.name}
-      className="account-purchases desktop-transactions flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card"
+      aria-label={title}
+      className={`account-purchases desktop-transactions flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card ${
+        empty ? "" : "self-stretch"
+      }`}
     >
       <header className="flex flex-none items-center justify-between gap-4 px-4 py-3">
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-bold text-ink">{account.name}</h2>
-          <AccountOrigin account={account} />
-          <LastUpdated account={account} />
+          <h2 className="truncate text-[15px] font-bold text-ink">{title}</h2>
+          {single && <AccountOrigin account={single} />}
+          {single && <LastUpdated account={single} />}
         </div>
-        <Balance account={account} large />
+        {single && <Balance account={single} large />}
       </header>
       {loading ? (
         <SkeletonRows rows={6} className="px-4" />
-      ) : rows.length || pending.length ? (
-        <DesktopTransactionList
-          rows={rows}
-          pending={pending}
-          byDate
-          startOpen
-          ascending={false}
-          resetKey={account.id}
-          searchingAllDates
-        />
+      ) : empty ? (
+        <div className="border-t border-edge px-4 py-4">
+          <NoActivity accounts={accounts} />
+        </div>
       ) : (
-        <p className="border-t border-edge px-6 py-10 text-center text-body text-muted">
-          {t("noPurchases")}
-        </p>
+        <RowAccounts value={single ? null : accountNames(accounts)}>
+          <DesktopTransactionList
+            rows={rows}
+            pending={pending}
+            byDate
+            startOpen
+            ascending={false}
+            resetKey={single?.id ?? "all"}
+            searchingAllDates
+          />
+        </RowAccounts>
       )}
     </section>
   );

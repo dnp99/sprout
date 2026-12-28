@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { openPersonalSettings } from "@/components/settings/open-settings";
 import { hasBankAccess, useBankStatus } from "@/hooks/useBankSync";
-import { listAccounts } from "@/lib/bank-sync/account-list";
+import { ACCOUNT_KINDS, accountKind, listAccounts } from "@/lib/bank-sync/account-list";
 import { useStore } from "@/state/store";
-import { AccountRows } from "./AccountRows";
+import { AccountRows, AllAccountsRow } from "./AccountRows";
 import { BalanceEye } from "./Balance";
 import { BankConnections } from "./BankList";
 import { BankNotices, BankProblem } from "./BankNotices";
@@ -19,8 +19,10 @@ export function AccountList({
   selectedId,
   onSelect,
 }: {
-  selectedId?: string;
-  onSelect: (id: string) => void;
+  /** Null when all of them are open together; absent where nothing is open beside it. */
+  selectedId?: string | null;
+  /** Null for all of them. */
+  onSelect: (id: string | null) => void;
 }) {
   const a = useTranslations("accounts");
   const router = useRouter();
@@ -55,18 +57,18 @@ export function AccountList({
               </button>
               <BalanceEye accounts={accounts} />
             </div>
-            <AccountRows
-              title={a("cash")}
-              accounts={accounts.filter((account) => account.type !== "credit")}
-              selectedId={selectedId}
-              onSelect={onSelect}
-            />
-            <AccountRows
-              title={a("cards")}
-              accounts={accounts.filter((account) => account.type === "credit")}
-              selectedId={selectedId}
-              onSelect={onSelect}
-            />
+            {accounts.length > 1 && (
+              <AllAccountsRow selected={selectedId === null} onSelect={onSelect} />
+            )}
+            {ACCOUNT_KINDS.map((kind) => (
+              <AccountRows
+                key={kind}
+                title={a(kind)}
+                accounts={accounts.filter((account) => accountKind(account) === kind)}
+                selectedId={selectedId}
+                onSelect={onSelect}
+              />
+            ))}
           </div>
         );
       }}

@@ -8,6 +8,7 @@ const account = (id: string, type = "depository", currency: string | null = "CAD
     name: id,
     mask: "1234",
     type,
+    subtype: null,
     balances: { iso_currency_code: currency },
   }) satisfies PlaidAccount;
 

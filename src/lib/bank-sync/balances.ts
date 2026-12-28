@@ -11,8 +11,8 @@ import type { Transaction } from "./revocations";
  * only: nothing outside the Accounts page may read them (docs/bank-sync.md).
  */
 
-/** By Plaid account id. Null when the bank gave no usable balance. */
-export type Balances = Map<string, number | null>;
+/** By Plaid account id. The cents are null when the bank gave no usable balance. */
+export type Balances = Map<string, { cents: number | null; subtype: string | null }>;
 
 /** Cents as the bank states them: money in a bank account, or money owed on a card.
  *  Unlike transaction amounts, Plaid's sign is kept. */
@@ -38,24 +38,33 @@ export async function fetchBalances(
   if (!connection.balancesAcceptedAt) return null;
   try {
     const result = await getAccounts(credentials, token);
-    return new Map(result.accounts.map((a) => [a.account_id, toBalanceCents(a)]));
+    return new Map(
+      result.accounts.map((a) => [a.account_id, { cents: toBalanceCents(a), subtype: a.subtype }]),
+    );
   } catch {
     console.error("Bank balances could not be read.");
     return new Map();
   }
 }
 
-/** Part of the sync's own database transaction, so `last_synced_at` is their date. */
+/** Part of the sync's own database transaction, so `last_synced_at` is their date. The
+ *  same reply says what kind each account is, for those connected before that was kept. */
 export async function saveBalances(tx: Transaction, connectionId: string, balances: Balances) {
   const linked = await tx
     .select({ id: accounts.id, plaidId: accounts.plaidAccountId })
     .from(accounts)
     .where(eq(accounts.bankConnectionId, connectionId));
-  for (const { id, plaidId } of linked)
+  for (const { id, plaidId } of linked) {
+    const reported = balances.get(plaidId ?? "");
     await tx
       .update(accounts)
-      .set({ currentBalanceCents: balances.get(plaidId ?? "") ?? null })
+      .set({
+        currentBalanceCents: reported?.cents ?? null,
+        // A kind never goes stale, so a reply without one leaves it alone.
+        ...(reported?.subtype && { subtype: reported.subtype }),
+      })
       .where(eq(accounts.id, id));
+  }
 }
 
 /** Record that they agreed, for every bank they have. Returns those that can sync now. */

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { BankSyncStatus } from "@/lib/bank-sync/dto";
+import type { BankAccount, BankConnection, BankSyncStatus } from "@/lib/bank-sync/dto";
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
@@ -49,15 +49,22 @@ let plaid: {
 } & Record<string, unknown>;
 const open = vi.fn();
 
-const bank = (over: Partial<BankSyncStatus["connections"][number]> = {}) => ({
+const bank = (over: Partial<BankConnection> = {}): BankConnection => ({
   id: "c1",
   institutionName: "Example Bank",
-  status: "active" as const,
+  status: "active",
   startDate: "2026-12-24",
   lastSyncedAt: "2026-12-26T12:00:00.000Z",
   showsBalances: true,
   accounts: [
-    { id: "a1", name: "Chequing", mask: "1234", type: "depository" as const, balanceCents: 150000 },
+    {
+      id: "a1",
+      name: "Chequing",
+      mask: "1234",
+      type: "depository",
+      subtype: "checking",
+      balanceCents: 150000,
+    },
   ],
   ...over,
 });
@@ -147,32 +154,41 @@ it("sends people without the feature Home", async () => {
   expect(container.textContent).not.toContain("connect");
 });
 
-it("lists cash accounts before credit cards and opens the chosen one", async () => {
-  const card = {
+it("lists accounts by kind and opens the chosen one, or all of them", async () => {
+  const card: BankAccount = {
     id: "a2",
     name: "Visa",
     mask: "5678",
-    type: "credit" as const,
+    type: "credit",
+    subtype: "credit card",
     balanceCents: 42010,
   };
-  status = { enabled: true, connections: [bank({ accounts: [card, ...bank().accounts] })] };
+  const savings = { ...bank().accounts[0], id: "a3", name: "Rainy day", subtype: "savings" };
+  status = {
+    enabled: true,
+    connections: [bank({ accounts: [card, savings, ...bank().accounts] })],
+  };
   await renderPage();
   const groups = [...container.querySelectorAll("section")].map((s) => s.textContent);
-  expect(groups[0]).toMatch(/^cash.*Chequing/);
-  expect(groups[1]).toMatch(/^cards.*Visa/);
+  expect(groups[0]).toMatch(/^chequing.*Chequing/);
+  expect(groups[1]).toMatch(/^savings.*Rainy day/);
+  expect(groups[2]).toMatch(/^cards.*Visa/);
   const row = [...container.querySelectorAll("button")].find((b) =>
     b.textContent!.includes("Visa"),
   );
   await act(async () => row!.click());
-  expect(select).toHaveBeenCalledWith("a2");
+  expect(select).toHaveBeenLastCalledWith("a2");
+  await click("all");
+  expect(select).toHaveBeenLastCalledWith(null);
 });
 
 it("shows balances with a total, and says which way a card's goes", async () => {
-  const card = (id: string, balanceCents: number | null) => ({
+  const card = (id: string, balanceCents: number | null): BankAccount => ({
     id,
     name: id,
     mask: null,
-    type: "credit" as const,
+    type: "credit",
+    subtype: "credit card",
     balanceCents,
   });
   const show = async (...cards: ReturnType<typeof card>[]) => {
@@ -183,7 +199,7 @@ it("shows balances with a total, and says which way a card's goes", async () => 
     return [...container.querySelectorAll("section")].map((s) => s.textContent);
   };
   const [cash, owed] = await show(card("a", 42010), card("b", -2000));
-  expect(cash).toMatch(/^cash\$1,500.*\$1,500$/);
+  expect(cash).toMatch(/^chequing\$1,500.*\$1,500$/);
   expect(owed).toMatch(/^cards\$400\.10 owed.*\$420\.10owed.*\$20credit$/);
   // An unknown balance is never $0, and leaves the group without a total.
   const [, unknown] = await show(card("a", 42010), card("b", null));
@@ -433,8 +449,9 @@ it("hides and shows every balance and total with the eye", async () => {
     container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
   expect(container.textContent!.match(/\$1,500/g)).toHaveLength(2);
   await act(async () => eye("hideBalances")!.click());
-  expect(container.textContent).not.toContain("$");
-  expect(container.textContent!.match(/balanceHidden••••/g)).toHaveLength(2);
+  expect(container.textContent).not.toContain("1,500");
+  expect(container.textContent!.match(/balanceHidden\$/g)).toHaveLength(2);
+  expect(container.querySelectorAll(".hidden-balance")).toHaveLength(2);
   await act(async () => eye("revealBalances")!.click());
   expect(container.textContent).toContain("$1,500");
   // Nothing to hide until a bank has given a balance.
@@ -455,6 +472,8 @@ it("leaves looking after banks to Settings, but can connect the first one", asyn
   root = createRoot(container);
   status = { enabled: true, connections: [bank()] };
   await renderPage();
+  // One account is the same as all of them.
+  expect(button("all")).toBeUndefined();
   expect(button("connectAnother")).toBeUndefined();
   expect(container.querySelector('button[aria-label="manageBank"]')).toBeNull();
   await click("manageBanks");
