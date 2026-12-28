@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import { AccountList } from "@/components/accounts/AccountList";
 import { AccountOrigin } from "@/components/accounts/AccountRows";
+import { AccountsReturn } from "@/components/accounts/AccountsReturn";
 import { Balance } from "@/components/accounts/Balance";
 import { LastUpdated } from "@/components/accounts/ManageBank";
 import { useAccountPurchases } from "@/components/accounts/useAccountPurchases";
@@ -22,18 +23,21 @@ export function Accounts() {
   const selected = accounts.find((account) => account.id === id) ?? accounts[0];
   if (!desktop) return null;
   return (
-    <div className="flex min-h-0 flex-1 gap-4 pt-4">
-      <div
-        className={`slim-scrollbar min-h-0 overflow-y-auto ${
-          selected ? "w-[272px] flex-none xl:w-[340px]" : "mx-auto w-full max-w-[560px]"
-        }`}
-      >
-        <AccountList
-          selectedId={selected?.id}
-          onSelect={(next) => set({ selectedAccountId: next })}
-        />
+    <div className="flex min-h-0 flex-1 flex-col pt-4">
+      <AccountsReturn />
+      <div className="flex min-h-0 flex-1 gap-4">
+        <div
+          className={`slim-scrollbar min-h-0 overflow-y-auto ${
+            selected ? "w-[272px] flex-none xl:w-[340px]" : "mx-auto w-full max-w-[560px]"
+          }`}
+        >
+          <AccountList
+            selectedId={selected?.id}
+            onSelect={(next) => set({ selectedAccountId: next })}
+          />
+        </div>
+        {selected && <AccountPurchases key={selected.id} account={selected} />}
       </div>
-      {selected && <AccountPurchases key={selected.id} account={selected} />}
     </div>
   );
 }

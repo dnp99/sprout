@@ -10,7 +10,7 @@ import { QuickAddButton } from "@/components/shared/QuickAddButton";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import type { SettingsLink } from "@/components/settings/MobileAccountMenu";
-import { settingsPath } from "@/components/settings/open-settings";
+import { goToSettings } from "@/components/settings/open-settings";
 import { showSettingsSection } from "@/components/settings/SettingsWorkspace";
 import { GroupAccountHeader } from "./GroupAccountHeader";
 import { MobileBudgetControls } from "@/components/shared/MobileBudgetControls";
@@ -192,10 +192,10 @@ export function GroupApp() {
   const settingsLink: SettingsLink = {
     context: id ? "group" : "personal",
     disabled: busy,
-    onOpen: (section) =>
-      id && tab === "settings"
-        ? showSettingsSection(section)
-        : void navigate(settingsPath(section, id && `/groups/${id}`)),
+    onOpen: async (section) => {
+      if (id && tab === "settings") showSettingsSection(section);
+      else if (await prepareNavigation()) goToSettings(section, router.push, id && `/groups/${id}`);
+    },
   };
   const openDirectory: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

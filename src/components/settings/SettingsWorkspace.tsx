@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
+import { ReturnButton, returnClass } from "@/components/shared/ReturnButton";
 import { useDesktop } from "@/hooks/useDesktop";
+import { RETURNS, readReturn } from "@/lib/return-link";
 
 export type SettingsSection = {
   id: string;
@@ -23,10 +25,12 @@ export function settingsSectionFromHash(hash: string, ids: readonly string[]) {
 
 /** Move an already mounted workspace to a section, or back to its index. Router
  * links to the page you are on change no component, and Next's own hash updates
- * fire no `hashchange`, so the workspace is told directly. */
+ * fire no `hashchange`, so the workspace is told directly.
+ * A section gets its own entry, so Back returns to the one that was open. */
 export function showSettingsSection(section: string | null) {
-  window.history.replaceState(
-    { ...window.history.state, __sproutSettingsPanel: false },
+  if (section && window.location.hash === `#settings-${section}`) return;
+  window.history[section ? "pushState" : "replaceState"](
+    { ...window.history.state, __sproutSettingsPanel: false, [RETURNS]: !!section },
     "",
     `${window.location.pathname}${window.location.search}${section ? `#settings-${section}` : ""}`,
   );
@@ -49,6 +53,7 @@ export function SettingsWorkspace({
   const desktop = useDesktop();
   const id = useId();
   const [selected, setSelected] = useState<string | null>(null);
+  const [returns, setReturns] = useState(false);
   const [visited, setVisited] = useState<string[]>(sections[0] ? [sections[0].id] : []);
   const heading = useRef<HTMLHeadingElement>(null);
   const index = useRef<HTMLDivElement>(null);
@@ -61,6 +66,7 @@ export function SettingsWorkspace({
       if (!initial) focusNext.current = true;
       initial = false;
       const next = settingsSectionFromHash(window.location.hash, ids.split("|"));
+      setReturns(!!next && readReturn());
       setSelected(next);
       if (next)
         setVisited((previous) => (previous.includes(next) ? previous : [...previous, next]));
@@ -97,11 +103,12 @@ export function SettingsWorkspace({
       ...new Set([...previous, ...(active ? [active] : []), ...(next ? [next] : [])]),
     ]);
     focusNext.current = true;
+    setReturns(false);
     setSelected(next);
     const hash = next ? `#settings-${next}` : "";
     const method = !desktop && next ? "pushState" : "replaceState";
     window.history[method](
-      { ...window.history.state, __sproutSettingsPanel: !desktop && !!next },
+      { ...window.history.state, __sproutSettingsPanel: !desktop && !!next, [RETURNS]: false },
       "",
       `${window.location.pathname}${window.location.search}${hash}`,
     );
@@ -109,6 +116,9 @@ export function SettingsWorkspace({
   const current = sections.find((section) => section.id === active);
   return (
     <div className="mx-auto w-full max-w-[1120px] lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-6">
+      {returns && (
+        <ReturnButton disabled={busy} className="lg:col-span-2 lg:-mb-5 lg:justify-self-start" />
+      )}
       <div
         ref={index}
         className={`${active ? "hidden lg:block" : ""} scroll-mt-20 lg:sticky lg:top-4`}
@@ -146,15 +156,17 @@ export function SettingsWorkspace({
       <div className="min-w-0">
         {current && (
           <div className="mb-4 lg:mb-0">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => select(null)}
-              className="mb-2 flex min-h-11 items-center gap-2 text-body font-medium text-muted hover:text-ink lg:hidden"
-            >
-              <ArrowLeft size={16} />
-              {t("back")}
-            </button>
+            {!returns && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => select(null)}
+                className={`${returnClass} lg:hidden`}
+              >
+                <ArrowLeft size={16} />
+                {t("back")}
+              </button>
+            )}
             <h2 ref={heading} tabIndex={-1} className="sr-only">
               {current.label}
             </h2>

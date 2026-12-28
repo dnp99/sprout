@@ -2,6 +2,7 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Tags, KeyRound } from "lucide-react";
+import { expectReturn } from "@/lib/return-link";
 import {
   SettingsWorkspace,
   settingsSectionFromHash,
@@ -53,7 +54,7 @@ function click(label: string) {
   )!;
   act(() => button.click());
 }
-async function back(system = false) {
+async function back(system = false, label = "back") {
   await act(async () => {
     // History traversal is asynchronous: wait for its event, not a 20ms race
     // that can expire while the full suite is running under load.
@@ -61,7 +62,7 @@ async function back(system = false) {
       window.addEventListener("popstate", () => resolve(), { once: true }),
     );
     if (system) window.history.back();
-    else click("back");
+    else click(label);
     await traversed;
   });
 }
@@ -117,4 +118,31 @@ it("moves an open workspace to a section and back to its index from outside", ()
 it("heads the open ledger's own sections with its name", () => {
   render();
   expect(container.querySelector("nav p")?.textContent).toBe("Personal");
+});
+it.each([false, true])(
+  "returns to the page a menu opened a section from (desktop=%s)",
+  async (wide) => {
+    desktop = wide;
+    window.history.replaceState(null, "", "/home");
+    // What the router does with the menu's link.
+    expectReturn("/settings#settings-connected-apps");
+    window.history.pushState(null, "", "/settings#settings-connected-apps");
+    render();
+    expect(container.textContent).toContain("Capture setup");
+    expect(container.textContent).not.toContain("back");
+    await back(false, "return");
+    expect(window.location.pathname).toBe("/home");
+  },
+);
+it("returns to the section that was open, and forgets it once another is chosen", async () => {
+  desktop = true;
+  window.history.replaceState(null, "", "/settings#settings-categories");
+  render();
+  act(() => showSettingsSection("connected-apps"));
+  await back(false, "return");
+  expect(window.location.hash).toBe("#settings-categories");
+  expect(container.textContent).not.toContain("return");
+  act(() => showSettingsSection("connected-apps"));
+  click("Categories");
+  expect(container.textContent).not.toContain("return");
 });

@@ -116,7 +116,8 @@ switched off, someone with a bank left keeps the page, to disconnect.
   asks again whenever the app comes back into view.
 
 People get there from the desktop sidebar, Settings → **Banks**, the reconnect alert and
-What's new. Settings keeps banks apart from **Siri & WhatsApp**, which add records another way.
+What's new. All but the sidebar give the page a **Back** button to where the person was
+(`AccountsReturn`, `src/lib/return-link.ts`). Settings keeps banks apart from **Siri & WhatsApp**, which add records another way.
 
 ### Balances
 
