@@ -5,6 +5,7 @@ import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
 import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/selection";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
+import { useOriginMatch } from "@/hooks/useOriginMatch";
 import { useBankPending } from "@/hooks/useBankPending";
 import { useCategoryRail } from "@/hooks/useCategoryRail";
 
@@ -93,6 +94,8 @@ export function Transactions() {
   const sourceRows = useBusinessLedger();
   const businessId = useStore((s) => s.txnBusinessId);
   const businessPeriod = useStore((s) => s.txnBusinessPeriod);
+  const txnOrigin = useStore((s) => s.txnOrigin);
+  const origin = useOriginMatch();
   const monthKey = resolveViewMonth(viewMonthKey, transactions);
 
   // Multi-select for bulk actions (ephemeral UI state).
@@ -113,6 +116,7 @@ export function Transactions() {
   const scopeRows = filterTransactions(
     filterTransactions(sourceRows, {
       businessId,
+      origin,
       query: txnQuery,
       type: webTxnType,
       monthKey: transactionMonthKey,
@@ -415,6 +419,7 @@ export function Transactions() {
               resetKey={JSON.stringify([
                 webTxnType,
                 txnQuickType,
+                txnOrigin,
                 webDateFrom,
                 webDateTo,
                 txnAmountMin,

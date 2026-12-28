@@ -1063,7 +1063,12 @@
     "dateScopeHint": "显示范围：{scope}",
     "backToFilters": "返回筛选",
     "moreFiltersBelow": "向下滚动查看更多筛选条件",
-    "moveToGroup": "移到群组"
+    "moveToGroup": "移到群组",
+    "origin": "记录来源",
+    "originAll": "所有记录",
+    "originBank": "任意银行",
+    "originManual": "手动添加",
+    "originGone": "已断开的银行"
   },
   "addFlow": {
     "chooseCategory": "选择分类",

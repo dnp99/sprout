@@ -24,6 +24,7 @@ describe("sanitizeFilters", () => {
       type: "income",
       categoryId: "c1",
       categoryIds: ["c1", "c2"],
+      origin: "bank:c1",
       query: "uber",
       dateFrom: "2026-06-01",
       dateTo: "2026-06-30",

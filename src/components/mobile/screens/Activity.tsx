@@ -26,6 +26,7 @@ import { Select } from "@/components/ui/Select";
 import { ArrowLeftRight, CircleMinus, Trash2 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { personalLedgerViewIdentity } from "@/lib/pwa/ledger-view";
+import { useOriginMatch } from "@/hooks/useOriginMatch";
 import { useBankPending } from "@/hooks/useBankPending";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import { dayRowTotals, personalDayRow } from "@/lib/transactions/day-groups";
@@ -77,6 +78,7 @@ export function Activity() {
   const businessId = useStore((s) => s.txnBusinessId);
   const period = useStore((s) => s.txnBusinessPeriod);
   const month = useStore((s) => s.viewMonthKey);
+  const origin = useOriginMatch();
   const [incomeSourceFilter, setIncomeSourceFilter] = useState("all");
   const [sort, setSort] = useState<TxnSort>("newest");
   const [selectMode, setSelectMode] = useState(false);
@@ -103,6 +105,7 @@ export function Activity() {
     () =>
       filterScopedTransactions(sourceRows, mobileTxnScope, {
         businessId,
+        origin,
         monthKey: ledgerMonthScope(
           resolveViewMonth(month, transactions),
           businessId,
@@ -116,7 +119,17 @@ export function Activity() {
         amountMin: amountBoundToCents(search.min),
         amountMax: amountBoundToCents(search.max),
       }),
-    [sourceRows, mobileTxnScope, businessId, month, transactions, period, txnQuickType, search],
+    [
+      sourceRows,
+      mobileTxnScope,
+      businessId,
+      origin,
+      month,
+      transactions,
+      period,
+      txnQuickType,
+      search,
+    ],
   );
   const filtered = useMemo(
     () =>

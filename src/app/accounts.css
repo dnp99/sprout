@@ -22,12 +22,3 @@
     display: none;
   }
 }
-/* Beside the $ of a hidden balance. One width for every amount, so it gives nothing away, and
-   not dots, which look like the menu beside each transaction. */
-.hidden-balance {
-  display: inline-block;
-  width: 3.25rem;
-  height: 0.7em;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--fg) 18%, transparent);
-}

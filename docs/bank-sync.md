@@ -157,10 +157,9 @@ Settings → Banks.
 - Each kind of account has a total, left out unless every balance in the group is
   known. There is no combined total, because Sprout knows only the accounts someone connected.
 - They will not equal the purchases listed, which begin at the start date.
-- **The eye** (`BalanceEye`) turns every balance and total into a $ and a grey bar, for when
-  someone is nearby. The bar is the same width for every amount.
-  It is a device preference (`src/lib/hidden-balances.ts`), shown by default, and only hides
-  them on screen.
+- **The eye** (`BalanceEye`) turns every balance and total into `$****`, the same for every
+  amount, for when someone is nearby. It is a device preference (`src/lib/hidden-balances.ts`),
+  shown by default, and only hides them on screen.
 - **Information only.** Never use them in a budget, report, export, alert or AI request, or show
   them to a group. Disconnecting deletes them.
 

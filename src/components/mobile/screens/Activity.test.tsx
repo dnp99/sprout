@@ -19,6 +19,7 @@ vi.mock("@/state/store", () => ({
       mobileTxnScope: "all",
       txnCategory: "all",
       txnBusinessId: "all",
+      txnOrigin: "all",
       txnBusinessPeriod: "month",
       txnQuery: "",
       viewMonthKey: "2026-11",

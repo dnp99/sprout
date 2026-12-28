@@ -20,6 +20,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
   const store = useStore(
     useShallow((s) => ({
       txnBusinessId: s.txnBusinessId,
+      txnOrigin: s.txnOrigin,
       txnBusinessPeriod: s.txnBusinessPeriod,
       webTxnType: s.webTxnType,
       txnQuickType: s.txnQuickType,
@@ -40,6 +41,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
   const [open, setOpen] = useState(false);
   const currentFilters = (): ViewFilters => ({
     businessId: store.txnBusinessId,
+    origin: store.txnOrigin,
     businessPeriod: store.txnBusinessPeriod,
     quickType: store.txnQuickType,
     type: store.webTxnType,
@@ -58,6 +60,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
   function recall(f: ViewFilters) {
     store.set({
       txnBusinessId: f.businessId ?? "all",
+      txnOrigin: f.origin ?? "all",
       txnBusinessPeriod: f.businessPeriod === "month" ? "month" : "all",
       webTxnType: f.type === "expense" || f.type === "income" ? f.type : "all",
       webTxnSelectedMonth: f.dateScope === "month",

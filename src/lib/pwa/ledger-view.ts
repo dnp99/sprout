@@ -5,6 +5,7 @@ type PersonalView = Pick<
   | "user"
   | "viewMonthKey"
   | "txnBusinessId"
+  | "txnOrigin"
   | "txnBusinessPeriod"
   | "mobileTxnScope"
   | "mobileTxnAllDates"
@@ -25,6 +26,7 @@ export function personalLedgerViewIdentity(state: PersonalView) {
     state.user.id,
     state.viewMonthKey,
     state.txnBusinessId,
+    state.txnOrigin,
     state.txnBusinessPeriod,
     state.mobileTxnScope,
     state.mobileTxnAllDates,

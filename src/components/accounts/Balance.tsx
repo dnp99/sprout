@@ -14,8 +14,7 @@ function useBalance(cents: number | null, card: boolean) {
   const { locale } = useFormatters();
   const hidden = useStore((s) => s.balancesHidden);
   if (cents === null) return { amount: "—", note: null, unread: t("noBalance") };
-  if (hidden)
-    return { amount: <HiddenAmount locale={locale} />, note: null, unread: t("balanceHidden") };
+  if (hidden) return { amount: hiddenAmount(locale), note: null, unread: t("balanceHidden") };
   return {
     unread: null,
     amount: formatMoney(card ? Math.abs(cents) : cents, { locale }),
@@ -23,11 +22,10 @@ function useBalance(cents: number | null, card: boolean) {
   };
 }
 
-/** "$" and a bar, with the "$" on the side this language writes it. */
-function HiddenAmount({ locale }: { locale: AppLocale }) {
-  const bar = <span className="hidden-balance" />;
-  return formatMoney(0, { locale }).startsWith("$") ? <>$ {bar}</> : <>{bar} $</>;
-}
+/** The same for every amount, with the "$" on the side this language writes it. Not dots,
+ *  which look like the menu beside each transaction, nor a bar, which looks like loading. */
+const hiddenAmount = (locale: AppLocale) =>
+  formatMoney(0, { locale }).startsWith("$") ? "$****" : "****\u00a0$";
 
 /** One account's balance. Nothing until the person agreed to balances, and a dash when
  *  the bank gives none, because $0 would be a claim. */

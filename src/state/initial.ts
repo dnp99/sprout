@@ -82,6 +82,7 @@ export const initialState = (): Omit<
   webTxnType: "all",
   txnCategory: "all",
   txnBusinessId: "all",
+  txnOrigin: "all",
   txnBusinessPeriod: "all",
   webSortKey: "date",
   webSortDir: "desc",

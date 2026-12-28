@@ -1063,7 +1063,12 @@
     "dateScopeHint": "Affichage : {scope}",
     "backToFilters": "Retour aux filtres",
     "moreFiltersBelow": "Autres filtres plus bas",
-    "moveToGroup": "Déplacer vers un groupe"
+    "moveToGroup": "Déplacer vers un groupe",
+    "origin": "Provenance",
+    "originAll": "Toutes les opérations",
+    "originBank": "N’importe quelle banque",
+    "originManual": "Ajoutées manuellement",
+    "originGone": "Banque déconnectée"
   },
   "addFlow": {
     "chooseCategory": "Choisir une catégorie",

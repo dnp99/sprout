@@ -104,6 +104,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
    *  Set when you tap a category on the dashboard to see just its transactions. */
   txnCategory: string;
   txnBusinessId: string;
+  /** Which bank, or none, records came from (`src/lib/transactions/origin.ts`). */
+  txnOrigin: string;
   txnBusinessPeriod: "month" | "all";
 
   // Web

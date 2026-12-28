@@ -62,6 +62,7 @@ export function TransactionFilterControl({
       sort: t("sortLabel"),
       business: b("filter"),
       source: t("selectIncomeSource"),
+      origin: t("origin"),
     },
     onApply,
   ).map((chip) =>

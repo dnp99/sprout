@@ -6,7 +6,14 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { EntitySymbol } from "./EntitySymbol";
 
-type Option = { value: string; label: ReactNode; text: string; disabled: boolean; icon?: string };
+type Option = {
+  value: string;
+  label: ReactNode;
+  text: string;
+  disabled: boolean;
+  icon?: string;
+  nested?: boolean;
+};
 type Props = SelectHTMLAttributes<HTMLSelectElement>;
 
 function textOf(node: ReactNode): string {
@@ -26,6 +33,7 @@ function optionsOf(children: ReactNode, disabled = false): Option[] {
         children?: ReactNode;
         disabled?: boolean;
         "data-icon"?: string;
+        "data-nested"?: boolean;
       }>(child)
     )
       return [];
@@ -40,6 +48,7 @@ function optionsOf(children: ReactNode, disabled = false): Option[] {
         text: textOf(props.children),
         disabled: disabled || Boolean(props.disabled),
         icon: props["data-icon"],
+        nested: props["data-nested"],
       },
     ];
   });
@@ -268,7 +277,9 @@ export function Select({
                       <EntitySymbol emoji={option.icon} size={17} />
                     </span>
                   )}
-                  <span className="min-w-0 flex-1 break-words">{option.label}</span>
+                  <span className={`min-w-0 flex-1 break-words ${option.nested ? "pl-4" : ""}`}>
+                    {option.label}
+                  </span>
                   {option.value === current?.value && (
                     <Check
                       size={14}

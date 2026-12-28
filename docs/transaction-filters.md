@@ -51,6 +51,20 @@ ledger's month selector. New mobile views include the selected sort and income
 source. Older views fall back to the existing sort and all income sources when
 those fields are absent. Desktop uses its toolbar Saved control.
 
+## Added from
+
+Personal only, and only for someone with a connected bank: **All records**, **Any bank**,
+**Added manually**, each bank, and each of its accounts under it. `txnOrigin` holds the choice as
+one value (`src/lib/transactions/origin.ts`), shared by phone and desktop and kept in saved views
+as `origin`.
+
+- A record is from a bank when it has a `bankAccount`: bank sync added it, or matched it to one
+  already there. **Added manually** is every other record, so it includes Siri, WhatsApp, imports
+  and shares of group expenses.
+- Purchases still pending at the bank follow this filter, though any other filter hides them.
+- **Any bank** includes records of a bank disconnected since. If the chosen bank itself is
+  disconnected, nothing matches and the chip says "Disconnected bank" until it is cleared.
+
 ## Meaning and synchronization
 
 Refunds preserve each ledger's existing classification, including Personal's
@@ -63,7 +77,7 @@ are unchanged. Sidebar and editor write the same category state.
 ## Layout
 
 Desktop shows two columns so every filter is visible at once: Category, Paid by
-(Group), Income source or Business (Personal) and Amount on the left; Date range,
+(Group), Income source, Added from or Business (Personal) and Amount on the left; Date range,
 Sort by and the quick switches on the right. Shared fields keep the same place in
 both ledgers. Short windows, or an open date picker, still scroll the form. The
 phone sheet keeps one column.

@@ -1063,7 +1063,12 @@
     "dateScopeHint": "Showing: {scope}",
     "backToFilters": "Back to filters",
     "moreFiltersBelow": "More filters below",
-    "moveToGroup": "Move to group"
+    "moveToGroup": "Move to group",
+    "origin": "Added from",
+    "originAll": "All records",
+    "originBank": "Any bank",
+    "originManual": "Added manually",
+    "originGone": "Disconnected bank"
   },
   "addFlow": {
     "chooseCategory": "Choose a category",

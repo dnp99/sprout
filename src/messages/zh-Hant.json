@@ -1063,7 +1063,12 @@
     "dateScopeHint": "顯示範圍：{scope}",
     "backToFilters": "返回篩選",
     "moreFiltersBelow": "向下捲動查看更多篩選條件",
-    "moveToGroup": "移到群組"
+    "moveToGroup": "移到群組",
+    "origin": "記錄來源",
+    "originAll": "所有記錄",
+    "originBank": "任何銀行",
+    "originManual": "手動新增",
+    "originGone": "已中斷連接的銀行"
   },
   "addFlow": {
     "chooseCategory": "選擇分類",

@@ -10,6 +10,7 @@ export function businessTransactionView(id: string): Partial<AppState> {
     txnCategoryIds: [],
     webTxnType: "all",
     txnQuickType: "all",
+    txnOrigin: "all",
     txnQuery: "",
     webDateFrom: "",
     webTxnSelectedMonth: false,

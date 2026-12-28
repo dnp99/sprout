@@ -450,8 +450,7 @@ it("hides and shows every balance and total with the eye", async () => {
   expect(container.textContent!.match(/\$1,500/g)).toHaveLength(2);
   await act(async () => eye("hideBalances")!.click());
   expect(container.textContent).not.toContain("1,500");
-  expect(container.textContent!.match(/balanceHidden\$/g)).toHaveLength(2);
-  expect(container.querySelectorAll(".hidden-balance")).toHaveLength(2);
+  expect(container.textContent!.match(/balanceHidden\$\*{4}/g)).toHaveLength(2);
   await act(async () => eye("revealBalances")!.click());
   expect(container.textContent).toContain("$1,500");
   // Nothing to hide until a bank has given a balance.
