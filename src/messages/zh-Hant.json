@@ -549,7 +549,7 @@
         "balances": "Sprout 會儲存你所選每個帳戶的餘額。只有你能看到，它不會計入任何預算，中斷連接後會被刪除。",
         "ai": "商家名稱和你的類別名稱可能會傳送給 AI 以選擇類別。",
         "personal": "銀行交易會進入你的個人帳本，群組成員看不到。",
-        "leave": "你可以隨時在「帳戶」頁面中斷連接。Sprout 的存取權限隨即終止，已加入的交易會保留。",
+        "leave": "你可以隨時在「設定 → 銀行」中斷連接。Sprout 的存取權限隨即終止，已加入的交易會保留。",
         "beta": "這是測試版功能，請與銀行對帳單核對。"
       },
       "consentContinue": "繼續前往 Plaid",
@@ -2165,11 +2165,14 @@
     "updated": "更新於 {date}",
     "notUpdated": "尚未更新",
     "noPurchases": "此帳戶暫無消費。",
-    "linkHint": "已連接的銀行和銀行卡，以及用它們支付的消費。",
     "owed": "欠款",
     "credit": "溢繳款",
     "noBalance": "餘額未知",
     "showBalances": "顯示餘額",
-    "balancesFrom": "餘額截至 {date}。"
+    "balancesFrom": "餘額截至 {date}。",
+    "manageBanks": "管理銀行",
+    "hideBalances": "隱藏餘額",
+    "revealBalances": "顯示餘額",
+    "balanceHidden": "餘額已隱藏"
   }
 }

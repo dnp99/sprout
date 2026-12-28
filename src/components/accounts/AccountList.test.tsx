@@ -10,13 +10,21 @@ vi.mock("next-intl", () => ({
 vi.mock("@/components/ui/DatePicker", () => ({
   DatePicker: ({ value }: { value: string }) => <output>{value}</output>,
 }));
-const { set } = vi.hoisted(() => ({ set: vi.fn() }));
+const { set, push, view } = vi.hoisted(() => ({
+  set: vi.fn(),
+  push: vi.fn(),
+  view: { desktop: true },
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => view.desktop }));
 vi.mock("@/state/store", async () => {
   const { create } = await import("zustand");
   const useStore = create<Record<string, unknown>>()((apply) => ({
     user: { id: "alex" },
     locale: "en-CA",
     bankSync: null,
+    balancesHidden: false,
+    setBalancesHidden: (balancesHidden: boolean) => apply({ balancesHidden }),
     set: (patch: object) => {
       set(patch);
       apply(patch);
@@ -26,6 +34,7 @@ vi.mock("@/state/store", async () => {
 });
 import { useStore } from "@/state/store";
 import { AccountList } from "./AccountList";
+import { BankList } from "./BankList";
 import { holdBankReturn } from "./plaid-link";
 
 const select = vi.fn();
@@ -62,7 +71,12 @@ beforeEach(() => {
   open.mockClear();
   set.mockClear();
   select.mockClear();
-  (useStore as unknown as { setState(patch: object): void }).setState({ bankSync: null });
+  (useStore as unknown as { setState(patch: object): void }).setState({
+    bankSync: null,
+    balancesHidden: false,
+  });
+  view.desktop = true;
+  push.mockClear();
   window.Plaid = {
     create: (options) => {
       plaid = options as never;
@@ -112,7 +126,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const render = () => act(async () => root.render(<AccountList onSelect={select} />));
+/** Settings → Banks. */
+const render = () => act(async () => root.render(<BankList />));
+/** The Accounts page's list. */
+const renderPage = () => act(async () => root.render(<AccountList onSelect={select} />));
 const button = (text: string) =>
   [...document.querySelectorAll("button")].filter((b) => b.textContent === text).at(-1);
 const click = (text: string) => act(async () => button(text)!.click());
@@ -125,7 +142,7 @@ const dialog = () => document.querySelector('[role="dialog"]');
 
 it("sends people without the feature Home", async () => {
   status = { enabled: false, connections: [] };
-  await render();
+  await renderPage();
   expect(set).toHaveBeenLastCalledWith({ webView: "overview", mobileScreen: "home" });
   expect(container.textContent).not.toContain("connect");
 });
@@ -139,7 +156,7 @@ it("lists cash accounts before credit cards and opens the chosen one", async () 
     balanceCents: 42010,
   };
   status = { enabled: true, connections: [bank({ accounts: [card, ...bank().accounts] })] };
-  await render();
+  await renderPage();
   const groups = [...container.querySelectorAll("section")].map((s) => s.textContent);
   expect(groups[0]).toMatch(/^cash.*Chequing/);
   expect(groups[1]).toMatch(/^cards.*Visa/);
@@ -162,7 +179,7 @@ it("shows balances with a total, and says which way a card's goes", async () => 
     status = { enabled: true, connections: [bank({ accounts: [...bank().accounts, ...cards] })] };
     act(() => root.unmount());
     root = createRoot(container);
-    await render();
+    await renderPage();
     return [...container.querySelectorAll("section")].map((s) => s.textContent);
   };
   const [cash, owed] = await show(card("a", 42010), card("b", -2000));
@@ -380,4 +397,66 @@ it("says when a bank has not started yet", async () => {
   await manage();
   expect(dialog()?.textContent).toContain("starts");
   expect(dialog()?.textContent).not.toContain("since");
+});
+
+it("lists each bank's accounts in Settings, and opens one where Back returns there", async () => {
+  const other = bank({
+    id: "c2",
+    institutionName: "Other Bank",
+    accounts: [{ ...bank().accounts[0], id: "a2", name: "Savings", balanceCents: 900 }],
+  });
+  status = { enabled: true, connections: [bank(), other] };
+  await render();
+  const banks = [...container.querySelectorAll("section")].map((s) => s.textContent);
+  expect(banks[0]).toMatch(/^Example Bank.*Chequing.*\$1,500$/);
+  expect(banks[1]).toMatch(/^Other Bank.*Savings.*\$9$/);
+  const open = () =>
+    act(async () =>
+      [...container.querySelectorAll("button")]
+        .find((b) => b.textContent!.includes("Savings"))!
+        .click(),
+    );
+  await open();
+  expect(set).toHaveBeenLastCalledWith({ selectedAccountId: "a2" });
+  expect(push).toHaveBeenCalledExactlyOnceWith("/accounts", { scroll: false });
+  view.desktop = false;
+  await render();
+  await open();
+  expect(set).toHaveBeenLastCalledWith({ selectedAccountId: "a2", mobileScreen: "accountDetail" });
+  expect(push).toHaveBeenCalledOnce();
+});
+
+it("hides and shows every balance and total with the eye", async () => {
+  status = { enabled: true, connections: [bank()] };
+  await renderPage();
+  const eye = (label: string) =>
+    container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+  expect(container.textContent!.match(/\$1,500/g)).toHaveLength(2);
+  await act(async () => eye("hideBalances")!.click());
+  expect(container.textContent).not.toContain("$");
+  expect(container.textContent!.match(/balanceHidden••••/g)).toHaveLength(2);
+  await act(async () => eye("revealBalances")!.click());
+  expect(container.textContent).toContain("$1,500");
+  // Nothing to hide until a bank has given a balance.
+  act(() => root.unmount());
+  root = createRoot(container);
+  status = {
+    enabled: true,
+    connections: [bank({ accounts: [{ ...bank().accounts[0], balanceCents: null }] })],
+  };
+  await renderPage();
+  expect(eye("hideBalances")).toBeNull();
+});
+
+it("leaves looking after banks to Settings, but can connect the first one", async () => {
+  await renderPage();
+  expect(button("connect")).toBeDefined();
+  act(() => root.unmount());
+  root = createRoot(container);
+  status = { enabled: true, connections: [bank()] };
+  await renderPage();
+  expect(button("connectAnother")).toBeUndefined();
+  expect(container.querySelector('button[aria-label="manageBank"]')).toBeNull();
+  await click("manageBanks");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/settings#settings-banks", { scroll: false });
 });

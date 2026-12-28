@@ -99,6 +99,7 @@ export const initialState = (): Omit<
   visualTheme: DEFAULT_VISUAL_THEME,
   editedHighlight: true,
   homeNotes: true,
+  balancesHidden: false,
   themePref: "system",
   theme: "light",
   // Overridden per request by StoreProvider's initialLocale props (plan 013).

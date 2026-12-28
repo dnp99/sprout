@@ -2,15 +2,14 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const { accounts, banks, set } = vi.hoisted(() => ({
+const { accounts, banks } = vi.hoisted(() => ({
   accounts: [] as boolean[],
   banks: { on: true, asked: [] as boolean[] },
-  set: vi.fn(),
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => true }));
-vi.mock("@/state/store", () => ({ useStore: (pick: (s: unknown) => unknown) => pick({ set }) }));
+vi.mock("@/components/accounts/BankList", () => ({ BankList: () => <p>bank list</p> }));
 vi.mock("@/hooks/useBankSync", () => ({
   hasBankAccess: (status: unknown) => !!status,
   useBankSync: (shown: boolean) => {
@@ -37,7 +36,7 @@ import { PersonalSettings } from "./PersonalSettings";
 let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  set.mockClear();
+  Element.prototype.scrollIntoView = vi.fn();
   banks.asked = [];
   banks.on = true;
   container = document.createElement("div");
@@ -61,11 +60,12 @@ const render = () =>
   );
 const labels = () => [...container.querySelectorAll("nav button")].map((b) => b.textContent);
 
-it("sends a bank's return on to Accounts, which can continue it once", async () => {
+it("opens Banks after a bank's own sign-in, which can continue it once", async () => {
   localStorage.setItem("sprout-bank-link", JSON.stringify({ token: "earlier" }));
   window.history.replaceState(null, "", "/settings?oauth_state_id=abc");
   await render();
-  expect(set).toHaveBeenCalledExactlyOnceWith({ webView: "accounts", mobileScreen: "accounts" });
+  expect(container.textContent!.match(/bank list/g)).toHaveLength(1);
+  expect(window.location.hash).toBe("#settings-banks");
   expect(window.location.search).toBe("");
   expect(takeBankReturn()).toMatchObject({
     token: "earlier",
@@ -76,7 +76,6 @@ it("sends a bank's return on to Accounts, which can continue it once", async () 
 
 it("keeps banks apart from Siri and WhatsApp, for people who have bank sync", async () => {
   await render();
-  expect(set).not.toHaveBeenCalled();
   expect(banks.asked).toEqual([false, true]);
   expect(labels()).toEqual(expect.arrayContaining(["banks", "capture"]));
   banks.on = false;

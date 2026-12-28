@@ -549,7 +549,7 @@
         "balances": "Sprout conserve le solde de chaque compte que vous choisissez. Vous seul pouvez le voir, il ne compte jamais dans un budget et la déconnexion le supprime.",
         "ai": "Les noms de commerçants et ceux de vos catégories peuvent être envoyés à l’IA pour choisir une catégorie.",
         "personal": "Les transactions bancaires vont dans votre registre Personnel. Les membres de vos groupes ne les voient pas.",
-        "leave": "Vous pouvez déconnecter la banque à la page Comptes à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
+        "leave": "Vous pouvez déconnecter la banque dans Réglages → Banques à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
         "beta": "Il s’agit d’une version bêta. Comparez avec votre relevé bancaire."
       },
       "consentContinue": "Continuer vers Plaid",
@@ -2165,11 +2165,14 @@
     "updated": "Mis à jour le {date}",
     "notUpdated": "Pas encore mis à jour",
     "noPurchases": "Aucun achat dans ce compte pour l’instant.",
-    "linkHint": "Vos banques et cartes connectées, et les achats faits avec elles.",
     "owed": "à payer",
     "credit": "en votre faveur",
     "noBalance": "Solde inconnu",
     "showBalances": "Afficher les soldes",
-    "balancesFrom": "Les soldes datent du {date}."
+    "balancesFrom": "Les soldes datent du {date}.",
+    "manageBanks": "Gérer les banques",
+    "hideBalances": "Masquer les soldes",
+    "revealBalances": "Afficher les soldes",
+    "balanceHidden": "Solde masqué"
   }
 }

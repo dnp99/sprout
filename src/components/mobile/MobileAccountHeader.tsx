@@ -1,9 +1,12 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AccountHeader } from "@/components/shared/AccountHeader";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
 import { openPersonalSettings } from "@/components/settings/open-settings";
+import { showSettingsSection } from "@/components/settings/SettingsWorkspace";
+import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
+import { useStore } from "@/state/store";
 import type { MobileScreen } from "@/lib/types";
 
 const titles: Partial<Record<MobileScreen, string>> = {
@@ -24,6 +27,16 @@ const titles: Partial<Record<MobileScreen, string>> = {
 export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const t = useTranslations("nav");
   const router = useRouter();
+  const pathname = usePathname();
+  const goMobile = useStore((s) => s.goMobile);
+  const openSettings = (section: string | null) => {
+    if (screen === "settings" || pathname !== "/settings")
+      return openPersonalSettings(section, screen === "settings", router.push);
+    // An account opened over Settings keeps its address, so a link would do nothing.
+    abandonMobileHistoryLayers();
+    goMobile("settings");
+    showSettingsSection(section);
+  };
   const title = titles[screen];
   const switcher = <ContextSwitch />;
   return (
@@ -33,7 +46,7 @@ export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
       ledgerContext={switcher}
       settings={{
         context: "personal",
-        onOpen: (section) => openPersonalSettings(section, screen === "settings", router.push),
+        onOpen: openSettings,
       }}
     />
   );

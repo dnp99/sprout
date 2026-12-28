@@ -26,11 +26,12 @@ export function settingsSectionFromHash(hash: string, ids: readonly string[]) {
 /** Move an already mounted workspace to a section, or back to its index. Router
  * links to the page you are on change no component, and Next's own hash updates
  * fire no `hashchange`, so the workspace is told directly.
- * A section gets its own entry, so Back returns to the one that was open. */
-export function showSettingsSection(section: string | null) {
+ * A section gets its own entry, so Back returns to the one that was open, unless
+ * `returns` is false. */
+export function showSettingsSection(section: string | null, returns = !!section) {
   if (section && window.location.hash === `#settings-${section}`) return;
-  window.history[section ? "pushState" : "replaceState"](
-    { ...window.history.state, __sproutSettingsPanel: false, [RETURNS]: !!section },
+  window.history[returns ? "pushState" : "replaceState"](
+    { ...window.history.state, __sproutSettingsPanel: false, [RETURNS]: returns },
     "",
     `${window.location.pathname}${window.location.search}${section ? `#settings-${section}` : ""}`,
   );

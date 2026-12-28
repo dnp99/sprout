@@ -549,7 +549,7 @@
         "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
         "ai": "Merchant names and your category names may be sent to AI to choose a category.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
-        "leave": "You can disconnect on the Accounts page at any time. Sprout's access ends; transactions already added stay.",
+        "leave": "You can disconnect in Settings → Banks at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."
       },
       "consentContinue": "Continue to Plaid",
@@ -2165,11 +2165,14 @@
     "updated": "Updated {date}",
     "notUpdated": "Not updated yet",
     "noPurchases": "No purchases from this account yet.",
-    "linkHint": "Your connected banks and cards, and what you bought with them.",
     "owed": "owed",
     "credit": "credit",
     "noBalance": "Balance unknown",
     "showBalances": "Show balances",
-    "balancesFrom": "Balances are from {date}."
+    "balancesFrom": "Balances are from {date}.",
+    "manageBanks": "Manage banks",
+    "hideBalances": "Hide balances",
+    "revealBalances": "Show balances",
+    "balanceHidden": "Balance hidden"
   }
 }

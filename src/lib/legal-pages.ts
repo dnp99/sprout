@@ -63,7 +63,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         heading: "Your choices",
         paragraphs: [
           "You can export your data from inside Sprout, and you can delete your account yourself from Settings → Security → Delete account. More detail about export and deletion lives on the Data & Deletion page.",
-          "You can disconnect a bank at any time on the Accounts page.",
+          "You can disconnect a bank at any time in Settings → Banks.",
         ],
       },
     ],

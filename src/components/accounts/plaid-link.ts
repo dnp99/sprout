@@ -92,7 +92,7 @@ let held: BankReturn | null = null;
 
 /** Keep what is needed to continue after returning from a bank's own site. Plaid
  *  allows only one fixed return address, Settings, and must be told the exact address
- *  used, so it is read there before moving on to Accounts. This also clears it, so a
+ *  used, so it is read there before the Banks section opens. This also clears it, so a
  *  reload does not try to continue twice. */
 export function holdBankReturn(): void {
   held = readBankReturn();

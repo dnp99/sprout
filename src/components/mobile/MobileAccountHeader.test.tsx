@@ -7,7 +7,11 @@ import { GroupAccountHeader } from "@/components/groups/GroupAccountHeader";
 import { openPersonalSettings, settingsPath } from "@/components/settings/open-settings";
 import type { MobileScreen } from "@/lib/types";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { goMobile, nav, push } = vi.hoisted(() => ({
+  goMobile: vi.fn(),
+  nav: { pathname: "/home" },
+  push: vi.fn(),
+}));
 vi.mock("next-intl", () => ({
   useTranslations: (namespace?: string) => (key: string, values?: { name?: string }) =>
     key === "home.greeting" ? `Hi, ${values?.name}` : namespace ? `${namespace}.${key}` : key,
@@ -18,6 +22,7 @@ vi.mock("@/state/store", () => ({
       user: { name: "Alex", greetingName: "Alex" },
       trendPeriod: "month",
       set: vi.fn(),
+      goMobile,
     }),
 }));
 vi.mock("@/components/groups/ContextSwitch", () => ({
@@ -27,7 +32,10 @@ vi.mock("@/components/groups/ContextSwitch", () => ({
     </button>
   ),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.pathname,
+  useRouter: () => ({ push }),
+}));
 vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button>month</button> }));
 vi.mock("@/components/shared/TransactionTools", () => ({
   TransactionTools: () => <button>transaction tools</button>,
@@ -115,5 +123,22 @@ it("links to a Settings page, or moves the one already open", () => {
   openPersonalSettings("appearance", true, push);
   expect(push).toHaveBeenCalledOnce();
   expect(window.location.hash).toBe("#settings-appearance");
+  window.history.replaceState(null, "", "/");
+});
+it("leaves an account opened over Settings for the section chosen in the menu", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  nav.pathname = "/settings";
+  push.mockClear();
+  window.history.replaceState(null, "", "/settings#settings-banks");
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() => root.render(<MobileAccountHeader screen="accountDetail" />));
+  act(() => host.querySelector<HTMLButtonElement>(".account-avatar-button")!.click());
+  act(() => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
+  expect(goMobile).toHaveBeenCalledExactlyOnceWith("settings");
+  expect(push).not.toHaveBeenCalled();
+  expect(window.location.hash).toBe("");
+  nav.pathname = "/home";
   window.history.replaceState(null, "", "/");
 });

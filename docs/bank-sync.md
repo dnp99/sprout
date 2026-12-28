@@ -106,22 +106,33 @@ switched off, someone with a bank left keeps the page, to disconnect.
 - The purchases are the ledger rows whose `bankAccount.id` is that account, already loaded in
   the browser. So a purchase someone deleted, moved to a group or was never added is not
   there, and the list is not a bank statement.
-- Below, each bank says when a sync last worked (`last_synced_at`) and has **Manage**
-  (`ManageBank.tsx`): its state, start date, Reconnect when needed, and Disconnect.
+- **Manage banks** opens [Settings → Banks](#settings--banks), where banks are looked after.
 - A bank in `needs_reconnect` has an alert with **Reconnect** at the top of the page. It gives
   the date its balances are from.
-- With no bank, the page says what connecting does and offers **Connect a bank**.
+- With no account yet, the page shows the Banks section itself, so the first bank can be
+  connected from here.
 - After disconnecting, the account leaves the page. Its purchases stay in Transactions.
 - `useBankSync` keeps the banks in the store, so the sidebar, Settings and this page agree. It
   asks again whenever the app comes back into view.
 
-People get there from the desktop sidebar, Settings → **Banks**, the reconnect alert and
-What's new. All but the sidebar give the page a **Back** button to where the person was
-(`AccountsReturn`, `src/lib/return-link.ts`). Settings keeps banks apart from **Siri & WhatsApp**, which add records another way.
+People get there from the desktop sidebar, an account in Settings → Banks, the reconnect alert
+and What's new. All but the sidebar give the page a **Back** button to where the person was
+(`AccountsReturn`, `src/lib/return-link.ts`).
+
+### Settings → Banks
+
+`BankList.tsx`. Each bank is a card with its accounts and balances, when a sync last worked,
+and **Manage** (`ManageBank.tsx`): its state, start date, Reconnect when needed, and Disconnect.
+**Connect a bank** is below. It is apart from **Siri & WhatsApp**, which add records another way.
+
+Choosing an account opens its purchases, and Back returns here. Desktop goes to Accounts; a phone
+puts `accountDetail` over Settings without changing the address. `BanksReady` and `BankNotices`
+are shared with Accounts.
 
 ### Balances
 
-`balances.ts`, stored in `accounts.current_balance_cents` and shown only on this page.
+`balances.ts`, stored in `accounts.current_balance_cents` and shown only on Accounts and in
+Settings → Banks.
 
 - **Agreement comes first.** `bank_connections.balances_accepted_at` records it. The consent
   note covers it for new banks (the browser says so with `balances: true`, since an older
@@ -140,12 +151,15 @@ What's new. All but the sidebar give the page a **Back** button to where the per
 - **Cash** and **Credit cards** each have a total, left out unless every balance in the group is
   known. There is no combined total, because Sprout knows only the accounts someone connected.
 - They will not equal the purchases listed, which begin at the start date.
+- **The eye** (`BalanceEye`) turns every balance and total into dots, for when someone is nearby.
+  It is a device preference (`src/lib/hidden-balances.ts`), shown by default, and only hides
+  them on screen.
 - **Information only.** Never use them in a budget, report, export, alert or AI request, or show
   them to a group. Disconnecting deletes them.
 
 ## Connecting
 
-On the [Accounts page](#accounts-page), with **Connect a bank**, on phone and desktop. The
+In [Settings → Banks](#settings--banks), with **Connect a bank**, on phone and desktop. The
 steps are in `src/components/accounts/useBanks.ts`.
 
 1. Connect first opens a note (`BankConsent.tsx`) on what Plaid and Sprout receive, what may
@@ -192,9 +206,8 @@ those people back, set `PLAID_REDIRECT_URI` to the address of the Settings page 
 URIs** in the Plaid dashboard. Plaid requires HTTPS, except for `http://localhost` in the
 sandbox. This has not been tried in the installed phone app yet.
 
-Settings only passes the return on (`holdBankReturn` in `plaid-link.ts`): it notes the exact
-address, which Plaid must be told, and opens Accounts, which finishes the connection. The
-registered address stays Settings, so nothing in the Plaid dashboard depends on our pages.
+Settings notes the exact address, which Plaid must be told (`holdBankReturn` in `plaid-link.ts`),
+and opens its Banks section, which finishes the connection.
 
 ### Buttons
 
@@ -421,7 +434,7 @@ Reconnect is hidden, and its routes answer 404, while the feature is off.
 "… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It returns on
 every visit and cannot be dismissed, because purchases are missing until the person
 reconnects. It checks again whenever the app comes back into view, since an installed app is
-rarely opened anew. An `expiring` bank still syncs, so only Accounts mentions it.
+rarely opened anew. An `expiring` bank still syncs, so only Settings → Banks mentions it.
 
 ## Disconnecting
 

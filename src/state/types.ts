@@ -154,6 +154,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   editedHighlight: boolean;
   /** Device preference: show a daily note on Personal Home. */
   homeNotes: boolean;
+  /** Device preference: bank balances show as dots until the eye is pressed. */
+  balancesHidden: boolean;
   themePref: "system" | "light" | "dark";
   /** The resolved active theme (derived from `themePref` + the OS), applied to
    *  <html> as the `.dark` class. */
@@ -178,6 +180,7 @@ export interface AppActions {
   clearSessionState: () => void;
   setEditedHighlight: (enabled: boolean) => void;
   setHomeNotes: (enabled: boolean) => void;
+  setBalancesHidden: (hidden: boolean) => void;
   set: (patch: Partial<AppState>) => void;
   /** Set the theme preference, persist it, and update the `.dark` class on
    *  <html>. "system" resumes following the device setting. */
