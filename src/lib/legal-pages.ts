@@ -24,7 +24,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
     slug: "privacy",
     title: "Privacy Policy",
     summary: "Sprout is built to help you budget without pretending your data is a product.",
-    lastUpdated: "July 13, 2026",
+    lastUpdated: "December 28, 2026",
     contactBlurb: "Questions about privacy or personal information requests",
     sections: [
       {
@@ -33,6 +33,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
           "Sprout collects the information you use to create and run your account, such as your name, email address, budget settings, categories, recurring items, goals, and the transactions or statements you add to the product.",
           "If you create or join a group, its members can see the group’s existing ledger, allocations, repayments, and activity. Your personal accounts and transactions stay separate. Invitation links give access to shared history after sign-in and explicit acceptance.",
           "If you use connected features like Smart Import, WhatsApp capture, Siri shortcuts, or API tokens, Sprout also stores the data needed to make those features work, including uploaded statements, linked channel details, and token metadata.",
+          "Connecting a bank is optional. If you connect one, you sign in through a company called Plaid, and Sprout never sees your bank password. Plaid may share every account at that bank with Sprout. We save details only for the accounts you choose: the bank’s name, each account’s name, type and last digits, its transactions from the start date you pick, purchases still pending, and, if you agree, its balance.",
         ],
       },
       {
@@ -40,6 +41,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         paragraphs: [
           "We use your data to operate Sprout, sync your account across devices, calculate your budget views, support imports and connected channels, and help you recover access if something goes wrong.",
           "We may also use limited diagnostics and product analytics to understand reliability and improve the app. That information is used to operate Sprout, not to build advertising profiles.",
+          "We use bank data to add transactions to your Personal ledger, spot duplicates and show your balances. Balances never count in a budget. Group members cannot see your connected accounts, balances or bank transactions. They see a purchase only if you share it with the group.",
         ],
       },
       {
@@ -47,19 +49,21 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         bullets: [
           "We do not sell your personal data.",
           "We do not turn your transaction history into ad targeting.",
-          "We do not claim bank-style data access that Sprout does not actually have.",
+          "We never ask for your bank password, and we cannot move money.",
         ],
       },
       {
         heading: "Service providers",
         paragraphs: [
           "Like most software products, Sprout relies on a small set of service providers to host the app, store account data, and run specific features. Those providers only get the access needed to perform their role for Sprout.",
+          "Plaid connects Sprout to your bank and handles your information under its own privacy policy. To suggest categories, we may send merchant names and your category names to Anthropic, an AI provider. We do not send it your bank balances.",
         ],
       },
       {
         heading: "Your choices",
         paragraphs: [
-          "You can export your data from inside Sprout and you can request deletion of your account data by contacting support. More detail about export and deletion lives on the Data & Deletion page.",
+          "You can export your data from inside Sprout, and you can delete your account yourself from Settings → Security → Delete account. More detail about export and deletion lives on the Data & Deletion page.",
+          "You can disconnect a bank at any time on the Accounts page.",
         ],
       },
     ],
@@ -69,7 +73,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
     title: "Terms of Service",
     summary:
       "These terms describe the basic rules for using Sprout and the limits of what the product promises.",
-    lastUpdated: "July 13, 2026",
+    lastUpdated: "December 28, 2026",
     contactBlurb: "Questions about these terms or how they apply",
     sections: [
       {
@@ -83,6 +87,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         heading: "What Sprout provides",
         paragraphs: [
           "Sprout provides software for tracking budgets, logging transactions, importing statements, managing recurring items, and reviewing spending. Features may change over time as the product evolves.",
+          "Bank connections are a beta feature for invited people and depend on Plaid and your bank. Transactions and balances can be late, missing or wrong, so check them against your bank.",
           "We may suspend or limit access if we need to protect the service, investigate abuse, or comply with legal obligations.",
         ],
       },
@@ -111,7 +116,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
     title: "Security Overview",
     summary:
       "Security at Sprout is about clear, limited claims: protecting accounts, protecting transport, and keeping operational access narrow.",
-    lastUpdated: "July 13, 2026",
+    lastUpdated: "December 28, 2026",
     contactBlurb: "Security questions or responsible disclosure reports",
     sections: [
       {
@@ -135,7 +140,13 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
       {
         heading: "Connected features",
         paragraphs: [
-          "Features like CSV import, WhatsApp capture, Siri shortcuts, and API tokens expand what Sprout can do. They also expand the surface area of the product, so we treat them as optional integrations and document them plainly rather than implying bank-grade sync or compliance programs that do not exist.",
+          "CSV import, WhatsApp capture, Siri shortcuts, API tokens and bank connections are optional. Each one gives Sprout more to protect, so we describe them plainly and do not claim compliance programs we do not have.",
+        ],
+      },
+      {
+        heading: "Bank connections",
+        paragraphs: [
+          "You sign in to your bank through Plaid, not Sprout. Plaid gives Sprout an access key for reading your accounts and transactions. We store that key encrypted and never send it to your browser.",
         ],
       },
       {
@@ -151,13 +162,14 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
     title: "Data & Deletion",
     summary:
       "This page explains what account data exists in Sprout, how export works, and how to request deletion.",
-    lastUpdated: "July 13, 2026",
+    lastUpdated: "December 28, 2026",
     contactBlurb: "Export, deletion, or connected-data questions",
     sections: [
       {
         heading: "What data exists in Sprout",
         paragraphs: [
           "Your account may include profile information, transactions, imports, categories, recurring items, goals, budget settings, linked channel details, and other product settings tied to your login.",
+          "If you connected a bank, it also includes the bank details described in the Privacy Policy.",
         ],
       },
       {
@@ -167,9 +179,15 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         ],
       },
       {
+        heading: "Disconnecting a bank",
+        paragraphs: [
+          "Disconnecting stops new transactions and deletes the bank’s saved balances and pending purchases. Transactions already added stay in Sprout, along with the account’s name and last digits and a record of what the bank reported. We ask Plaid to end access straight away. If Plaid cannot be reached, we keep only the encrypted access key and retry until it confirms.",
+        ],
+      },
+      {
         heading: "Deleting your account",
         paragraphs: [
-          "You can delete your account yourself from Settings → Security → Delete account. For your protection, deletion requires re-entering your password and typing a confirmation, and it is permanent: it immediately removes your account and its data — transactions, imports, categories, budget, goals, recurring items, connected apps, and API tokens — from active product use, and signs you out everywhere.",
+          "You can delete your account yourself from Settings → Security → Delete account. For your protection, deletion requires re-entering your password and typing a confirmation, and it is permanent: it immediately removes your account and its data — transactions, imports, categories, budget, goals, recurring items, connected apps, and API tokens — from active product use, and signs you out everywhere. This also deletes your bank connections and bank records, and ends Plaid’s access in the same way.",
           "Before deleting an account that owns groups, transfer ownership or archive those groups. Shared ledger records and historical allocations remain for other members, with your membership detached from your account and displayed as Former member. Leaving a group removes access but does not erase shared history or forgive balances.",
           "If you can't sign in for some reason, you can still email support from the address associated with your Sprout account to request deletion; we may need to confirm ownership first.",
         ],

@@ -547,7 +547,7 @@
         "password": "You sign in through Plaid. Sprout never sees your bank password.",
         "accounts": "Plaid may share every account at that bank. Sprout keeps transactions only from the accounts you choose.",
         "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
-        "ai": "Merchant names may be sent to AI to choose a category.",
+        "ai": "Merchant names and your category names may be sent to AI to choose a category.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
         "leave": "You can disconnect on the Accounts page at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."
