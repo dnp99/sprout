@@ -103,8 +103,9 @@ Session/membership checks still apply when opening the destination.
    Actions variable `SPROUT_APP_URL` to the canonical HTTPS production origin,
    without an authentication wall or redirect. Do not put the secret in a URL.
 3. Deploy the generated Drizzle migration using the normal migration workflow.
-   Merge `.github/workflows/notifications.yml` onto the default branch and enable
-   scheduled Actions. It calls `/api/cron/notifications` hourly at minute 7.
+   The production deployment also creates the hourly schedule in `vercel.json`
+   (see [Scheduling](#scheduling)). Check it in Vercel under Observability → Schedules.
+   `.github/workflows/notifications.yml` is the backup and needs scheduled Actions enabled.
    Missing GitHub configuration makes the workflow a no-op; missing VAPID keys
    disables subscription registration and delivery. Settings explains that the
    server needs configuration.
@@ -112,16 +113,29 @@ Session/membership checks still apply when opening the destination.
    permission accept/deny, two-member delivery, Sunday timezone/DST, logout,
    device revoke, membership removal, and tapping while another window has a draft.
 
-This GitHub Actions schedule works alongside Vercel Hobby without adding an
-unsupported hourly Vercel cron. Scheduled Actions run on the default branch,
-can be delayed, and consume the repository's Actions allowance. The reminder is
-eligible from 7 pm until local midnight, so later hourly runs can catch a delayed
-run that evening. A schedule delayed beyond that evening skips the stale weekly
-reminder. There is no exact-time or guaranteed-delivery promise.
+## Scheduling
+
+[Vercel Schedules](https://vercel.com/docs/schedules) calls `/api/cron/notifications`
+every hour, using the `notifications` entry in `vercel.json`. It sends `CRON_SECRET` as a
+bearer token, which the route checks.
+
+- **Timing.** On the Hobby plan each run starts up to 15 minutes past the hour, so the
+  weekly reminder normally goes out between 7:00 and 7:15 pm. In time zones offset by 30 or
+  45 minutes it goes out later in that hour.
+- **Late runs.** The reminder is eligible from 7 pm until local midnight, so a later run
+  that evening catches up. After midnight it is skipped. There is no guaranteed delivery.
+- **Why hourly.** Hobby allows a run every 15 minutes, but that would keep the Neon database
+  awake all day.
+- **Backup.** The GitHub workflow still calls the same endpoint. It was the only scheduler
+  until December 2026, when it was found to run about three times a day instead of hourly and
+  had a run in the reminder's window on only 3 of 8 Sundays. Both can run: jobs are unique
+  per device and Sunday, and workers lease them.
+- **Beta.** Vercel Schedules is in beta and does not retry a failed run; the next hour does.
+  Schedules run on production only.
 
 References: [Apple Web Push](https://webkit.org/blog/13878/),
 [Web Push library](https://github.com/web-push-libs/web-push),
-[Vercel cron limits](https://vercel.com/docs/cron-jobs/usage-and-pricing), and
+[Vercel Schedules limits](https://vercel.com/docs/schedules/limits), and
 [GitHub scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 ## Verification

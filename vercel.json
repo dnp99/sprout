@@ -1,5 +1,12 @@
 {
   "buildCommand": "node scripts/migrate-on-deploy.mjs && next build",
+  "schedules": {
+    "notifications": {
+      "schedule": "0 * * * *",
+      "path": "/api/cron/notifications",
+      "requestMethod": "GET"
+    }
+  },
   "git": {
     "deploymentEnabled": {
       "**": false,
