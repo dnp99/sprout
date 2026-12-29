@@ -20,6 +20,7 @@ import {
   TransactionPanelButtons,
 } from "@/components/web/TransactionPanelButtons";
 import { TransactionSummary } from "@/components/web/TransactionSummary";
+import { TransactionTotals } from "@/components/web/TransactionTotals";
 
 import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 
@@ -202,6 +203,20 @@ export function Transactions() {
     ),
     ...accountNames(listAccounts(bankStatus)),
   ]);
+  const summaryOpen = panels.open.includes("summary");
+  // The Summary panel and the bar that stands in for it describe the same records.
+  const totals = {
+    rows: filtered.map(personalDayRow),
+    dateScope: searchingAllDates
+      ? ("all" as const)
+      : transactionMonthKey
+        ? ("month" as const)
+        : ("range" as const),
+    month: monthKey,
+    monthlyCount,
+    excludedCount: excludedFromTotalCount,
+    reimbursementCount: reimbursementsInTotalCount,
+  };
   return (
     <div className="desktop-transactions mt-[18px] flex min-h-0 flex-1 gap-[14px]">
       <TransactionPanelButtons panels={panels} income={webTxnType === "income"} />
@@ -428,12 +443,13 @@ export function Transactions() {
                 searchingAllDates={searchingAllDates}
               />
             </RowAccounts>
+            {!summaryOpen && <TransactionTotals {...totals} />}
           </div>
         )}
       </section>
-      {panels.open.includes("summary") && (
+      {summaryOpen && (
         <TransactionSummary
-          rows={filtered.map(personalDayRow)}
+          {...totals}
           categoryOf={(id) => rowById.get(id)?.categoryId || null}
           describe={(id) => {
             const category = categoryById.get(id);
@@ -446,11 +462,6 @@ export function Transactions() {
           }}
           selectedIds={selectedCategories}
           onSelect={(id) => chooseCategories(selectedCategories.includes(id) ? [] : [id])}
-          dateScope={searchingAllDates ? "all" : transactionMonthKey ? "month" : "range"}
-          month={monthKey}
-          monthlyCount={monthlyCount}
-          excludedCount={excludedFromTotalCount}
-          reimbursementCount={reimbursementsInTotalCount}
           onClose={() => panels.toggle("summary")}
         />
       )}

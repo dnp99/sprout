@@ -72,8 +72,8 @@ closes Categories instead. None of this touches the person's own saved sidebar c
 **Categories** is the browser described in
 [transactions-category-rail.md](transactions-category-rail.md).
 
-**Summary** (`TransactionSummary`) replaces the old totals bar. It covers every record that
-matches the filters, not only the page shown:
+**Summary** (`TransactionSummary`) covers every record that matches the filters, not only the
+page shown:
 
 - the number of transactions and their date scope, with the header month's own count when it
   differs;
@@ -82,5 +82,9 @@ matches the filters, not only the page shown:
   how many there are;
 - up to five categories with the most spending (`topSpending`). Pressing one narrows the list
   to it; pressing it again shows everything. Spending without a category is stated only.
+
+While Summary is closed, a bar under the list (`TransactionTotals`) keeps the number of
+transactions, their dates and the net on screen, so opening only Categories never hides the
+total. Opening Summary replaces the bar.
 
 A group's list still shows 50 records at a time, with the pager under it.

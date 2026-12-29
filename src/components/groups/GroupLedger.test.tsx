@@ -347,6 +347,16 @@ it("counts the selected month separately from all-date matching records", () => 
   );
 });
 
+it("keeps the total under the list while the summary is closed", () => {
+  capture.desktop = true;
+  localStorage.setItem("sprout-transaction-panels", "categories");
+  start(fixture(60));
+  const bar = container.querySelector(".cozy-transaction-total")!;
+  expect(container.querySelector(".cozy-transaction-summary")).toBeNull();
+  expect(bar.textContent).toContain("visibleTotal");
+  expect(bar.querySelector("nav")?.textContent).toContain("1–50 / 60");
+});
+
 it("veils only the record viewport and prevents interacting with stale rows", () => {
   capture.desktop = true;
   start(fixture(60), {}, true);

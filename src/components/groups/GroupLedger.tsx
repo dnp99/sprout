@@ -26,6 +26,7 @@ import {
   EditMultipleButton,
   TransactionPanelButtons,
 } from "@/components/web/TransactionPanelButtons";
+import { TransactionTotals } from "@/components/web/TransactionTotals";
 import { MAX_GROUP_BULK } from "@/lib/groups/bulk-validation";
 import { searchLedger, withGroupCategoryIds } from "@/lib/groups/search";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
@@ -34,7 +35,11 @@ import { GroupCategorizeButton } from "./GroupCategorizeButton";
 import { GroupSearch } from "./GroupSearch";
 import { GroupTypeFilters } from "./GroupTransactionFilters";
 import { GroupTransactionRow, GroupTransactionDetail } from "./GroupTransactionRows";
-import { GroupCategoryRail, GroupTransactionSummary } from "./GroupTransactionPanels";
+import {
+  GroupCategoryRail,
+  groupDateScope,
+  GroupTransactionSummary,
+} from "./GroupTransactionPanels";
 import { GroupBulkActions } from "./GroupBulkActions";
 import { buttonClass, primaryClass } from "./ui";
 import { useDeleteEntry } from "./useDeleteEntry";
@@ -83,6 +88,7 @@ export function GroupTransactions({
   const desktop = useDesktop(),
     editedHighlight = useStore((s) => s.editedHighlight);
   const panels = useTransactionPanels();
+  const summaryOpen = desktop && panels.open.includes("summary");
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [selecting, setSelecting] = useState(false),
     [bulkBusy, setBulkBusy] = useState(false);
@@ -422,14 +428,23 @@ export function GroupTransactions({
               </div>
             )}
           </div>
-          {desktop && paginate && count > 50 && (
+          {desktop && !summaryOpen && (
+            <TransactionTotals
+              rows={dayRows}
+              dateScope={groupDateScope(filters, selectedDate)}
+              month={month}
+              monthlyCount={monthlyCount}
+              pagination={count > 50 ? paginate : undefined}
+            />
+          )}
+          {summaryOpen && paginate && count > 50 && (
             <div className="cozy-transaction-total flex shrink-0 justify-end border-t border-edge px-3">
               <div className="desktop-transaction-pagination">{paginate}</div>
             </div>
           )}
         </div>
       </section>
-      {desktop && panels.open.includes("summary") && (
+      {summaryOpen && (
         <GroupTransactionSummary
           data={data}
           filters={filters}

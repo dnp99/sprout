@@ -77,6 +77,12 @@ export function GroupCategoryRail({
   );
 }
 
+/** Which dates a group's totals cover, for the summary and the bar that replaces it. */
+export function groupDateScope(filters: GroupLedgerFilters, selectedDate?: string) {
+  if (selectedDate || filters.dateFrom || filters.dateTo) return "range";
+  return filters.scope === "all" ? "all" : "month";
+}
+
 /** The shared summary, over every matching record rather than the page shown. */
 export function GroupTransactionSummary({
   data,
@@ -114,13 +120,7 @@ export function GroupTransactionSummary({
       }}
       selectedIds={selected}
       onSelect={(id) => onChange(withGroupCategoryIds(filters, selected.includes(id) ? [] : [id]))}
-      dateScope={
-        selectedDate || filters.dateFrom || filters.dateTo
-          ? "range"
-          : filters.scope === "all"
-            ? "all"
-            : "month"
-      }
+      dateScope={groupDateScope(filters, selectedDate)}
       month={month}
       monthlyCount={monthlyCount}
       onClose={onClose}
