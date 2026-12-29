@@ -59,6 +59,10 @@
 .page-alert-action {
   color: color-mix(in srgb, var(--primary) 25%, var(--fg));
 }
+/* In the corner however tall the text makes the card. */
+:is(.page-alert, .page-alert-row) > .page-alert-close {
+  align-self: flex-start;
+}
 /* The action covers the whole card, under the close button. */
 .page-alert-opens {
   position: relative;

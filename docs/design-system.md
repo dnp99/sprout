@@ -918,7 +918,8 @@ confirm what someone just did, and this for something they still need to know.
   button for all. Never stack repeated alerts; they push the page's content down.
 - **Used by:** group share notices, shares needing a category, the reimbursement
   explanation and archived groups.
-- **Dismissible** when it is one-time news. Standing explanations have no close button.
+- **Dismissible** when it is one-time news. Standing explanations have no close button. It sits in
+  the top right corner.
 - **With an action,** the whole card opens it. It can have a close button as well, as the
   bank sign-in alert does; on phones the action then sits under the text.
 - **Field and form errors** stay as red text beside the field.
