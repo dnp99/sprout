@@ -60,7 +60,7 @@ export function GroupCategoryRail({
                 label: row.name,
                 accessibleLabel: groupCategoryLabel(data.categories, row.id),
                 parentId: row.parentId,
-                icon: <EntitySymbol emoji={row.emoji} color={row.color} size={16} />,
+                icon: <EntitySymbol emoji={row.emoji} size={16} />,
               }))
       }
       selectedIds={selected}
@@ -118,7 +118,7 @@ export function GroupTransactionSummary({
         return (
           category && {
             label: groupCategoryLabel(data.categories, id),
-            icon: <EntitySymbol emoji={category.emoji} color={category.color} size={16} />,
+            icon: <EntitySymbol emoji={category.emoji} size={16} />,
           }
         );
       }}

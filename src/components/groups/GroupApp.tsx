@@ -16,6 +16,7 @@ import { GroupAccountHeader } from "./GroupAccountHeader";
 import { MobileBudgetControls } from "@/components/shared/MobileBudgetControls";
 import { GroupSectionTitle } from "./GroupHeaderTitle";
 import { UNCATEGORIZED_ROW } from "@/lib/groups/budget-view";
+import { GroupQuickSearch } from "./GroupQuickSearch";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
@@ -107,7 +108,9 @@ export function GroupApp() {
   const [month, setMonth] = useState(() => rememberedMonth ?? groupToday().slice(0, 7)),
     [page, setPage] = useState(0),
     [editing, setEditing] = useState<GroupEntry | null | undefined>(undefined),
-    [refund, setRefund] = useState<GroupEntry | null>(null);
+    [refund, setRefund] = useState<GroupEntry | null>(null),
+    // The record Transactions is showing, beside its list or in a dialog.
+    [recordId, setRecordId] = useState<string | null>(null);
   const mobileViewportRef = useMobilePageScroll(
     `${id ?? "directory"}:${tab}:${tab === "transactions" ? `${month}:${page}:${ledgerFilterParams(ledgerFilters)}` : ""}`,
     ["settlements", "import", "bills"].includes(tab),
@@ -145,7 +148,9 @@ export function GroupApp() {
         !document.hidden &&
         editing === undefined &&
         !busy &&
-        !document.querySelector('[role="dialog"],input:focus,textarea:focus,select:focus') &&
+        !document.querySelector(
+          '[role="dialog"],[data-record-editing],input:focus,textarea:focus,select:focus',
+        ) &&
         !["settlements", "settings", "import"].includes(tab)
       )
         void refresh(true).catch(() => {});
@@ -171,6 +176,7 @@ export function GroupApp() {
     if (!desktop) abandonMobileHistoryLayers();
     setEditing(undefined);
     setRefund(null);
+    setRecordId(null);
     setPage(0);
     return true;
   };
@@ -185,6 +191,23 @@ export function GroupApp() {
       if (id && tab === "settings") showSettingsSection(section);
       else if (await prepareNavigation()) goToSettings(section, router.push, id && `/groups/${id}`);
     },
+  };
+  /** Transactions narrowed to these filters, in place of whatever it showed before. */
+  const openLedger = (filters: GroupLedgerFilters) => {
+    setLedgerDate(undefined);
+    setLedgerSearch({ groupId: id, filters });
+    void navigate(`/groups/${id}/transactions`);
+  };
+  const openRecord = async (entry: GroupEntry) => {
+    // Saving a record refreshes the group, which must not run under these pages' drafts.
+    if (["settlements", "settings", "import"].includes(tab)) {
+      if (!(await prepareNavigation())) return;
+      router.push(`/groups/${id}/transactions`, { scroll: false });
+      return setRecordId(entry.id);
+    }
+    if (tab === "transactions") return setRecordId(entry.id);
+    setRefund(null);
+    setEditing(entry);
   };
   const openDirectory: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -206,6 +229,7 @@ export function GroupApp() {
     if (busy) return;
     setEditing(undefined);
     setRefund(null);
+    setRecordId(null);
     setLedgerDate(undefined);
     setMonth(value);
     if (tab === "transactions") {
@@ -403,6 +427,9 @@ export function GroupApp() {
                     refresh={refresh}
                     run={run}
                     writesPaused={deleting}
+                    busy={busy}
+                    openId={recordId}
+                    onOpen={setRecordId}
                     onBusyChange={setImportBusy}
                     selectedDate={ledgerDate}
                     onClearDate={() => setLedgerDate(undefined)}
@@ -447,19 +474,14 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
-                    onOpenCategory={(categoryId) => {
-                      setLedgerDate(undefined);
-                      setLedgerSearch({
-                        groupId: id,
-                        filters: {
-                          scope: "month",
-                          ...(categoryId === UNCATEGORIZED_ROW
-                            ? { quick: "uncategorized" }
-                            : { categoryIds: [categoryId] }),
-                        },
-                      });
-                      void navigate(`/groups/${id}/transactions`);
-                    }}
+                    onOpenCategory={(categoryId) =>
+                      openLedger({
+                        scope: "month",
+                        ...(categoryId === UNCATEGORIZED_ROW
+                          ? { quick: "uncategorized" }
+                          : { categoryIds: [categoryId] }),
+                      })
+                    }
                   />
                 )}
                 {tab === "settlements" && (
@@ -498,6 +520,18 @@ export function GroupApp() {
       </div>
       {settlementGuard.confirmation}
       {id && <GroupMobileNavigation id={id} tab={tab} busy={busy} onNavigate={navigate} />}
+      <GroupQuickSearch
+        data={snapshot}
+        disabled={!desktop || busy || deleting}
+        pages={[...tabs, "bills" as const, "settlements" as const].map((item) => ({
+          id: item,
+          icon: item === "bills" || item === "settlements" ? "transactions" : item,
+          label: tabLabel(item),
+        }))}
+        onPage={(item) => navigate(`/groups/${id}${item === "overview" ? "" : `/${item}`}`)}
+        onRecord={(entry) => void openRecord(entry)}
+        onFilter={openLedger}
+      />
       {editing === null && !refund && snapshot && (
         <NewTransactionDialog
           originGroup={snapshot}

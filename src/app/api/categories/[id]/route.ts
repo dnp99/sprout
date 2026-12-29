@@ -1,6 +1,7 @@
 import { deleteCategory, updateCategory } from "@/lib/categories/repository";
 import { validateCategory } from "@/lib/categories/validation";
 import { getSessionUser } from "@/lib/auth/currentUser";
+import { requestedMonth } from "@/lib/budget-plan/history";
 import { badRequest, notFound, ok, serverError, unauthorized } from "@/lib/http";
 import { GroupError } from "@/lib/groups/validation";
 
@@ -12,10 +13,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     const { id } = await params;
     const body = await request.json().catch(() => null);
+    const month = requestedMonth(body);
+    if (!month) return badRequest("Choose this month or an earlier one.");
     const validation = validateCategory(body);
     if (!validation.ok) return badRequest("Invalid category.", validation.errors);
 
-    const category = await updateCategory(user.id, id, validation.value);
+    const category = await updateCategory(user.id, id, validation.value, month);
     if (!category) return notFound("Category not found.");
     return ok({ category });
   } catch (error) {

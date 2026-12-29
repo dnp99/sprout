@@ -10,8 +10,8 @@ import { SkeletonRows } from "@/components/ui/Skeleton";
 import { useBankStatus } from "@/hooks/useBankSync";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
+import { activityDayRow } from "@/lib/bank-sync/activity";
 import { accountNames, listAccounts } from "@/lib/bank-sync/account-list";
-import { personalDayRow } from "@/lib/transactions/day-groups";
 import { useStore } from "@/state/store";
 import { AccountOrigin } from "./AccountRows";
 import { Balance, BalanceEye } from "./Balance";
@@ -34,7 +34,7 @@ export function AccountDetail() {
   const account = all.find((item) => item.id === id);
   const accounts = account ? [account] : id ? [] : all;
   const { rows, pending, loading } = useAccountActivity(all, !desktop, account?.id);
-  const dayRows = rows.map(personalDayRow);
+  const dayRows = rows.map(activityDayRow);
   const days = useLedgerDays(dayRows, dayRows, {
     byDate: true,
     startOpen: true,

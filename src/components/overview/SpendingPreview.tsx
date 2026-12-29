@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { buildOverviewInsights, type SpendingRecord } from "@/lib/overview-insights";
 import type { Category } from "@/lib/types";
+import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { DashboardCard } from "./DashboardCard";
@@ -60,8 +61,11 @@ export function SpendingPreview({
           {model.slices.slice(0, MAX_ROWS).map((row) => (
             <li key={row.id} className="min-w-0">
               <div className="mb-1.5 flex items-baseline justify-between gap-3 text-body">
-                <span className="min-w-0 truncate font-medium">
-                  {row.name ?? o("categoryUncategorized")}
+                <span className="flex min-w-0 items-center gap-2">
+                  <EntitySymbol emoji={row.emoji} size={16} />
+                  <span className="min-w-0 truncate font-medium">
+                    {row.name ?? o("categoryUncategorized")}
+                  </span>
                 </span>
                 <span className="shrink-0 tabular-nums">
                   <span className="mr-2 text-meta text-muted">{Math.round(row.percent)}%</span>

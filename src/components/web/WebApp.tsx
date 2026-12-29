@@ -1,5 +1,6 @@
 "use client";
 import { PersonalOverviewPeriod } from "@/components/overview/PersonalOverviewPeriod";
+import { useRecordPanelRoom } from "@/hooks/useRecordPanel";
 import { usePageScrollReset } from "@/hooks/usePageScrollReset";
 
 import { LoadingRegion } from "@/components/ui/LoadingIndicator";
@@ -17,6 +18,7 @@ import { AddModal } from "./AddModal";
 import { AddCategoryModal } from "./AddCategoryModal";
 import { EditBudgetModal } from "./EditBudgetModal";
 import { EditTransactionModal } from "./EditTransactionModal";
+import { PersonalQuickSearch } from "./PersonalQuickSearch";
 import { Sidebar } from "./Sidebar";
 import { Accounts } from "./views/Accounts";
 import { Bills } from "./views/Bills";
@@ -76,6 +78,7 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
   const t = useTranslations("titles");
   const tTxns = useTranslations("txns");
   const nav = useTranslations("nav");
+  const recordPanel = useRecordPanelRoom();
   const View = VIEWS[webView];
   const viewportRef = usePageScrollReset(webView);
 
@@ -167,7 +170,8 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
       {webAddOpen && <AddModal />}
       {webAddCategoryOpen && <AddCategoryModal />}
       {webEditBudgetOpen && <EditBudgetModal />}
-      {webEditTxnId && <EditTransactionModal />}
+      {webEditTxnId && !(webView === "transactions" && recordPanel) && <EditTransactionModal />}
+      <PersonalQuickSearch disabled={loading} />
     </div>
   );
 }

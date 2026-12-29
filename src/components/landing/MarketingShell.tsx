@@ -1,4 +1,4 @@
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 import Link from "next/link";
 import { SIGNUP_HREF } from "@/lib/auth/entry";
 import { AnchorLink } from "./AnchorLink";
@@ -69,14 +69,14 @@ function MarketingHeader({ mode }: { mode: ShellMode }) {
             href="#top"
             className="flex items-center gap-1.5 text-[19px] font-bold tracking-tight text-primary"
           >
-            <EntitySymbol emoji="🌱" /> Sprout
+            <LineSymbol emoji="🌱" /> Sprout
           </AnchorLink>
         ) : (
           <Link
             href="/"
             className="flex items-center gap-1.5 text-[19px] font-bold tracking-tight text-primary"
           >
-            <EntitySymbol emoji="🌱" /> Sprout
+            <LineSymbol emoji="🌱" /> Sprout
           </Link>
         )}
 
@@ -119,7 +119,7 @@ function MarketingFooter({ mode }: { mode: ShellMode }) {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="max-w-[240px]">
             <span className="flex items-center gap-1.5 text-[17px] font-bold text-primary">
-              <EntitySymbol emoji="🌱" /> Sprout
+              <LineSymbol emoji="🌱" /> Sprout
             </span>
             <p className="mt-3 text-[13px] font-medium leading-relaxed text-muted">
               Budgeting for you and the people you live with.

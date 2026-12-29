@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { Sprout, X } from "lucide-react";
 import { useStore } from "@/state/store";
+import { useBudgetForMonth } from "@/hooks/useMonthBudget";
 import { useFormatters } from "@/i18n/useFormatters";
 import { noteFacts, type NoteInput } from "@/lib/home-notes/facts";
 import { groupNoteFacts } from "@/lib/home-notes/group-facts";
@@ -27,7 +28,8 @@ export function HomeNote({ today, visible }: { today: string; visible: boolean }
       categories: s.categories,
     })),
   );
-  return <DailyNote {...source} today={today} visible={visible} />;
+  const budgetFor = useBudgetForMonth();
+  return <DailyNote {...source} budgetFor={budgetFor} today={today} visible={visible} />;
 }
 
 /** One friendly line about recorded history, at most once a day per ledger.
@@ -40,6 +42,7 @@ export function DailyNote({
   transactions,
   categories,
   budgetCents,
+  budgetFor,
   today,
   visible = true,
 }: NoteSource & { groupId?: string; visible?: boolean }) {
@@ -66,11 +69,12 @@ export function DailyNote({
       transactions,
       categories,
       budgetCents,
+      budgetFor,
       today,
       visits: history.visits,
     });
     return chooseNote(facts, history, today, ledger);
-  }, [ready, toast, ledger, groupId, transactions, categories, budgetCents, today]);
+  }, [ready, toast, ledger, groupId, transactions, categories, budgetCents, budgetFor, today]);
   useEffect(() => {
     if (ready) persistNoteHistory(ledger, recordNote(readNoteHistory(ledger), today, note));
   }, [ready, ledger, today, note]);

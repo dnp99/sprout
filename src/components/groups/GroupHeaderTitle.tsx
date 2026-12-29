@@ -34,7 +34,7 @@ export function GroupSectionTitle({
               : titles(section === "budget" ? "categories" : section)}
         </span>
       </h1>
-      <GroupMembersLine name={name || t("title")} members={members} />
+      <GroupMembersLine name={name || t("title")} members={members} canOpen />
     </div>
   );
 }

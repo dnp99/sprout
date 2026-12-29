@@ -6,7 +6,7 @@ import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { EmojiIconPickerButton } from "@/components/shared/EmojiIconPicker";
+import { EmojiPickerButton } from "@/components/ui/EmojiPickerButton";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 
@@ -84,12 +84,7 @@ export function IncomeSourcesPanel({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="mt-3 flex gap-2">
-        <EmojiIconPickerButton
-          value={emoji}
-          onChange={setEmoji}
-          title={t("emoji")}
-          ariaLabel={t("emoji")}
-        />
+        <EmojiPickerButton value={emoji} onChange={setEmoji} label={t("emoji")} />
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}

@@ -1,68 +1,51 @@
 "use client";
 import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/categories/validation";
 import { useTranslations } from "next-intl";
-import { EmojiIconPickerButton } from "./EmojiIconPicker";
-import { Field, inputClass } from "@/components/groups/ui";
+import { useId } from "react";
+import { EmojiPickerButton } from "@/components/ui/EmojiPickerButton";
 
 /** Category editors in both ledgers and Personal businesses share identity controls while keeping ledger data independent. */
 export function CategoryIdentityFields({
   name,
   emoji,
-  color,
   onName,
   onEmoji,
-  onColor,
   disabled,
   placeholder,
   autoFocus,
 }: {
   name: string;
   emoji: string;
-  color: string;
   onName: (value: string) => void;
   onEmoji: (value: string) => void;
-  onColor: (value: string) => void;
   disabled?: boolean;
   placeholder?: string;
   /** For forms opened in place, where no dialog moves focus into them. */
   autoFocus?: boolean;
 }) {
   const t = useTranslations("groups");
+  const nameId = useId();
   return (
     <fieldset disabled={disabled} className="space-y-4">
-      <Field label={t("name")}>
-        <input
-          required
-          autoFocus={autoFocus}
-          placeholder={placeholder}
-          maxLength={CATEGORY_NAME_MAX_LENGTH}
-          value={name}
-          onChange={(e) => onName(e.target.value)}
-          className={inputClass}
-        />
-      </Field>
-      <div className="flex items-center gap-4">
-        <div className="space-y-1">
-          <p className="text-xs text-muted">{t("icon")}</p>
-          <EmojiIconPickerButton
-            value={emoji}
-            onChange={onEmoji}
-            title={t("icon")}
-            ariaLabel={t("icon")}
-            color={color}
-            round
+      {/* The search classes give a compound field one focus ring, not a second one inside. */}
+      <div className="ledger-inline-search grid min-w-0 gap-1.5">
+        <label htmlFor={nameId} className="text-[12px] font-semibold text-muted">
+          {t("iconAndName")}
+        </label>
+        <div className="ledger-search-field flex min-w-0 rounded-[10px] border border-edge bg-card focus-within:border-primary">
+          <EmojiPickerButton joined value={emoji} onChange={onEmoji} label={t("icon")} />
+          <input
+            id={nameId}
+            aria-label={t("name")}
+            required
+            autoFocus={autoFocus}
+            placeholder={placeholder ?? t("categoryNameHint")}
+            maxLength={CATEGORY_NAME_MAX_LENGTH}
+            value={name}
+            onChange={(e) => onName(e.target.value)}
+            className="ledger-search-input text-control min-h-11 min-w-0 flex-1 rounded-r-[9px] bg-transparent px-3 text-ink outline-none placeholder:text-muted"
           />
         </div>
-        <label className="space-y-1 text-xs text-muted">
-          <span className="block">{t("color")}</span>
-          <input
-            aria-label={t("color")}
-            type="color"
-            value={color}
-            onChange={(e) => onColor(e.target.value)}
-            className="h-11 w-14 cursor-pointer rounded-[10px] border border-edge bg-card p-1"
-          />
-        </label>
       </div>
     </fieldset>
   );

@@ -37,7 +37,7 @@ export function GroupAccountHeader({
     <AccountHeader
       settings={settings}
       identityTitle={title}
-      identityDetail={id ? <GroupMembersLine members={members} /> : undefined}
+      identityDetail={id ? <GroupMembersLine members={members} canOpen /> : undefined}
       transactionContext={
         <ContextSwitch group groupName={name} disabled={disabled} beforeNavigate={beforeNavigate} />
       }

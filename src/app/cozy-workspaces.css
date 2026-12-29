@@ -6,7 +6,9 @@
   --cozy-card-primary: var(--primary);
   --cozy-card-onprimary: var(--add-fg);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) :is(.bg-sidebar, .group-sidebar) .bg-card {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  :is(.bg-sidebar, .group-sidebar)
+  .bg-card {
   --fg: var(--cozy-card-ink);
   --muted: var(--cozy-card-muted);
   --primary-ink: var(--cozy-card-ink);
@@ -53,24 +55,30 @@
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-filter-panel {
   background: var(--panel-rose);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="all"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="all"] {
   /* All shares the pill vocabulary of Expenses and Income; a plain card fill
      vanished against the white panel. */
   background: var(--primary-soft);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="expense"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="expense"] {
   background: var(--panel-peach);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="income"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="income"] {
   background: var(--panel-mint);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="reimbursement"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="reimbursement"] {
   background: var(--panel-lemon);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="uncategorized"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="uncategorized"] {
   background: var(--panel-rose);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip[data-filter-kind="excluded"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-type-chip[data-filter-kind="excluded"] {
   background: var(--panel-sky);
 }
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-type-chip.bg-primary {
@@ -110,16 +118,17 @@
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .soft-chart .bg-primary {
   background-color: var(--chart-brand);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-workspace="transactions"] .cozy-transaction-row {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-workspace="transactions"]
+  .cozy-transaction-row {
   background: var(--panel-mint);
 }
 
-
 /* Chart panels recede toward the neutral card, leaving the colored data clear. */
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-cozy-surface]:has(.soft-chart) {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-cozy-surface]:has(.soft-chart) {
   background: color-mix(in srgb, var(--panel-mint) 22%, var(--card));
 }
-
 
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .soft-chart-mark.bg-primary {
   background-color: var(--chart-brand);
@@ -130,7 +139,9 @@
    indicators (checkbox, completed import step, toast outcome) keep their fill: it carries meaning.
    `.feature-icon` opts a deliberate feature tile (Why Sprout highlights) out too,
    and `.origin-badge` keeps the disc that separates it from a category icon. */
-:is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.feature-icon):not(.origin-badge):not(.toast-icon, .page-alert-icon):not(.sprout-loading-indicator):has(> .lucide:only-child),
+:is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.feature-icon):not(
+    .origin-badge
+  ):not(.toast-icon, .page-alert-icon):not(.sprout-loading-indicator):has(> .lucide:only-child),
 :is(span, div):has(> .entity-symbol:only-child) {
   background: transparent;
   border-color: transparent;
@@ -170,54 +181,90 @@
 }
 
 /* Group panels consume the same artwork surface roles as Personal. */
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] [data-group-surface="peach"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  [data-group-surface="peach"] {
   background: var(--panel-sage);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] [data-group-surface="butter"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  [data-group-surface="butter"] {
   background: var(--panel-lemon);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] [data-group-surface="mint"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  [data-group-surface="mint"] {
   background: var(--panel-mint);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] [data-group-surface="sky"] {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  [data-group-surface="sky"] {
   background: var(--panel-sky);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] .spending-insights,
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] .everyday-calendar {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  .spending-insights,
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  [data-ledger-context="group"]
+  .everyday-calendar {
   background: color-mix(in srgb, var(--panel-mint) 16%, var(--card));
 }
 
-.report-date-popover { background: var(--card); }
-.report-date-cell:hover { background: var(--primary-soft); }
-.report-date-cell[aria-pressed="true"] { background: var(--primary); color: var(--add-fg); }
-.report-date-cell[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--primary-outline, var(--primary)); }
+.report-date-popover {
+  background: var(--card);
+}
+.report-date-cell:hover {
+  background: var(--primary-soft);
+}
+.report-date-cell[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--add-fg);
+}
+.report-date-cell[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--primary-outline, var(--primary));
+}
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .report-date-popover {
   background: color-mix(in srgb, var(--panel-mint) 42%, var(--bg));
 }
 
 /* Progress is supporting information: retain hue/status without the contrast
    of alert text or solid action buttons. Plot colors remain independent. */
-:root { --progress-color-weight: 76%; }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) { --progress-color-weight: 66%; }
-
-/* Group category colors are user-selected data; keep the unframed icon shape
-   while allowing its stroke to follow the saved accent in both palettes. */
-[data-ledger-context="group"] .entity-symbol[style] {
-  color: var(--entity-accent, inherit);
+:root {
+  --progress-color-weight: 76%;
 }
-
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) {
+  --progress-color-weight: 66%;
+}
 
 /* Cozy expresses color balance across the whole page, never as two permanent
  * color columns. Yellow bridges both families; blue-mint cools the greens. */
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-budget-card { background: var(--panel-sage); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-checklist-card { background: var(--panel-peach); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-recent-card { background: var(--panel-rose); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-merchants-card { background: var(--panel-mint); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-category-card { background: var(--panel-lemon); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-comparison-card { background: var(--panel-sky); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-spending { background: var(--panel-sage); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-income { background: var(--panel-mint); }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-budget { background: var(--panel-lemon); }
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-budget-card {
+  background: var(--panel-sage);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-checklist-card {
+  background: var(--panel-peach);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-recent-card {
+  background: var(--panel-rose);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-merchants-card {
+  background: var(--panel-mint);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-category-card {
+  background: var(--panel-lemon);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-comparison-card {
+  background: var(--panel-sky);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-spending {
+  background: var(--panel-sage);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-income {
+  background: var(--panel-mint);
+}
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-budget {
+  background: var(--panel-lemon);
+}
 :root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-group-categories {
   background: var(--panel-lemon);
   --muted: var(--panel-muted);
@@ -225,33 +272,52 @@
 /* Desktop uses the same component grids in both appearances. Surface colors
  * remain theme-specific without changing panel width, order or height. */
 
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-discovery-row .context-major-alt {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-discovery-row
+  .context-major-alt {
   background: var(--panel-sky);
 }
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .cozy-discovery-row .context-minor-alt {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .cozy-discovery-row
+  .context-minor-alt {
   background: var(--panel-lemon);
 }
 
 /* Phone records alternate ivory with a quiet shared tint. The shared dark
    palette is inherited unchanged from desktop. */
 @media (max-width: 1023px) {
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context] {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context] {
     --record-light: var(--card);
     --record-tint: var(--panel-sage);
     --record-dark: color-mix(in srgb, var(--record-tint) 65%, var(--record-light));
   }
   /* Match Personal's quiet card surfaces instead of tinting every Group panel orange. */
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] [data-group-surface="peach"] {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context="group"]
+    [data-group-surface="peach"] {
     background: var(--card);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] .spending-insights,
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="group"] .everyday-calendar {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context="group"]
+    .spending-insights,
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context="group"]
+    .everyday-calendar {
     background: color-mix(in srgb, var(--panel-mint) 16%, var(--card));
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .record-list-connected > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):nth-child(odd) {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    .record-list-connected
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+      [data-highlight="true"]
+    ):nth-child(odd) {
     background: var(--record-light);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .record-list-connected > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):nth-child(even) {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    .record-list-connected
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+      [data-highlight="true"]
+    ):nth-child(even) {
     background: var(--record-dark);
   }
 }
@@ -259,15 +325,21 @@
 /* Phone transaction controls share the same action palette in both ledgers;
    filter meaning comes from labels rather than unrelated pastel fills. */
 @media (max-width: 1023px) {
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context] :is(.cozy-transaction-search, .cozy-filter-panel) {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context]
+    :is(.cozy-transaction-search, .cozy-filter-panel) {
     background: var(--primary-soft);
     color: var(--fg);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context] .cozy-type-chip {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context]
+    .cozy-type-chip {
     background: var(--primary-soft);
     color: var(--primary-ink);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context] .cozy-type-chip.bg-primary {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context]
+    .cozy-type-chip.bg-primary {
     background: var(--primary);
     color: var(--add-fg);
   }
@@ -275,14 +347,24 @@
 
 /* Phone account text uses readable ink rather than a pale highlight fill. */
 @media (max-width: 1023px) {
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context] .account-header .account-greeting {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context]
+    .account-header
+    .account-greeting {
     color: var(--primary-ink);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="personal"] .account-header .account-avatar {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context="personal"]
+    .account-header
+    .account-avatar {
     background: var(--primary-soft);
     color: var(--primary-ink);
   }
-  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) [data-ledger-context="personal"] .account-header .account-avatar > span {
+  :root:not(.dark):is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+    [data-ledger-context="personal"]
+    .account-header
+    .account-avatar
+    > span {
     color: inherit;
   }
 }

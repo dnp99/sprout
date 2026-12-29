@@ -81,6 +81,24 @@ immediately below those controls. **Edit multiple** adds checkboxes and bulk
 actions, and the **Summary** panel gives counts and totals. The full layout is in
 [desktop-transaction-density.md](desktop-transaction-density.md).
 
+### Record panel
+
+On the desktop Transactions page a record opens **beside the list** instead of in a dialog, in both
+ledgers. Personal shows its edit form. A group shows the record's details, and Edit turns them into
+the form in the same place. The open row stays highlighted.
+
+- The arrows step through the records as listed, following filters and sorting; a group turns its
+  page when needed. If a saved change takes the record out of the list, its old place decides what
+  is next.
+- Unsaved changes are never dropped: opening another record, stepping or closing asks first. A
+  refresh in the background leaves a draft alone.
+- Escape or the close button closes it. Saving in Personal leaves it open for the next one.
+- It needs the room: from 1200px, or 1024px with the sidebar closed. Narrower windows, phones and
+  every other page use the dialog.
+
+`TransactionPanel` is the shared frame and `useRecordPanel` holds the draft and step rules.
+`EditTransactionPanel` (Personal) and `GroupRecordPanel` reuse the dialogs' own forms.
+
 ## Advanced filters and saved views
 
 The web Transactions toolbar and mobile Filters support inclusive dates,

@@ -1,6 +1,8 @@
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { incomeSources } from "@/db/schema";
+import { saveAmount } from "@/lib/budget-plan/changes-repository";
+import { lockUser } from "@/lib/groups/context";
 import type { IncomeSource } from "@/lib/types";
 
 const toIncomeSource = (row: typeof incomeSources.$inferSelect): IncomeSource => ({
@@ -37,30 +39,55 @@ export async function listOrCreateDefaultIncomeSources(userId: string): Promise<
   return [toIncomeSource(row)];
 }
 
+interface IncomeSourceInput {
+  name: string;
+  emoji: string;
+  expectedMonthlyCents: number;
+}
+
+/** Expected income counts from `month` onward, like every other budget amount. */
 export async function createIncomeSource(
   userId: string,
-  name: string,
-  emoji = "💰",
-  expectedMonthlyCents = 0,
+  input: IncomeSourceInput,
+  month: string,
 ): Promise<IncomeSource> {
-  const [row] = await getDb()
-    .insert(incomeSources)
-    .values({ userId, name, emoji, expectedMonthlyCents })
-    .returning();
-  return toIncomeSource(row);
+  return getDb().transaction(async (tx) => {
+    await lockUser(tx, userId);
+    const [row] = await tx
+      .insert(incomeSources)
+      .values({ userId, ...input })
+      .returning();
+    await saveAmount(tx, userId, { incomeSourceId: row.id }, month, input.expectedMonthlyCents, 0);
+    return toIncomeSource(row);
+  });
 }
 
 export async function updateIncomeSource(
   userId: string,
   id: string,
-  input: { name: string; emoji: string; expectedMonthlyCents: number },
+  { name, emoji, expectedMonthlyCents: cents }: IncomeSourceInput,
+  month: string,
 ): Promise<IncomeSource | null> {
-  const [row] = await getDb()
-    .update(incomeSources)
-    .set({ ...input, updatedAt: new Date() })
-    .where(and(eq(incomeSources.id, id), eq(incomeSources.userId, userId)))
-    .returning();
-  return row ? toIncomeSource(row) : null;
+  return getDb().transaction(async (tx) => {
+    await lockUser(tx, userId);
+    const own = and(eq(incomeSources.id, id), eq(incomeSources.userId, userId));
+    const [before] = await tx.select().from(incomeSources).where(own);
+    if (!before) return null;
+    const expectedMonthlyCents = await saveAmount(
+      tx,
+      userId,
+      { incomeSourceId: id },
+      month,
+      cents,
+      before.expectedMonthlyCents,
+    );
+    const [row] = await tx
+      .update(incomeSources)
+      .set({ name, emoji, expectedMonthlyCents, updatedAt: new Date() })
+      .where(own)
+      .returning();
+    return toIncomeSource(row);
+  });
 }
 
 /** Check ownership before a transaction references a source. This prevents a

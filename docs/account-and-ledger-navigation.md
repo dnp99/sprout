@@ -311,6 +311,9 @@ desktop and phones:
    initials in overlapping circles and the member count. Desktop adds the group's
    name; on phones the switcher beside the title already has it. Five or more people
    show three circles and "+N". Hovering shows the names, and screen readers hear them.
+   The member count is underlined, and pressing the line opens a read-only list of the active members with their role and who is you;
+   inviting and removing stay in Settings. On group cards the line is plain text, because the
+   whole card is a link.
 3. **The switcher**, below.
 
 Personal desktop headers show only the page title. This replaces the emoji and name
@@ -325,7 +328,8 @@ above the group ledgers, then **Create / join group**. Each group shows its
 [emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
 person's own emoji, or 👤.
 
-People choose the Personal emoji beside their name in Settings → Profile. It is
+People choose the Personal emoji beside their name in Settings → Profile, with the
+[emoji picker](emoji-picker.md). It is
 stored in `users.personal_emoji`; null means the default, as for every account that
 has not chosen one. It is an icon for the person's own space and is not sent to group
 members. `PATCH /api/auth/me` accepts exactly one emoji or null.
@@ -425,9 +429,8 @@ Desktop Personal and Group sidebars include Import & export immediately after
 Transactions in the upper navigation list, including collapsed icon navigation.
 It has its own active state; desktop transaction toolbars omit its duplicate
 button. Group routing and pending-operation guards stay in the existing shell.
-Mobile keeps Import & export in the transaction tools area as a direct action,
-without a More dropdown. Group settlement and any categorization child action
-remain visible there. Bills & recurring stays hidden from these toolbars. This
+Mobile keeps Import & export in the More (⋯) menu beside the month in both
+ledgers, with Split & settle beneath it in a group. Bills & recurring stays hidden from these toolbars. This
 placement is shared across all themes; mobile bottom navigation is unchanged.
 
 ## Inline ledger search

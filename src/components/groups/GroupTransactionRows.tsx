@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, Wallet } from "lucide-react";
 import { PersonalShareMark } from "./PersonalShareMark";
@@ -15,11 +15,10 @@ import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { groupCategoryLabel } from "@/lib/groups/category-tree";
 import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
 import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
-import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { GroupRecordDetail } from "./GroupRecordDetail";
 import { GroupRowCategory } from "./GroupRowCategory";
 import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
-import { buttonClass, dangerClass, primaryClass } from "./ui";
 import { CategoryPath } from "@/components/shared/CategoryPath";
 import { recordName } from "@/lib/record-name";
 
@@ -42,6 +41,7 @@ export function GroupTransactionRow({
   onRefund,
   onDelete,
   recentlyEdited,
+  open = false,
   selectionDisabled = false,
   categoryDisabled = false,
   refresh,
@@ -59,6 +59,8 @@ export function GroupTransactionRow({
   onRefund: () => void;
   onDelete: () => void;
   recentlyEdited: boolean;
+  /** Shown in the panel beside the list. */
+  open?: boolean;
   selectionDisabled?: boolean;
   /** Another write is settling, so a category change would be refused. */
   categoryDisabled?: boolean;
@@ -116,11 +118,12 @@ export function GroupTransactionRow({
   if (desktop)
     return (
       <article
-        data-selected={selected}
+        data-selected={selected || open}
+        data-open={open || undefined}
         data-highlight={recentlyEdited}
         // The merchant button is the keyboard's way in; its click bubbles here.
         onClick={disabled ? undefined : selecting ? onToggle : onOpen}
-        className={`record-row txrow ${selecting ? GROUP_COLUMNS_SELECTING : GROUP_COLUMNS} min-h-14 cursor-pointer border-t border-edge px-3 text-[12.5px] ${selected ? "bg-primary-soft" : "bg-card hover:bg-track"}`}
+        className={`record-row txrow ${selecting ? GROUP_COLUMNS_SELECTING : GROUP_COLUMNS} min-h-14 cursor-pointer border-t border-edge px-3 text-[12.5px] ${selected || open ? "bg-primary-soft" : "bg-card hover:bg-track"}`}
       >
         {selecting && (
           <span onClick={(event) => event.stopPropagation()}>
@@ -152,7 +155,7 @@ export function GroupTransactionRow({
         </div>
         {income || selecting || data.group.archivedAt ? (
           <span className="flex min-w-0 items-center gap-2" title={categoryName}>
-            <EntitySymbol emoji={icon} color={category?.color} size={16} />
+            <EntitySymbol emoji={icon} size={16} />
             <CategoryPath label={categoryName} />
           </span>
         ) : (
@@ -202,7 +205,7 @@ export function GroupTransactionRow({
         aria-description={linked ? personalText("inPersonal") : undefined}
       >
         <span className="transaction-row-icon shrink-0">
-          <EntitySymbol emoji={icon} color={category?.color} size={20} />
+          <EntitySymbol emoji={icon} size={20} />
         </span>
         <span className="min-w-0 flex-1 text-body">
           {merchant}
@@ -331,81 +334,16 @@ function GroupRowActions({
     </Popover>
   );
 }
+/** The same details in a dialog: phones, and windows too narrow for the side panel. */
 export function GroupTransactionDetail({
-  entry,
-  data,
   onClose,
-  onEdit,
-  onRefund,
-  onDelete,
-}: {
-  entry: GroupEntry;
-  data: GroupSnapshot;
-  onClose: () => void;
-  onEdit: () => void;
-  onRefund: () => void;
-  onDelete: () => void;
-}) {
-  const t = useTranslations("groups"),
-    txns = useTranslations("txns"),
-    fmt = useFormatters();
-  const breakdown = transactionSplitBreakdown(data, entry);
-  const member = (id: string | null) =>
-    data.members.find((m) => m.id === id)?.name ?? t("sharedFunds");
+  ...detail
+}: ComponentProps<typeof GroupRecordDetail> & { onClose: () => void }) {
+  const t = useTranslations("groups");
+  const { merchant, kind } = detail.entry;
   return (
-    <Modal title={recordName(entry.merchant || t(entry.kind))} onClose={onClose}>
-      <div className="space-y-4 text-[13px]">
-        <p className="text-2xl font-bold tabular-nums">
-          {fmt.money(entry.amountCents, { signed: true })}
-        </p>
-        <p>
-          {t(entry.kind)} · {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00Z`)}
-        </p>
-        <p>
-          {entry.kind === "income"
-            ? (groupIncomeSourceName(data, entry) ?? txns("unassignedIncome"))
-            : groupCategoryLabel(data.categories, entry.categoryId) || t("uncategorized")}
-        </p>
-        <p>
-          {t("paidBy")} · {member(entry.payerId)}
-        </p>
-        {entry.note && <p className="whitespace-pre-wrap">{entry.note}</p>}
-        <p className="text-muted">
-          {t("recordedBy")} · {member(entry.authorId)}
-          <RecordedTime value={entry.createdAt} />
-        </p>
-        {entry.updatedAt && entry.version > 0 && (
-          <p className="text-muted">
-            {t("lastEdited")} · {new Date(entry.updatedAt).toLocaleString(fmt.locale)}
-          </p>
-        )}
-        {breakdown && (
-          <section className="border-t border-edge pt-3">
-            <GroupSplitBreakdown breakdown={breakdown} members={data.members} />
-            <SplitBadge entry={entry} />
-          </section>
-        )}
-        {!data.group.archivedAt && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={`action-button ${primaryClass}`} onClick={onEdit}>
-              {t("edit")}
-            </button>
-            {entry.kind === "expense" && (
-              <button type="button" className={`action-button ${buttonClass}`} onClick={onRefund}>
-                {t("refund")}
-              </button>
-            )}
-            <button
-              type="button"
-              data-destructive-action=""
-              className={`action-button ${dangerClass}`}
-              onClick={onDelete}
-            >
-              {txns("delete")}
-            </button>
-          </div>
-        )}
-      </div>
+    <Modal title={recordName(merchant || t(kind))} onClose={onClose}>
+      <GroupRecordDetail {...detail} />
     </Modal>
   );
 }

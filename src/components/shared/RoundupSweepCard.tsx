@@ -1,6 +1,6 @@
 "use client";
 
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -27,7 +27,7 @@ export function RoundupSweepCard({ className = "" }: { className?: string }) {
     return (
       <div className={`rounded-2xl bg-card p-4 ${className}`}>
         <div className="text-[13px] font-extrabold text-ink">
-          <EntitySymbol emoji="💰" size={16} /> {t("spareChange", { amount: fmt.money(available) })}
+          <LineSymbol emoji="💰" size={16} /> {t("spareChange", { amount: fmt.money(available) })}
         </div>
         <div className="mt-1 text-[12px] font-semibold text-muted">{t("spareChangeHint")}</div>
       </div>

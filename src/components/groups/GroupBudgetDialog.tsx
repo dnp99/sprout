@@ -10,6 +10,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { allocation } from "@/lib/budget";
 import { amountText, parseAmountDraft, resolveAmounts } from "@/lib/budget-plan/draft";
 import { formatBudgetInput, formatMoney } from "@/lib/format";
+import { savedAllocations } from "@/lib/groups/budget-view";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { groupFetch } from "@/state/groups";
@@ -48,11 +49,8 @@ export function GroupBudgetDialog({
       ),
     ),
     [error, setError] = useState("");
-  // An archived category still counts while this month has money in it.
-  const categories = data.categories.filter((c) => !c.archived || data.budget.allocations[c.id]);
-  const saved = Object.fromEntries(
-    categories.map((c) => [c.id, data.budget.allocations[c.id] ?? 0]),
-  );
+  const saved = savedAllocations(data);
+  const categories = data.categories.filter((c) => c.id in saved);
   const amounts = resolveAmounts(saved, allocations, locale);
   const poolCents = parseAmountDraft(pool, locale);
   const { over } = allocation(amounts.cents, poolCents ?? 0);
@@ -140,9 +138,14 @@ export function GroupBudgetDialog({
             text={(id) => amountText(allocations, id, saved[id] ?? 0, locale)}
             onChange={(id, value) => setAllocations((prev) => ({ ...prev, [id]: value }))}
             disabled={busy}
-            detail={(c) =>
-              `${formatMoney(data.summary.categorySpending[c.id] ?? 0, { locale })} ${t("spent")}`
-            }
+            detail={(category, covered) => {
+              // Spending the amount beside it pays for, as on the Budget page.
+              const spentCents = [category, ...covered].reduce(
+                (sum, c) => sum + (data.summary.categorySpending[c.id] ?? 0),
+                0,
+              );
+              return `${formatMoney(spentCents, { locale })} ${t("spent")}`;
+            }}
           />
         </section>
       </div>

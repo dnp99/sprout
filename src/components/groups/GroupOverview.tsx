@@ -68,7 +68,7 @@ export function GroupOverview({
       memberMonthlyShareCents(data, data.reportEntries ?? data.entries, month, data.group.memberId),
     [data, month],
   );
-  const spots = useHomeSpots(source.transactions);
+  const homeSpots = useHomeSpots(source.transactions);
   const spotsLoading = loading || source.loading;
   // The jokes speak to several people, and an archived group has no "today".
   const showNote =
@@ -159,9 +159,8 @@ export function GroupOverview({
           }
         />
       }
-      merchantsEmpty={!spotsLoading && !spots.length}
       merchants={
-        <FrequentSpots spots={spots} loading={spotsLoading} onSeeAll={onExplore} groupLedger />
+        <FrequentSpots home={homeSpots} loading={spotsLoading} onSeeAll={onExplore} groupLedger />
       }
       insights={
         <SpendingPreview

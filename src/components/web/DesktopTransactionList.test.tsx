@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { ActivityRow } from "@/lib/bank-sync/activity";
 import type { Transaction } from "@/lib/types";
 
 vi.mock("next-intl", () => ({
@@ -39,7 +40,7 @@ const record = (merchant: string, date: string) =>
 const pending = [
   { id: "p", accountId: "a1", merchant: "Fuel Stop", amountCents: -4000, occurredOn: "2026-12-24" },
 ];
-const render = (rows: Transaction[], over = {}) => {
+const render = (rows: ActivityRow[], over = {}) => {
   act(() =>
     root.render(
       <DesktopTransactionList
@@ -91,4 +92,21 @@ it("can start with pending purchases showing; days are selectable only while sel
   expect(host.querySelector("input")).toBeNull();
   render([past], { selecting: true });
   expect(host.querySelectorAll("input")).toHaveLength(1);
+});
+
+it("lists what a group holds by its day, adding to no total and with nothing to press", () => {
+  const held = {
+    id: "g",
+    accountId: "a1",
+    merchant: "Costco",
+    amountCents: -9000,
+    occurredOn: "2020-01-02",
+    groupName: "🍁 Maple House",
+  };
+  // The day's total is the Personal record's alone, and its heading gives the date.
+  const [heading, , row] = render([past, held], { pending: [] });
+  expect(heading).toContain("$5");
+  expect(heading).not.toContain("95");
+  expect(row).toBe("🍁CostcoMaple House$-90");
+  expect(host.querySelectorAll(".txrow button, .txrow input")).toHaveLength(0);
 });

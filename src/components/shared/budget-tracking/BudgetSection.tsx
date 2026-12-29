@@ -3,19 +3,30 @@
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { organizeBudgetRows, sectionPercent } from "@/lib/budget-organize";
+import {
+  displayOrder,
+  familyOverCount,
+  keepOrder,
+  organizeBudgetRows,
+  type BudgetCluster,
+} from "@/lib/budget-organize";
 import type { BudgetCategoryRow, BudgetGroup } from "@/lib/budget-view";
 import { formatMoney } from "@/lib/format";
 import { useStore } from "@/state/store";
-import { BudgetLeft, BudgetRow } from "./BudgetRow";
+import { BudgetColumnsHeading, BudgetColumnsRow } from "./BudgetColumns";
+import type { FamilyDisclosure } from "./FamilyToggle";
+import { BudgetLeft, BudgetRow, SetBudgetLink } from "./BudgetRow";
+import type { BudgetPlanning } from "./usePlannedAmount";
 
 export interface BudgetRowActions {
-  onOpen: (categoryId: string) => void;
-  /** Adds a pencil to rows. */
+  /** `general` is a parent's "(general)" row: its own spending, not its family's. */
+  onOpen: (categoryId: string, general?: boolean) => void;
+  /** Adds a pencil to desktop rows. */
   onEdit?: (categoryId: string) => void;
-  /** Opens the budget editor at a category. Omit when read-only. */
+  /** Phones: opens the budget editor at a category. Omit when read-only. */
   onSetBudget?: (categoryId: string) => void;
+  /** Desktop: edits planned amounts in place. Omit when read-only. */
+  planning?: BudgetPlanning;
 }
 
 export function UnusedToggle({
@@ -45,143 +56,186 @@ export function UnusedToggle({
   );
 }
 
-/** One collapsible section. Its header carries the section's own meter and
- *  over-budget count, so a closed section cannot hide a problem. */
+interface RowPlace {
+  nested?: boolean;
+  general?: boolean;
+  /** Present on a parent whose subcategories can be hidden. */
+  family?: FamilyDisclosure;
+}
+
+/** One collapsible section: a plain heading on the page, and its categories in one card
+ *  below. The heading has the section's totals and over-budget count, so a closed section
+ *  cannot hide a problem. */
 export function BudgetSection({
   group,
-  surface,
   compact,
   hasBudget,
+  open,
+  onToggle,
+  familyOpen,
+  onToggleFamily,
   ...actions
 }: BudgetRowActions & {
   group: BudgetGroup;
-  surface: string;
   compact: boolean;
   hasBudget: boolean;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  familyOpen: (id: string) => boolean;
+  onToggleFamily: (id: string, open: boolean) => void;
 }) {
   const t = useTranslations("budget");
   const locale = useStore((s) => s.locale);
-  const [open, setOpen] = useState(!group.startCollapsed);
   const [showUnused, setShowUnused] = useState(false);
-  const { clusters, unused, overCount } = useMemo(() => organizeBudgetRows(group.rows), [group]);
+  // Set by the first amount edited here; until then what needs attention comes first.
+  const [order, setOrder] = useState<string[] | null>(null);
+  const organized = useMemo(() => {
+    const rows = organizeBudgetRows(group.rows, group.familyId);
+    return order ? keepOrder(rows, order) : rows;
+  }, [group, order]);
+  const { clusters, unused, overCount } = organized;
+  const holdOrder = () => setOrder((current) => current ?? displayOrder(organized));
   const money = (cents: number) => formatMoney(cents, { locale });
   const planned = group.budgetCents > 0;
-  const percent = sectionPercent(group);
-  const amounts = (item: { budgetCents: number; spentCents: number }) =>
-    item.budgetCents > 0
-      ? t("budgetAndSpent", { budget: money(item.budgetCents), spent: money(item.spentCents) })
-      : t("spentAmount", { amount: money(item.spentCents) });
-  const row = (item: BudgetCategoryRow, name?: string) => (
-    <BudgetRow
-      key={item.categoryId}
-      row={item}
-      name={name}
-      compact={compact}
-      hasBudget={hasBudget}
-      {...actions}
-    />
-  );
+  const amounts = planned
+    ? t("budgetAndSpent", { budget: money(group.budgetCents), spent: money(group.spentCents) })
+    : t("spentAmount", { amount: money(group.spentCents) });
+  // In a group the section heading is the family's, so it carries its link.
+  const sectionFamily = clusters.find(
+    (cluster) => cluster.family?.categoryId === group.familyId,
+  )?.family;
+  const isFamily = ({ family }: BudgetCluster) => !!family && family.categoryId !== group.familyId;
+  // Every row keeps the chevron's space once one has it, so names line up.
+  const gutter = clusters.some(isFamily);
+  const row = (
+    item: BudgetCategoryRow,
+    { nested = false, general = false, family }: RowPlace = {},
+  ) => {
+    const shared = {
+      row: item,
+      name: general ? t("generalAmount", { name: item.name }) : undefined,
+      nested,
+      general,
+      gutter,
+      family,
+      onOpen: actions.onOpen,
+    };
+    return compact ? (
+      <BudgetRow
+        key={item.categoryId}
+        {...shared}
+        hasBudget={hasBudget}
+        onSetBudget={actions.onSetBudget}
+      />
+    ) : (
+      <BudgetColumnsRow
+        key={item.categoryId}
+        {...shared}
+        // A group section's own family is edited on the section heading.
+        general={general || item.categoryId === group.familyId}
+        onEdit={actions.onEdit}
+        planning={actions.planning}
+        onStartEdit={holdOrder}
+      />
+    );
+  };
   // With nothing in use there is no list to shorten, so show the rows directly.
   const foldUnused = clusters.length > 0 && unused.length > 0;
 
   return (
-    <section
-      data-cozy-surface={surface}
-      className={`overflow-hidden border border-edge ${compact ? "rounded-[12px]" : "rounded-[14px] bg-card"}`}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className={`block w-full text-left ${compact ? "px-3.5 py-3.5" : "px-[18px] py-4"}`}
-      >
-        <span className={`flex items-start ${compact ? "gap-2.5" : "gap-3"}`}>
-          <ChevronRight
-            size={compact ? 15 : 16}
-            strokeWidth={2.2}
-            aria-hidden="true"
-            className={`mt-0.5 flex-none text-muted ${open ? "rotate-90" : ""}`}
-          />
-          <span className="min-w-0 flex-1">
-            <span className="flex items-start justify-between gap-3">
-              <span
-                className={`text-ink ${compact ? "text-[13.5px] font-semibold" : "text-[15px] font-bold"}`}
-              >
-                {group.label}
-              </span>
-              <span className="flex-none pt-0.5 text-[12px] font-medium text-muted">
-                {compact
-                  ? planned && <BudgetLeft cents={group.remainingCents} />
-                  : t("categoryCount", { count: group.rowCount })}
-              </span>
-            </span>
-            <span
-              className={`mt-1 block font-medium text-muted ${compact ? "text-[11px]" : "text-[12px]"}`}
-            >
-              {amounts(group)}
-              {!compact && planned && (
-                <>
-                  {" · "}
-                  <BudgetLeft cents={group.remainingCents} />
-                </>
-              )}
-              {hasBudget && overCount > 0 && (
-                <>
-                  {" · "}
-                  <span className="font-semibold budget-over">
-                    {t("overBudgetCount", { count: overCount })}
-                  </span>
-                </>
-              )}
-            </span>
-            {planned && (
-              <ProgressBar
-                percent={percent}
-                color={
-                  group.remainingCents < 0
-                    ? "var(--danger)"
-                    : percent >= 75
-                      ? "var(--warning)"
-                      : "var(--pos)"
-                }
-                height={compact ? 6 : 7}
-                className="mt-2.5"
+    <section>
+      {!compact && (
+        <BudgetColumnsHeading
+          group={group}
+          family={sectionFamily}
+          open={open}
+          onToggle={() => onToggle(!open)}
+          overLabel={
+            hasBudget && overCount > 0 ? t("overBudgetCount", { count: overCount }) : undefined
+          }
+          planning={actions.planning}
+          onStartEdit={holdOrder}
+          pencil={!!actions.onEdit}
+        />
+      )}
+      {compact && (
+        <div className="flex items-center">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => onToggle(!open)}
+            className="block min-w-0 flex-1 rounded-[8px] px-3.5 py-2 text-left"
+          >
+            <span className="flex items-start gap-2.5">
+              <ChevronRight
+                size={15}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className={`mt-0.5 flex-none text-muted ${open ? "rotate-90" : ""}`}
               />
-            )}
-          </span>
-        </span>
-      </button>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 text-[16px] font-bold text-ink">{group.label}</span>
+                  <span className="flex-none pt-0.5 text-[12px] font-medium text-muted">
+                    {planned && <BudgetLeft cents={group.remainingCents} />}
+                  </span>
+                </span>
+                <span className="mt-1 block text-[11px] font-medium text-muted">
+                  {t("categoryCount", { count: group.rowCount })} · {amounts}
+                  {hasBudget && overCount > 0 && (
+                    <>
+                      {" · "}
+                      <span className="font-semibold budget-over">
+                        {t("overBudgetCount", { count: overCount })}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </span>
+            </span>
+          </button>
+          {hasBudget && sectionFamily?.canBudget && actions.onSetBudget && (
+            <span className="pr-3.5">
+              <SetBudgetLink
+                name={group.label}
+                onClick={() => actions.onSetBudget?.(sectionFamily.categoryId)}
+              />
+            </span>
+          )}
+        </div>
+      )}
       {open && (
-        <div className="border-t border-edge">
-          {clusters.map(({ parent, rows, ...totals }) =>
-            parent ? (
+        <div
+          className={`budget-section-rows mt-1.5 overflow-hidden border border-edge bg-card ${compact ? "rounded-[12px]" : "rounded-[14px]"}`}
+        >
+          {clusters.map((cluster) => {
+            const { family, rows } = cluster;
+            if (!family || !isFamily(cluster)) return rows.map((item) => row(item));
+            const shown = familyOpen(family.categoryId);
+            return (
               <div
-                key={parent.categoryId}
+                key={family.categoryId}
                 role="group"
-                aria-label={parent.name}
+                aria-label={family.name}
                 className="border-t border-edge first:border-t-0"
               >
-                <div
-                  className={`flex items-baseline justify-between gap-4 pt-3 text-[12px] font-medium text-muted ${compact ? "px-3.5" : "px-[18px]"}`}
-                >
-                  <span className="font-semibold text-ink">{parent.name}</span>
-                  <span className="text-right">{amounts(totals)}</span>
-                </div>
-                <div className={compact ? "pl-2" : "pl-3"}>
-                  {rows.map((item) =>
-                    row(
-                      item,
-                      item.categoryId === parent.categoryId
-                        ? t("generalAmount", { name: item.name })
-                        : undefined,
-                    ),
-                  )}
-                </div>
+                {row(family, {
+                  family: {
+                    open: shown,
+                    onToggle: () => onToggleFamily(family.categoryId, !shown),
+                    overCount: hasBudget ? familyOverCount(cluster) : 0,
+                  },
+                })}
+                {shown && (
+                  <div className="border-t border-edge">
+                    {rows.map((item) =>
+                      row(item, { nested: true, general: item.categoryId === family.categoryId }),
+                    )}
+                  </div>
+                )}
               </div>
-            ) : (
-              row(rows[0])
-            ),
-          )}
+            );
+          })}
           {(!foldUnused || showUnused) && unused.map((item) => row(item))}
           {foldUnused && (
             <div className="border-t border-edge">

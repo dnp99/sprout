@@ -1,6 +1,6 @@
 "use client";
 
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 
 import { Bell, Download, Mic, X } from "lucide-react";
 
@@ -107,7 +107,7 @@ function Section({
   return (
     <div className="mt-5">
       <div className="text-[13.5px] font-bold text-ink">
-        <EntitySymbol emoji={emoji} /> {title}
+        <LineSymbol emoji={emoji} /> {title}
       </div>
       <ol className="mt-2 flex flex-col gap-2">{children}</ol>
     </div>

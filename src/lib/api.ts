@@ -1,5 +1,6 @@
 import type { EarlierAnswer, MerchantRule } from "@/lib/rules/history";
 import { localCalendarDate } from "@/lib/calendar";
+import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type {
   BudgetSummary,
@@ -54,6 +55,7 @@ export interface SummaryData {
   goals: Goal[];
   recurring: RecurringItem[];
   incomeSources: IncomeSource[];
+  budgetChanges: BudgetChange[];
   businesses: Business[];
 }
 
@@ -70,6 +72,7 @@ export async function fetchSummary(signal?: AbortSignal): Promise<SummaryData> {
     goals: body.goals ?? [],
     recurring: body.recurring ?? [],
     incomeSources: body.incomeSources ?? [],
+    budgetChanges: body.budgetChanges ?? [],
     businesses: body.businesses ?? [],
   };
 }
@@ -269,7 +272,8 @@ const writeJson = async (...request: Parameters<typeof sendJson>): Promise<void>
 };
 
 /** Save the monthly plan's changed amounts in one all-or-nothing request. */
-export const saveBudgetPlanApi = (plan: BudgetPlanPatch) => writeJson("/api/budget", "PATCH", plan);
+export const saveBudgetPlanApi = (plan: BudgetPlanPatch, month: string) =>
+  writeJson("/api/budget", "PATCH", { ...plan, month });
 
 export interface GoalInput {
   name: string;
@@ -290,6 +294,8 @@ export interface IncomeSourceInput {
   name: string;
   emoji: string;
   expectedMonthlyCents: number;
+  /** Expected income counts from this month onward; without one, from now. */
+  month?: string;
 }
 
 export async function createIncomeSourceApi(input: IncomeSourceInput): Promise<IncomeSource> {
@@ -408,7 +414,9 @@ export interface CategoryInput {
   name: string;
   emoji: string;
   color: string;
+  /** The budget from `month` onward; without one, from now. */
   monthlyBudgetCents: number;
+  month?: string;
   budgetGroup: "fixed" | "flexible" | null;
 }
 

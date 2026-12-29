@@ -135,7 +135,7 @@ it("lists frequent spots for the period, one per place, and leaves them off inco
   // The same places need more visits before a longer period calls them frequent.
   render({ transactions: [...transactions, ...visits], period: "12m" });
   expect(card.textContent).toContain("6+ visits");
-  expect(card.textContent).toContain("Places you visit 6 or more times will appear here.");
+  expect(card.textContent).toContain("on 6 or more different days");
   render({ transactions: [...transactions, ...visits] });
   // The Places list joins the same spellings.
   click("Places");

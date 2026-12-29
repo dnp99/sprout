@@ -106,9 +106,9 @@ describe("shared default category tree", () => {
           emoji: nodes.find((node) => node.id === labels.get(path))!.emoji,
         }),
       );
-    expect(icon("car / tickets")).toContain("lucide-triangle-alert");
-    expect(icon("fun / tickets")).toContain("lucide-ticket");
-    expect(icon("apps & subs / cloud storage")).toContain("lucide-cloud");
+    expect(icon("car / tickets")).toContain("⚠️");
+    expect(icon("fun / tickets")).toContain("🎟️");
+    expect(icon("apps & subs / cloud storage")).toContain("☁️");
   });
 
   it("rejects a parent deletion that would promote a duplicate Transportation root", () => {

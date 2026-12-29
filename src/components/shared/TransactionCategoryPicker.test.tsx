@@ -64,12 +64,12 @@ const searchBox = () => document.querySelector<HTMLInputElement>('input[type="se
 it("lists every category under its parent and picks either one directly", () => {
   render();
   const choices = [...openMenu().querySelectorAll("[data-category-choice]")];
-  expect(choices.map((item) => item.textContent)).toEqual(["Housing", "Rent", "Food"]);
-  act(() => button("Rent").click());
+  expect(choices.map((item) => item.textContent)).toEqual(["🏷️Housing", "🏷️Rent", "🏷️Food"]);
+  act(() => button("🏷️Rent").click());
   expect(change).toHaveBeenLastCalledWith("rent", "Rent");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   openMenu();
-  act(() => button("Housing").click());
+  act(() => button("🏷️Housing").click());
   expect(change).toHaveBeenLastCalledWith("housing", "Housing");
 });
 it("picks the first match with Enter, and nothing before anything is typed", () => {
@@ -88,9 +88,9 @@ it("moves through the rows with the arrow keys", () => {
   openMenu();
   searchBox().focus();
   press(searchBox(), "ArrowDown");
-  expect(document.activeElement?.textContent).toBe("Housing");
+  expect(document.activeElement?.textContent).toBe("🏷️Housing");
   press(document.activeElement!, "ArrowDown");
-  expect(document.activeElement?.textContent).toBe("Rent");
+  expect(document.activeElement?.textContent).toBe("🏷️Rent");
   press(document.activeElement!, "ArrowUp");
   press(document.activeElement!, "ArrowUp");
   expect(document.activeElement).toBe(searchBox());
@@ -99,7 +99,7 @@ it("shows suggestions first with their path, and hides them while searching", ()
   render({ suggest: () => ["rent", "deleted"] });
   openMenu();
   const group = () => document.querySelector('[role="dialog"] [role="group"]');
-  expect(group()!.textContent).toBe("suggestedHousing / Rent");
+  expect(group()!.textContent).toBe("suggested🏷️Housing / Rent");
   type(searchBox(), "food");
   expect(group()).toBeNull();
 });

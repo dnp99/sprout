@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/Select";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { EmojiChoice } from "@/components/ui/EmojiChoice";
+import { EmojiPickerButton } from "@/components/ui/EmojiPickerButton";
 import { DEFAULT_PERSONAL_EMOJI, PERSONAL_EMOJIS } from "@/lib/user/personal-emoji";
 import type { User } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -50,9 +50,9 @@ export function EditProfileForm({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end gap-2">
-        <EmojiChoice
+        <EmojiPickerButton
           value={emoji}
-          options={PERSONAL_EMOJIS}
+          suggested={PERSONAL_EMOJIS}
           label={t("profile.chooseEmoji")}
           onChange={setEmoji}
         />

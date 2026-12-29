@@ -2,13 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
-import { IconAction } from "@/components/ui/IconAction";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { BudgetCategoryRow } from "@/lib/budget-view";
 import { formatMoney } from "@/lib/format";
 import { useStore } from "@/state/store";
+import { FamilyToggle, HiddenOver, type FamilyDisclosure } from "./FamilyToggle";
 
-const BAR = { over: "var(--danger)", near: "var(--warning)", ok: "var(--pos)" };
+export const METER = { over: "var(--danger)", near: "var(--warning)", ok: "var(--pos)" };
 
 /** What is left, or how far over. Shared by rows, families and sections. */
 export function BudgetLeft({ cents }: { cents: number }) {
@@ -23,95 +23,121 @@ export function BudgetLeft({ cents }: { cents: number }) {
   );
 }
 
-/** One category. Without a budget it shows spending and a way to set one, never
- *  a meter or an "over" amount. */
+/** The link shared by rows and group section headings without an amount. */
+export function SetBudgetLink({ name, onClick }: { name: string; onClick: () => void }) {
+  const t = useTranslations("budget");
+  return (
+    <button
+      type="button"
+      aria-label={t("setBudgetFor", { name })}
+      onClick={onClick}
+      className="min-h-11 flex-none px-1 text-[12px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-muted"
+    >
+      {t("setBudgetShort")}
+    </button>
+  );
+}
+
+/** One category on phones, or a family's heading. Desktop has BudgetColumnsRow. Without a budget it shows spending and a
+ *  way to set one, never a meter or an "over" amount. */
 export function BudgetRow({
   row,
   name = row.name,
   onOpen,
-  onEdit,
   onSetBudget,
-  compact,
   hasBudget,
+  nested = false,
+  general = false,
+  gutter = false,
+  family,
 }: {
   row: BudgetCategoryRow;
   name?: string;
-  onOpen: (categoryId: string) => void;
-  onEdit?: (categoryId: string) => void;
+  onOpen: (categoryId: string, general?: boolean) => void;
   onSetBudget?: (categoryId: string) => void;
-  compact: boolean;
   /** False when the whole month has no plan. */
   hasBudget: boolean;
+  /** A subcategory under its family's heading. */
+  nested?: boolean;
+  /** Spending filed on the parent itself. */
+  general?: boolean;
+  /** Leaves room for the chevron that parents in this section have. */
+  gutter?: boolean;
+  family?: FamilyDisclosure;
 }) {
   const t = useTranslations("budget");
-  const actions = useTranslations("groups");
   const locale = useStore((s) => s.locale);
   const money = (cents: number) => formatMoney(cents, { locale });
   const { status } = row;
   const planned = status === "over" || status === "near" || status === "ok";
 
-  const amounts = planned
-    ? t("budgetAndSpent", { budget: money(row.budgetCents), spent: money(row.spentCents) })
-    : status === "unused"
-      ? t("noBudget")
-      : hasBudget
-        ? `${t("spentAmount", { amount: money(row.spentCents) })} · ${t("noBudget")}`
-        : t("spentAmount", { amount: money(row.spentCents) });
+  // Under its parent, a subcategory without an amount of its own is one short line.
+  const inline = nested && !planned;
+
+  // A family heading can have a planned total without a verdict of its own.
+  const amounts =
+    row.budgetCents > 0 && status !== "covered"
+      ? t("budgetAndSpent", { budget: money(row.budgetCents), spent: money(row.spentCents) })
+      : status === "unused"
+        ? row.coveredBy
+          ? t("coveredBy", { name: row.coveredBy })
+          : t("noBudget")
+        : hasBudget && status === "unbudgeted" && !nested
+          ? `${t("spentAmount", { amount: money(row.spentCents) })} · ${t("noBudget")}`
+          : t("spentAmount", { amount: money(row.spentCents) });
 
   return (
     <div
-      className={`flex items-center border-t border-edge first:border-t-0 ${compact ? "gap-2 px-3.5" : "gap-3 px-[18px]"}`}
+      className={`flex items-center gap-2 border-t border-edge pr-3.5 first:border-t-0 ${family ? "" : nested ? "pl-[75px]" : gutter ? "pl-[39px]" : "pl-3.5"}`}
     >
+      {/* Under the section's own chevron. Its 44px reaches past the space it takes up. */}
+      {family && (
+        <FamilyToggle name={name} {...family} className="relative -mr-[13px] mt-1 self-start" />
+      )}
       <button
         type="button"
-        onClick={() => onOpen(row.categoryId)}
-        className={`min-h-11 min-w-0 flex-1 text-left ${compact ? "py-3" : "py-[13px]"}`}
+        onClick={() => onOpen(row.categoryId, general)}
+        className="min-h-11 min-w-0 flex-1 py-3 text-left"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div
-              className={`flex items-center gap-2 text-ink ${compact ? "text-[13px] font-semibold" : "text-[14px] font-bold"}`}
+              className={`flex items-center gap-2 text-[13px] text-ink ${nested ? "font-medium" : "font-semibold"}`}
             >
               <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
-                <EntitySymbol emoji={row.emoji} color={row.color} />
+                <EntitySymbol emoji={row.emoji} />
               </span>
               <span className="truncate">{name}</span>
             </div>
-            {compact && <div className="mt-1 text-[11px] font-medium text-muted">{amounts}</div>}
+            {!inline && (
+              <div className="mt-1 text-[11px] font-medium text-muted">
+                {amounts}
+                {!!family?.overCount && !family.open && " · "}
+                <HiddenOver family={family} />
+              </div>
+            )}
           </div>
           <div className="flex-none pt-1 text-right text-[12px] font-medium text-muted">
-            {!compact && amounts}
-            {!compact && planned && " · "}
-            {planned && <BudgetLeft cents={row.remainingCents} />}
+            {inline ? amounts : planned && <BudgetLeft cents={row.remainingCents} />}
           </div>
         </div>
         {planned && (
           <ProgressBar
             percent={row.progressPercent}
-            color={BAR[status]}
-            height={compact ? 6 : 7}
-            className={compact ? "mt-2" : "mt-2.5"}
+            color={METER[status]}
+            height={6}
+            className="mt-2"
           />
         )}
       </button>
-      {!planned && hasBudget && onSetBudget && row.canBudget !== false && (
-        <button
-          type="button"
-          aria-label={t("setBudgetFor", { name })}
-          onClick={() => onSetBudget(row.categoryId)}
-          className="min-h-11 flex-none px-1 text-[12px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-muted"
-        >
-          {t("setBudgetShort")}
-        </button>
-      )}
-      {onEdit && (
-        <IconAction
-          action="edit"
-          label={actions("editCategory")}
-          onClick={() => onEdit(row.categoryId)}
-          className="rounded-[8px] text-muted transition-colors hover:text-primary"
-        />
-      )}
+      {!planned &&
+        status !== "covered" &&
+        !row.coveredBy &&
+        hasBudget &&
+        onSetBudget &&
+        row.canBudget !== false && (
+          <SetBudgetLink name={name} onClick={() => onSetBudget(row.categoryId)} />
+        )}
     </div>
   );
 }

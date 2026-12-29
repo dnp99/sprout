@@ -7,15 +7,17 @@ import { useShallow } from "zustand/react/shallow";
 import { AddCategoryForm } from "@/components/shared/AddCategoryForm";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
+import { useBudgetViewMonth } from "@/hooks/useMonthBudget";
 import { useFormatters } from "@/i18n/useFormatters";
 import { formatMoney } from "@/lib/format";
-import { resolveViewMonth } from "@/lib/trends";
+import { budgetSaveMonth } from "@/lib/trends";
 import type { Category, IncomeSource } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { BudgetAllocationList } from "./BudgetAllocationList";
 import { BudgetAmountInput } from "./BudgetAmountInput";
 import { BudgetDialogShell } from "./BudgetDialogShell";
 import { BudgetSectionHeading } from "./BudgetSectionHeading";
+import { PastMonthHint } from "./PastMonthHint";
 import { ExpectedIncomeSection } from "./ExpectedIncomeSection";
 import { useBudgetPlanDraft } from "./useBudgetPlanDraft";
 
@@ -34,14 +36,13 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
       locale: state.locale,
       budgetFocusId: state.budgetFocusId,
       categories: state.categories,
-      viewMonthKey: state.viewMonthKey,
-      transactions: state.transactions,
       saveBudgetPlan: state.saveBudgetPlan,
       removeCategory: state.removeCategory,
       removeIncomeSource: state.removeIncomeSource,
     })),
   );
-  const draft = useBudgetPlanDraft();
+  const month = budgetSaveMonth(useBudgetViewMonth());
+  const draft = useBudgetPlanDraft(month);
   const [managing, setManaging] = useState(false);
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
@@ -52,7 +53,7 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
     if (busy || draft.over || draft.invalid || draft.missingName) return;
     setBusy(true);
     try {
-      await s.saveBudgetPlan(draft.patch);
+      await s.saveBudgetPlan(draft.patch, month);
       showToast(t("planSaved"));
       onClose();
     } catch {
@@ -87,7 +88,7 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
   return (
     <BudgetDialogShell
       title={adding ? t("addCategory") : t("editBudget")}
-      month={fmt.monthKey(resolveViewMonth(s.viewMonthKey, s.transactions))}
+      month={fmt.monthKey(month)}
       allocations={draft.categoryCents}
       limitCents={draft.limitCents}
       problem={problem}
@@ -107,10 +108,11 @@ export function EditBudgetDialog({ onClose }: { onClose: () => void }) {
             <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
             {t("backToBudget")}
           </button>
-          <AddCategoryForm onDone={() => setAdding(false)} />
+          <AddCategoryForm month={month} onDone={() => setAdding(false)} />
         </>
       ) : (
         <div className="flex flex-col gap-5">
+          <PastMonthHint month={month} />
           <ExpectedIncomeSection
             draft={draft}
             disabled={busy}

@@ -1,5 +1,6 @@
 import type {
   BankAccountOptions,
+  BankGroupItem,
   BankPendingItem,
   BankReviewAnswer,
   BankReviewCovered,
@@ -46,6 +47,8 @@ export const finishConnectionReq = (id: string, accountIds: string[], startDate:
 export const disconnectBankReq = (id: string) => call<{ ok: true }>(`/connections/${id}`, "DELETE");
 
 export const fetchBankPending = () => call<{ items: BankPendingItem[] }>("/pending");
+
+export const fetchGroupPurchases = () => call<{ items: BankGroupItem[] }>("/group-purchases");
 
 export const fetchBankReview = () => call<{ items: BankReviewItem[] }>("/review");
 

@@ -100,6 +100,15 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
       amountCents: -12345,
       splitResult: { review: "pending", snapshot: { categoryId: f.category } },
     });
+    // A new category can start under a top-level one, but no deeper.
+    const add = async (name: string, parentId?: string) => {
+      const op = { type: "category", emoji: "🎁", color: "#123456", archived: false } as const;
+      return ((await mutate(f.b, f.g, { ...op, name, parentId })) as { id: string }).id;
+    };
+    const root = await add("Celebrations");
+    const child = await add("Gifts", root);
+    expect((await snapshot(f.a, f.g)).categories.find((c) => c.id === child)?.parentId).toBe(root);
+    await expect(add("Cards", child)).rejects.toThrow();
     await mutate(f.b, f.g, { type: "categoryDelete", id: f.category });
     expect((await snapshot(f.a, f.g)).entries).toHaveLength(1);
     expect(
@@ -117,8 +126,8 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
         budgetGroup: null,
       };
     const groupTree = (await snapshot(f.a, f.g)).categories;
-    const a = await createCategory(f.a, input),
-      b = await createCategory(f.a, { ...input, name: "Food" });
+    const a = await createCategory(f.a, input, "2026-06"),
+      b = await createCategory(f.a, { ...input, name: "Food" }, "2026-06");
     await getDb()
       .insert(transactions)
       .values({
@@ -128,6 +137,22 @@ describe.skipIf(!url)("category and feature parity in isolated PostgreSQL", () =
         categoryId: b.id,
         occurredAt: new Date("2026-10-01T12:00:00Z"),
       });
+    // A new category can start under a top-level one, but no deeper.
+    const child = await createCategory(
+      f.a,
+      { ...input, name: "Repairs", parentId: a.id },
+      "2026-06",
+    );
+    expect(child.parentId).toBe(a.id);
+    for (const bad of [
+      { ...input, name: "repairs", parentId: a.id },
+      { ...input, name: "Paint", parentId: child.id },
+    ])
+      await expect(createCategory(f.a, bad, "2026-06")).rejects.toThrow();
+    await expect(
+      createCategory(f.b, { ...input, name: "Paint", parentId: a.id }, "2026-06"),
+    ).rejects.toThrow();
+    await deleteCategory(f.a, child.id);
     const current = [a, b].map((c) => ({ ...c, archived: false }));
     const draft = moveGroupCategory(categoryTreeDraft(current), b.id, a.id);
     await expect(organizeCategories(f.a, draft, categoryRevision(current))).rejects.toThrow();

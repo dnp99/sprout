@@ -199,6 +199,20 @@ export function formatShortMonthYear(date: Date, locale: AppLocale = DEFAULT_LOC
   return date.toLocaleDateString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** "Jul" this year, "Jul ’25" otherwise: the month where "Jul 2026" would be cut off.
+ * The apostrophe keeps the year from reading as a day. */
+export function formatTightMonth(
+  date: Date,
+  thisYear: number,
+  locale: AppLocale = DEFAULT_LOCALE,
+): string {
+  const year = date.getUTCFullYear();
+  if (year === thisYear) return formatShortMonth(date, locale);
+  if (locale.startsWith("zh"))
+    return date.toLocaleDateString(locale, { month: "short", year: "2-digit", timeZone: "UTC" });
+  return `${formatShortMonth(date, locale)} ’${String(year).slice(-2)}`;
+}
+
 /** "Jul" — bare short month, for chart axis labels. */
 export function formatShortMonth(date: Date, locale: AppLocale = DEFAULT_LOCALE): string {
   return date.toLocaleDateString(locale, { month: "short", timeZone: "UTC" });

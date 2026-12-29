@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { EmojiChoice } from "@/components/ui/EmojiChoice";
+import { EmojiPickerButton } from "@/components/ui/EmojiPickerButton";
 import {
   DEFAULT_GROUP_EMOJI,
   GROUP_EMOJIS,
@@ -38,9 +38,9 @@ export function GroupNameField({
         {t("name")}
       </label>
       <div className="flex gap-2">
-        <EmojiChoice
+        <EmojiPickerButton
           value={emoji ?? DEFAULT_GROUP_EMOJI}
-          options={GROUP_EMOJIS}
+          suggested={GROUP_EMOJIS}
           label={t("chooseEmoji")}
           onChange={(choice) =>
             update({ emoji: choice === DEFAULT_GROUP_EMOJI ? null : choice, label })

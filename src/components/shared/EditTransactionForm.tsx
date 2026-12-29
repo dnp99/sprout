@@ -39,10 +39,15 @@ export function EditTransactionForm({
   txn,
   onDone,
   onBusyChange,
+  onDirtyChange,
+  onSaved = onDone,
 }: {
   txn: Transaction;
   onDone: () => void;
   onBusyChange?: (busy: boolean) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  /** After a plain save, where the form can stay open. Deleting and moving still finish it. */
+  onSaved?: () => void;
 }) {
   const t = useTranslations("addFlow");
   const tTxns = useTranslations("txns");
@@ -139,6 +144,9 @@ export function EditTransactionForm({
     businessId !== (txn.businessId ?? "") ||
     note.trim() !== (txn.note ?? "").trim() ||
     excludeFromBudget !== Boolean(txn.excludeFromBudget);
+  useEffect(() => {
+    onDirtyChange?.(edited);
+  }, [edited, onDirtyChange]);
   async function save(thenMove = false) {
     if (!merchant.trim()) return setError(t("merchantRequired"));
     if (!(magnitude > 0)) return setError(t("amountGt0"));
@@ -161,7 +169,8 @@ export function EditTransactionForm({
         occurredAt: groupLink ? undefined : date || undefined,
         applyToMerchant: offerApply && applyToMerchant,
       });
-      onDone();
+      setBusy(false); // the side panel keeps this form open
+      (thenMove ? onDone : onSaved)();
       if (thenMove)
         openMove({
           groupMoveTxn: {

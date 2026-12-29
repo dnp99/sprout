@@ -8,9 +8,8 @@ import { Trash2 } from "lucide-react";
 import { useEdited } from "@/hooks/useEdited";
 import { useTranslations } from "next-intl";
 import type { Goal } from "@/lib/types";
+import { CategoryIdentityFields } from "@/components/shared/CategoryIdentityFields";
 import { useLedgerFeatures } from "@/components/shared/LedgerFeatures";
-
-const COLORS = ["#e7a34a", "#7e9b6b", "#d97a54", "#c98a5a", "#9a7b5a", "#c25b3a"];
 
 /** Create or edit a savings goal (shared by web modal + mobile screen). When
  *  `goal` is passed it edits (with a Delete action); otherwise it creates. */
@@ -21,7 +20,6 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
   const locale = useStore((s) => s.locale);
   const [name, setName] = useState(goal?.name ?? "");
   const [emoji, setEmoji] = useState(goal?.emoji ?? "🎯");
-  const [color, setColor] = useState(goal?.color ?? COLORS[0]);
   const [target, setTarget] = useState(goal ? formatBudgetInput(goal.targetCents, locale) : "");
   const [saved, setSaved] = useState(goal ? formatBudgetInput(goal.savedCents, locale) : "0");
   const [month, setMonth] = useState(goal?.targetDate ? goal.targetDate.slice(0, 7) : "");
@@ -29,7 +27,6 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
   const edited = useEdited({
     name: name.trim(),
     emoji: emoji.trim(),
-    color,
     target: parseMoneyInput(target, locale) ?? 0,
     saved: parseMoneyInput(saved, locale) ?? 0,
     month,
@@ -51,7 +48,8 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
         {
           name: name.trim(),
           emoji: emoji.trim() || "🎯",
-          color,
+          // No screen shows a colour; editing keeps the saved one.
+          color: goal?.color ?? "#e7a34a",
           targetCents: targetCents,
           savedCents: Math.max(0, savedCents),
           targetDate: month ? `${month}-01` : null,
@@ -81,24 +79,14 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-3">
-        <Field label={t("icon")} className="w-[76px]">
-          <input
-            value={emoji}
-            onChange={(e) => setEmoji(e.target.value)}
-            maxLength={2}
-            className={`${inputClass} text-center text-lg`}
-          />
-        </Field>
-        <Field label={t("name")} className="flex-1">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("namePlaceholder")}
-            className={inputClass}
-          />
-        </Field>
-      </div>
+      <CategoryIdentityFields
+        name={name}
+        emoji={emoji}
+        onName={setName}
+        onEmoji={setEmoji}
+        placeholder={t("namePlaceholder")}
+        disabled={busy}
+      />
 
       <div className="flex gap-3">
         <Field label={t("target")} className="flex-1">
@@ -116,21 +104,6 @@ export function EditGoalForm({ goal, onDone }: { goal?: Goal; onDone: () => void
           onChange={(e) => setMonth(e.target.value)}
           className={inputClass}
         />
-      </Field>
-
-      <Field label={t("color")}>
-        <div className="flex gap-2.5">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={t("colorAria", { color: c })}
-              onClick={() => setColor(c)}
-              className={`h-9 w-9 rounded-full ${color === c ? "ring-2 ring-ink ring-offset-2" : ""}`}
-              style={{ background: c }}
-            />
-          ))}
-        </div>
       </Field>
 
       <button
@@ -218,7 +191,7 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
+      <span className="text-[12px] font-semibold text-muted">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

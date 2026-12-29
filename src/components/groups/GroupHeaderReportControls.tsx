@@ -34,6 +34,7 @@ export function GroupHeaderReportControls({
             date={tab === "transactions" ? date : undefined}
             yearly={false}
             directMonthPick
+            tightMonth={tab === "transactions"}
             disabled={busy}
             onMonthChange={onMonthChange}
             onSelect={(value, selectedDate) => {

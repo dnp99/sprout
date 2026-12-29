@@ -10,6 +10,7 @@ type MonthSelectorIcon = "calendar" | "search" | "none";
 export function MonthSelector({
   label,
   shortLabel,
+  tightLabel,
   onLabelClick,
   labelRef,
   expanded,
@@ -34,6 +35,8 @@ export function MonthSelector({
   label: string;
   /** Abbreviated phone label preserves room for the page title and 44px arrows. */
   shortLabel?: string;
+  /** Replaces the phone label where the picker is too narrow for it (mobile-transactions.css). */
+  tightLabel?: string;
   onLabelClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   labelRef?: React.Ref<HTMLButtonElement>;
   expanded?: boolean;
@@ -100,7 +103,10 @@ export function MonthSelector({
         {icon !== "none" && <Icon size={14} strokeWidth={2} className="flex-none text-muted" />}
         {shortLabel ? (
           <>
-            <span className="truncate lg:hidden">{shortLabel}</span>
+            <span className={`truncate lg:hidden ${tightLabel ? "month-roomy" : ""}`}>
+              {shortLabel}
+            </span>
+            {tightLabel && <span className="month-tight truncate lg:hidden">{tightLabel}</span>}
             <span className="hidden truncate lg:inline">{label}</span>
           </>
         ) : (

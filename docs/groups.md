@@ -24,7 +24,7 @@ stored. `GroupEmoji` renders the icon in the ledger switcher, import destination
 linked Personal records; the label beside it omits the emoji.
 
 `GroupNameField`, shared by create and rename, puts the icon button before the name.
-It opens a grid of suggestions; choosing 👥 removes the emoji. A name typed with any
+It opens the [emoji picker](emoji-picker.md); choosing 👥 removes the emoji. A name typed with any
 other leading emoji uses that one. Any active member can change it, as with the name;
 Save in Group details is available once the icon or name differs from the saved one.
 The label is limited to 50 UTF-16 units (`GROUP_NAME_MAX_LENGTH`); the server allows
@@ -36,7 +36,7 @@ access to existing shared history. If browser storage is blocked, paste the
 code again after signing in. Local account preferences do not change other
 members' themes.
 
-The transaction list pages 50 matching records. Search matches merchant/name
+The desktop transaction list pages 50 matching records; phones scroll one list. Search matches merchant/name
 and notes case-insensitively across the complete authorized ledger before
 pagination; payer and date scope combine with search. Selected month is the
 default date scope; All dates includes history outside the shell month. Shared

@@ -25,11 +25,11 @@ month and filters where the user set them.
 
 Desktop exposes type chips and Paid by directly. Mobile exposes All, Expenses and Income; advanced filters contain Refunds, Uncategorized, Paid by, category, amount and sorting. Both use the shared date-scope controls. Sorting supports merchant, category, payer, date and signed amount. Category search and ordering use category labels; payer ordering uses member names.
 
-The shared domain search applies filters and sorting before server pagination. When the authorized full reporting ledger is available, the client uses the same helper for immediate filtering, category counts and totals across all matching records, rather than only the visible page. Pages contain 50 records.
+The shared domain search applies filters and sorting before server pagination. When the authorized full reporting ledger is available, the client uses the same helper for immediate filtering, category counts and totals across all matching records, rather than only the visible page. Desktop pages contain 50 records.
 
 ## Records and selection
 
-Desktop rows have merchant, category, payer and amount, then an arrow; pressing one opens the record, except its category, which opens the shared [category menu](transaction-category-picker.md). Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view, and on phones from the row menu. Archived groups remain read-only.
+Desktop rows have merchant, category, payer and amount, then an arrow; pressing one opens the record, except its category, which opens the shared [category menu](transaction-category-picker.md). Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. On desktop it opens in the [side panel](transactions.md#record-panel) where that fits. Opening a record displays its details and shares; Edit and expense Refund are available from the details view, and on phones from the row menu. Archived groups remain read-only.
 
 The desktop columns need 470px: the sum of the `GROUP_COLUMNS` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. Narrower tables scroll sideways.
 
@@ -49,7 +49,9 @@ Member-paid expenses awaiting calculation show Estimated split. Calculated trans
 
 ## Pagination and month counts
 
-Desktop paging is a compact range with arrows under the list. A single-page result (zero to 50 records) has no pagination controls. Mobile fixes the labelled compact pager directly above the measured bottom navigation, making it reachable throughout the list. A 56px pager strip has reserved page space; the floating Add action moves above it. Paging continues to use 50 records, disables unavailable/busy directions and retains cross-page selection. The desktop list returns to its top when a page is requested. Mobile scrolls the first transaction into view with clearance based on the measured sticky header. Single-page results have neither the pager nor its additional reserved spacing.
+Desktop paging is a compact range with arrows under the list. A single-page result (zero to 50 records) has no pagination controls. Paging uses 50 records, disables unavailable/busy directions and retains cross-page selection. The list returns to its top when a page is requested.
+
+**Phones have no pages.** They show one list, as Personal does: `MobileRecordList` starts with 60 records and adds 60 more near the end, from the full authorized ledger the snapshot already carries.
 
 Both ledgers can show the selected month's transaction count (on desktop in Summary, when it differs from the matches) independently of search, category/type, payer and amount filters. Group counts exclude voided records; Personal counts use the loaded ledger/business dataset. These counts include budget-excluded records because exclusion affects financial totals rather than record existence. Totals and the match count follow the filters and may cover more than the selected month when browsing all dates. Neither count is a database-wide total beyond the authorized loaded dataset.
 

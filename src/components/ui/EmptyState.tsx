@@ -1,4 +1,4 @@
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 /** Friendly placeholder for a screen or section with no data yet. */
 export function EmptyState({
   emoji,
@@ -18,7 +18,7 @@ export function EmptyState({
       className={`flex flex-col items-center rounded-card bg-card px-6 py-10 text-center ${className}`}
     >
       <span className="text-4xl">
-        <EntitySymbol emoji={emoji} />
+        <LineSymbol emoji={emoji} />
       </span>
       <div className="mt-3 text-[15px] font-semibold text-ink">{title}</div>
       {subtitle && (

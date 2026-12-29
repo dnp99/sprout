@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/currentUser";
+import { requestedMonth } from "@/lib/budget-plan/history";
 import { badRequest, notFound, ok, serverError, unauthorized } from "@/lib/http";
 import { deleteIncomeSource, updateIncomeSource } from "@/lib/income-sources/repository";
 
@@ -11,6 +12,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       emoji?: unknown;
       expectedMonthlyCents?: unknown;
     } | null;
+    const month = requestedMonth(body);
+    if (!month) return badRequest("Choose this month or an earlier one.");
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const emoji = typeof body?.emoji === "string" ? body.emoji.trim() : "";
     const expectedMonthlyCents = body?.expectedMonthlyCents;
@@ -23,11 +26,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return badRequest("Expected income must be a non-negative whole number of cents.");
     }
     const { id } = await params;
-    const incomeSource = await updateIncomeSource(user.id, id, {
-      name,
-      emoji: emoji || "💰",
-      expectedMonthlyCents,
-    });
+    const incomeSource = await updateIncomeSource(
+      user.id,
+      id,
+      { name, emoji: emoji || "💰", expectedMonthlyCents },
+      month,
+    );
     return incomeSource ? ok({ incomeSource }) : notFound("Income source not found.");
   } catch (error) {
     console.error("PATCH /api/income-sources/[id] failed:", error);

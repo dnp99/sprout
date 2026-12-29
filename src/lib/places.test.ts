@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { aboutCents, frequentSpots, minVisitsFor, placeNames, recentWindow } from "./places";
+import {
+  aboutCents,
+  frequentSpots,
+  minVisitsFor,
+  placeNames,
+  placesVisitedOnce,
+  recentWindow,
+} from "./places";
 import type { Transaction } from "./types";
 
 let id = 0;
@@ -36,6 +43,23 @@ describe("frequentSpots", () => {
       ["Maple Market", 2, 1000],
     ]);
     expect(names(rows, { ...window, limit: 1 })).toHaveLength(1);
+  });
+
+  it("lists places seen on one day only, latest first", () => {
+    const rows = [
+      row("Maple Market", "2026-06-02"),
+      row("Maple Market", "2026-06-09"),
+      row("Corner Deli", "2026-06-03"),
+      row("Harbour Cafe", "2026-06-05"),
+      row("Harbour Cafe", "2026-06-05"),
+      row("Before", "2026-05-31"),
+    ];
+    const once = placesVisitedOnce(rows, window);
+    expect(once.map((spot) => [spot.name, spot.cents])).toEqual([
+      ["Harbour Cafe", 2000],
+      ["Corner Deli", 1000],
+    ]);
+    expect(placesVisitedOnce(rows, { ...window, limit: 1 })).toHaveLength(1);
   });
 
   it("asks for more visits over a longer period", () => {

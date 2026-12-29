@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BudgetSections } from "@/components/shared/budget-tracking/BudgetSections";
 import { MonthlyBudgetCard } from "@/components/shared/budget-tracking/MonthlyBudgetCard";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useFormatters } from "@/i18n/useFormatters";
-import { buildGroupBudgetView } from "@/lib/groups/budget-view";
+import { buildGroupBudgetView, savedAllocations } from "@/lib/groups/budget-view";
 import type { GroupSnapshot } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { GroupBudgetDialog } from "./GroupBudgetDialog";
@@ -42,9 +42,29 @@ export function GroupBudget({
       }),
     [data, t, groups],
   );
+  // A save sends the whole month, so each one waits for the figures the last one left.
+  const latest = useRef(data);
+  useLayoutEffect(() => {
+    latest.current = data;
+  }, [data]);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const saveAmount = (id: string, cents: number) => {
+    const turn = queue.current.then(async () => {
+      const result = await run({
+        type: "budget",
+        month,
+        poolCents: latest.current.budget.poolCents,
+        allocations: { ...savedAllocations(latest.current), [id]: cents },
+      });
+      // Null means another change was still being saved, so this one was not sent.
+      if (result === null) throw new Error(t("planSaveFailed"));
+    });
+    queue.current = turn.catch(() => {});
+    return turn;
+  };
   return (
     <>
-      <div className="cozy-budget-layout grid items-start gap-3 lg:grid-cols-[320px_1fr] lg:gap-[18px]">
+      <div className="cozy-budget-layout grid items-start gap-3 lg:gap-[18px] xl:grid-cols-[320px_minmax(0,1fr)]">
         <MonthlyBudgetCard
           compact={compact}
           view={view}
@@ -55,10 +75,21 @@ export function GroupBudget({
         <div className="min-w-0">
           <BudgetSections
             compact={compact}
+            monthKey={month}
+            ledger={data.group.id}
             groups={view.groups}
             hasBudget={view.hasBudget}
             onOpen={onOpenCategory}
             onSetBudget={data.group.archivedAt ? undefined : (focusId) => setEditing({ focusId })}
+            planning={
+              data.group.archivedAt || !view.hasBudget
+                ? undefined
+                : {
+                    limitCents: view.budgetCents,
+                    allocatedCents: view.allocatedCents,
+                    save: saveAmount,
+                  }
+            }
           />
         </div>
       </div>

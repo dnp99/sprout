@@ -14,7 +14,7 @@ export type TransactionPanel = (typeof TRANSACTION_PANELS)[number];
 /** From this width the full sidebar, both panels and a readable list fit together. */
 const ROOM_WITH_SIDEBAR = 1440;
 /** From this width they fit once the sidebar shrinks to icons. Below it, one at a time. */
-const ROOM_WITHOUT_SIDEBAR = 1200;
+export const ROOM_WITHOUT_SIDEBAR = 1200;
 
 const preference = devicePreference("sprout-transaction-panels", "summary");
 const save = (panels: readonly TransactionPanel[]) => preference.set(panels.join(","));
@@ -22,8 +22,9 @@ const save = (panels: readonly TransactionPanel[]) => preference.set(panels.join
 /** Which panels stand beside desktop Transactions, shared by Personal and Groups and
  * remembered on this device. The sidebar gives up its room only when the reader opens
  * the second panel, never because the page was opened, and has it back when a panel
- * closes or the page is left. */
-export function useTransactionPanels() {
+ * closes or the page is left. An open record stands in for the summary, and for the
+ * categories too unless the window is wide; choosing either panel closes the record. */
+export function useTransactionPanels(record?: { open: boolean; close: () => void }) {
   const saved = useSyncExternalStore(preference.subscribe, preference.get, () => "summary");
   const wide = useDesktop(ROOM_WITH_SIDEBAR);
   const laptop = useDesktop(ROOM_WITHOUT_SIDEBAR);
@@ -49,5 +50,14 @@ export function useTransactionPanels() {
       save(TRANSACTION_PANELS);
     }
   };
-  return { open, toggle };
+  if (!record?.open) return { open, toggle };
+  const beside = open.filter((panel) => wide && panel === "categories");
+  return {
+    open: beside,
+    toggle: (panel: TransactionPanel) => {
+      if (panel === "categories" && wide) return toggle(panel);
+      record.close();
+      if (!open.includes(panel)) toggle(panel);
+    },
+  };
 }

@@ -20,7 +20,6 @@ export function BudgetBreakdown({
   income,
   spendingDeltaPct,
   savingsRatePct,
-  note,
   context,
   onClose,
 }: {
@@ -29,7 +28,6 @@ export function BudgetBreakdown({
   income: number;
   spendingDeltaPct: number | null;
   savingsRatePct: number | null;
-  note?: string;
   context?: string;
   onClose: () => void;
 }) {
@@ -78,7 +76,6 @@ export function BudgetBreakdown({
           {savingsRatePct !== null && savingsRatePct >= 0 && (
             <p>{t("savingsRate", { pct: savingsRatePct })}</p>
           )}
-          {note && <p>{note}</p>}
         </div>
       </Modal>
     </div>,

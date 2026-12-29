@@ -21,7 +21,7 @@ export function MerchantRow({
     <li className="border-t border-edge py-2 first:border-t-0">
       <div className="flex min-h-11 items-center gap-3">
         <span className="flex w-6 flex-none justify-center text-muted">
-          <EntitySymbol emoji={category?.emoji ?? ""} color={category?.color} size={18} />
+          <EntitySymbol emoji={category?.emoji ?? ""} size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="break-words text-body font-semibold text-ink">{merchant}</p>

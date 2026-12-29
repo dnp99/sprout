@@ -6,7 +6,7 @@ import { orderGroupCategories } from "@/lib/groups/category-tree";
 import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Trash2, Undo2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -64,6 +64,7 @@ export function EntryForm({
   run,
   busy,
   onDone,
+  onDirtyChange,
   initialDate,
   onRefund,
   draft,
@@ -76,6 +77,8 @@ export function EntryForm({
   run: Run;
   busy: boolean;
   onDone: () => void;
+  /** An existing record's form differs from what is saved. */
+  onDirtyChange?: (dirty: boolean) => void;
   initialDate?: string;
   onRefund?: (entry: GroupEntry) => void;
   destinationNotice?: string;
@@ -171,6 +174,10 @@ export function EntryForm({
     sourceId === (existing.incomeSourceId ?? "") &&
     (custom.payload === undefined || sameCustomSplit(existing.customSplit, custom.payload)) &&
     !share.changed;
+  const dirty = !!existing && !unchanged;
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmMove, setConfirmMove] = useState(false);
   const save = async (removalConfirmed = false, moveConfirmed = false) => {

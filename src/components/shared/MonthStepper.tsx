@@ -90,6 +90,7 @@ export function MonthStepper({
         date={ledger && webDateFrom === webDateTo ? webDateFrom || undefined : undefined}
         yearly={false}
         directMonthPick
+        tightMonth={compact && ledger}
         nextDisabled={atCurrentMonth}
         className={className}
         fullWidth={fullWidth}

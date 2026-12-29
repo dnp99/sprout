@@ -143,8 +143,12 @@ body {
   border-block-start: 1px solid color-mix(in srgb, var(--fg) 20%, var(--card));
 }
 @media (forced-colors: active) {
-  .modal-header { border-block-end-color: CanvasText; }
-  .modal-footer { border-block-start-color: CanvasText; }
+  .modal-header {
+    border-block-end-color: CanvasText;
+  }
+  .modal-footer {
+    border-block-start-color: CanvasText;
+  }
 }
 
 /* Elegant interprets the artwork's ivory, forest, olive and ochre as semantic
@@ -252,15 +256,29 @@ body {
   vertical-align: middle;
   line-height: 1;
 }
+/* Emoji fonts first: Geist would draw some, such as ✈, as plain black glyphs. */
+.emoji-glyph {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
 .entity-symbol-icon {
   display: block;
 }
 /* Surface families stay theme-aware; context roles below choose which family
  * dominates without tying the palette to the meaning of financial values. */
-.surface-sage { background-color: var(--panel-sage); }
-.surface-peach { background-color: var(--panel-peach); }
-.surface-butter { background-color: var(--panel-butter); }
-.surface-mint { background-color: var(--panel-mint); }
+.surface-sage {
+  background-color: var(--panel-sage);
+}
+.surface-peach {
+  background-color: var(--panel-peach);
+}
+.surface-butter {
+  background-color: var(--panel-butter);
+}
+.surface-mint {
+  background-color: var(--panel-mint);
+}
 
 /* Ledger identity is explicit text in the header and context switch, plus a
  * paler rail and header in groups (group-tint.css, cozy-palette.css). */
@@ -274,41 +292,38 @@ body {
 /* Navigation has its own coordinated ink/selection palette, scoped to the
  * rail; the content context palette is defined independently below. */
 @media (min-width: 1024px) {
-:root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) :is(.bg-sidebar, .group-sidebar),
-:root[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) {
-  --fg: var(--rail-ink);
-  --muted: var(--sidebar-muted);
-  --primary-ink: var(--rail-ink);
-  --primary-outline: var(--rail-ink);
-  --primary: var(--rail-ink);
-  --primary-dark: var(--rail-ink);
-  --primary-soft: var(--rail-soft);
-  --muted-bg: var(--rail-hover);
-  --add-fg: var(--card);
-  color: var(--rail-ink);
-}
+  :root:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]))
+    :is(.bg-sidebar, .group-sidebar),
+  :root[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) {
+    --fg: var(--rail-ink);
+    --muted: var(--sidebar-muted);
+    --primary-ink: var(--rail-ink);
+    --primary-outline: var(--rail-ink);
+    --primary: var(--rail-ink);
+    --primary-dark: var(--rail-ink);
+    --primary-soft: var(--rail-soft);
+    --muted-bg: var(--rail-hover);
+    --add-fg: var(--card);
+    color: var(--rail-ink);
+  }
 
-/* Rail accents stay local to navigation. */
-:root[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) {
-  --primary-ink: var(--rail-accent);
-  --primary-outline: var(--rail-accent);
-}
+  /* Rail accents stay local to navigation. */
+  :root[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) {
+    --primary-ink: var(--rail-accent);
+    --primary-outline: var(--rail-accent);
+  }
 
-:root.dark[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) .bg-primary-soft {
-  /* Soft white preserves contrast on the dark navigation selection. */
-  color: var(--rail-ink);
-}
-
+  :root.dark[data-visual-theme="elegant"] :is(.bg-sidebar, .group-sidebar) .bg-primary-soft {
+    /* Soft white preserves contrast on the dark navigation selection. */
+    color: var(--rail-ink);
+  }
 }
 
 /* Existing card components use both the semantic radius and legacy explicit
  * 14px/16px classes. Keep them aligned with Cozy's approved 24px shape without
  * rounding small inputs, navigation items, or action buttons into cards. */
-:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) :is(
-  .rounded-card,
-  [class~="rounded-[14px]"],
-  .bg-card[class~="rounded-[16px]"]
-) {
+:root:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  :is(.rounded-card, [class~="rounded-[14px]"], .bg-card[class~="rounded-[16px]"]) {
   border-radius: var(--card-radius);
 }
 
@@ -319,10 +334,18 @@ body {
   --context-minor: var(--panel-peach);
   --context-minor-alt: var(--panel-butter);
 }
-.context-major { background-color: var(--context-major); }
-.context-major-alt { background-color: var(--context-major-alt); }
-.context-minor { background-color: var(--context-minor); }
-.context-minor-alt { background-color: var(--context-minor-alt); }
+.context-major {
+  background-color: var(--context-major);
+}
+.context-major-alt {
+  background-color: var(--context-major-alt);
+}
+.context-minor {
+  background-color: var(--context-minor);
+}
+.context-minor-alt {
+  background-color: var(--context-minor-alt);
+}
 :is(.context-major, .context-major-alt, .context-minor, .context-minor-alt) {
   --muted: var(--panel-muted);
   min-width: 0;

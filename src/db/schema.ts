@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -32,6 +33,7 @@ export const users = pgTable("users", {
   // The user's total monthly budget, in cents. This is the single source of
   // truth for "safe to spend"; categories allocate *within* it. 0 = never set
   // (drives the empty hero + "set your budget" onboarding prompt). See plans/007.
+  // This is its latest amount; a month's own is in budgetChanges.
   budgetPoolCents: integer("budget_pool_cents").notNull().default(0),
   /** Highest acknowledged curated release; account-scoped across browsers/devices. */
   whatsNewSeenVersion: integer("whats_new_seen_version").notNull().default(0),
@@ -153,7 +155,8 @@ export const categories = pgTable("categories", {
   emoji: text("emoji").notNull(),
   // Hex accent for the progress bar / icon, e.g. "#c98a5a".
   color: text("color").notNull(),
-  // Monthly budget for this category, in cents.
+  // Monthly budget for this category, in cents: its latest amount. A month's own is in
+  // budgetChanges.
   monthlyBudgetCents: integer("monthly_budget_cents").notNull().default(0),
   // User-selected grouping for Budget and Cash Flow. Null preserves the legacy
   // recurring/name inference until the category owner makes an explicit choice.
@@ -162,6 +165,43 @@ export const categories = pgTable("categories", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** Personal budget amounts that changed, each counting from `month` until the next one
+ * for the same subject: a category, an income source, or the limit when both are null.
+ * A subject without rows has always had the amount on its own row, and one with rows
+ * starts at BUDGET_START (src/lib/budget-plan/history.ts), which holds what it was. */
+export const budgetChanges = pgTable(
+  "budget_changes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    categoryId: uuid("category_id").references((): AnyPgColumn => categories.id, {
+      onDelete: "cascade",
+    }),
+    incomeSourceId: uuid("income_source_id").references(() => incomeSources.id, {
+      onDelete: "cascade",
+    }),
+    // YYYY-MM
+    month: text("month").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("budget_changes_user_idx").on(t.userId),
+    uniqueIndex("budget_changes_category_month_uq").on(t.categoryId, t.month),
+    uniqueIndex("budget_changes_income_month_uq").on(t.incomeSourceId, t.month),
+    uniqueIndex("budget_changes_limit_month_uq")
+      .on(t.userId, t.month)
+      .where(sql`${t.categoryId} IS NULL AND ${t.incomeSourceId} IS NULL`),
+    check(
+      "budget_changes_one_subject",
+      sql`${t.categoryId} IS NULL OR ${t.incomeSourceId} IS NULL`,
+    ),
+    check("budget_changes_nonnegative", sql`${t.amountCents} >= 0`),
+  ],
+);
 
 // Bank/card/loan accounts a transaction can belong to (populated by CSV import,
 // which matches by name, or by bank sync, which matches by Plaid account id).

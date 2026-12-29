@@ -62,6 +62,13 @@ export interface BankPendingItem {
   occurredOn: string;
 }
 
+/** Reported by the bank, but held by a group instead of Personal. Shown on Accounts only. */
+export interface BankGroupItem extends BankPendingItem {
+  accountId: string;
+  /** As stored, so it may start with the group's emoji. */
+  groupName: string;
+}
+
 /** Something a bank transaction might already be. */
 export interface BankReviewMatch {
   id: string;

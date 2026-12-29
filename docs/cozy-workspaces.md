@@ -13,10 +13,9 @@ roles follow the broad cool/warm balance of Overview rather than rigid columns.
 The pure helpers in `src/lib/appearance/workspace.ts` share these assignments
 between desktop and mobile.
 
-All icons use ordinary monochrome Lucide strokes in currentColor, matching the
-adjacent text. There are no added circles, cutout masks or decorative icon
-backgrounds. EntitySymbol preserves persisted emoji identities while resolving
-them to the same unframed SVG language. Decorative icon-only span/div holders
+Interface icons use ordinary monochrome Lucide strokes in currentColor; icons people
+choose are emoji ([design system](design-system.md#emoji-and-line-icons)). There are no added circles, cutout masks or decorative icon
+backgrounds. Decorative icon-only span/div holders
 are transparent; real buttons and selected choices keep their interaction states.
 
 Cozy chart marks remain opaque with a small chroma lift, rather than becoming

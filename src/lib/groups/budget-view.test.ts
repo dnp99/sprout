@@ -70,3 +70,11 @@ it("leaves out archived categories with no money in the month", () => {
     "old",
   );
 });
+
+it("covers a subcategory without an amount, but not one that has its own", () => {
+  const rows = (allocations: Record<string, number>) =>
+    view(100000, allocations, { groceries: 45000 }).groups[0].rows;
+  expect(rows({ food: 10000 })[1]).toMatchObject({ status: "covered", coveredBy: "food" });
+  expect(rows({ food: 10000, groceries: 50000 })[1].coveredBy).toBeUndefined();
+  expect(view(100000, { food: 10000 }, {}).groups[0].familyId).toBe("food");
+});

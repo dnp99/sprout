@@ -4,15 +4,21 @@ import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { RowNote, TxnSymbol } from "@/components/ui/GroupShareMarks";
 
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
-import { formatMoney, spentPercent } from "@/lib/format";
+import type { BudgetCategoryRow } from "@/lib/budget-view";
+import { formatMoney } from "@/lib/format";
 import type { Category, Transaction } from "@/lib/types";
 import { recordName } from "@/lib/record-name";
 
 interface CategoryDetailPanelProps {
   category: Category;
-  spentCents: number;
-  budgetCents: number;
+  /** The same figures as the Budget row that was pressed. */
+  row: BudgetCategoryRow;
+  /** Only what was filed on this parent itself. */
+  own?: boolean;
+  /** The month that both the figures and the list cover. */
+  monthLabel: string;
   transactions: Transaction[];
   onBack: () => void;
   onEdit: () => void;
@@ -24,8 +30,9 @@ interface CategoryDetailPanelProps {
  * transaction list, and edit affordances while each parent owns navigation. */
 export function CategoryDetailPanel({
   category,
-  spentCents,
-  budgetCents,
+  row,
+  own = false,
+  monthLabel,
   transactions,
   onBack,
   onEdit,
@@ -33,7 +40,16 @@ export function CategoryDetailPanel({
   className = "",
 }: CategoryDetailPanelProps) {
   const fmt = useFormatters();
-  const percent = spentPercent(spentCents, budgetCents);
+  const t = useTranslations("budget");
+  const txns = useTranslations("txns");
+  // As on the Budget page, a meter needs a budget that this spending counts against.
+  const metered = row.status === "over" || row.status === "near" || row.status === "ok";
+  const plan =
+    row.coveredBy && !metered
+      ? t("coveredBy", { name: row.coveredBy })
+      : row.budgetCents > 0
+        ? `of ${formatMoney(row.budgetCents)}`
+        : t("noBudget");
 
   return (
     <div className={className}>
@@ -49,10 +65,10 @@ export function CategoryDetailPanel({
             <span className="hidden lg:inline">Back to budget</span>
           </button>
           <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[9px] bg-track text-[15px] leading-none lg:h-9 lg:w-9 lg:text-[18px]">
-            <EntitySymbol emoji={category.emoji} color={category.color} />
+            <EntitySymbol emoji={category.emoji} />
           </span>
           <span className="truncate text-[18px] font-bold tracking-[-.02em] text-ink lg:text-[22px]">
-            {category.name}
+            {own ? t("generalAmount", { name: category.name }) : category.name}
           </span>
         </div>
         <button
@@ -66,17 +82,23 @@ export function CategoryDetailPanel({
 
       <div className="mt-3.5 lg:mt-5 lg:grid lg:grid-cols-[minmax(240px,320px)_minmax(0,1fr)] lg:items-start lg:gap-4">
         <div className="rounded-[10px] bg-primary p-4 lg:rounded-[14px] lg:p-5">
-          <div className="flex items-baseline justify-between">
+          <p className="text-[12px] font-medium text-onprimary opacity-[.85]">{monthLabel}</p>
+          <div className="flex items-baseline justify-between gap-3">
             <span className="text-[30px] font-bold tracking-[-.02em] tabular-nums text-onprimary lg:text-[36px]">
-              {formatMoney(spentCents)}
+              {formatMoney(row.spentCents)}
             </span>
-            <span className="text-[12px] font-medium text-onprimary opacity-[.85]">
-              of {formatMoney(budgetCents)}
+            <span className="min-w-0 text-right text-[12px] font-medium text-onprimary opacity-[.85]">
+              {plan}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-onprimary/25">
-            <div className="h-full rounded-full bg-onprimary" style={{ width: `${percent}%` }} />
-          </div>
+          {metered && (
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-onprimary/25">
+              <div
+                className="h-full rounded-full bg-onprimary"
+                style={{ width: `${row.progressPercent}%` }}
+              />
+            </div>
+          )}
         </div>
 
         <section className="mt-4 lg:mt-0 lg:rounded-[14px] lg:border lg:border-edge lg:p-4">
@@ -89,7 +111,7 @@ export function CategoryDetailPanel({
           <div className="mt-2.5 overflow-hidden rounded-[10px] border border-edge">
             {transactions.length === 0 ? (
               <div className="px-4 py-8 text-center text-[12px] font-medium text-muted">
-                No transactions in this category yet.
+                {txns("emptyMonth", { month: monthLabel })}
               </div>
             ) : (
               transactions.map((txn, index) => (

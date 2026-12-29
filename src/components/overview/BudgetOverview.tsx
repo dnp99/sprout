@@ -19,7 +19,6 @@ export function BudgetOverview({
   configured,
   spendingDeltaPct,
   savingsRatePct,
-  note,
   loading = false,
   action,
   chart,
@@ -35,8 +34,6 @@ export function BudgetOverview({
   /** Null when there is no earlier month to compare with. */
   spendingDeltaPct: number | null;
   savingsRatePct: number | null;
-  /** Caveat shown with the sum, e.g. that a past month uses today's budget. */
-  note?: string;
   loading?: boolean;
   action: ReactNode;
   /** The month's spending line: beside the figures, or below them when narrow. */
@@ -117,7 +114,6 @@ export function BudgetOverview({
           income={income}
           spendingDeltaPct={spendingDeltaPct}
           savingsRatePct={savingsRatePct}
-          note={note}
           context={open.context}
           onClose={() => setOpen(null)}
         />

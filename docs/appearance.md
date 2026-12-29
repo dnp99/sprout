@@ -36,19 +36,16 @@ spaces; they do not change other members' settings or persist to the server.
 
 ## Symbols and tokens
 
-`EntitySymbol` renders every stored emoji identity as a monochrome Lucide icon
-in both Vibrant and Cozy, including category picker previews, budget rows,
-transaction cards, recurring items, goals, and income/business labels. Unknown
-custom identities fall back to Tag; flower and shield goals have explicit
-mappings. SVG strokes inherit the surrounding semantic text color. Native HTML
-select options use readable names only because they cannot reliably render SVG.
+`EntitySymbol` shows the emoji stored for a category, income source, goal or business, in
+every palette. `LineSymbol` draws Sprout's own fixed marks (wordmark, loading, empty and
+help screens) as Lucide icons that inherit the surrounding text colour. Native HTML
+select options use readable names only.
 Transaction filters share `TransactionTypeIcon`; message catalogs contain text
-rather than decorative emoji. Marketing, loading, empty and setup surfaces also
-use the shared symbol renderer.
+rather than decorative emoji.
 
-The mapping is presentation-only: choosing a palette never rewrites categories,
-amounts, IDs, or imported records. Category accent colors remain user data and
-may tint Cozy's circular icon surfaces. Decorative symbols are hidden from
+Choosing a palette never rewrites categories,
+amounts, IDs, or imported records. Category accent colors remain user data for
+chart marks. Decorative symbols are hidden from
 assistive technology; surrounding labels and picker button names provide the
 accessible identity.
 

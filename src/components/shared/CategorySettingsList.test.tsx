@@ -20,7 +20,7 @@ it("nests children below their parent and distinguishes identical child edit act
   const container = document.createElement("div");
   container.innerHTML = html;
   expect(container.querySelectorAll('[role="group"]')).toHaveLength(2);
-  expect(container.querySelector('[aria-label="Car"] .border-l')?.textContent).toBe("Tickets");
+  expect(container.querySelector('[aria-label="Car"] .border-l')?.textContent).toBe("⚠️Tickets");
   expect(
     container.querySelector('button[aria-label="editCategoryNamed Car / Tickets"]'),
   ).not.toBeNull();

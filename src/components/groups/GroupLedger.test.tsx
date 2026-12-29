@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, useState, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { GroupTransactions } from "./GroupLedger";
@@ -122,10 +122,15 @@ function start(
     onAdd = vi.fn(),
     onRefund = vi.fn(),
     run = vi.fn().mockResolvedValue({ id: "row-0" });
+  // GroupApp owns which record is open.
+  const Ledger = (props: Omit<ComponentProps<typeof GroupTransactions>, "openId" | "onOpen">) => {
+    const [openId, onOpen] = useState<string | null>(null);
+    return <GroupTransactions {...props} openId={openId} onOpen={onOpen} />;
+  };
   const render = (snapshot: GroupSnapshot, nextFilters = filters, nextMonth = "2026-10") =>
     act(() =>
       root.render(
-        <GroupTransactions
+        <Ledger
           data={snapshot}
           month={nextMonth}
           page={snapshot.page}
@@ -152,7 +157,7 @@ function click(text: string) {
   )!;
   act(() => button.click());
 }
-it("adds pages to the selection and retains reviewed versions through refreshes", () => {
+it("selects every phone record and retains reviewed versions through refreshes", () => {
   const data = fixture(60),
     { render } = start(data);
   click("select");
@@ -161,13 +166,11 @@ it("adds pages to the selection and retains reviewed versions through refreshes"
       .querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')
       .forEach((input) => input.click());
   });
-  expect(capture.selection).toHaveLength(50);
-  render({ ...data, page: 1, entries: data.reportEntries!.slice(50) });
-  click("selectAll");
   expect(capture.selection).toHaveLength(60);
   render({ ...data, entries: data.entries.map((e) => ({ ...e, version: 1 })) });
   expect(capture.selection.every((e) => e.version === 0)).toBe(true);
-});
+  // Each of the 60 ticks redraws the list, which nears the default 5s on a busy machine.
+}, 20_000);
 it("selects complete matching results up to the cap and retains them on filter changes", () => {
   const data = fixture(210);
   const { onFiltersChange } = start(data);
@@ -377,16 +380,42 @@ it("veils only the record viewport and prevents interacting with stale rows", ()
   expect(veil.contains(container.querySelector(".cozy-transaction-head"))).toBe(false);
 });
 
-it("keeps multi-page mobile paging outside the scrolling record list", () => {
-  start(fixture(60));
-  const pager = container.querySelector(".mobile-transaction-pagination")!;
-  expect(pager).not.toBeNull();
-  expect(container.querySelector(".record-list")?.contains(pager)).toBe(false);
-  expect(pager.querySelector('[aria-label="next"]')?.textContent).toBe("next");
+it("fills in one phone list instead of paging, while desktop turns pages of 50", () => {
+  start(fixture(130), { scope: "all" });
+  const shown = () => container.querySelectorAll("article").length;
+  expect(shown()).toBe(60);
+  expect(container.querySelector('nav[aria-label="pagination"]')).toBeNull();
+  click("loadMore");
+  click("loadMore");
+  expect(shown()).toBe(130);
+  act(() => root.unmount());
+  container.remove();
+  capture.desktop = true;
+  start(fixture(130));
+  expect(shown()).toBe(50);
+  expect(container.querySelector('nav[aria-label="pagination"]')).not.toBeNull();
 });
-it("does not reserve a mobile pager for a single page", () => {
-  start(fixture(50));
-  expect(container.querySelector(".mobile-transaction-pagination")).toBeNull();
+
+it("opens a desktop record beside the list and steps through the matches", () => {
+  capture.desktop = true;
+  const { onEdit } = start(fixture(3));
+  const panel = () => container.querySelector("[data-record-panel]");
+  const press = (label: string) =>
+    act(() => panel()!.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click());
+  const names = [
+    ...container.querySelectorAll('article button[aria-label^="recordDetails: "]'),
+  ].map((button) => button.getAttribute("aria-label")!.replace("recordDetails: ", ""));
+  act(() => container.querySelector<HTMLElement>("article")!.click());
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(panel()!.getAttribute("aria-label")).toBe(names[0]);
+  expect(container.querySelectorAll("article[data-open]")).toHaveLength(1);
+  press("previous");
+  expect(panel()!.getAttribute("aria-label")).toBe(names[0]);
+  press("next");
+  expect(panel()!.getAttribute("aria-label")).toBe(names[1]);
+  press("close");
+  expect(panel()).toBeNull();
+  expect(onEdit).not.toHaveBeenCalled();
 });
 
 it.each([false, true])(

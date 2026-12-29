@@ -12,6 +12,7 @@ import { PersonalCalendar } from "@/components/shared/PersonalCalendar";
 import { ActivationChecklist } from "@/components/shared/ActivationChecklist";
 import { useActivationItems } from "@/components/shared/useActivationItems";
 import { IconAction } from "@/components/ui/IconAction";
+import { useMonthBudget } from "@/hooks/useMonthBudget";
 import { useDesktop } from "@/hooks/useDesktop";
 import { OverviewDashboard } from "./OverviewDashboard";
 import { HomeNote } from "./HomeNote";
@@ -41,9 +42,10 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   const desktop = useDesktop();
   const currentMonth = groupToday().slice(0, 7);
   const month = s.viewMonthKey || currentMonth;
-  const { summary, live } = useMemo(
-    () => personalOverviewSummary(s.summary, s.transactions, month),
-    [s.summary, s.transactions, month],
+  const { poolCents } = useMonthBudget(month);
+  const summary = useMemo(
+    () => personalOverviewSummary(s.summary, s.transactions, month, poolCents),
+    [s.summary, s.transactions, month, poolCents],
   );
   const heroMetrics = useMemo(
     () =>
@@ -59,7 +61,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     [summary, s.transactions, month],
   );
   const hasBudget = summary.budgetCents > 0;
-  const spots = useHomeSpots(s.transactions);
+  const homeSpots = useHomeSpots(s.transactions);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
   const transactions = () => (mobile ? s.goMobile("history") : s.set({ webView: "transactions" }));
@@ -90,7 +92,6 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           configured={hasBudget}
           spendingDeltaPct={heroMetrics.spendingDeltaPct}
           savingsRatePct={heroMetrics.savingsRatePct}
-          note={live ? undefined : t("currentBudgetScope")}
           loading={s.loading}
           chart={
             <BudgetSpendingChart
@@ -119,10 +120,9 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           }
         />
       }
-      merchantsEmpty={!s.loading && !spots.length}
       merchants={
         <FrequentSpots
-          spots={spots}
+          home={homeSpots}
           loading={s.loading}
           onSeeAll={() => {
             // Trends remembers its side, and places belong to spending.

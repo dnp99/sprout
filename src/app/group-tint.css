@@ -91,6 +91,25 @@
 .group-member-initial + .group-member-initial {
   margin-inline-start: -5px;
 }
+/* A one-line button. Its touch area reaches past the line without moving the header. */
+button.group-members-line {
+  position: relative;
+  max-width: 100%;
+}
+button.group-members-line::after {
+  content: "";
+  position: absolute;
+  inset: -13px -8px;
+}
+button.group-members-line .group-member-count {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.group-member-initial[data-large] {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
 /* Title plus members fit the 44px avatar row, so switching from Personal never
    moves the page. */
 @media (max-width: 1023px) {

@@ -1,7 +1,8 @@
-name: Scheduled notifications
+name: Scheduled notifications (backup)
 on:
   schedule:
-    # Best effort hourly check; avoid the busiest minute at the top of the hour.
+    # Backup only: Vercel Schedules (vercel.json) runs this hourly. GitHub skips most
+    # hourly runs. Running both is safe, because each reminder is queued once.
     - cron: "7 * * * *"
   workflow_dispatch:
 permissions: {}

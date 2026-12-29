@@ -1,7 +1,20 @@
 {
   "iconPicker": {
-    "search": "搜尋圖示",
-    "empty": "找不到相符的圖示。"
+    "search": "搜尋表情符號",
+    "empty": "找不到相符的表情符號。",
+    "loading": "正在載入表情符號…",
+    "loadFailed": "其餘內容載入失敗。請關閉後重新開啟再試。",
+    "sections": {
+      "suggested": "建議",
+      "people": "表情與人物",
+      "nature": "動物與自然",
+      "food": "食物與飲料",
+      "activities": "活動",
+      "travel": "旅遊與地點",
+      "objects": "物品",
+      "symbols": "符號",
+      "flags": "旗幟"
+    }
   },
   "groupTrends": {
     "transactionCount": "{count} 筆交易",
@@ -102,6 +115,13 @@
     "accounts": "帳戶"
   },
   "budget": {
+    "planned": "計劃",
+    "spent": "已花費",
+    "left": "剩餘",
+    "changeBudgetFor": "修改{name}的預算，目前為 {amount}",
+    "belowSubcategories": "其子類別已佔用 {amount}。",
+    "overLimitBy": "超出每月預算 {limit} {amount}。",
+    "pastMonthHint": "從{month}起生效。之後已單獨設定金額的月份保持不變。",
     "addCategory": "新增支出分類",
     "editBudget": "編輯預算",
     "expenses": "支出",
@@ -165,7 +185,7 @@
     "keepEditing": "繼續編輯",
     "allocated": "已分配",
     "spentThisMonth": "本月已花費",
-    "budgetAndSpent": "預算 {budget} · 已花費 {spent}",
+    "budgetAndSpent": "{spent} / {budget}",
     "spentAmount": "已花費 {amount}",
     "categoryCount": "{count, plural, other {# 個分類}}",
     "otherCategories": "其他分類",
@@ -180,12 +200,16 @@
     "unallocatedAmount": "尚有 {amount} 未分配",
     "overBudgetCount": "{count} 項超出預算",
     "noBudget": "無預算",
+    "coveredBy": "包含在「{name}」預算中",
+    "covered": "已包含",
+    "coversOthers": "包含未單獨設定金額的子分類",
     "setBudgetShort": "設定預算",
     "setBudgetFor": "為{name}設定預算",
     "showUnused": "顯示 {count} 個未使用的分類",
     "hideUnused": "隱藏未使用的分類",
     "fixed": "固定",
-    "flexible": "彈性"
+    "flexible": "彈性",
+    "subcategoriesOf": "{name}的子分類"
   },
   "home": {
     "greeting": "你好，{name}"
@@ -262,7 +286,13 @@
     "frequentSpots": "常去商戶",
     "frequentSpot": "常去商戶",
     "last30": "最近 30 天",
-    "emptyFrequent": "去過至少 {count} 次的商戶會顯示在這裡。",
+    "emptyFrequent": "這段時間沒有常去商戶",
+    "emptyFrequentHow": "在同一商戶至少 {count} 個不同日子有消費後，這裡會顯示總金額、光顧次數和最近一次光顧日期。",
+    "emptyFrequentSkips": "收入、退款和定期帳單不計算在內。",
+    "spotsOnce": "目前只在一天光顧過。再去一天就會成為常去商戶。",
+    "spotDays": "{needed} 天中的 {count} 天",
+    "spotsHowTitle": "同一商戶，{count} 個不同日子",
+    "spotsHowDetail": "這樣就會成為常去商戶。目前還沒有。",
     "spotDetail": "<v>{count} 次</v> · <n>每次約 {amount}</n> · <n>最近 {date}</n>",
     "seeAllSpots": "查看全部",
     "minVisits": "至少 {count} 次",
@@ -899,14 +929,10 @@
       "roundUp": "歸集零錢"
     },
     "form": {
-      "icon": "圖示",
-      "name": "名稱",
       "namePlaceholder": "日本旅行",
       "target": "目標金額",
       "savedSoFar": "已存金額",
       "targetDate": "目標日期（可選）",
-      "color": "顏色",
-      "colorAria": "顏色 {color}",
       "roundupTitle": "零錢存入目標",
       "roundupBody": "消費湊整的零錢將歸集到此目標。",
       "errName": "請填寫目標名稱。",
@@ -1393,7 +1419,6 @@
     "editCategory": "編輯分類",
     "addCategory": "新增分類",
     "icon": "圖示",
-    "color": "顏色",
     "cancel": "取消",
     "activityLoadMore": "載入更多",
     "activity": "動態 · 最近 100 次更改",
@@ -1567,6 +1592,8 @@
     "splitDoneBadge": "已計算分攤",
     "includeNextSplit": "下次分攤納入此編輯",
     "includeNextSplitHint": "檢查此編輯前保留原計算。關閉後將保留原結果且不再提醒。",
+    "iconAndName": "圖示和名稱",
+    "categoryNameHint": "新增分類",
     "parentCategory": "父分類",
     "topLevelCategory": "頂級分類",
     "editedHighlightSetting": "高亮顯示已編輯記錄 3 天",
@@ -1818,7 +1845,6 @@
     "noSpending": "本月暫無支出紀錄。",
     "creditsHint": "類別佔比按正支出計算。退款仍計入總額。",
     "setupHint": "完成工作區設定。",
-    "currentBudgetScope": "使用目前預算設定；不儲存歷史預算快照。",
     "spent": "已花費",
     "budget": "預算",
     "left": "剩餘",
@@ -2196,5 +2222,24 @@
     "all": "所有交易記錄",
     "noActivity": "暫無交易記錄",
     "noActivityHint": "{date}起的消費、存款和轉帳在銀行入帳後會顯示在這裡。"
+  },
+  "quickSearch": {
+    "title": "搜尋",
+    "placeholder": "搜尋記錄、分類和頁面",
+    "pages": "頁面",
+    "categories": "分類",
+    "records": "記錄",
+    "none": "沒有與「{query}」相符的結果。",
+    "seeAll": "在交易中查看全部 {count} 筆記錄",
+    "results": "{count, plural, =0 {沒有結果} other {# 筆結果}}"
+  },
+  "recordPanel": {
+    "previous": "上一筆交易",
+    "next": "下一筆交易",
+    "close": "關閉交易",
+    "discardTitle": "捨棄變更？",
+    "discardBody": "你對這筆交易的變更尚未儲存。",
+    "discard": "捨棄",
+    "keepEditing": "繼續編輯"
   }
 }

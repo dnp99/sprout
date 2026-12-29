@@ -1,7 +1,20 @@
 {
   "iconPicker": {
-    "search": "搜索图标",
-    "empty": "未找到匹配的图标。"
+    "search": "搜索表情符号",
+    "empty": "未找到匹配的表情符号。",
+    "loading": "正在加载表情符号…",
+    "loadFailed": "其余内容加载失败。请关闭后重新打开重试。",
+    "sections": {
+      "suggested": "推荐",
+      "people": "表情与人物",
+      "nature": "动物与自然",
+      "food": "食物与饮料",
+      "activities": "活动",
+      "travel": "旅行与地点",
+      "objects": "物品",
+      "symbols": "符号",
+      "flags": "旗帜"
+    }
   },
   "groupTrends": {
     "transactionCount": "{count} 笔交易",
@@ -102,6 +115,13 @@
     "accounts": "账户"
   },
   "budget": {
+    "planned": "计划",
+    "spent": "已花费",
+    "left": "剩余",
+    "changeBudgetFor": "修改{name}的预算，当前为 {amount}",
+    "belowSubcategories": "其子类别已占用 {amount}。",
+    "overLimitBy": "超出每月预算 {limit} {amount}。",
+    "pastMonthHint": "从{month}起生效。之后已单独设置金额的月份保持不变。",
     "addCategory": "添加支出分类",
     "editBudget": "编辑预算",
     "expenses": "支出",
@@ -165,7 +185,7 @@
     "keepEditing": "继续编辑",
     "allocated": "已分配",
     "spentThisMonth": "本月已花费",
-    "budgetAndSpent": "预算 {budget} · 已花费 {spent}",
+    "budgetAndSpent": "{spent} / {budget}",
     "spentAmount": "已花费 {amount}",
     "categoryCount": "{count, plural, other {# 个分类}}",
     "otherCategories": "其他分类",
@@ -180,12 +200,16 @@
     "unallocatedAmount": "尚有 {amount} 未分配",
     "overBudgetCount": "{count} 项超出预算",
     "noBudget": "无预算",
+    "coveredBy": "包含在“{name}”预算中",
+    "covered": "已包含",
+    "coversOthers": "包含未单独设置金额的子分类",
     "setBudgetShort": "设置预算",
     "setBudgetFor": "为{name}设置预算",
     "showUnused": "显示 {count} 个未使用的分类",
     "hideUnused": "隐藏未使用的分类",
     "fixed": "固定",
-    "flexible": "弹性"
+    "flexible": "弹性",
+    "subcategoriesOf": "{name}的子分类"
   },
   "home": {
     "greeting": "你好，{name}"
@@ -262,7 +286,13 @@
     "frequentSpots": "常去商户",
     "frequentSpot": "常去商户",
     "last30": "最近 30 天",
-    "emptyFrequent": "去过至少 {count} 次的商户会显示在这里。",
+    "emptyFrequent": "这段时间没有常去商户",
+    "emptyFrequentHow": "在同一商户至少 {count} 个不同日子有消费后，这里会显示总金额、光顾次数和最近一次光顾日期。",
+    "emptyFrequentSkips": "收入、退款和定期账单不计算在内。",
+    "spotsOnce": "目前只在一天光顾过。再去一天就会成为常去商户。",
+    "spotDays": "{needed} 天中的 {count} 天",
+    "spotsHowTitle": "同一商户，{count} 个不同日子",
+    "spotsHowDetail": "这样就会成为常去商户。目前还没有。",
     "spotDetail": "<v>{count} 次</v> · <n>每次约 {amount}</n> · <n>最近 {date}</n>",
     "seeAllSpots": "查看全部",
     "minVisits": "至少 {count} 次",
@@ -899,14 +929,10 @@
       "roundUp": "归集零钱"
     },
     "form": {
-      "icon": "图标",
-      "name": "名称",
       "namePlaceholder": "日本旅行",
       "target": "目标金额",
       "savedSoFar": "已存金额",
       "targetDate": "目标日期（可选）",
-      "color": "颜色",
-      "colorAria": "颜色 {color}",
       "roundupTitle": "零钱存入目标",
       "roundupBody": "消费凑整的零钱将归集到此目标。",
       "errName": "请填写目标名称。",
@@ -1393,7 +1419,6 @@
     "editCategory": "编辑分类",
     "addCategory": "添加分类",
     "icon": "图标",
-    "color": "颜色",
     "cancel": "取消",
     "activityLoadMore": "加载更多",
     "activity": "动态 · 最近 100 次更改",
@@ -1567,6 +1592,8 @@
     "splitDoneBadge": "已计算分摊",
     "includeNextSplit": "下次分摊纳入此编辑",
     "includeNextSplitHint": "检查此编辑前保留原计算。关闭后将保留原结果且不再提醒。",
+    "iconAndName": "图标和名称",
+    "categoryNameHint": "新建分类",
     "parentCategory": "父分类",
     "topLevelCategory": "顶级分类",
     "editedHighlightSetting": "高亮显示已编辑记录 3 天",
@@ -1818,7 +1845,6 @@
     "noSpending": "本月暂无支出记录。",
     "creditsHint": "类别占比按正支出计算。退款仍计入总额。",
     "setupHint": "完成工作区设置。",
-    "currentBudgetScope": "使用当前预算设置；不保存历史预算快照。",
     "spent": "已花费",
     "budget": "预算",
     "left": "剩余",
@@ -2196,5 +2222,24 @@
     "all": "所有交易记录",
     "noActivity": "暂无交易记录",
     "noActivityHint": "{date}起的消费、存款和转账在银行入账后会显示在这里。"
+  },
+  "quickSearch": {
+    "title": "搜索",
+    "placeholder": "搜索记录、分类和页面",
+    "pages": "页面",
+    "categories": "分类",
+    "records": "记录",
+    "none": "没有与“{query}”匹配的结果。",
+    "seeAll": "在交易中查看全部 {count} 条记录",
+    "results": "{count, plural, =0 {没有结果} other {# 条结果}}"
+  },
+  "recordPanel": {
+    "previous": "上一笔交易",
+    "next": "下一笔交易",
+    "close": "关闭交易",
+    "discardTitle": "放弃更改？",
+    "discardBody": "你对这笔交易的更改尚未保存。",
+    "discard": "放弃",
+    "keepEditing": "继续编辑"
   }
 }

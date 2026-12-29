@@ -405,9 +405,3 @@ export const DEFAULT_ENTITY_SYMBOL = options[0].key;
 export function entitySymbolForKey(key: string) {
   return byKey.get(normalize(key));
 }
-
-/** Match all words so users can narrow the palette with natural category terms. */
-export function searchEntitySymbols(query: string) {
-  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-  return options.filter((option) => terms.every((term) => option.terms.includes(term)));
-}

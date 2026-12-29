@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/currentUser";
+import { requestedMonth } from "@/lib/budget-plan/history";
 import { badRequest, ok, serverError, unauthorized } from "@/lib/http";
 import { createIncomeSource, listIncomeSources } from "@/lib/income-sources/repository";
 
@@ -22,6 +23,8 @@ export async function POST(request: Request) {
       emoji?: unknown;
       expectedMonthlyCents?: unknown;
     } | null;
+    const month = requestedMonth(body);
+    if (!month) return badRequest("Choose this month or an earlier one.");
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const emoji = typeof body?.emoji === "string" ? body.emoji.trim() : "";
     const expectedMonthlyCents = body?.expectedMonthlyCents;
@@ -35,7 +38,11 @@ export async function POST(request: Request) {
     }
     return ok(
       {
-        incomeSource: await createIncomeSource(user.id, name, emoji || "💰", expectedMonthlyCents),
+        incomeSource: await createIncomeSource(
+          user.id,
+          { name, emoji: emoji || "💰", expectedMonthlyCents },
+          month,
+        ),
       },
       { status: 201 },
     );

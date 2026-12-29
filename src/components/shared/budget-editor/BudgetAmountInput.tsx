@@ -13,6 +13,7 @@ export function BudgetAmountInput({
   disabled = false,
   wide = false,
   initialFocus = false,
+  placeholder = "–",
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -22,6 +23,8 @@ export function BudgetAmountInput({
   wide?: boolean;
   /** Start here when the dialog opens. */
   initialFocus?: boolean;
+  /** What an empty field means, when that is more than "no amount". */
+  placeholder?: string;
 }) {
   const locale = useStore((s) => s.locale);
   const cents = parseAmountDraft(value, locale);
@@ -42,7 +45,7 @@ export function BudgetAmountInput({
         inputMode="decimal"
         autoComplete="off"
         spellCheck={false}
-        placeholder="–"
+        placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         onBlur={() => {
           if (cents === null) return;

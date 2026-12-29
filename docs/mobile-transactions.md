@@ -13,17 +13,25 @@ including each light/dark variant. No accounting, API or permission rules change
   current ledger's 44px trigger grows with its name into the space the title leaves,
   so a name is cut only once the row is full. The adjacent
   avatar opens the Settings, Appearance and Sign out menu.
-- One row beneath the header holds the month picker, then search, filters and the
-  ledger's tools (`MobileTransactionControls`). Search and filters come first
-  because they change the list; tools lead to other pages. Personal has one tool,
-  Import, as a direct icon button. Groups have two, so Import & export and Split &
-  settle share a labelled **More** (⋯) menu, `HeaderMenu`, the same menu the avatar
-  opens. Both ledgers therefore show three 44px buttons in the same places. The
-  picker takes the buttons' border here, and below 360px its label narrows first.
-  Desktop keeps its labelled toolbar. Month/day picking, reporting scope and
-  disabled states remain owned by the existing controls.
+- One row beneath the header holds the month picker, then search, sort, filters and
+  **More** (⋯) (`MobileTransactionControls`), the same four 44px buttons in both
+  ledgers. The first three change the list; More leads to other pages: Import &
+  export, and in a group Split & settle. It is a `HeaderMenu`, the menu the avatar
+  opens, even where it holds one entry.
+- **Sort** (`TransactionSort`, shared with the desktop toolbar) lists the ledger's
+  orders and applies one at once. Its icon is tinted, and its name says which order
+  is on, whenever that isn't Newest. Sort by also stays in the filter panel, where
+  saved views read it.
+- The row is a grid: the month picker fills whatever width the buttons leave, up to
+  60%, with one gap (`--row-gap`) along the row. From 156px, a phone about
+  390px wide, it shows "Dec 2026"; narrower, this row alone shows "Dec" for the
+  current year and "Dec ’25" for others (`formatTightMonth`, a container query in
+  `mobile-transactions.css`). The label may use the empty edges of the arrows'
+  targets. The picker takes the buttons' border here. Desktop keeps its labelled
+  toolbar and full month. Month/day picking, reporting scope and disabled states
+  remain owned by the existing controls.
 - The shell owns that row, so the month stays usable while a ledger loads or fails.
-  `SearchDialog` (`compact`) places its two icons there through
+  `SearchDialog` (`compact`) places its three icons there through
   `PhoneLedgerActions`, a portal into the row's slot.
 - All / Expenses / Income is the first field in the filter panel, not a row on the
   page (see [Mobile transaction scopes](mobile-transaction-scopes.md)). A chosen type
@@ -77,7 +85,7 @@ including each light/dark variant. No accounting, API or permission rules change
   Group retains payer/split information and can grow taller. Positive Personal
   amounts and Group refunds use the existing positive token on this surface.
 - `ScrollRecordAction` clears measured bottom navigation, visual-viewport keyboard
-  offsets and the Group pager. Page-end clearance reserves room for records and
+  offsets. Page-end clearance reserves room for records and
   menus beneath the floating action. Existing keyboard hiding remains in place.
   The button also hides while scrolling down and returns on the way up.
 - Until Personal rows first arrive (`transactionsLoading`), the list shows

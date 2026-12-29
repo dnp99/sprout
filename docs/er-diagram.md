@@ -238,6 +238,11 @@ Added for repeatable import (plan 002):
   summary exposes `allocatedCents` (sum of category budgets) and
   `unallocatedCents` (`pool − allocated`). `0` pool = never set (drives the "set
   your budget" empty state). See [`plans/007`](../plans/completed/007-signup-and-onboarding-ux.md).
+- **Amounts by month:** `budget_changes` (UUID PK, `user_id`, nullable `category_id` and
+  `income_source_id`, all `ON DELETE CASCADE`; `month` text, `amount_cents` >= 0) records Personal
+  budget changes. Both ids null means the limit; both set is refused. One row per subject and month.
+  The columns above hold the latest amount. See
+  [Amounts by month](budget-tracking.md#amounts-by-month).
 - **Derived, not stored:** a category's "spent this month" and the budget summary
   (incl. safe-to-spend / allocated / unallocated) are computed on read (see
   `src/lib/transactions/repository.ts`), not stored columns.

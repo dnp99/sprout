@@ -1,4 +1,5 @@
 /** Validation for creating a category. Pure — no DB access. */
+import { isUuid } from "@/lib/uuid";
 
 export const CATEGORY_NAME_MAX_LENGTH = 60;
 
@@ -8,6 +9,8 @@ export interface CategoryInput {
   color: string;
   monthlyBudgetCents: number;
   budgetGroup: "fixed" | "flexible" | null;
+  /** Only read when creating; the organizer moves existing categories. */
+  parentId?: string | null;
 }
 
 export type CategoryValidationResult =
@@ -48,6 +51,10 @@ export function validateCategory(body: unknown): CategoryValidationResult {
     errors.push("budgetGroup must be fixed, flexible, or null");
   }
 
+  const parentId = input.parentId;
+  if (parentId !== undefined && parentId !== null && !isUuid(parentId))
+    errors.push("parentId must be a category id or null");
+
   if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
@@ -57,6 +64,7 @@ export function validateCategory(body: unknown): CategoryValidationResult {
       color,
       monthlyBudgetCents,
       budgetGroup: budgetGroup === "fixed" || budgetGroup === "flexible" ? budgetGroup : null,
+      ...(isUuid(parentId) && { parentId }),
     },
   };
 }

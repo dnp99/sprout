@@ -1,3 +1,5 @@
+import type { IncomeSourceInput } from "@/lib/api";
+import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
 import type { BusinessLedgerState } from "./business-ledger";
 import type { GroupSaveResult, GroupState, GroupWriteTarget } from "./groups";
@@ -52,6 +54,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   goals: Goal[];
   recurring: RecurringItem[];
   incomeSources: IncomeSource[];
+  /** Amounts of the Personal budget that changed, by month. */
+  budgetChanges: BudgetChange[];
   businesses: Business[];
 
   // Mobile navigation
@@ -62,6 +66,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
    *  Home) on save/cancel. */
   addReturnTo: MobileScreen;
   selectedCategoryId: string;
+  /** The category page shows a parent's own spending, without its subcategories. */
+  selectedCategoryOwn: boolean;
   selectedTxnId: string;
   /** The bank account open on the Accounts page; "" = none chosen yet. */
   selectedAccountId: string;
@@ -190,7 +196,7 @@ export interface AppActions {
   setVisualTheme: (theme: VisualTheme) => void;
   setThemePref: (pref: "system" | "light" | "dark") => void;
   goMobile: (screen: MobileScreen) => void;
-  openCategory: (id: string) => void;
+  openCategory: (id: string, own?: boolean) => void;
   openTransaction: (id: string) => void;
   pressKey: (key: string) => void;
   /** Resolves to the saved record, or false when nothing was saved. */
@@ -227,16 +233,13 @@ export interface AppActions {
   /** Returns the category's id, so a new one can be used right away. */
   saveCategory: (input: CategoryInput, id?: string) => Promise<string>;
   removeCategory: (id: string) => Promise<void>;
-  saveIncomeSource: (
-    input: { name: string; emoji: string; expectedMonthlyCents: number },
-    id?: string,
-  ) => Promise<string>;
+  saveIncomeSource: (input: IncomeSourceInput, id?: string) => Promise<string>;
   removeIncomeSource: (id: string) => Promise<void>;
   saveBusiness: (input: BusinessInput, id?: string) => Promise<void>;
   removeBusiness: (id: string) => Promise<void>;
   categorizeBacklog: () => Promise<BacklogResult>;
-  /** Save the edited monthly plan in one request; rejects if nothing was saved. */
-  saveBudgetPlan: (plan: BudgetPlanPatch) => Promise<void>;
+  /** Save the edited plan from `month` onward in one request; rejects if nothing was saved. */
+  saveBudgetPlan: (plan: BudgetPlanPatch, month: string) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => void;

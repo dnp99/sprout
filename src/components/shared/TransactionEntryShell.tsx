@@ -8,8 +8,8 @@ import {
   revealTransactionField,
   useTransactionFieldVisibility,
 } from "@/hooks/useTransactionFieldVisibility";
-const TransactionProgressHost = createContext<HTMLElement | null>(null);
-const TransactionDestination = createContext<string | undefined>(undefined);
+export const TransactionProgressHost = createContext<HTMLElement | null>(null);
+export const TransactionDestination = createContext<string | undefined>(undefined);
 
 export const TransactionValidationAttempt = createContext(false);
 

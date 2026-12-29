@@ -32,6 +32,7 @@ export function SearchDialog({
   onOpenFilters,
   desktopToolbar,
   compact = false,
+  sort,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
@@ -45,6 +46,8 @@ export function SearchDialog({
   activeFilters?: ActiveFilterChip[];
   /** Phones: search and filters become icons in the header's month row. */
   compact?: boolean;
+  /** Phones: the sort button, between the search and filter icons. */
+  sort?: ReactNode;
 }) {
   const t = useTranslations("txns");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -163,6 +166,7 @@ export function SearchDialog({
             >
               <Search size={17} aria-hidden="true" />
             </button>
+            {sort}
             {filterButton}
           </PhoneLedgerActions>
           {searchOpen && <div className="flex">{field}</div>}
@@ -194,11 +198,7 @@ export function SearchDialog({
               disabled={disabled}
               onClick={filter.onClear}
               aria-label={t("removeFilter", { label: filter.description ?? filter.label })}
-              icon={
-                filter.icon && (
-                  <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
-                )
-              }
+              icon={filter.icon && <EntitySymbol emoji={filter.icon.emoji} size={12} />}
             >
               <span className="truncate">{filter.label}</span>
             </Pill>

@@ -117,8 +117,7 @@ function MoveDialog({ txn }: { txn: Transaction }) {
       >
         {!groupId && <option value="">{t("chooseGroup")}</option>}
         {options.map((group) => {
-          // Emoji in the text, not `data-icon`: some appearances redraw icons as
-          // line symbols, and a group's own emoji is how people recognise it.
+          // The emoji is part of a group's name, so it stays in the text.
           const { emoji, label } = splitGroupName(group.name);
           return (
             <option key={group.id} value={group.id}>

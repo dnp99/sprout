@@ -127,7 +127,7 @@ export function CategoryBar({ category, onClick }: { category: Category; onClick
   return (
     <button type="button" onClick={onClick} className="flex items-center gap-3 text-left">
       <span className="text-xl leading-none">
-        <EntitySymbol emoji={category.emoji} color={category.color} />
+        <EntitySymbol emoji={category.emoji} />
       </span>
       <div className="flex-1">
         <div className="flex items-center justify-between text-[13.5px] font-bold text-ink">

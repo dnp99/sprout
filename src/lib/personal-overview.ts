@@ -2,27 +2,25 @@ import { localCalendarDate } from "./calendar";
 import { monthTotals } from "./trends";
 import type { BudgetSummary, Transaction } from "./types";
 
-/** The API summary remains authoritative for the current month. Browsing another
- * month reuses existing ledger totals and the current pool, matching Budget's
- * month-aware view; the app does not store historical Personal budget snapshots. */
+/** The API summary remains authoritative for the current month. Another month reuses the
+ * ledger's own totals with that month's budget, matching Budget's month-aware view. */
 export function personalOverviewSummary(
   current: BudgetSummary,
   transactions: Transaction[],
   month: string,
+  budgetCents: number,
   now = new Date(),
-): { summary: BudgetSummary; live: boolean } {
-  if (month === localCalendarDate(now).slice(0, 7)) return { summary: current, live: true };
+): BudgetSummary {
+  if (month === localCalendarDate(now).slice(0, 7)) return current;
   const { spentCents, incomeCents } = monthTotals(transactions, month);
   return {
-    live: false,
-    summary: {
-      ...current,
-      spentCents,
-      incomeCents,
-      savedCents: incomeCents - spentCents,
-      safeToSpendCents: Math.max(0, current.budgetCents - spentCents),
-      daysLeft: 0,
-      monthLabel: month,
-    },
+    ...current,
+    budgetCents,
+    spentCents,
+    incomeCents,
+    savedCents: incomeCents - spentCents,
+    safeToSpendCents: Math.max(0, budgetCents - spentCents),
+    daysLeft: 0,
+    monthLabel: month,
   };
 }

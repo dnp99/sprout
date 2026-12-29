@@ -21,3 +21,15 @@ export function personalAdvancedReset(mobile: boolean): Partial<AppState> {
       : { webTxnSelectedMonth: true, webSortKey: "date", webSortDir: "desc" }),
   };
 }
+
+/** Desktop Transactions over the whole history with nothing else narrowing it, for a
+ * link that then sets its own category or text. */
+export function allTransactionsView(): Partial<AppState> {
+  return {
+    ...personalAdvancedReset(false),
+    webView: "transactions",
+    webTxnType: "all",
+    txnQuery: "",
+    webTxnSelectedMonth: false,
+  };
+}
