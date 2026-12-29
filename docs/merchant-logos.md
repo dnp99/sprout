@@ -25,7 +25,10 @@ copies. We keep them so that browsers don't tell Plaid's image servers what some
 
 The store's name is the only link, so manual entries, imports and group records get logos too.
 `logoKeys` tries the whole name, then without anything in parentheses, then what comes before
-" - ", each through `merchantKey`: "Farm Boy", "farmboy" and "FarmBoy (snacks)" are one store.
+" - ", then with trailing words in lower case dropped one at a time, each through `merchantKey`:
+"Farm Boy", "farmboy", "FarmBoy (snacks)" and "Farm Boy lunch" are one store. The longest name
+with a logo wins. A capitalized word is part of the name, so "Apple Tree Daycare" isn't Apple;
+typed all in lower case, it would be.
 
 ## Privacy
 
