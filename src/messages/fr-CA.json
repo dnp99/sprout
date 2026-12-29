@@ -2180,7 +2180,7 @@
     "balanceHidden": "Solde masqué",
     "chequing": "Chèques",
     "savings": "Épargne",
-    "all": "Tous les comptes",
+    "all": "Toute l’activité",
     "noActivity": "Aucune activité pour le moment",
     "noActivityHint": "Les achats, dépôts et virements à partir du {date} s’affichent ici une fois comptabilisés par votre banque."
   }

@@ -2180,7 +2180,7 @@
     "balanceHidden": "Balance hidden",
     "chequing": "Chequing",
     "savings": "Savings",
-    "all": "All accounts",
+    "all": "All activity",
     "noActivity": "No activity yet",
     "noActivityHint": "Purchases, deposits and transfers from {date} on appear here after your bank posts them."
   }

@@ -33,7 +33,7 @@ export function AccountDetail() {
   const all = listAccounts(status);
   const account = all.find((item) => item.id === id);
   const accounts = account ? [account] : id ? [] : all;
-  const { rows, pending, loading } = useAccountActivity(accounts, !desktop);
+  const { rows, pending, loading } = useAccountActivity(all, !desktop, account?.id);
   const dayRows = rows.map(personalDayRow);
   const days = useLedgerDays(dayRows, dayRows, {
     byDate: true,

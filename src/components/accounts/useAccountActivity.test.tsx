@@ -23,7 +23,7 @@ import { useAccountActivity } from "./useAccountActivity";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("keeps to the accounts asked for, newest first, and leaves out pending ones without an account", async () => {
+it("keeps to the accounts asked for, newest first, with pending ones of unknown account only under all", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const items = [
     { id: "p1", accountId: "a1" },
@@ -32,18 +32,25 @@ it("keeps to the accounts asked for, newest first, and leaves out pending ones w
   ];
   vi.stubGlobal("fetch", async () => Response.json({ items }));
   let seen: ReturnType<typeof useAccountActivity> | undefined;
-  function Probe({ ids }: { ids: string[] }) {
-    seen = useAccountActivity(ids.map((id) => ({ id })) as never, true);
+  function Probe({ ids, chosen }: { ids: string[]; chosen?: string }) {
+    seen = useAccountActivity(ids.map((id) => ({ id })) as never, true, chosen);
     return null;
   }
   const root = createRoot(document.createElement("div"));
-  await act(async () => root.render(<Probe ids={["a1"]} />));
+  await act(async () => root.render(<Probe ids={["a1", "a2"]} chosen="a1" />));
   expect(seen!.rows.map((row) => row.id)).toEqual(["new", "old"]);
   expect(seen!.pending.map((item) => item.id)).toEqual(["p1"]);
   await act(async () => root.render(<Probe ids={["a1", "a2"]} />));
   expect(seen!.rows.map((row) => row.id)).toEqual(["new", "card", "old"]);
-  expect(seen!.pending.map((item) => item.id)).toEqual(["p1", "p2"]);
+  expect(seen!.pending.map((item) => item.id)).toEqual(["p1", "p2", "p3"]);
+  // Quiet is about every account, so one empty savings account does not count.
+  await act(async () => root.render(<Probe ids={["a1", "a3"]} chosen="a3" />));
+  expect(seen).toMatchObject({ rows: [], pending: [], quiet: false });
+  items.length = 0;
+  await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  await act(async () => root.render(<Probe ids={["a3"]} />));
+  expect(seen!.quiet).toBe(true);
   await act(async () => root.render(<Probe ids={[]} />));
-  expect([seen!.rows, seen!.pending]).toEqual([[], []]);
+  expect(seen).toMatchObject({ rows: [], pending: [], quiet: false });
   act(() => root.unmount());
 });

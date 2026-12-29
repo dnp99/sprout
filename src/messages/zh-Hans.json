@@ -2180,7 +2180,7 @@
     "balanceHidden": "余额已隐藏",
     "chequing": "支票账户",
     "savings": "储蓄账户",
-    "all": "所有账户",
+    "all": "所有交易记录",
     "noActivity": "暂无交易记录",
     "noActivityHint": "{date}起的消费、存款和转账在银行入账后会显示在这里。"
   }

@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import type { ListedAccount } from "@/lib/bank-sync/account-list";
 import { Balance, BalanceTotal } from "./Balance";
 
+const ROW =
+  "flex min-h-14 w-full items-center gap-3 border-t border-edge px-4 py-2.5 text-left first:border-t-0";
 const rowClass = (selected: boolean) =>
-  `flex min-h-14 w-full items-center gap-3 border-t border-edge px-4 py-2.5 text-left transition first:border-t-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+  `${ROW} transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
     selected ? "bg-primary-soft" : "hover:bg-track"
   }`;
 
@@ -49,7 +51,7 @@ export function AccountRows({
   title: string;
   accounts: ListedAccount[];
   selectedId?: string | null;
-  onSelect: (id: string) => void;
+  onSelect?: (id: string) => void;
 }) {
   if (!accounts.length) return null;
   return (
@@ -73,7 +75,7 @@ export function AccountRows({
 }
 
 /** One account, opening its purchases. `underBank` is for a list headed by the bank's
- *  own name, which the row then leaves out. */
+ *  own name, which the row then leaves out. Without `onSelect` there is nothing to open. */
 export function AccountRow({
   account,
   selected = false,
@@ -83,23 +85,18 @@ export function AccountRow({
   account: ListedAccount;
   selected?: boolean;
   underBank?: boolean;
-  onSelect: (id: string) => void;
+  onSelect?: (id: string) => void;
 }) {
   const Icon = account.type === "credit" ? CreditCard : Landmark;
-  return (
-    <button
-      type="button"
-      aria-current={selected || undefined}
-      onClick={() => onSelect(account.id)}
-      className={rowClass(selected)}
-    >
+  const content = (
+    <>
       <Icon size={17} strokeWidth={2} aria-hidden="true" className="flex-none text-primary" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body font-semibold text-ink">{account.name}</span>
         <AccountOrigin account={account} underBank={underBank} />
       </span>
       <Balance account={account} />
-      {(underBank || !account.bank.showsBalances) && (
+      {onSelect && (underBank || !account.bank.showsBalances) && (
         <ChevronRight
           size={16}
           strokeWidth={2}
@@ -107,6 +104,17 @@ export function AccountRow({
           className="flex-none text-muted"
         />
       )}
+    </>
+  );
+  if (!onSelect) return <div className={ROW}>{content}</div>;
+  return (
+    <button
+      type="button"
+      aria-current={selected || undefined}
+      onClick={() => onSelect(account.id)}
+      className={rowClass(selected)}
+    >
+      {content}
     </button>
   );
 }
@@ -122,12 +130,9 @@ export function AccountOrigin({
   const t = useTranslations("settingsPage.banks");
   return (
     <span className="block break-words text-meta text-muted">
-      {[
-        !underBank && account.bank.institutionName,
-        account.mask && t("endsIn", { mask: account.mask }),
-      ]
-        .filter(Boolean)
-        .join(" · ")}
+      {!underBank && <b className="font-bold text-ink">{account.bank.institutionName}</b>}
+      {!underBank && account.mask && " · "}
+      {account.mask && t("endsIn", { mask: account.mask })}
     </span>
   );
 }

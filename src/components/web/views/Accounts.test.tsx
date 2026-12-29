@@ -25,12 +25,15 @@ vi.mock("@/hooks/useBankSync", () => {
 });
 vi.mock("@/components/accounts/AccountsReturn", () => ({ AccountsReturn: () => null }));
 vi.mock("@/components/accounts/AccountList", () => ({
-  AccountList: ({ selectedId }: { selectedId: string | null }) => <nav>{String(selectedId)}</nav>,
+  AccountList: ({ selectedId, quiet }: { selectedId: string | null; quiet: boolean }) => (
+    <nav>{quiet ? "quiet" : String(selectedId)}</nav>
+  ),
 }));
 vi.mock("@/components/accounts/useAccountActivity", () => ({
-  useAccountActivity: (accounts: { id: string }[]) => ({
+  useAccountActivity: (_: unknown, __: boolean, chosen?: string) => ({
     ...activity,
-    rows: activity.rows.filter((row) => accounts.some(({ id }) => id === (row as { a: string }).a)),
+    quiet: !activity.rows.length,
+    rows: activity.rows.filter((row) => !chosen || chosen === (row as { a: string }).a),
   }),
 }));
 vi.mock("../DesktopTransactionList", async () => {
@@ -70,6 +73,14 @@ it("opens on every account's activity, naming the account on each row", () => {
   // Gone since it was chosen, by disconnecting its bank for example.
   expect(render("gone")).toEqual(["null", "all", "Everyday · Lunch"]);
   expect(render("a1")).toEqual(["a1", "Everyday", "Lunch"]);
+});
+
+it("shows only the accounts until one of them has activity", () => {
+  activity.rows = [];
+  state.selectedAccountId = "a1";
+  act(() => root.render(<Accounts />));
+  expect(container.querySelector("nav")!.textContent).toBe("quiet");
+  expect(container.querySelector("section")).toBeNull();
 });
 
 it("explains an account without activity in a card no taller than its text", () => {
