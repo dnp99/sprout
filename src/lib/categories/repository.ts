@@ -1,16 +1,24 @@
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories } from "@/db/schema";
+import { saveAmount } from "@/lib/budget-plan/changes-repository";
 import { lockUser } from "@/lib/groups/context";
 import { toCategory } from "@/lib/transactions/dto";
 import type { Category } from "@/lib/types";
 import type { CategoryInput } from "./validation";
+import { GroupError } from "@/lib/groups/validation";
 import { validateGroupCategoryNames } from "@/lib/groups/category-tree";
 
-/** Serialize category definitions with organizer saves, including empty-tree inserts. */
-export async function createCategory(userId: string, input: CategoryInput): Promise<Category> {
+/** Serialize category definitions with organizer saves, including empty-tree inserts. The
+ * budget counts from `month` onward. */
+export async function createCategory(
+  userId: string,
+  input: CategoryInput,
+  month: string,
+): Promise<Category> {
   return getDb().transaction(async (tx) => {
     await lockUser(tx, userId);
+    if (input.parentId) await requireParent(tx, userId, input.parentId, input.name);
     const [last] = await tx
       .select({ order: sql<number>`coalesce(max(${categories.sortOrder}), -1)` })
       .from(categories)
@@ -19,23 +27,51 @@ export async function createCategory(userId: string, input: CategoryInput): Prom
       .insert(categories)
       .values({ userId, ...input, sortOrder: Number(last.order) + 1 })
       .returning();
+    await saveAmount(tx, userId, { categoryId: row.id }, month, input.monthlyBudgetCents, 0);
     return toCategory(row, 0);
   });
 }
-/** Identity changes never move or delete the category's transactions. */
+/** Categories nest one level, and siblings need different names to stay tellable apart. */
+async function requireParent(
+  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  userId: string,
+  parentId: string,
+  name: string,
+) {
+  const owned = await tx.select().from(categories).where(eq(categories.userId, userId));
+  const parent = owned.find((category) => category.id === parentId);
+  if (!parent || parent.parentId) throw new GroupError("Choose a different top-level parent.");
+  const same = name.trim().toLowerCase();
+  if (owned.some((c) => c.parentId === parentId && c.name.trim().toLowerCase() === same))
+    throw new GroupError(`${parent.name} already has a subcategory with this name.`);
+}
+/** Identity changes never move or delete the category's transactions. The budget is the one
+ * for `month` and counts from then on. */
 export async function updateCategory(
   userId: string,
   id: string,
-  input: CategoryInput,
+  { name, emoji, color, monthlyBudgetCents: cents, budgetGroup }: CategoryInput,
+  month: string,
 ): Promise<Category | null> {
   return getDb().transaction(async (tx) => {
     await lockUser(tx, userId);
+    const own = and(eq(categories.id, id), eq(categories.userId, userId));
+    const [before] = await tx.select().from(categories).where(own);
+    if (!before) return null;
+    const monthlyBudgetCents = await saveAmount(
+      tx,
+      userId,
+      { categoryId: id },
+      month,
+      cents,
+      before.monthlyBudgetCents,
+    );
     const [row] = await tx
       .update(categories)
-      .set({ ...input, updatedAt: new Date() })
-      .where(and(eq(categories.id, id), eq(categories.userId, userId)))
+      .set({ name, emoji, color, monthlyBudgetCents, budgetGroup, updatedAt: new Date() })
+      .where(own)
       .returning();
-    return row ? toCategory(row, 0) : null;
+    return toCategory(row, 0);
   });
 }
 /** Promote children and preserve bills as uncategorized, atomically. */

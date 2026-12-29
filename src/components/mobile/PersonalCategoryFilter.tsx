@@ -66,7 +66,7 @@ export function PersonalCategoryFilter({
               label: category.name,
               parentId: category.parentId,
               accessibleLabel: categoryLabel(categories, category),
-              icon: <EntitySymbol emoji={category.emoji} color={category.color} />,
+              icon: <EntitySymbol emoji={category.emoji} />,
             }))
       }
       onSelectionChange={

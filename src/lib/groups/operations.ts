@@ -190,6 +190,8 @@ export async function applyOperation(
       throw new GroupError("Category unavailable.", 404);
     if (!op.id && (categories.filter((c) => !c.archived).length >= 100 || categories.length >= 500))
       throw new GroupError("Maximum 100 group categories.");
+    if (op.parentId && !categories.some((c) => c.id === op.parentId && !c.parentId && !c.archived))
+      throw new GroupError("Choose a different top-level parent.");
     const existing = categories.find((c) => c.id === op.id);
     if (op.archived && categories.some((c) => c.parentId === op.id && !c.archived))
       throw new GroupError("Move or archive the subcategories before archiving their parent.");
@@ -206,7 +208,7 @@ export async function applyOperation(
     validateGroupCategoryNames(
       op.id
         ? categories.map((c) => (c.id === op.id ? { ...c, ...values } : c))
-        : [...categories, { id: "new", parentId: null, ...values }],
+        : [...categories, { id: "new", parentId: op.parentId ?? null, ...values }],
     );
     const [row] = op.id
       ? await tx
@@ -218,6 +220,7 @@ export async function applyOperation(
           .insert(groupCategories)
           .values({
             groupId,
+            parentId: op.parentId,
             sortOrder: Math.max(-1, ...categories.map((c) => c.sortOrder)) + 1,
             ...values,
           })

@@ -35,7 +35,7 @@ export function BusinessRow({
   const [closed, setClosed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { name, emoji, color, transactionCount } = business;
+  const { name, emoji, transactionCount } = business;
 
   async function remove() {
     setBusy(true);
@@ -65,14 +65,9 @@ export function BusinessRow({
     <li className="border-t border-edge py-1 first:border-t-0">
       {/* Totals take the full width on phones, where the actions leave little room. */}
       <div className="relative grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] content-center items-center gap-x-3 rounded-[10px] py-1 transition hover:bg-track">
-        {/* The color is the person's own, so it tints the circle and the icon stays readable. */}
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 items-center justify-center rounded-full border text-ink sm:row-span-2"
-          style={{
-            borderColor: color,
-            backgroundColor: `color-mix(in srgb, ${color} 24%, transparent)`,
-          }}
+          className="flex h-10 w-10 items-center justify-center text-ink sm:row-span-2"
         >
           <EntitySymbol emoji={emoji} />
         </span>

@@ -1,7 +1,7 @@
 # Category management
 
 Personal and group ledgers start from `DEFAULT_CATEGORIES` and share the same
-identity fields, icon picker, colour control and organizer. Their category IDs
+identity fields, icon picker and organizer. Their category IDs
 and financial data stay independent: changing one ledger does not synchronize
 another ledger. All active group members can manage group categories.
 
@@ -12,6 +12,21 @@ Group category deletion retains an archived identity internally so historical
 split snapshots can still name the original category. Children are promoted to
 the first level; recurring schedules lose the deleted assignment. Personal
 category deletion uses its existing `ON DELETE SET NULL` relationships.
+
+## New category
+
+Both ledgers open the same modal: icon and name in one field, then **Parent category**.
+Personal also asks for a monthly budget and Fixed or Flexible; a group's budget is set by
+month on its Budget page. Neither creating nor editing asks for a colour, because no screen
+shows one for a category. The saved value stays: editing keeps it, and a new subcategory
+takes its parent's. Businesses work the same way.
+
+A parent can only be a top-level category. The server checks that it belongs to the same
+ledger, and that no other subcategory there has the name. Editing a category never moves
+it; the organizer does, because existing records may need a decision.
+
+The icon opens the [emoji picker](emoji-picker.md). Naming a category from the
+[category menu](transaction-category-picker.md) still asks only for a name.
 
 ## Organization
 
@@ -54,32 +69,32 @@ New personal accounts and new groups receive 20 root categories and 60 children,
 with independent generated IDs, sibling order and zero allocated budgets. The
 shared definition is `src/lib/auth/defaultCategories.ts`; both initializers use
 `buildDefaultCategories`. Names remain the confirmed English labels. Category
-symbols are persisted identity keys rendered by `EntitySymbol` as Lucide icons;
+icons are stored emoji shown by `EntitySymbol`;
 Car / Tickets uses a warning icon (traffic fines), while Fun / Tickets and
 Travel / Tickets use ticket icons. Category accents remain per-category values.
 
-| Parent | Children |
-| --- | --- |
-| Housing | Rent, Mortgage, Condo & Management Fees, Home Insurance, Repairs & Maintenance, Furniture & Appliances, Utilities |
-| Phone | None |
-| Wi-Fi | None |
-| Groceries | Food, Snacks & Drinks, Household Consumables |
-| Dining | Dining Out, Takeout & Delivery, Coffee & Tea |
-| Transportation | Public Transit, Taxis & Rideshare, Bike |
-| Car | Fuel & Charging, Parking, Tolls, Maintenance & Repairs, Car Insurance, Purchase & Leasing, Rental, Tickets |
-| Shopping | Fashion, Beauty & Personal Care, Electronics |
-| Healthcare | Medical Visits, Medication, Therapy, Health Insurance, Medical exams |
-| Fitness & Sports | None |
-| Fun | Movies & Shows, Gaming, Hobbies, Tickets |
-| Education | Books & Materials, Courses & Training, Exams & Certifications, Tuition |
-| Travel | Transportation, Accommodation, Travel Dining, Tickets, Visas & Travel Insurance |
-| Relationship | Family Support, Gifts, Hosting & Treating Others |
-| Children & Pets | Childcare Supplies, Childcare & Education, Pet Supplies, Veterinary Care |
-| Apps & Subs | Subscriptions, Apps & Tools, Cloud Storage |
-| Financial | Bank Fees, Taxes, Documents & Administrative Fees |
-| Work & Office | Office Supplies, Work Equipment |
-| Service | None |
-| Other Expenses | None |
+| Parent           | Children                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Housing          | Rent, Mortgage, Condo & Management Fees, Home Insurance, Repairs & Maintenance, Furniture & Appliances, Utilities |
+| Phone            | None                                                                                                              |
+| Wi-Fi            | None                                                                                                              |
+| Groceries        | Food, Snacks & Drinks, Household Consumables                                                                      |
+| Dining           | Dining Out, Takeout & Delivery, Coffee & Tea                                                                      |
+| Transportation   | Public Transit, Taxis & Rideshare, Bike                                                                           |
+| Car              | Fuel & Charging, Parking, Tolls, Maintenance & Repairs, Car Insurance, Purchase & Leasing, Rental, Tickets        |
+| Shopping         | Fashion, Beauty & Personal Care, Electronics                                                                      |
+| Healthcare       | Medical Visits, Medication, Therapy, Health Insurance, Medical exams                                              |
+| Fitness & Sports | None                                                                                                              |
+| Fun              | Movies & Shows, Gaming, Hobbies, Tickets                                                                          |
+| Education        | Books & Materials, Courses & Training, Exams & Certifications, Tuition                                            |
+| Travel           | Transportation, Accommodation, Travel Dining, Tickets, Visas & Travel Insurance                                   |
+| Relationship     | Family Support, Gifts, Hosting & Treating Others                                                                  |
+| Children & Pets  | Childcare Supplies, Childcare & Education, Pet Supplies, Veterinary Care                                          |
+| Apps & Subs      | Subscriptions, Apps & Tools, Cloud Storage                                                                        |
+| Financial        | Bank Fees, Taxes, Documents & Administrative Fees                                                                 |
+| Work & Office    | Office Supplies, Work Equipment                                                                                   |
+| Service          | None                                                                                                              |
+| Other Expenses   | None                                                                                                              |
 
 ### Existing ledgers
 

@@ -34,6 +34,16 @@ describe("validateCategory", () => {
     expect(validateCategory({ name: "Rent", budgetGroup: "variable" }).ok).toBe(false);
   });
 
+  it("passes on a parent's id and rejects anything else", () => {
+    const parentId = "11111111-1111-4111-8111-111111111111";
+    expect(validateCategory({ name: "Gifts", parentId })).toMatchObject({
+      ok: true,
+      value: { parentId },
+    });
+    expect(validateCategory({ name: "Gifts", parentId: null }).ok).toBe(true);
+    expect(validateCategory({ name: "Gifts", parentId: "shopping" }).ok).toBe(false);
+  });
+
   it("rejects a missing name or negative budget", () => {
     expect(validateCategory({ name: "" }).ok).toBe(false);
     expect(validateCategory({ name: "X", monthlyBudgetCents: -1 }).ok).toBe(false);

@@ -298,11 +298,10 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   sort glyphs, empty-state tiles, etc.
 - The selected page's navigation icon is **solid**, in both desktop sidebars and the
   phone bar. `navIcon` in `src/components/shared/nav-icons.ts` picks the version.
-- Stored `emoji` values identify category/goal/merchant icons; render them through
-  `EntitySymbol` as monochrome Lucide SVGs in every palette.
-- The shared category, income-source and business icon picker searches names
-  and common terms. It shows each distinct symbol once and keeps the stored
-  identity when the current selection uses a legacy alias.
+- Icons people choose (categories, income sources, goals, businesses) are real emoji.
+  Render them through `EntitySymbol`. Sprout's own fixed marks stay line icons, through
+  `LineSymbol`. See [Emoji and line icons](#emoji-and-line-icons).
+- Choose any emoji with `EmojiPickerButton`. See [emoji-picker.md](emoji-picker.md).
 
 ## 6) Layout — two surfaces, one system
 
@@ -540,12 +539,14 @@ The existing 65:35 Overview geometry stays; companion panels now vary lightness
 within the context's blue or orange family. All other components consume the
 same semantic classes and retain their existing shapes and behavior.
 
-## Monochrome icon rendering
+## Emoji and line icons
 
-All palettes and responsive layouts use monochrome Lucide icons. Stored `emoji`
-fields remain unchanged for compatibility, but `EntitySymbol` resolves them to
-SVG with a Tag fallback, never platform emoji. Native selects show text names;
-translated UI copy contains no decorative emoji. See [appearance.md](appearance.md).
+In every palette and layout, `EntitySymbol` shows the stored `emoji` of a category,
+income source, goal or business as the device's own emoji, or 🏷️ when there is none.
+Navigation, buttons and Sprout's own marks (wordmark, loading, empty and help screens)
+are Lucide line icons; `LineSymbol` draws the ones keyed by an emoji. Native selects show
+text names; translated UI copy contains no decorative emoji. See
+[appearance.md](appearance.md).
 
 ## Shared menus and ledger calendar
 
@@ -564,7 +565,7 @@ with `bg-primary text-onprimary` and ringing today. See
 ## Feature workspace refinement
 
 Cozy feature panels now share Overview's interleaved surface roles. Icons across
-the app are unframed monochrome strokes matching adjacent text; this supersedes
+the app are unframed, as [emoji or line icons](#emoji-and-line-icons); this supersedes
 circular decorative icon holders, including selector symbol holders. Real
 control selection/focus backgrounds remain. Charts use legible opaque color on
 quieter card backgrounds. See [cozy-workspaces.md](cozy-workspaces.md).
@@ -594,12 +595,8 @@ The budget summary's **Spent this month** fill uses the positive green token rat
 
 ### Group category accent controls
 
-Group category icons retain their unframed monochrome Lucide shape but use the
-category's saved accent as stroke color. This user-controlled group exception
-supersedes inherited text ink for those symbols. The editor previews its current
-draft accent and uses a borderless round icon trigger plus a circular color
-swatch, each with a 44px target and visible keyboard focus. Personal icons retain
-their inherited-ink treatment.
+A category's accent colour does not tint its emoji. It colours the category's marks in
+charts, and is edited with a colour swatch in the category editor, in both ledgers.
 
 Group Transactions uses a wrapping sticky selection bar with an explicit count
 and clear action. Bulk editors reuse the shared modal, semantic tokens and 44px
@@ -870,8 +867,8 @@ A focused text box or dropdown shows one edge: the 2px ring sits on its own
 border instead of 2px outside it. [`field-focus.css`](../src/app/field-focus.css)
 applies this to every bordered `input`, `textarea` and `Select` in all palettes
 and is imported last. Buttons and checkboxes keep the offset ring, invalid fields
-keep their danger edge, and a borderless input inside a bordered wrapper lets the
-wrapper show focus. Don't add a `focus-visible:ring-*` to such a field: it shows as a
+keep their danger edge. A borderless input directly inside a bordered box (budget amounts,
+category name) leaves the ring to the box; the same file does this for all of them. Don't add a `focus-visible:ring-*` to such a field: it shows as a
 second outline. The login form draws its invalid focus edge itself, in danger.
 
 ### Transaction field focus boundaries

@@ -52,7 +52,7 @@ export function FilterCategoryPicker({
           label: option.name ?? option.label,
           accessibleLabel: option.label,
           parentId: option.parentId,
-          icon: <EntitySymbol emoji={option.emoji ?? ""} color={option.color} size={16} />,
+          icon: <EntitySymbol emoji={option.emoji ?? ""} size={16} />,
         })),
       ),
     [options],

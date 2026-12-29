@@ -117,7 +117,16 @@ export type GroupOperation =
     }
   | { type: "reverse"; id: string; reason: string }
   | { type: "budget"; month: string; poolCents: number; allocations: Record<string, number> }
-  | { type: "category"; id?: string; name: string; emoji: string; color: string; archived: boolean }
+  | {
+      type: "category";
+      id?: string;
+      name: string;
+      emoji: string;
+      color: string;
+      archived: boolean;
+      /** Only when creating; the organizer moves existing categories. */
+      parentId?: string;
+    }
   | { type: "invite"; reactivateMemberId: string | null }
   | { type: "revoke"; id: string }
   | { type: "remove"; id: string }
@@ -352,6 +361,7 @@ export function parseOperation(value: unknown): {
         emoji: text(o.emoji, 32),
         color,
         archived: bool(o.archived),
+        ...(!o.id && o.parentId ? { parentId: id(o.parentId) } : {}),
       };
       break;
     }

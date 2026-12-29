@@ -35,7 +35,7 @@ export function CategorySettingsList({
         key={category.id}
         className={`flex min-h-11 items-center gap-3 py-1 ${child ? "text-[13px] text-muted" : "text-sm font-semibold text-ink"}`}
       >
-        <EntitySymbol emoji={category.emoji} color={category.color} size={child ? 16 : 18} />
+        <EntitySymbol emoji={category.emoji} size={child ? 16 : 18} />
         <span className="min-w-0 flex-1 break-words">{category.name}</span>
         {onEdit && (
           <IconAction

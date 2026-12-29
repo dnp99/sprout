@@ -1,26 +1,16 @@
-import type { CSSProperties } from "react";
-import { Tag } from "lucide-react";
-import { entitySymbolForKey } from "./entity-symbol-catalog";
+import { DEFAULT_ENTITY_SYMBOL } from "./entity-symbol-catalog";
 
-/** Shared presentation for categories, income, goals and business identities.
- * Uses currentColor in every palette; emoji remain storage keys only. */
-export function EntitySymbol({
-  emoji,
-  color,
-  size = 18,
-}: {
-  emoji: string;
-  color?: string;
-  size?: number;
-}) {
-  const Icon = entitySymbolForKey(emoji)?.Icon ?? Tag;
+/** The emoji someone chose for a category, income source, goal or business. Hidden
+ * from assistive technology: the name is always beside it. `size` is the box, which
+ * matches the line icons it sits among. */
+export function EntitySymbol({ emoji, size = 18 }: { emoji: string; size?: number }) {
   return (
     <span
       aria-hidden="true"
-      className="entity-symbol"
-      style={color ? ({ "--entity-accent": color } as CSSProperties) : undefined}
+      className="entity-symbol emoji-glyph"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.9) }}
     >
-      <Icon className="entity-symbol-icon" size={size} strokeWidth={2} />
+      {emoji || DEFAULT_ENTITY_SYMBOL}
     </span>
   );
 }

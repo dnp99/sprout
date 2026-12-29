@@ -23,7 +23,13 @@
   color: var(--fg);
   box-shadow: 0 12px 36px color-mix(in srgb, var(--fg) 16%, transparent);
 }
+/* The list scrolls inside the popup's padding, so its last row is never cut off. */
+.themed-select-popover {
+  display: flex;
+  flex-direction: column;
+}
 .themed-select-options {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -31,6 +37,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: none;
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
@@ -66,7 +73,9 @@
   flex-direction: column;
   gap: 2px;
 }
-.themed-select-check { position: static; }
+.themed-select-check {
+  position: static;
+}
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .themed-select-popover {
   padding: 5px;
   border-radius: 12px;
@@ -171,7 +180,8 @@
   border-radius: 16px;
   background: var(--bg);
 }
-:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .calendar-day[data-has-records="true"] {
+:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])
+  .calendar-day[data-has-records="true"] {
   background: var(--primary-soft);
 }
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .calendar-day[aria-pressed="true"] {
@@ -202,12 +212,9 @@
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .themed-popover > .absolute {
   border-radius: 24px;
 }
-:is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .icon-palette-option {
-  border-radius: 50%;
-}
 /* Hold the search field in place as the centered dialog filters the grid. */
-.icon-palette-results {
-  height: min(420px, max(88px, calc(var(--app-viewport-height, 100dvh) - 10rem)));
+.emoji-picker-dialog {
+  height: min(520px, max(200px, calc(var(--app-viewport-height, 100dvh) - 10rem)));
 }
 :is([data-visual-theme="cozy"], [data-visual-theme="elegant"]) .calendar-day[aria-pressed="true"] {
   /* Stronger body ink keeps exact/compact amounts readable on selection. */
@@ -231,10 +238,16 @@
 
 /* Alternate related token mixtures rather than assigning categories new colors.
    Selection and recently edited highlights take precedence over zebra stripes. */
-.record-list > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):is([data-stripe="odd"], :not([data-stripe]):nth-child(odd)) {
+.record-list
+  > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+    [data-highlight="true"]
+  ):is([data-stripe="odd"], :not([data-stripe]):nth-child(odd)) {
   background: color-mix(in srgb, var(--primary) var(--record-stripe-odd, 5%), var(--card));
 }
-.record-list > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):is([data-stripe="even"], :not([data-stripe]):nth-child(even)) {
+.record-list
+  > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+    [data-highlight="true"]
+  ):is([data-stripe="even"], :not([data-stripe]):nth-child(even)) {
   background: color-mix(in srgb, var(--primary) var(--record-stripe-even, 12%), var(--card));
 }
 
@@ -243,7 +256,11 @@
    stripes above. Recent-edit highlights keep their own fill, and hover stays
    mouse-only so touch rows never look pressed. */
 @media (hover: hover) {
-  [data-ledger-context] .record-list > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]):hover {
+  [data-ledger-context]
+    .record-list
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+      [data-highlight="true"]
+    ):hover {
     background: var(--row-hover, var(--muted-bg));
   }
 }
@@ -252,7 +269,10 @@
 }
 /* Consumed on the text itself: remapping --muted to a fallback of --muted
    would be a cycle and invalidate the colour. */
-[data-ledger-context] .record-list > .record-row:is([aria-pressed="true"], [data-selected="true"]) .text-muted {
+[data-ledger-context]
+  .record-list
+  > .record-row:is([aria-pressed="true"], [data-selected="true"])
+  .text-muted {
   color: var(--secondary-muted, var(--muted));
 }
 
@@ -293,7 +313,8 @@
 .calendar-add.record-floating-action {
   background: var(--record-action-fill, var(--primary-ink));
   color: var(--record-action-ink, var(--bg));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-ink) 14%, transparent),
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary-ink) 14%, transparent),
     0 6px 18px color-mix(in srgb, var(--primary-ink) 25%, transparent);
 }
 .calendar-record-action:not(:disabled):hover,
@@ -310,7 +331,9 @@
 [data-ledger-context] .everyday-calendar {
   --calendar-circle-fill: var(--panel-peach);
 }
-.everyday-calendar .calendar-day:is([aria-pressed="true"], [aria-current="date"]) .calendar-day-number {
+.everyday-calendar
+  .calendar-day:is([aria-pressed="true"], [aria-current="date"])
+  .calendar-day-number {
   border-radius: 50%;
   background: var(--calendar-circle-fill, var(--panel-peach));
   color: var(--fg);
@@ -352,8 +375,13 @@
     pointer-events: none;
   }
   .record-row > div > span,
-  .record-row time { font-size: 12px; line-height: 18px; }
-  .ledger-tools > summary::-webkit-details-marker { display: none; }
+  .record-row time {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .ledger-tools > summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
 /* Account initials belong to an obvious circular control, including on the
@@ -363,14 +391,33 @@
   color: var(--primary-ink);
   border: 1px solid var(--edge);
 }
-:root[data-visual-theme] .account-header .account-avatar > span { color: inherit; }
+:root[data-visual-theme] .account-header .account-avatar > span {
+  color: inherit;
+}
 @media (max-width: 1023px) {
-  .group-ledger-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
-  .group-ledger-panel > * { grid-column: 1 / -1; }
-  .group-ledger-panel > .ledger-tools { grid-area: 1 / 1 / 2 / 2; }
-  .group-ledger-panel > .group-ledger-search { grid-area: 1 / 2 / 2 / 3; margin-top: 0; align-self: start; }
-  .calendar-arrow.calendar-week-arrow { width: 44px; min-height: 44px; }
-  .calendar-week-grid > .calendar-week-arrow { display: none; }
+  .group-ledger-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .group-ledger-panel > * {
+    grid-column: 1 / -1;
+  }
+  .group-ledger-panel > .ledger-tools {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  .group-ledger-panel > .group-ledger-search {
+    grid-area: 1 / 2 / 2 / 3;
+    margin-top: 0;
+    align-self: start;
+  }
+  .calendar-arrow.calendar-week-arrow {
+    width: 44px;
+    min-height: 44px;
+  }
+  .calendar-week-grid > .calendar-week-arrow {
+    display: none;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -382,14 +429,25 @@
 /* Phone day cells keep a little inset even for large or negative totals. Exact
    cents remain in the day label, tooltip and selected-day summary. */
 @media (max-width: 1023px) {
-  .calendar-day-amount { padding-inline: 3px; box-sizing: border-box; }
+  .calendar-day-amount {
+    padding-inline: 3px;
+    box-sizing: border-box;
+  }
 }
 
 /* Artwork ochre distinguishes calendar navigation from forest ledger actions.
    Its dedicated dark ink stays readable in either appearance mode. */
 [data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) {
-  --calendar-control-track: color-mix(in srgb, var(--calendar-accent, var(--primary)) 14%, var(--card));
-  --calendar-control-selected: color-mix(in srgb, var(--calendar-accent, var(--primary)) 24%, var(--card));
+  --calendar-control-track: color-mix(
+    in srgb,
+    var(--calendar-accent, var(--primary)) 14%,
+    var(--card)
+  );
+  --calendar-control-selected: color-mix(
+    in srgb,
+    var(--calendar-accent, var(--primary)) 24%,
+    var(--card)
+  );
   --calendar-circle-fill: var(--calendar-accent, var(--primary));
 }
 [data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow {
@@ -399,10 +457,15 @@
 [data-visual-theme="elegant"] .everyday-calendar .calendar-day[aria-pressed="true"] {
   background: color-mix(in srgb, var(--calendar-accent, var(--primary)) 14%, var(--card));
 }
-[data-visual-theme="elegant"] .everyday-calendar .calendar-day:is([aria-pressed="true"], [aria-current="date"]) .calendar-day-number {
+[data-visual-theme="elegant"]
+  .everyday-calendar
+  .calendar-day:is([aria-pressed="true"], [aria-current="date"])
+  .calendar-day-number {
   color: var(--calendar-accent-ink, var(--add-fg));
 }
-[data-visual-theme="elegant"] :is(.everyday-calendar, .spending-insights) .calendar-arrow:not(:disabled):hover {
+[data-visual-theme="elegant"]
+  :is(.everyday-calendar, .spending-insights)
+  .calendar-arrow:not(:disabled):hover {
   background: var(--calendar-control-selected);
 }
 
@@ -427,7 +490,14 @@
 /* Invalid field edges must outrank palette borders and the normal focus ring.
    Inset the outline onto the border so validation has one continuous edge,
    rather than two red strokes separated by the field's background. */
-:root [data-ledger-context] :is(.transaction-entry-form, .transaction-required-fields) :is(.transaction-entry-field[aria-invalid="true"], .transaction-required-field[aria-invalid="true"], .transaction-amount-field[data-invalid="true"]) {
+:root
+  [data-ledger-context]
+  :is(.transaction-entry-form, .transaction-required-fields)
+  :is(
+    .transaction-entry-field[aria-invalid="true"],
+    .transaction-required-field[aria-invalid="true"],
+    .transaction-amount-field[data-invalid="true"]
+  ) {
   border-color: var(--danger);
   outline: 2px solid var(--danger);
   outline-offset: -2px;
@@ -439,7 +509,11 @@
 /* Connected rows use the full available width; the floating action does not
    reserve an empty lane through every record. */
 @media (max-width: 1023px) {
-  :root[data-visual-theme] .record-list-connected > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not([data-highlight="true"]) {
+  :root[data-visual-theme]
+    .record-list-connected
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]):not(
+      [data-highlight="true"]
+    ) {
     background: var(--card);
   }
   :root[data-visual-theme] .record-list-connected > .record-row + .record-row {
@@ -449,27 +523,50 @@
 
 /* Transaction browsing uses the same compact phone rhythm in both ledgers. */
 @media (max-width: 1023px) {
-  .mobile-transaction-header { padding-block: 8px; gap: 6px; }
-  .mobile-transaction-header h1 { font-size: 18px; }
-  [data-workspace="transactions"] > .group-transactions > section { gap: 6px; }
-  [data-workspace="transactions"] .mobile-selection-bar { padding-block: 0; }
-  [data-workspace="transactions"] .transaction-recorded-time { display: none; }
-  [data-workspace="transactions"] .record-list-connected { margin-top: 0; }
-  [data-workspace="transactions"] .record-list-connected > .record-row { min-height: 64px; }
+  .mobile-transaction-header {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .mobile-transaction-header h1 {
+    font-size: 18px;
+  }
+  [data-workspace="transactions"] > .group-transactions > section {
+    gap: 6px;
+  }
+  [data-workspace="transactions"] .mobile-selection-bar {
+    padding-block: 0;
+  }
+  [data-workspace="transactions"] .transaction-recorded-time {
+    display: none;
+  }
+  [data-workspace="transactions"] .record-list-connected {
+    margin-top: 0;
+  }
+  [data-workspace="transactions"] .record-list-connected > .record-row {
+    min-height: 64px;
+  }
 }
 
 /* One 8px header-to-content interval in both phone ledgers. Empty Group AI
    toolbars must not contribute a phantom flex gap above the search field. */
 @media (max-width: 1023px) {
-  .mobile-transaction-header { padding-bottom: 0; }
+  .mobile-transaction-header {
+    padding-bottom: 0;
+  }
   [data-ledger-context="personal"] [data-workspace="transactions"],
-  .group-page-content > main[data-workspace="transactions"] { padding-top: 8px; }
-  .group-transactions .desktop-ledger-toolbar:not(:has(button)) { display: none; }
+  .group-page-content > main[data-workspace="transactions"] {
+    padding-top: 8px;
+  }
+  .group-transactions .desktop-ledger-toolbar:not(:has(button)) {
+    display: none;
+  }
 }
 
 /* Totals and result actions form one compact block; keep the 44px buttons. */
 @media (max-width: 1023px) {
-  .mobile-transaction-summary .mobile-selection-bar { padding-block: 0; }
+  .mobile-transaction-summary .mobile-selection-bar {
+    padding-block: 0;
+  }
 }
 
 /* Destructive ink is an invariant, including palettes that restyle icon buttons.
@@ -483,39 +580,84 @@
 
 /* Phone ledgers prioritize records over chrome; shared tokens cover all palettes. */
 @media (max-width: 1023px) {
-  .account-header { padding-bottom: 6px; }
-  .account-header .account-greeting { font-size: 18px; }
-  :root[data-visual-theme] [data-workspace="transactions"] .mobile-selection-bar { min-height: 44px; border-radius: 14px; }
-  :root[data-visual-theme] [data-workspace="transactions"] .record-list-connected > .record-row:not([aria-pressed="true"]):not([data-selected="true"]) { background: var(--card); }
-  .mobile-record-tags { margin-top: 2px; }
+  .account-header {
+    padding-bottom: 6px;
+  }
+  .account-header .account-greeting {
+    font-size: 18px;
+  }
+  :root[data-visual-theme] [data-workspace="transactions"] .mobile-selection-bar {
+    min-height: 44px;
+    border-radius: 14px;
+  }
+  :root[data-visual-theme]
+    [data-workspace="transactions"]
+    .record-list-connected
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]) {
+    background: var(--card);
+  }
+  .mobile-record-tags {
+    margin-top: 2px;
+  }
 }
 @media (max-width: 1023px) {
-  .mobile-transaction-header > div:first-child { flex-basis: 100%; }
-  .mobile-transaction-header > div:first-child > div { width: 100%; }
-  :root[data-visual-theme] [data-workspace="transactions"] .record-list-connected > .record-row:not([aria-pressed="true"]):not([data-selected="true"]) { background: var(--card) !important; }
+  .mobile-transaction-header > div:first-child {
+    flex-basis: 100%;
+  }
+  .mobile-transaction-header > div:first-child > div {
+    width: 100%;
+  }
+  :root[data-visual-theme]
+    [data-workspace="transactions"]
+    .record-list-connected
+    > .record-row:not([aria-pressed="true"]):not([data-selected="true"]) {
+    background: var(--card) !important;
+  }
 }
 @media (max-width: 1023px) {
-  .mobile-transaction-header > div:first-child > div:last-child { justify-content: space-between; }
+  .mobile-transaction-header > div:first-child > div:last-child {
+    justify-content: space-between;
+  }
 }
 
 /* Transaction controls have one rounded focus edge, matching validation's
    geometry. The amount input sits inside a padded surface: drawing its own
    global theme outline creates an inset square instead of following that edge.
    Keep these shared selectors stronger than palette-specific focus defaults. */
-:root[data-visual-theme] .transaction-dialog :is(.transaction-entry-form, .transaction-required-fields) .transaction-amount-field:focus-within:not([data-invalid="true"]),
-:root[data-visual-theme] .transaction-dialog :is(.transaction-entry-form, .transaction-required-fields) :is(.transaction-entry-field, .transaction-required-field):is(:focus, :focus-visible):not([aria-invalid="true"]) {
+:root[data-visual-theme]
+  .transaction-dialog
+  :is(.transaction-entry-form, .transaction-required-fields)
+  .transaction-amount-field:focus-within:not([data-invalid="true"]),
+:root[data-visual-theme]
+  .transaction-dialog
+  :is(.transaction-entry-form, .transaction-required-fields)
+  :is(.transaction-entry-field, .transaction-required-field):is(:focus, :focus-visible):not(
+    [aria-invalid="true"]
+  ) {
   border-color: var(--focus-ring, var(--primary-outline));
   outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: -2px;
   box-shadow: none;
 }
-:root[data-visual-theme] .transaction-dialog :is(.transaction-entry-form, .transaction-required-fields) .transaction-amount-field:focus-within input:is(:focus, :focus-visible) {
+:root[data-visual-theme]
+  .transaction-dialog
+  :is(.transaction-entry-form, .transaction-required-fields)
+  .transaction-amount-field:focus-within
+  input:is(:focus, :focus-visible) {
   outline: none;
   box-shadow: none;
 }
 @media (forced-colors: active) {
-  :root[data-visual-theme] .transaction-dialog :is(.transaction-entry-form, .transaction-required-fields) .transaction-amount-field:focus-within:not([data-invalid="true"]),
-  :root[data-visual-theme] .transaction-dialog :is(.transaction-entry-form, .transaction-required-fields) :is(.transaction-entry-field, .transaction-required-field):is(:focus, :focus-visible):not([aria-invalid="true"]) {
+  :root[data-visual-theme]
+    .transaction-dialog
+    :is(.transaction-entry-form, .transaction-required-fields)
+    .transaction-amount-field:focus-within:not([data-invalid="true"]),
+  :root[data-visual-theme]
+    .transaction-dialog
+    :is(.transaction-entry-form, .transaction-required-fields)
+    :is(.transaction-entry-field, .transaction-required-field):is(:focus, :focus-visible):not(
+      [aria-invalid="true"]
+    ) {
     border-color: Highlight;
     outline-color: Highlight;
   }

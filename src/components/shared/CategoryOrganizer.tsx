@@ -119,7 +119,7 @@ export function CategoryOrganizer({
           >
             <GripVertical size={17} />
           </button>
-          <EntitySymbol emoji={item.emoji} color={item.color} />
+          <EntitySymbol emoji={item.emoji} />
           <span
             className={`min-w-0 flex-1 break-words ${item.parentId ? "text-[13px] font-normal text-muted" : "text-sm font-semibold text-ink"}`}
           >

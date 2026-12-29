@@ -194,11 +194,7 @@ export function SearchDialog({
               disabled={disabled}
               onClick={filter.onClear}
               aria-label={t("removeFilter", { label: filter.description ?? filter.label })}
-              icon={
-                filter.icon && (
-                  <EntitySymbol emoji={filter.icon.emoji} color={filter.icon.color} size={12} />
-                )
-              }
+              icon={filter.icon && <EntitySymbol emoji={filter.icon.emoji} size={12} />}
             >
               <span className="truncate">{filter.label}</span>
             </Pill>

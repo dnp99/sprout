@@ -7,6 +7,7 @@ import { DEFAULT_CATEGORIES } from "@/lib/auth/defaultCategories";
 import type { GroupSnapshot, GroupCategory } from "@/lib/groups/dto";
 import type { GroupOperation } from "@/lib/groups/validation";
 import { CategoryIdentityFields } from "@/components/shared/CategoryIdentityFields";
+import { ParentCategorySelect } from "@/components/shared/ParentCategorySelect";
 import { CategoryDeleteButton } from "@/components/shared/CategoryDeleteButton";
 import { GroupCategoryOrganizer } from "./GroupCategoryOrganizer";
 import { GroupDialog, Panel, buttonClass, primaryClass } from "./ui";
@@ -79,6 +80,7 @@ export function GroupCategorySettings({
           <CategoryEditor
             key={editing?.id ?? "new"}
             category={editing}
+            categories={data.categories.filter((category) => !category.archived)}
             busy={busy}
             error={error}
             onSave={async (value) => {
@@ -122,38 +124,58 @@ export function GroupCategorySettings({
 }
 function CategoryEditor({
   category,
+  categories,
   busy,
   error,
   onSave,
   onDelete,
 }: {
   category: GroupCategory | null;
+  categories: GroupCategory[];
   busy: boolean;
   error: string;
-  onSave: (value: { name: string; emoji: string; color: string }) => Promise<void>;
+  onSave: (value: {
+    name: string;
+    emoji: string;
+    color: string;
+    parentId?: string;
+  }) => Promise<void>;
   onDelete?: () => Promise<void>;
 }) {
   const t = useTranslations("groups");
   const [name, setName] = useState(category?.name ?? "");
   const [emoji, setEmoji] = useState(category?.emoji ?? "🏷️");
-  const [color, setColor] = useState(category?.color ?? DEFAULT_CATEGORIES[0].color);
+  const [parentId, setParentId] = useState("");
   return (
     <form
       className="mt-4 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        void onSave({ name, emoji, color });
+        const parent = categories.find((item) => item.id === parentId);
+        // Not asked for: editing keeps the saved colour, a subcategory takes its parent's.
+        void onSave({
+          name,
+          emoji,
+          color: category?.color ?? parent?.color ?? DEFAULT_CATEGORIES[0].color,
+          ...(parent && { parentId: parent.id }),
+        });
       }}
     >
       <CategoryIdentityFields
         name={name}
         emoji={emoji}
-        color={color}
         onName={setName}
         onEmoji={setEmoji}
-        onColor={setColor}
         disabled={busy}
       />
+      {!category && (
+        <ParentCategorySelect
+          categories={categories}
+          value={parentId}
+          onChange={setParentId}
+          disabled={busy}
+        />
+      )}
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}

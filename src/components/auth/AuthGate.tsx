@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { PreviewBar, PreviewRow } from "@/components/landing/preview";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 import { formatMoney } from "@/lib/format";
 import type { AppLocale } from "@/lib/locale";
 import { AuthFlow } from "./AuthFlow";
@@ -93,7 +93,7 @@ function BrandLink({ label, className }: { label: string; className: string }) {
       aria-label={label}
       className={`flex min-h-11 items-center gap-1.5 font-bold tracking-tight ${className}`}
     >
-      <EntitySymbol emoji="🌱" size={20} /> Sprout
+      <LineSymbol emoji="🌱" size={20} /> Sprout
     </Link>
   );
 }

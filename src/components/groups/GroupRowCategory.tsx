@@ -73,9 +73,7 @@ export function GroupRowCategory({
           if (!id) throw new Error(g("failed"));
           return id;
         }}
-        leading={
-          category && <EntitySymbol emoji={category.emoji} color={category.color} size={16} />
-        }
+        leading={category && <EntitySymbol emoji={category.emoji} size={16} />}
         className={rowPickerClass(!category)}
       />
     </span>

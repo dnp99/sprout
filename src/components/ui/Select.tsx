@@ -96,8 +96,9 @@ export function Select({
     const below = window.innerHeight - rect.bottom - 20;
     const above = rect.top - 20;
     // Place against the real list footprint, so short menus opening upward
-    // do not leave a large gap between their options and the trigger.
-    const desiredHeight = Math.min(360, options.length * 44 + 12);
+    // do not leave a large gap between their options and the trigger:
+    // 44px rows, 2px between them, then the popup's padding and border.
+    const desiredHeight = Math.min(360, options.length * (44 + 2) - 2 + 14);
     const useBelow = below >= desiredHeight || below >= above;
     const height = Math.min(desiredHeight, useBelow ? below : above);
     setPosition({
@@ -259,7 +260,6 @@ export function Select({
               aria-label={label}
               aria-labelledby={props["aria-labelledby"]}
               className="themed-select-options"
-              style={{ maxHeight: position.maxHeight }}
             >
               {options.map((option, index) => (
                 <button

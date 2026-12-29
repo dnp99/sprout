@@ -7,13 +7,12 @@ import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import type { Business } from "@/lib/types";
 import { useStore } from "@/state/store";
 
-/** Add a business, or change an existing one's name, icon and color together. */
+/** Add a business, or change an existing one's name and icon together. */
 export function BusinessForm({ business, onDone }: { business?: Business; onDone: () => void }) {
   const saveBusiness = useStore((s) => s.saveBusiness);
   const t = useTranslations("settingsPage.businesses");
   const [name, setName] = useState(business?.name ?? "");
   const [emoji, setEmoji] = useState(business?.emoji ?? "💼");
-  const [color, setColor] = useState(business?.color ?? "#c98a5a");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,6 +21,8 @@ export function BusinessForm({ business, onDone }: { business?: Business; onDone
     setBusy(true);
     setError("");
     try {
+      // No screen shows a colour; editing keeps the saved one.
+      const color = business?.color ?? "#c98a5a";
       await saveBusiness({ name: name.trim(), emoji, color }, business?.id);
       onDone();
     } catch (cause) {
@@ -49,10 +50,8 @@ export function BusinessForm({ business, onDone }: { business?: Business; onDone
         placeholder={t("placeholder")}
         name={name}
         emoji={emoji}
-        color={color}
         onName={setName}
         onEmoji={setEmoji}
-        onColor={setColor}
         disabled={busy}
       />
       {error && (

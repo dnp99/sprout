@@ -105,11 +105,11 @@ it("claims no activity only when the ledger is really there", () => {
   expect(container.textContent).not.toContain("monthEmpty");
 });
 
-it("edits name and color together, keeping what was typed when saving fails", async () => {
+it("edits a business without asking for a color, keeping what was typed when saving fails", async () => {
   render();
   await click("edit:Maple Studio");
   type('input[maxlength="60"]', " Harbour Studio ");
-  type('input[type="color"]', "#884422");
+  expect(container.querySelector('input[type="color"]')).toBeNull();
   saveBusiness.mockRejectedValueOnce(new Error("Offline"));
   await click("save");
   expect(container.querySelector('[role="alert"]')?.textContent).toBe("Offline");
@@ -118,7 +118,7 @@ it("edits name and color together, keeping what was typed when saving fails", as
   );
   await click("save");
   expect(saveBusiness).toHaveBeenLastCalledWith(
-    { name: "Harbour Studio", emoji: "💼", color: "#884422" },
+    { name: "Harbour Studio", emoji: "💼", color: "#336699" },
     "b1",
   );
   expect(container.querySelector("form")).toBeNull();

@@ -6,7 +6,7 @@ import { LoadingStatus } from "@/components/ui/LoadingIndicator";
 import { WhatsNewPrompt } from "@/components/settings/WhatsNew";
 import { PwaSignInPrompt } from "@/components/settings/PwaSignInPrompt";
 import { useSessionResume } from "@/hooks/useSessionResume";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { LineSymbol } from "@/components/ui/LineSymbol";
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -151,7 +151,7 @@ function ErrorScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-8 text-center">
       <div className="text-5xl">
-        <EntitySymbol emoji="🌧️" size={40} />
+        <LineSymbol emoji="🌧️" size={40} />
       </div>
       <div className="mt-4 text-2xl font-bold text-ink">Couldn&rsquo;t load your data</div>
       <p className="mt-2 max-w-[340px] text-[14px] font-semibold text-muted">

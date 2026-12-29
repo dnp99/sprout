@@ -36,7 +36,7 @@ export function useModalFocus(
         ref.current?.querySelectorAll<HTMLElement>(
           "button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]",
         ) ?? [],
-      ).filter((e) => e.getClientRects().length);
+      ).filter((e) => e.tabIndex >= 0 && e.getClientRects().length);
     // A dialog may nominate its primary input instead of its header Close button.
     const initial = controls();
     (initial.find((control) => control.hasAttribute("data-initial-focus")) ?? initial[0])?.focus();

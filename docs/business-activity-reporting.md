@@ -7,17 +7,16 @@ optional label that can be applied to either an income or expense transaction.
 ## Managing businesses
 
 Settings → **Businesses** creates and manages the labels, the same way on phones
-and desktop. Each has a name, icon and accent colour. `BusinessesPanel` lists
+and desktop. Each has a name and icon. `BusinessesPanel` lists
 them, and `settings/businesses/` holds the row and the form.
 
 - **Rows** show this month's income, spending and net from the loaded ledger
   (`businessMonthActivity()`, with the same refund and exclusion rules as the
   business's transaction page). "No activity this month" appears only once
   transactions have loaded. Selecting a row opens the business's transactions.
-- **The icon's circle is tinted with the business's colour.** Icons normally have
-  no holder; this one stays because the colour identifies the business. The icon
-  itself uses normal ink, so any chosen colour stays readable.
-- **Add and Edit share one form** for name, icon and colour, built on
+- **Icons have no holder**, like category icons: the emoji identifies the business. A
+  colour is still stored from when the form asked for one, but no screen shows it.
+- **Add and Edit share one form** for name and icon, built on
   `CategoryIdentityFields`. Changes are saved together, and a failed save keeps
   what was typed. Editing keeps every existing assignment.
 - **Delete** says how many transactions of any date use the business

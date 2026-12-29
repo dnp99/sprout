@@ -1,8 +1,7 @@
 /* A focused field shows one edge. The palettes draw their focus ring 2px outside
    every control; around a field that already has a border, that reads as two
    outlines. Pull the ring onto the border, as Add transaction and validation do.
-   Fields without their own border sit in a wrapper and are left alone, and an
-   invalid field keeps its danger edge. Loaded last so no palette overrides it. */
+   An invalid field keeps its danger edge. Loaded last so no palette overrides it. */
 :root[data-visual-theme] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .themed-select-trigger)[class~="border"]:not([aria-invalid="true"]):not([data-invalid="true"]):focus-visible {
   border-color: var(--focus-ring, var(--primary-outline));
   outline: 2px solid var(--focus-ring, var(--primary-outline));
@@ -11,6 +10,24 @@
 @media (forced-colors: active) {
   :root[data-visual-theme] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .themed-select-trigger)[class~="border"]:not([aria-invalid="true"]):not([data-invalid="true"]):focus-visible {
     border-color: Highlight;
+    outline-color: Highlight;
+  }
+}
+
+/* An input without a border of its own sits in a bordered box, beside a "$" or an icon. The
+   box shows focus: the palettes' ring on the input would be a second, square edge inside it.
+   Compound search draws its own (ledger-search.css). */
+:root[data-visual-theme] [class~="border"]:not([data-invalid]):not(.ledger-inline-search *):has(> input:not([class~="border"]):not([type="checkbox"]):not([type="radio"]):focus-visible) {
+  border-color: var(--focus-ring, var(--primary-outline));
+  outline: 2px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: -2px;
+}
+:root[data-visual-theme] [class~="border"] > input:not([class~="border"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  :root[data-visual-theme] [class~="border"]:not(.ledger-inline-search *):has(> input:not([class~="border"]):not([type="checkbox"]):not([type="radio"]):focus-visible) {
     outline-color: Highlight;
   }
 }

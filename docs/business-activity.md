@@ -4,7 +4,7 @@ Businesses are optional labels on Personal transactions. They do not create a
 separate ledger, change budget categories, or affect Group accounting.
 
 Select a business in Personal Settings to open its Transactions across all dates.
-The pencil edits its name, icon and colour. This drill-down clears unrelated
+The pencil edits its name and icon. This drill-down clears unrelated
 search, category, date, amount, and mobile transaction-kind filters. Transactions
 also offers All businesses, No business, and individual businesses; mobile places
 these controls inside Filters to preserve the compact ledger layout.

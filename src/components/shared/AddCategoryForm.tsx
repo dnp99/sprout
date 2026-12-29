@@ -5,8 +5,12 @@ import { Select } from "@/components/ui/Select";
 import { useState } from "react";
 import { CategoryIdentityFields } from "./CategoryIdentityFields";
 import { CategoryDeleteButton } from "./CategoryDeleteButton";
+import { ParentCategorySelect } from "./ParentCategorySelect";
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
 import { DEFAULT_ENTITY_SYMBOL } from "@/components/ui/entity-symbol-catalog";
+import { budgetSaveMonth, currentMonthKey } from "@/lib/trends";
+import { useMonthBudget } from "@/hooks/useMonthBudget";
+import { PastMonthHint } from "./budget-editor/PastMonthHint";
 import type { BudgetGroupPreference, Category } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
@@ -19,19 +23,34 @@ const COLORS = ["#c98a5a"];
 
 /** Create or edit a spending category (shared by web modal + mobile screen).
  *  Passing `category` switches the form into edit mode (prefilled + Delete). */
-export function AddCategoryForm({ category, onDone }: { category?: Category; onDone: () => void }) {
+export function AddCategoryForm({
+  category,
+  month: viewedMonth = currentMonthKey(),
+  onDone,
+}: {
+  category?: Category;
+  /** The month being viewed; its budget is shown and counts from there onward. */
+  month?: string;
+  onDone: () => void;
+}) {
+  const month = budgetSaveMonth(viewedMonth);
+  const { budgets } = useMonthBudget(month);
   const t = useTranslations("addFlow");
-  const { saveCategory, removeCategory } = useStore(
-    useShallow((s) => ({ saveCategory: s.saveCategory, removeCategory: s.removeCategory })),
+  const { categories, saveCategory, removeCategory } = useStore(
+    useShallow((s) => ({
+      categories: s.categories,
+      saveCategory: s.saveCategory,
+      removeCategory: s.removeCategory,
+    })),
   );
   const editing = Boolean(category);
   const locale = useStore((s) => s.locale);
 
   const [name, setName] = useState(category?.name ?? "");
   const [emoji, setEmoji] = useState(category?.emoji ?? DEFAULT_ENTITY_SYMBOL);
-  const [color, setColor] = useState(category?.color ?? COLORS[0]);
+  const [parentId, setParentId] = useState("");
   const [budget, setBudget] = useState(
-    category ? formatBudgetInput(category.monthlyBudgetCents, locale) : "",
+    category ? formatBudgetInput(budgets[category.id] ?? category.monthlyBudgetCents, locale) : "",
   );
   const [budgetGroup, setBudgetGroup] = useState<BudgetGroupPreference | "automatic">(
     category?.budgetGroup ?? (category ? "automatic" : "flexible"),
@@ -48,9 +67,15 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
         {
           name: name.trim(),
           emoji,
-          color,
+          // Not asked for: editing keeps the saved colour, a subcategory takes its parent's.
+          color:
+            category?.color ??
+            categories.find((parent) => parent.id === parentId)?.color ??
+            COLORS[0],
           monthlyBudgetCents: Math.max(0, parseMoneyInput(budget, locale) ?? 0),
+          month,
           budgetGroup: budgetGroup === "automatic" ? null : budgetGroup,
+          ...(editing ? {} : { parentId: parentId || null }),
         },
         category?.id,
       );
@@ -79,12 +104,18 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
       <CategoryIdentityFields
         name={name}
         emoji={emoji}
-        color={color}
         onName={setName}
         onEmoji={setEmoji}
-        onColor={setColor}
         disabled={busy}
       />
+      {!editing && (
+        <ParentCategorySelect
+          categories={categories}
+          value={parentId}
+          onChange={setParentId}
+          disabled={busy}
+        />
+      )}
       <Field label={t("monthlyBudget")}>
         <div className="flex items-center gap-1.5 rounded-[10px] border border-edge px-3 py-2.5 transition focus-within:border-primary">
           <span className="text-[14px] font-semibold text-muted">$</span>
@@ -97,6 +128,7 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
           />
           <span className="text-[12px] font-medium text-muted">/mo</span>
         </div>
+        <PastMonthHint month={month} />
       </Field>
 
       <Field label={t("budgetGroup")}>
@@ -131,20 +163,16 @@ export function AddCategoryForm({ category, onDone }: { category?: Category; onD
   );
 }
 
-/** Uppercase section label + its control, matching the design's dialog fields. */
+/** A label and its control, matching the identity fields above them. */
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
       <Label>{label}</Label>
-      <div className="mt-2">{children}</div>
+      <div className="mt-1.5">{children}</div>
     </div>
   );
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[10.5px] font-bold uppercase tracking-[.05em] text-muted">
-      {children}
-    </span>
-  );
+  return <span className="text-[12px] font-semibold text-muted">{children}</span>;
 }

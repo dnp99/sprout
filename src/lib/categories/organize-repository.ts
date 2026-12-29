@@ -1,6 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, transactions, merchantRules, recurringItems } from "@/db/schema";
+import { categoryAmounts, replaceAmounts } from "@/lib/budget-plan/changes-repository";
+import { mergeAmounts } from "@/lib/budget-plan/history";
 import { lockUser } from "@/lib/groups/context";
 import { GroupError, MAX_CENTS } from "@/lib/groups/validation";
 import { validateCategoryTree, type CategoryTreeDraft } from "@/lib/groups/category-tree";
@@ -54,7 +56,21 @@ export async function organizeCategories(
         .values(fresh.map((n) => ({ ...n, userId, monthlyBudgetCents: 0 })));
     }
     const budgets = new Map(before.map((c) => [c.id, c.monthlyBudgetCents]));
+    const amounts = await categoryAmounts(
+      tx,
+      userId,
+      draft.merges.flatMap((merge) => [merge.targetId, merge.sourceId]),
+    );
     for (const merge of draft.merges) {
+      // Past months keep what both categories had planned for them.
+      const planned = (id: string) => ({
+        rows: amounts.get(id) ?? [],
+        currentCents: budgets.get(id) ?? 0,
+      });
+      const merged = mergeAmounts(planned(merge.targetId), planned(merge.sourceId));
+      if (merged.some((row) => row.amountCents > MAX_CENTS))
+        throw new GroupError("Merged budget is too large.");
+      amounts.set(merge.targetId, merged);
       const total = (budgets.get(merge.targetId) ?? 0) + (budgets.get(merge.sourceId) ?? 0);
       if (total > MAX_CENTS) throw new GroupError("Merged budget is too large.");
       budgets.set(merge.targetId, total);
@@ -73,6 +89,8 @@ export async function organizeCategories(
           and(eq(recurringItems.userId, userId), eq(recurringItems.categoryId, merge.sourceId)),
         );
     }
+    for (const targetId of new Set(draft.merges.map((merge) => merge.targetId)))
+      await replaceAmounts(tx, userId, { categoryId: targetId }, amounts.get(targetId) ?? []);
     for (const [sortOrder, node] of draft.nodes.entries())
       await tx
         .update(categories)

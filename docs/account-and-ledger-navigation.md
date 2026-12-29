@@ -311,6 +311,9 @@ desktop and phones:
    initials in overlapping circles and the member count. Desktop adds the group's
    name; on phones the switcher beside the title already has it. Five or more people
    show three circles and "+N". Hovering shows the names, and screen readers hear them.
+   The member count is underlined, and pressing the line opens a read-only list of the active members with their role and who is you;
+   inviting and removing stay in Settings. On group cards the line is plain text, because the
+   whole card is a link.
 3. **The switcher**, below.
 
 Personal desktop headers show only the page title. This replaces the emoji and name
@@ -325,7 +328,8 @@ above the group ledgers, then **Create / join group**. Each group shows its
 [emoji](groups.md#screens-and-navigation), or 👥. Personal shows the
 person's own emoji, or 👤.
 
-People choose the Personal emoji beside their name in Settings → Profile. It is
+People choose the Personal emoji beside their name in Settings → Profile, with the
+[emoji picker](emoji-picker.md). It is
 stored in `users.personal_emoji`; null means the default, as for every account that
 has not chosen one. It is an icon for the person's own space and is not sent to group
 members. `PATCH /api/auth/me` accepts exactly one emoji or null.
