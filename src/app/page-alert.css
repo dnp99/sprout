@@ -59,7 +59,28 @@
 .page-alert-action {
   color: color-mix(in srgb, var(--primary) 25%, var(--fg));
 }
+/* The action covers the whole card, under the close button. */
+.page-alert-opens {
+  position: relative;
+}
+.page-alert-stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.page-alert-stretch:focus-visible {
+  outline: none;
+}
+.page-alert-stretch:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.page-alert-opens > .page-alert-close {
+  position: relative;
+  z-index: 1;
+}
 @media (hover: hover) {
+  .page-alert-opens:has(> :not(.page-alert-close):hover),
   button.page-alert:hover,
   .page-alert-close:hover {
     background: color-mix(in srgb, var(--primary) 24%, var(--card));

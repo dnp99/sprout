@@ -1842,7 +1842,8 @@
     "one": "{bank} 需要重新登入",
     "many": "{count, plural, other {# 家銀行需要重新登入}}",
     "detail": "新的消費未被加入。",
-    "action": "重新連接"
+    "action": "重新連接",
+    "dismiss": "關閉"
   },
   "bankReview": {
     "title": "請核對",

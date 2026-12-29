@@ -13,15 +13,21 @@ vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => desktop }));
 import { BankSignInAlert } from "./BankSignInAlert";
 
 let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
-let status: { enabled: boolean; connections: { institutionName: string; status: string }[] };
-const bank = (institutionName: string, state = "needs_reconnect") => ({
+let status: {
+  enabled: boolean;
+  connections: { id: string; institutionName: string; status: string; lastSyncedAt: string }[];
+};
+const bank = (institutionName: string, state = "needs_reconnect", lastSyncedAt = "2026-12-01") => ({
+  id: institutionName.split(" ")[0],
   institutionName,
   status: state,
+  lastSyncedAt,
 });
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.clearAllMocks();
+  localStorage.clear();
   desktop = true;
   status = { enabled: true, connections: [bank("Example Bank"), bank("Other Bank", "active")] };
   vi.stubGlobal(
@@ -38,13 +44,13 @@ afterEach(() => {
 });
 const render = (mobile = false) =>
   act(async () => root.render(<BankSignInAlert mobile={mobile} />));
-const alert = () => container.querySelector<HTMLButtonElement>(".page-alert");
+const alert = () => container.querySelector<HTMLElement>(".page-alert");
 
 it.each([false, true])("names the bank and opens Accounts (phone: %s)", async (mobile) => {
   desktop = !mobile;
   await render(mobile);
   expect(alert()?.textContent).toContain('one{"bank":"Example Bank"}');
-  await act(async () => alert()!.click());
+  await act(async () => alert()!.querySelector<HTMLButtonElement>(".page-alert-action")!.click());
   expect(push).toHaveBeenCalledWith("/accounts", { scroll: false });
 });
 
@@ -73,4 +79,22 @@ it("appears when the app is opened again, and asks only once per layout", async 
   status.connections = [bank("Example Bank")];
   await act(async () => document.dispatchEvent(new Event("visibilitychange")));
   expect(alert()).not.toBeNull();
+});
+
+it("stays dismissed until a bank stops again", async () => {
+  const revisit = () => act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  await render();
+  await act(async () => alert()!.querySelector<HTMLButtonElement>(".page-alert-close")!.click());
+  expect(alert()).toBeNull();
+  expect(push).not.toHaveBeenCalled();
+  await revisit();
+  expect(alert()).toBeNull();
+  // Another bank stopping is news; the dismissed one stays out of it.
+  status.connections = [bank("Example Bank"), bank("Other Bank")];
+  await revisit();
+  expect(alert()?.textContent).toContain('one{"bank":"Other Bank"}');
+  // Reconnected since, then stopped once more.
+  status.connections = [bank("Example Bank", "needs_reconnect", "2026-12-20")];
+  await revisit();
+  expect(alert()?.textContent).toContain('one{"bank":"Example Bank"}');
 });

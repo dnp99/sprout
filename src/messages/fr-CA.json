@@ -1842,7 +1842,8 @@
     "one": "{bank} demande une nouvelle connexion",
     "many": "{count, plural, one {# banque demande une nouvelle connexion} other {# banques demandent une nouvelle connexion}}",
     "detail": "Les nouveaux achats ne sont pas ajoutés.",
-    "action": "Reconnecter"
+    "action": "Reconnecter",
+    "dismiss": "Fermer"
   },
   "bankReview": {
     "title": "À vérifier",

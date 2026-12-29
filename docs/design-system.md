@@ -919,7 +919,8 @@ confirm what someone just did, and this for something they still need to know.
 - **Used by:** group share notices, shares needing a category, the reimbursement
   explanation and archived groups.
 - **Dismissible** when it is one-time news. Standing explanations have no close button.
-- **With an action,** the whole card is the button, so it can't also be dismissible.
+- **With an action,** the whole card opens it. It can have a close button as well, as the
+  bank sign-in alert does; on phones the action then sits under the text.
 - **Field and form errors** stay as red text beside the field.
 
 ### Transaction modal

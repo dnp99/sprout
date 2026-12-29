@@ -440,9 +440,10 @@ to the link token, so the return finishes the right one.
 
 Reconnect is hidden, and its routes answer 404, while the feature is off.
 **The alert.** While a bank is in `needs_reconnect`, Personal's Home and Transactions show
-"… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It returns on
-every visit and cannot be dismissed, because purchases are missing until the person
-reconnects. It checks again whenever the app comes back into view, since an installed app is
+"… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It can be
+dismissed on that device until the bank next stops: a dismissal is kept as the connection
+and its last sync, which only moves after reconnecting. Accounts and Settings → Banks keep
+showing it, because purchases are still missing. It checks again whenever the app comes back into view, since an installed app is
 rarely opened anew. An `expiring` bank still syncs, so only Settings → Banks mentions it.
 
 ## Disconnecting

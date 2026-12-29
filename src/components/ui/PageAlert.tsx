@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
  * errors stay beside their field instead. Colours live in `page-alert.css`.
  *
  * Pass `onClick` with `action` to make the whole card a button, or `onDismiss`
- * for a close button. They can't be combined: a button can't hold another. */
+ * for a close button. With both, the card still opens from anywhere but the close
+ * button: a button can't hold another, so the action is stretched over the card. */
 export function PageAlert({
   icon,
   title,
@@ -22,10 +23,30 @@ export function PageAlert({
   className?: string;
   role?: "note" | "status";
 } & (
-  | { onClick: () => void; action: string; onDismiss?: never }
+  | { onClick: () => void; action: string; onDismiss?: () => void; dismissLabel?: string }
   | { onDismiss?: () => void; dismissLabel?: string; onClick?: never }
 )) {
   const body = <PageAlertBody icon={icon} title={title} detail={detail} />;
+  if (rest.onClick && rest.onDismiss)
+    return (
+      <div role={role} className={`page-alert page-alert-opens rounded-[14px] ${className}`}>
+        <PageAlertBody
+          icon={icon}
+          title={title}
+          detail={detail}
+          action={
+            <button
+              type="button"
+              onClick={rest.onClick}
+              className="page-alert-action page-alert-stretch mt-1 text-body font-semibold sm:mt-0"
+            >
+              {rest.action}
+            </button>
+          }
+        />
+        <PageAlertClose onClick={rest.onDismiss} label={rest.dismissLabel} />
+      </div>
+    );
   if (rest.onClick)
     return (
       <button
@@ -51,20 +72,35 @@ export function PageAlertBody({
   title,
   detail,
   role,
+  action,
 }: {
   icon: LucideIcon;
   title: ReactNode;
   detail?: ReactNode;
   role?: "status";
+  /** Beside the text, or under it on phones, where the text needs the width. */
+  action?: ReactNode;
 }) {
+  const text = (
+    <>
+      <span className="block text-body font-semibold text-ink">{title}</span>
+      {detail && <span className="page-alert-detail block text-label font-normal">{detail}</span>}
+    </>
+  );
   return (
     <>
       <span aria-hidden="true" className="page-alert-icon">
         <Icon size={18} strokeWidth={2} />
       </span>
       <span role={role} className="min-w-0 flex-1 break-words py-1">
-        <span className="block text-body font-semibold text-ink">{title}</span>
-        {detail && <span className="page-alert-detail block text-label font-normal">{detail}</span>}
+        {action ? (
+          <span className="block sm:flex sm:items-center sm:gap-3">
+            <span className="block min-w-0 flex-1">{text}</span>
+            {action}
+          </span>
+        ) : (
+          text
+        )}
       </span>
     </>
   );

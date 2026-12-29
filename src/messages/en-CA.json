@@ -1842,7 +1842,8 @@
     "one": "{bank} needs a new sign-in",
     "many": "{count, plural, one {# bank needs a new sign-in} other {# banks need a new sign-in}}",
     "detail": "New purchases aren't being added.",
-    "action": "Reconnect"
+    "action": "Reconnect",
+    "dismiss": "Dismiss"
   },
   "bankReview": {
     "title": "Check these",
