@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const clear = {
   user: { id: "alex" },
   txnBusinessId: "all",
+  txnOrigin: "all",
   txnQuickType: "all",
   txnCategory: "all",
   txnCategoryIds: [] as string[],
@@ -56,6 +57,27 @@ it("shows them for now, and hides them under any filter or another month", async
     expect(await count()).toBe(0);
   }
   expect(ask).toHaveBeenCalledTimes(1);
+});
+
+it("follows the bank filter, which is the one thing it can be filtered by", async () => {
+  ask.mockImplementation(async () =>
+    Response.json({
+      items: [
+        { id: "p1", accountId: "a1" },
+        { id: "p2", accountId: "a2" },
+        { id: "p3", accountId: null },
+      ],
+    }),
+  );
+  for (const [txnOrigin, expected] of [
+    ["all", 3],
+    ["bank", 3],
+    ["account:a1", 1],
+    ["manual", 0],
+  ] as const) {
+    store = { ...clear, txnOrigin };
+    expect(await count()).toBe(expected);
+  }
 });
 
 it("asks again on return to the app, and never for the hidden layout", async () => {

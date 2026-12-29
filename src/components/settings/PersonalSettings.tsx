@@ -4,12 +4,11 @@ import { BookOpen, BriefcaseBusiness, KeyRound, Landmark, Sparkles, Tags } from 
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useDesktop } from "@/hooks/useDesktop";
+import { BankList } from "@/components/accounts/BankList";
 import { holdBankReturn, isBankReturn } from "@/components/accounts/plaid-link";
 import { hasBankAccess, useBankSync } from "@/hooks/useBankSync";
-import { useStore } from "@/state/store";
 import { useAccountSections } from "./AccountSettings";
-import { AccountsLink } from "./AccountsLink";
-import { SettingsWorkspace } from "./SettingsWorkspace";
+import { SettingsWorkspace, showSettingsSection } from "./SettingsWorkspace";
 import { PersonalCategorySettings } from "./PersonalCategorySettings";
 import { ConnectedApps } from "./ConnectedApps";
 import { RulesPanel } from "./RulesPanel";
@@ -22,18 +21,18 @@ import { WhatsNewCard } from "./WhatsNew";
 export function PersonalSettings({ mobile = false }: { mobile?: boolean }) {
   const t = useTranslations("settingsNavigation");
   const groups = useTranslations("groups");
-  const set = useStore((s) => s.set);
   // Phone and desktop layouts are both mounted; only the visible one should ask.
   const shown = useDesktop() !== mobile;
   const banks = hasBankAccess(useBankSync(shown).status);
   const account = useAccountSections(shown);
   // Banks with their own sign-in page return here, the only address Plaid allows.
-  // Accounts then finishes the connection. The second layout finds nothing left to do.
+  // The Banks section then finishes the connection. The second layout finds nothing left
+  // to do.
   useEffect(() => {
     if (!isBankReturn()) return;
     holdBankReturn();
-    set({ webView: "accounts", mobileScreen: "accounts" });
-  }, [set]);
+    showSettingsSection("banks", false);
+  }, []);
   return (
     <SettingsWorkspace
       ledger={groups("personal")}
@@ -52,7 +51,7 @@ export function PersonalSettings({ mobile = false }: { mobile?: boolean }) {
           content: <BusinessesPanel />,
         },
         ...(banks
-          ? [{ id: "banks", label: t("banks"), icon: Landmark, content: <AccountsLink /> }]
+          ? [{ id: "banks", label: t("banks"), icon: Landmark, content: shown && <BankList /> }]
           : []),
         {
           id: "connected-apps",

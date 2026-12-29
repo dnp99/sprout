@@ -18,6 +18,8 @@ export interface FilterDraft {
   business: string;
   period: string;
   source: string;
+  /** Which bank, or none, records came from. */
+  origin: string;
 }
 export const emptyFilterDraft: FilterDraft = {
   kind: "all",
@@ -33,6 +35,7 @@ export const emptyFilterDraft: FilterDraft = {
   business: "all",
   period: "month",
   source: "all",
+  origin: "all",
 };
 
 /** Reject signs, exponent notation and excess precision rather than silently

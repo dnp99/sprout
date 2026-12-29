@@ -104,7 +104,7 @@ are signed integer **cents**.
 │ id (PK, uuid)                │   │ id (PK, uuid)                │
 │ user_id (FK → users, CASCADE)│   │ user_id (FK → users, CASCADE)│
 │ name                         │   │ pattern (normalized merchant)│
-│ type   (default depository)  │   │ label (nullable, display)    │
+│ type, subtype (nullable)     │   │ label (nullable, display)    │
 │ mask (nullable)              │   │ category_id (FK → categories,│
 │ institution (nullable)       │   │   nullable, ON DELETE SET NULL)
 │ current_balance_cents (null) │   │ source     (ai | manual)     │
@@ -169,7 +169,7 @@ are signed integer **cents**.
   so unknown emails count the same way. See
   [`password-attempt-limits.md`](password-attempt-limits.md).
 - **users → accounts:** one-to-many (`ON DELETE CASCADE`). An account is a
-  bank/card/loan (`name`, `type`, `mask`, `institution`, `current_balance_cents`),
+  bank/card/loan (`name`, `type`, `subtype`, `mask`, `institution`, `current_balance_cents`),
   populated by CSV import, or by bank sync, which also sets
   `bank_connection_id` and `plaid_account_id`.
 - **accounts → transactions:** one-to-many; `transactions.account_id` is

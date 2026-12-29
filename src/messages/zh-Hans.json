@@ -547,9 +547,9 @@
         "password": "你通过 Plaid 登录。Sprout 永远不会看到你的银行密码。",
         "accounts": "Plaid 可能会共享你在该银行的所有账户。Sprout 只保留你所选账户的交易。",
         "balances": "Sprout 会保存你所选每个账户的余额。只有你能看到，它不会计入任何预算，断开连接后会被删除。",
-        "ai": "商家名称可能会发送给 AI 以选择类别。",
+        "ai": "商家名称和你的类别名称可能会发送给 AI 以选择类别。",
         "personal": "银行交易会进入你的个人账本，群组成员看不到。",
-        "leave": "你可以随时在“账户”页面断开连接。Sprout 的访问权限随即终止，已添加的交易会保留。",
+        "leave": "你可以随时在“设置 → 银行”中断开连接。Sprout 的访问权限随即终止，已添加的交易会保留。",
         "beta": "这是测试版功能，请与银行对账单核对。"
       },
       "consentContinue": "继续前往 Plaid",
@@ -1063,7 +1063,12 @@
     "dateScopeHint": "显示范围：{scope}",
     "backToFilters": "返回筛选",
     "moreFiltersBelow": "向下滚动查看更多筛选条件",
-    "moveToGroup": "移到群组"
+    "moveToGroup": "移到群组",
+    "origin": "记录来源",
+    "originAll": "所有记录",
+    "originBank": "任意银行",
+    "originManual": "手动添加",
+    "originGone": "已断开的银行"
   },
   "addFlow": {
     "chooseCategory": "选择分类",
@@ -1771,6 +1776,7 @@
     "app": "帮助与应用",
     "management": "管理",
     "back": "返回设置",
+    "return": "返回",
     "categories": "分类",
     "rules": "分类规则",
     "businesses": "业务",
@@ -2163,12 +2169,19 @@
     "working": "同步正常。",
     "updated": "更新于 {date}",
     "notUpdated": "尚未更新",
-    "noPurchases": "此账户暂无消费。",
-    "linkHint": "已连接的银行和银行卡，以及用它们支付的消费。",
     "owed": "欠款",
     "credit": "溢缴款",
     "noBalance": "余额未知",
     "showBalances": "显示余额",
-    "balancesFrom": "余额截至 {date}。"
+    "balancesFrom": "余额截至 {date}。",
+    "manageBanks": "管理银行",
+    "hideBalances": "隐藏余额",
+    "revealBalances": "显示余额",
+    "balanceHidden": "余额已隐藏",
+    "chequing": "支票账户",
+    "savings": "储蓄账户",
+    "all": "所有账户",
+    "noActivity": "暂无交易记录",
+    "noActivityHint": "{date}起的消费、存款和转账在银行入账后会显示在这里。"
   }
 }

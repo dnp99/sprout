@@ -219,3 +219,47 @@ it("saves a phone draft without applying it, recalls it, and drops the name afte
     mobileTxnAllDates: false,
   });
 });
+
+it("filters by where records came from, only for someone with a bank", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const account = { mask: null, type: "depository", subtype: null, balanceCents: null };
+  const bank = {
+    id: "maple",
+    institutionName: "Maple Bank",
+    accounts: [{ ...account, id: "a1", name: "Everyday" }],
+  };
+  container = document.body.appendChild(document.createElement("div"));
+  root = createRoot(container);
+  act(() => root.render(<TransactionFilters />));
+  const open = () =>
+    act(() => container.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!.click());
+  const field = () =>
+    document.querySelector<HTMLSelectElement>('[role="dialog"] select[aria-label="origin"]');
+  open();
+  expect(field()).toBeNull();
+  const known = (connections: object[]) => {
+    const { user } = capture.store.getState();
+    const bankSync = { userId: user?.id, status: { enabled: true, connections } };
+    act(() => capture.store.setState({ bankSync } as never));
+  };
+  known([bank]);
+  expect([...field()!.options].map(({ value, text }) => [value, text])).toEqual([
+    ["all", "originAll"],
+    ["bank", "originBank"],
+    ["manual", "originManual"],
+    ["bank:maple", "Maple Bank"],
+    ["account:a1", "Everyday"],
+  ]);
+  act(() => {
+    const select = field()!;
+    select.value = "bank:maple";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(capture.store.getState().txnOrigin).toBe("all");
+  act(() => document.querySelector<HTMLButtonElement>('[role="dialog"] [type="submit"]')!.click());
+  expect(capture.store.getState().txnOrigin).toBe("bank:maple");
+  expect(container.textContent).toContain("origin: Maple Bank");
+  // Disconnected since: the filter stays visible, so it can be cleared.
+  known([]);
+  expect(container.textContent).toContain("origin: originGone");
+});

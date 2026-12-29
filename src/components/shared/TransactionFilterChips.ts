@@ -31,6 +31,7 @@ export function transactionFilterChips(
     sort: string;
     business: string;
     source: string;
+    origin?: string;
   },
   onApply: (next: FilterDraft) => void,
 ) {
@@ -106,6 +107,14 @@ export function transactionFilterChips(
       "source",
       `${labels.source}: ${config.sources?.find((o) => o.value === applied.source)?.label ?? applied.source}`,
       { source: "all" },
+    );
+  if (applied.origin !== emptyFilterDraft.origin)
+    add(
+      "origin",
+      [labels.origin, config.origins?.find((o) => o.value === applied.origin)?.label]
+        .filter(Boolean)
+        .join(": "),
+      { origin: emptyFilterDraft.origin },
     );
   return chips;
 }

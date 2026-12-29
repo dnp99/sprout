@@ -58,6 +58,16 @@ Each section can contain:
 Centralizing the content keeps metadata, route rendering, and future footer or
 settings reuse aligned.
 
+## Keeping it true
+
+These pages describe what the code does. Update them, and `lastUpdated`, in the same
+change whenever Sprout stores or shares something new. For bank connections, keep
+Privacy, Security, Data & Deletion and Terms in step with [bank sync](bank-sync.md) and
+the note shown before connecting (`BankConsent.tsx`). Privacy names Plaid and Anthropic
+because they receive personal data; add any new provider that does. When bank sync
+opens to everyone, change "for invited people" in Terms and "no bank login" on the
+landing page.
+
 ## Contact path
 
 v1 uses one support address everywhere:

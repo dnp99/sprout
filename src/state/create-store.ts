@@ -6,6 +6,7 @@ import { transactionRequiredIssues } from "@/lib/transactions/requirements";
 import { appendAmountKey } from "@/lib/amount-entry";
 import { localCalendarDate } from "@/lib/calendar";
 import { persistEditedHighlight } from "@/lib/edited-highlight";
+import { persistBalancesHidden } from "@/lib/hidden-balances";
 import { persistHomeNotes } from "@/lib/home-notes/storage";
 
 import { createStore, type StoreApi } from "zustand/vanilla";
@@ -85,6 +86,10 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       setHomeNotes: (enabled) => {
         set({ homeNotes: enabled });
         persistHomeNotes(enabled);
+      },
+      setBalancesHidden: (hidden) => {
+        set({ balancesHidden: hidden });
+        persistBalancesHidden(hidden);
       },
       setThemePref: (pref) => {
         const resolved = resolveTheme(pref);
@@ -435,8 +440,16 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         personal.cancel();
         get().clearGroup();
         get().clearBusinessLedger();
-        const { visualTheme, themePref, theme, editedHighlight, homeNotes, localePref, locale } =
-          get();
+        const {
+          visualTheme,
+          themePref,
+          theme,
+          editedHighlight,
+          homeNotes,
+          balancesHidden,
+          localePref,
+          locale,
+        } = get();
         resetAnalytics();
         set({
           ...initialState(),
@@ -445,6 +458,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
           theme,
           editedHighlight,
           homeNotes,
+          balancesHidden,
           localePref,
           locale,
           flowStep: "login",

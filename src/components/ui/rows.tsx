@@ -1,5 +1,6 @@
 "use client";
 
+import { useRowNote } from "@/components/shared/row-account";
 import type { ReactNode } from "react";
 import { RecordSummary } from "@/components/shared/RecordSummary";
 import { RecordedTime } from "@/components/shared/RecordedTime";
@@ -42,6 +43,7 @@ export function TransactionCard({
 }) {
   const fmt = useFormatters();
   const t = useTranslations("txns");
+  const note = useRowNote(txn.bankAccount?.id, txn.note);
   const content = (
     <>
       {" "}
@@ -65,7 +67,7 @@ export function TransactionCard({
         <div className="truncate text-sm font-bold text-ink">{recordName(txn.merchant)}</div>
         <RecordSummary
           category={transactionLabel(txn, t("unassignedIncome"))}
-          note={txn.note}
+          note={note}
           share={txn.groupLink && <GroupShareInline link={txn.groupLink} />}
           date={
             showDate

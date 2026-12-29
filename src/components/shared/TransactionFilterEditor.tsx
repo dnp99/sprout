@@ -29,6 +29,8 @@ export interface FilterOption {
   parentId?: string | null;
   emoji?: string;
   color?: string;
+  /** Belongs to the option above it, so it is indented in the list. */
+  nested?: boolean;
 }
 export interface FilterConfig {
   multipleCategories?: boolean;
@@ -39,6 +41,8 @@ export interface FilterConfig {
   quick: FilterOption[];
   businesses?: FilterOption[];
   sources?: FilterOption[];
+  /** Which bank, or none, records came from. */
+  origins?: FilterOption[];
   month: string;
   defaultMonth?: boolean;
   /** Present where the panel chooses the type (phones). Returns the options for a
@@ -82,7 +86,7 @@ export function TransactionFilterEditor({
   const valid = validFilterDraft(draft, fmt.locale);
   const choose = (
     label: string,
-    key: "payer" | "sort" | "business" | "period" | "source",
+    key: "payer" | "sort" | "business" | "period" | "source" | "origin",
     options: FilterOption[],
   ) => (
     <label className="grid min-w-0 gap-1.5 text-label text-muted">
@@ -94,7 +98,7 @@ export function TransactionFilterEditor({
         onChange={(e) => patch({ [key]: e.target.value })}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <option key={o.value} value={o.value} data-nested={o.nested}>
             {o.label}
           </option>
         ))}
@@ -208,6 +212,7 @@ export function TransactionFilterEditor({
   );
   const payerField = config.payers && choose(g("paidBy"), "payer", config.payers);
   const sourceField = config.sources && choose(t("selectIncomeSource"), "source", config.sources);
+  const originField = config.origins && choose(t("origin"), "origin", config.origins);
   const sortField = choose(t("sortLabel"), "sort", config.sorts);
   // Desktop pairs the fields so the whole form shows without scrolling; what to
   // match is on the left, when and how to list it on the right.
@@ -217,6 +222,7 @@ export function TransactionFilterEditor({
         {categoryField}
         {payerField}
         {sourceField}
+        {originField}
         {businessFields}
         {amountFields}
       </div>
@@ -231,6 +237,7 @@ export function TransactionFilterEditor({
       {categoryField}
       {payerField}
       {sourceField}
+      {originField}
       {amountFields}
       {sortField}
       {dateFields}

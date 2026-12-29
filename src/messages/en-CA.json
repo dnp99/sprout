@@ -547,9 +547,9 @@
         "password": "You sign in through Plaid. Sprout never sees your bank password.",
         "accounts": "Plaid may share every account at that bank. Sprout keeps transactions only from the accounts you choose.",
         "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
-        "ai": "Merchant names may be sent to AI to choose a category.",
+        "ai": "Merchant names and your category names may be sent to AI to choose a category.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
-        "leave": "You can disconnect on the Accounts page at any time. Sprout's access ends; transactions already added stay.",
+        "leave": "You can disconnect in Settings → Banks at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."
       },
       "consentContinue": "Continue to Plaid",
@@ -1063,7 +1063,12 @@
     "dateScopeHint": "Showing: {scope}",
     "backToFilters": "Back to filters",
     "moreFiltersBelow": "More filters below",
-    "moveToGroup": "Move to group"
+    "moveToGroup": "Move to group",
+    "origin": "Added from",
+    "originAll": "All records",
+    "originBank": "Any bank",
+    "originManual": "Added manually",
+    "originGone": "Disconnected bank"
   },
   "addFlow": {
     "chooseCategory": "Choose a category",
@@ -1771,6 +1776,7 @@
     "app": "Help & app",
     "management": "Management",
     "back": "Back to settings",
+    "return": "Back",
     "categories": "Categories",
     "rules": "Categorization rules",
     "businesses": "Businesses",
@@ -2163,12 +2169,19 @@
     "working": "Syncing normally.",
     "updated": "Updated {date}",
     "notUpdated": "Not updated yet",
-    "noPurchases": "No purchases from this account yet.",
-    "linkHint": "Your connected banks and cards, and what you bought with them.",
     "owed": "owed",
     "credit": "credit",
     "noBalance": "Balance unknown",
     "showBalances": "Show balances",
-    "balancesFrom": "Balances are from {date}."
+    "balancesFrom": "Balances are from {date}.",
+    "manageBanks": "Manage banks",
+    "hideBalances": "Hide balances",
+    "revealBalances": "Show balances",
+    "balanceHidden": "Balance hidden",
+    "chequing": "Chequing",
+    "savings": "Savings",
+    "all": "All accounts",
+    "noActivity": "No activity yet",
+    "noActivityHint": "Purchases, deposits and transfers from {date} on appear here after your bank posts them."
   }
 }

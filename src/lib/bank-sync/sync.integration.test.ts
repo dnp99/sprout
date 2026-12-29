@@ -77,6 +77,7 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
         return Response.json({
           accounts: Object.entries(held).map(([name, current]) => ({
             account_id: `${name}-${connection}`,
+            subtype: name === "Chequing" && current !== -20 ? "checking" : null,
             balances: { current, iso_currency_code: "CAD" },
           })),
           item: {},
@@ -376,6 +377,12 @@ describe.skipIf(!url)("bank syncing in isolated PostgreSQL", () => {
     held = { Chequing: -20, Visa: null };
     await sync({});
     expect(await shown()).toEqual([true, -2000, null]);
+
+    // The kind is learned from the same reply, and outlives one that leaves it out.
+    expect((await listConnections(user))[0].accounts.map((account) => account.subtype)).toEqual([
+      "checking",
+      null,
+    ]);
 
     // Purchases still arrive, and an old balance is not passed off as today's.
     held = "INTERNAL_SERVER_ERROR";

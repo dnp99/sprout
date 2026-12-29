@@ -42,11 +42,12 @@ export async function listConnections(userId: string): Promise<BankConnection[]>
     showsBalances: !!row.balancesAcceptedAt,
     accounts: linked
       .filter((account) => account.bankConnectionId === row.id)
-      .map(({ id, name, mask, type, currentBalanceCents }) => ({
+      .map(({ id, name, mask, type, subtype, currentBalanceCents }) => ({
         id,
         name,
         mask,
         type: type as BankAccount["type"],
+        subtype,
         balanceCents: row.balancesAcceptedAt ? currentBalanceCents : null,
       })),
   }));
@@ -173,13 +174,18 @@ export async function finishConnection(
             )
             .limit(1)
         : [];
-      if (earlier) await tx.update(accounts).set(link).where(eq(accounts.id, earlier.id));
+      if (earlier)
+        await tx
+          .update(accounts)
+          .set({ ...link, subtype: account.subtype })
+          .where(eq(accounts.id, earlier.id));
       else
         await tx.insert(accounts).values({
           ...link,
           userId,
           name: account.name,
           type: account.type,
+          subtype: account.subtype,
           mask: account.mask,
           institution: institutionName,
         });

@@ -83,7 +83,10 @@ Two menus lead there with the same three entries, **Settings**, **Appearance** a
 **Sign out**: the avatar on phones (`MobileAccountMenu`) and the rail's bottom
 Account menu on desktop (`DesktopAccountMenu`), which has no avatar, name or greeting
 and keeps a user icon when collapsed. Appearance opens that section of the same
-page; it is in the menu as well because people change it often. There is no
+page; it is in the menu as well because people change it often. Opened that way it has a
+**Back** button, on phones and desktop, that returns to the page the person was on
+rather than to Settings; opened from Settings it goes back to Settings as before. See
+`src/lib/return-link.ts`, also used by [Accounts](bank-sync.md#accounts-page). There is no
 separate account dialog.
 
 `SettingsLink` says how a menu reaches the page. Personal uses
@@ -493,8 +496,8 @@ unchanged across the responsive layouts.
 ### Accounts
 
 The Personal sidebar shows **Accounts** after Transactions, only to people with
-[bank sync](bank-sync.md#accounts-page) or with a bank left to disconnect. Phones open it from
-Settings → Banks. It is not a bottom tab and highlights none. Groups have no accounts:
+[bank sync](bank-sync.md#accounts-page) or with a bank left to disconnect. On phones,
+Settings → Banks lists the accounts and opens each one. It is not a bottom tab and highlights none. Groups have no accounts:
 switching to a group from Accounts opens that group's Home.
 
 The Personal monthly budget summary uses a shared mobile/desktop heading: the

@@ -1,6 +1,7 @@
 "use client";
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRowNote } from "@/components/shared/row-account";
 import { RecordSummary } from "@/components/shared/RecordSummary";
 import { TRANSACTION_GRID, TRANSACTION_ROW_HEIGHT } from "@/components/web/DesktopTransactionRow";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -11,6 +12,7 @@ import type { BankPendingItem } from "@/lib/bank-sync/dto";
 export function PendingRow({ item, desktop }: { item: BankPendingItem; desktop?: boolean }) {
   const t = useTranslations("txns");
   const fmt = useFormatters();
+  const account = useRowNote(item.accountId);
   const noon = `${item.occurredOn}T12:00:00Z`;
   const amount = fmt.money(item.amountCents, { signed: true });
   if (desktop)
@@ -24,7 +26,10 @@ export function PendingRow({ item, desktop }: { item: BankPendingItem; desktop?:
           <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-muted">
             <Clock size={17} strokeWidth={2} aria-hidden="true" />
           </span>
-          <span className="truncate text-[13.5px] font-semibold">{item.merchant}</span>
+          <span className="min-w-0">
+            <span className="block truncate text-[13.5px] font-semibold">{item.merchant}</span>
+            {account && <span className="block truncate text-[11px] text-muted">{account}</span>}
+          </span>
         </span>
         <span className="truncate pr-2 text-[13px] text-muted">{t("pending")}</span>
         <span className="truncate pr-2 text-[12.5px] font-medium text-muted">
@@ -44,7 +49,7 @@ export function PendingRow({ item, desktop }: { item: BankPendingItem; desktop?:
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-bold text-ink">{item.merchant}</div>
-          <RecordSummary category={t("pending")} date={fmt.txnDate(noon)} />
+          <RecordSummary category={t("pending")} note={account} date={fmt.txnDate(noon)} />
         </div>
         <span className="transaction-row-amount text-sm font-semibold tabular-nums text-muted">
           {amount}

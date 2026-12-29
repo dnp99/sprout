@@ -1,3 +1,4 @@
+import type { OriginMatch } from "./transactions/origin";
 import { matchesBusiness } from "./businesses/activity";
 import { merchantSearch } from "./merchant-search";
 import { compareRecordOrder } from "./record-order";
@@ -56,6 +57,8 @@ export interface FilterOptions {
   /** Inclusive ISO date bounds (YYYY-MM-DD). An explicit range overrides month. */
   dateFrom?: string;
   dateTo?: string;
+  /** Tests the bank account a record came from (see `originMatch`). */
+  origin?: OriginMatch;
   /** Inclusive amount **magnitude** bounds in cents (a −$50 expense has |5000|). */
   amountMin?: number | null;
   amountMax?: number | null;
@@ -84,6 +87,7 @@ export function filterTransactions(
     monthKey,
     dateFrom,
     dateTo,
+    origin,
     amountMin = null,
     amountMax = null,
   }: FilterOptions,
@@ -92,6 +96,7 @@ export function filterTransactions(
   const inMerchant = merchantSearch(q);
   return transactions.filter((t) => {
     if (!matchesBusiness(t, businessId)) return false;
+    if (origin && !origin(t.bankAccount?.id ?? null)) return false;
     const date = t.occurredAt.slice(0, 10); // YYYY-MM-DD
     if (monthKey && monthKeyOf(t.occurredAt) !== monthKey) return false;
     if (dateFrom && date < dateFrom) return false;

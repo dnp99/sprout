@@ -547,9 +547,9 @@
         "password": "Vous vous connectez par l’entremise de Plaid. Sprout ne voit jamais votre mot de passe bancaire.",
         "accounts": "Plaid peut transmettre tous vos comptes à cette banque. Sprout ne conserve que les transactions des comptes que vous choisissez.",
         "balances": "Sprout conserve le solde de chaque compte que vous choisissez. Vous seul pouvez le voir, il ne compte jamais dans un budget et la déconnexion le supprime.",
-        "ai": "Les noms de commerçants peuvent être envoyés à l’IA pour choisir une catégorie.",
+        "ai": "Les noms de commerçants et ceux de vos catégories peuvent être envoyés à l’IA pour choisir une catégorie.",
         "personal": "Les transactions bancaires vont dans votre registre Personnel. Les membres de vos groupes ne les voient pas.",
-        "leave": "Vous pouvez déconnecter la banque à la page Comptes à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
+        "leave": "Vous pouvez déconnecter la banque dans Réglages → Banques à tout moment. L’accès de Sprout prend fin; les transactions déjà ajoutées restent.",
         "beta": "Il s’agit d’une version bêta. Comparez avec votre relevé bancaire."
       },
       "consentContinue": "Continuer vers Plaid",
@@ -1063,7 +1063,12 @@
     "dateScopeHint": "Affichage : {scope}",
     "backToFilters": "Retour aux filtres",
     "moreFiltersBelow": "Autres filtres plus bas",
-    "moveToGroup": "Déplacer vers un groupe"
+    "moveToGroup": "Déplacer vers un groupe",
+    "origin": "Provenance",
+    "originAll": "Toutes les opérations",
+    "originBank": "N’importe quelle banque",
+    "originManual": "Ajoutées manuellement",
+    "originGone": "Banque déconnectée"
   },
   "addFlow": {
     "chooseCategory": "Choisir une catégorie",
@@ -1771,6 +1776,7 @@
     "app": "Aide et application",
     "management": "Gestion",
     "back": "Retour aux paramètres",
+    "return": "Retour",
     "categories": "Catégories",
     "rules": "Règles de catégorisation",
     "businesses": "Entreprises",
@@ -2163,12 +2169,19 @@
     "working": "La synchronisation fonctionne.",
     "updated": "Mis à jour le {date}",
     "notUpdated": "Pas encore mis à jour",
-    "noPurchases": "Aucun achat dans ce compte pour l’instant.",
-    "linkHint": "Vos banques et cartes connectées, et les achats faits avec elles.",
     "owed": "à payer",
     "credit": "en votre faveur",
     "noBalance": "Solde inconnu",
     "showBalances": "Afficher les soldes",
-    "balancesFrom": "Les soldes datent du {date}."
+    "balancesFrom": "Les soldes datent du {date}.",
+    "manageBanks": "Gérer les banques",
+    "hideBalances": "Masquer les soldes",
+    "revealBalances": "Afficher les soldes",
+    "balanceHidden": "Solde masqué",
+    "chequing": "Chèques",
+    "savings": "Épargne",
+    "all": "Tous les comptes",
+    "noActivity": "Aucune activité pour le moment",
+    "noActivityHint": "Les achats, dépôts et virements à partir du {date} s’affichent ici une fois comptabilisés par votre banque."
   }
 }

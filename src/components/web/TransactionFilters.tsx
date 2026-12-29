@@ -11,6 +11,8 @@ import type { DesktopTransactionToolbar } from "@/components/shared/SearchDialog
 import { SavedViews } from "./SavedViews";
 import { SavedViewList, SaveViewFields } from "./SavedViewFields";
 import { useSavedViews } from "./useSavedViews";
+import { useOriginOptions } from "./useOriginOptions";
+import { useDesktop } from "@/hooks/useDesktop";
 import { mobileViewFilters, readMobileView } from "@/lib/views/mobile";
 import type { SavedView } from "@/lib/views/types";
 import { resolveViewMonth } from "@/lib/trends";
@@ -53,6 +55,7 @@ export function TransactionFilters({
       businesses: s.businesses,
       incomeSources: s.incomeSources,
       business: s.txnBusinessId,
+      origin: s.txnOrigin,
       period: s.txnBusinessPeriod,
       month: s.viewMonthKey,
       transactions: s.transactions,
@@ -74,6 +77,9 @@ export function TransactionFilters({
       set: s.set,
     })),
   );
+  // The desktop sidebar already asks for the banks.
+  const desktop = useDesktop();
+  const origins = useOriginOptions(s.origin, mobile && !desktop);
   const collection = useSavedViews();
   const [recalled, setRecalled] = useState<{ id: string; signature: string } | null>(null);
   const month = resolveViewMonth(s.month, s.transactions);
@@ -99,6 +105,7 @@ export function TransactionFilters({
     sort: mobile ? `${meta.key}:${meta.dir}` : `${s.sortKey}:${s.sortDir}`,
     scope: (mobile ? !s.allDates : s.selectedMonth) ? "month" : "all",
     business: s.business,
+    origin: s.origin,
     period: s.period,
     source: income ? incomeSourceFilter : "all",
   };
@@ -116,6 +123,7 @@ export function TransactionFilters({
     const [key, dir] = draft.sort.split(":");
     s.set({
       txnBusinessId: draft.business,
+      txnOrigin: draft.origin,
       txnBusinessPeriod: draft.period === "all" ? "all" : "month",
       txnCategory: draft.categories.length === 1 ? draft.categories[0] : "all",
       webDateFrom: draft.from,
@@ -183,6 +191,7 @@ export function TransactionFilters({
         { value: "uncategorized", label: t("chipUncategorized") },
         { value: "excluded", label: t("chipExcluded") },
       ],
+      origins,
       businesses: [
         { value: "all", label: b("allBusinesses") },
         { value: NO_BUSINESS, label: b("noBusiness") },

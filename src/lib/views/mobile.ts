@@ -15,6 +15,7 @@ export function mobileViewFilters(draft: FilterDraft, query: string): ViewFilter
     quickType: draft.quick || "all",
     categoryIds: scope === "income" ? [] : draft.categories,
     incomeSourceId: scope === "income" ? draft.source : undefined,
+    origin: draft.origin,
     query,
     dateFrom: draft.from,
     dateTo: draft.to,
@@ -43,6 +44,7 @@ export function readMobileView(filters: ViewFilters, currentSort: string) {
         : (filters.categoryIds ??
           (filters.categoryId && filters.categoryId !== "all" ? [filters.categoryId] : [])),
     source: scope === "income" ? (filters.incomeSourceId ?? "all") : "all",
+    origin: filters.origin ?? "all",
     business: filters.businessId ?? "all",
     period: filters.businessPeriod === "month" ? "month" : "all",
     quick: ["reimbursement", "uncategorized", "excluded"].includes(quick) ? quick : "",

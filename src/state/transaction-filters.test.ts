@@ -20,6 +20,7 @@ it.each([false, true])(
     expect(personalAdvancedReset(mobile)).toMatchObject({
       txnCategoryIds: [],
       txnQuickType: "all",
+      txnOrigin: "all",
       txnAmountMin: "",
       txnAmountMax: "",
     });
