@@ -94,6 +94,8 @@ Defined in `src/db/bank-schema.ts`; columns are in
 | A connection         | Accounts, transactions and bank records stay; the account is unlinked. Pending purchases go |
 | The Sprout account   | All bank data goes; pending revocations stay until Plaid confirms                           |
 
+Each sync also keeps the logos of the stores in it: see [`merchant-logos.md`](merchant-logos.md).
+
 ## Accounts page
 
 `/accounts`, in Personal only (`src/components/accounts/`, plan 042). Only people with bank

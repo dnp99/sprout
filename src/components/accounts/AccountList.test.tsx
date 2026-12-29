@@ -401,7 +401,7 @@ it("does not contact Plaid when the consent note is declined", async () => {
   await render();
   await click("connect");
   const note = document.querySelector('[role="dialog"]')!;
-  expect(note.querySelectorAll("li")).toHaveLength(7);
+  expect(note.querySelectorAll("li")).toHaveLength(8);
   await click("cancel");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(open).not.toHaveBeenCalled();

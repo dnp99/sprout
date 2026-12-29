@@ -592,6 +592,7 @@
         "accounts": "Plaid may share every account at that bank. Sprout keeps transactions only from the accounts you choose.",
         "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
         "ai": "Merchant names and your category names may be sent to AI to choose a category.",
+        "logos": "Sprout keeps the logos of stores in your bank purchases. They are shared with everyone, without saying who shopped there.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
         "leave": "You can disconnect in Settings → Banks at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."

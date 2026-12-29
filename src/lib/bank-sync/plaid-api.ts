@@ -85,6 +85,8 @@ export interface PlaidTransaction {
   authorized_date: string | null;
   name: string;
   merchant_name: string | null;
+  /** A 100×100 PNG on Plaid's servers, for stores it knows. */
+  logo_url?: string | null;
   pending: boolean;
   personal_finance_category: { primary: string; detailed: string } | null;
 }

@@ -41,6 +41,8 @@ export const bankConnections = pgTable(
     lastErrorCode: text("last_error_code"),
     // When the person agreed that Sprout saves balances. Null = none may be stored.
     balancesAcceptedAt: timestamp("balances_accepted_at", { withTimezone: true }),
+    // When the stores' logos in its history were read. Null = read them with the next sync.
+    logosReadAt: timestamp("logos_read_at", { withTimezone: true }),
     // An expiring lock, so a crashed sync cannot block the connection forever.
     syncLockedUntil: timestamp("sync_locked_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -129,6 +131,20 @@ export const bankTokenRevocations = pgTable(
   },
   (t) => [index("bank_token_revocations_due_idx").on(t.availableAt)],
 );
+
+/**
+ * Sprout's own copies of store logos, by store name, shared by everyone. Deliberately
+ * holds nothing about who shopped there. See docs/merchant-logos.md.
+ */
+export const merchantLogos = pgTable("merchant_logos", {
+  // In the image's address, so an address says nothing about the store asked for.
+  id: uuid("id").defaultRandom().primaryKey(),
+  // `merchantKey` of the store's name.
+  merchantKey: text("merchant_key").notNull().unique(),
+  // A PNG in base64, a few kilobytes.
+  image: text("image").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export type BankConnectionRow = typeof bankConnections.$inferSelect;
 export type BankTransactionRow = typeof bankTransactions.$inferSelect;
