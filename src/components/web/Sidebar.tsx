@@ -10,26 +10,12 @@ import { useRouter } from "next/navigation";
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
 import { ChevronLeft, ChevronRight, Sprout } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { WebView } from "@/lib/types";
-import { navIcon, type NavIconId } from "@/components/shared/nav-icons";
+import { navIcon } from "@/components/shared/nav-icons";
+import { PERSONAL_PAGES } from "./personal-pages";
 import { hasBankAccess, useBankSync } from "@/hooks/useBankSync";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
-
-// Lucide (stroked) icons mirror the design's sidebar glyphs — the app no longer
-// uses emoji for navigation. Glyphs come from the shared `navIcon` map so the
-// mobile tab bar stays in lockstep; labels come from the `nav` namespace.
-const NAV: { view: WebView; icon: NavIconId; labelKey: string }[] = [
-  { view: "overview", icon: "overview", labelKey: "overview" },
-  { view: "transactions", icon: "transactions", labelKey: "transactions" },
-  { view: "accounts", icon: "accounts", labelKey: "accounts" },
-  { view: "categories", icon: "budget", labelKey: "budget" },
-  { view: "trends", icon: "trends", labelKey: "trends" },
-  { view: "goals", icon: "goals", labelKey: "goals" },
-  { view: "import", icon: "import", labelKey: "import" },
-  { view: "settings", icon: "settings", labelKey: "settings" },
-];
 
 export function Sidebar() {
   const router = useRouter();
@@ -81,7 +67,7 @@ export function Sidebar() {
         <ContextSwitch desktop collapsed={collapsed} />
       </div>
       <Navigation layout="rail" className="mt-[22px]" aria-label={t("overview")}>
-        {NAV.filter((item) => banks || item.view !== "accounts").map((item) => {
+        {PERSONAL_PAGES.filter((item) => banks || item.view !== "accounts").map((item) => {
           const active =
             webView === item.view || (item.view === "transactions" && webView === "bills");
           const Icon = navIcon(item.icon, active);

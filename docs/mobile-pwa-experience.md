@@ -110,14 +110,14 @@ card-radius changes or palette-specific layout forks are introduced.
 
 ## Long lists
 
-Personal Activity memoizes filtering/sorting and renders 60 rows initially.
+Both ledgers' phone lists render 60 rows initially.
 `MobileRecordList` appends 60 near the end using IntersectionObserver rooted in
 the page scroller. A localized Load more button remains available for keyboards
 and browsers without the observer. A bounded cache retains only visible counts
 for twelve scopes so returning to a long list can restore its height. Totals,
 selection and bulk actions still operate on all matching records. This is
 incremental rendering, not full virtualization: a fully expanded very large list
-can still become expensive. Group retains its existing server pagination.
+can still become expensive. Group's desktop list keeps its pages of 50.
 
 ## Validation and platform limits
 

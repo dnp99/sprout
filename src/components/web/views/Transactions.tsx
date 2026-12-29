@@ -8,12 +8,14 @@ import { useScopedSelection } from "@/hooks/useScopedSelection";
 import { useOriginMatch } from "@/hooks/useOriginMatch";
 import { useBankPending } from "@/hooks/useBankPending";
 import { useBankStatus } from "@/hooks/useBankSync";
+import { useRecordPanelRoom } from "@/hooks/useRecordPanel";
 import { useTransactionPanels } from "@/hooks/useTransactionPanels";
 import { RowAccounts } from "@/components/shared/row-account";
 import { DesktopSelectionToolbar } from "@/components/shared/DesktopSelectionToolbar";
 import { accountNames, listAccounts } from "@/lib/bank-sync/account-list";
 import { personalDayRow } from "@/lib/transactions/day-groups";
 
+import { EditTransactionPanel } from "../EditTransactionPanel";
 import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
 import {
   EditMultipleButton,
@@ -110,7 +112,13 @@ export function Transactions() {
   // Multi-select for bulk actions (ephemeral UI state).
   const [selected, setSelected] = useScopedSelection(businessId);
   const [editing, setEditing] = useState(false);
-  const panels = useTransactionPanels();
+  const editId = useStore((s) => s.webEditTxnId);
+  // Personal's record opens beside the list where it fits, else in WebApp's dialog.
+  const openId = useRecordPanelRoom() ? editId : null;
+  const panels = useTransactionPanels({
+    open: !!openId,
+    close: () => set({ webEditTxnId: null }),
+  });
   const [incomeSourceId, setIncomeSourceId] = useState("all");
   // Desktop starts with all dates. Choosing a month keeps browsing and search
   // on that month until the user changes the scope.
@@ -263,7 +271,7 @@ export function Transactions() {
             parentId: category.parentId,
             icon: (
               <span className="text-[16px] leading-none">
-                <EntitySymbol emoji={category.emoji} color={category.color} />
+                <EntitySymbol emoji={category.emoji} />
               </span>
             ),
           }))}
@@ -442,12 +450,14 @@ export function Transactions() {
                 toggleOne={toggleOne}
                 toggleDay={toggleMany}
                 searchingAllDates={searchingAllDates}
+                openId={openId}
               />
             </RowAccounts>
             {!summaryOpen && <TransactionTotals {...totals} />}
           </div>
         )}
       </section>
+      {openId && <EditTransactionPanel ids={rows.map((row) => row.id)} />}
       {summaryOpen && (
         <TransactionSummary
           {...totals}
@@ -458,7 +468,7 @@ export function Transactions() {
             return (
               category && {
                 label: categoryLabel(categories, category),
-                icon: <EntitySymbol emoji={category.emoji} color={category.color} size={16} />,
+                icon: <EntitySymbol emoji={category.emoji} size={16} />,
               }
             );
           }}

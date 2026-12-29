@@ -1,7 +1,7 @@
 "use client";
 import { IconNames } from "@/components/shared/IconNames";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import { groupDayRow } from "@/lib/groups/day-row";
@@ -15,11 +15,12 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
+import { useRecordPanelRoom } from "@/hooks/useRecordPanel";
 import { useTransactionPanels } from "@/hooks/useTransactionPanels";
-import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { useStore } from "@/state/store";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { TransactionTools } from "@/components/shared/TransactionTools";
+import { MobileRecordList } from "@/components/mobile/MobileRecordList";
 import { MobileSelectionBar } from "@/components/shared/MobileSelectionBar";
 import { DesktopSelectionToolbar } from "@/components/shared/DesktopSelectionToolbar";
 import {
@@ -28,7 +29,7 @@ import {
 } from "@/components/web/TransactionPanelButtons";
 import { TransactionTotals } from "@/components/web/TransactionTotals";
 import { MAX_GROUP_BULK } from "@/lib/groups/bulk-validation";
-import { searchLedger, withGroupCategoryIds } from "@/lib/groups/search";
+import { ledgerFilterParams, searchLedger, withGroupCategoryIds } from "@/lib/groups/search";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { GroupCategorizeButton } from "./GroupCategorizeButton";
@@ -40,6 +41,7 @@ import {
   groupDateScope,
   GroupTransactionSummary,
 } from "./GroupTransactionPanels";
+import { GroupRecordPanel } from "./GroupRecordPanel";
 import { GroupBulkActions } from "./GroupBulkActions";
 import { buttonClass, primaryClass } from "./ui";
 import { useDeleteEntry } from "./useDeleteEntry";
@@ -60,6 +62,9 @@ export function GroupTransactions({
   onEdit,
   onRefund,
   run,
+  busy: saving = false,
+  openId,
+  onOpen,
   onAdd,
 }: {
   data: GroupSnapshot;
@@ -77,23 +82,30 @@ export function GroupTransactions({
   onBusyChange: (busy: boolean) => void;
   onEdit: (entry: GroupEntry) => void;
   onRefund: (entry: GroupEntry) => void;
-  run: Parameters<typeof useDeleteEntry>[0];
+  run: ComponentProps<typeof GroupRecordPanel>["run"];
+  /** A save is in flight. */
+  busy?: boolean;
+  /** The record being read: beside the list where it fits, else in a dialog. */
+  openId: string | null;
+  onOpen: (id: string | null) => void;
   onAdd?: () => void;
 }) {
   const g = useTranslations("groups"),
     t = useTranslations("txns"),
     nav = useTranslations("nav"),
     fmt = useFormatters();
-  const paginationRef = useMobileNavHeight("--mobile-pagination-height");
   const desktop = useDesktop(),
     editedHighlight = useStore((s) => s.editedHighlight);
-  const panels = useTransactionPanels();
+  const panelRoom = useRecordPanelRoom();
+  const panels = useTransactionPanels({
+    open: panelRoom && !!openId,
+    close: () => onOpen(null),
+  });
   const summaryOpen = desktop && panels.open.includes("summary");
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [selecting, setSelecting] = useState(false),
     [bulkBusy, setBulkBusy] = useState(false);
-  const [detailId, setDetailId] = useState<string | null>(null),
-    [now, setNow] = useState(0);
+  const [now, setNow] = useState(0);
   // Preserve the old month-remount reset for reviewed entries, while the rail
   // remains mounted so disclosure and tree scrolling survive month navigation.
   const [selectionMonth, setSelectionMonth] = useState(month);
@@ -101,7 +113,6 @@ export function GroupTransactions({
     setSelectionMonth(month);
     setSelection({});
     setSelecting(false);
-    setDetailId(null);
   }
   const selected = Object.entries(selection).map(([id, version]) => ({ id, version }));
   const source = data.reportEntries ?? data.entries;
@@ -115,11 +126,13 @@ export function GroupTransactions({
     return selectedDate ? found.filter((entry) => entry.occurredOn === selectedDate) : found;
   };
   const matches = search(filters);
-  const displayed = selectedDate
-    ? matches
-    : data.reportEntries
-      ? matches.slice(page * 50, (page + 1) * 50)
-      : data.entries;
+  // Desktop turns pages. Phones scroll one list that fills in as it goes, like Personal's.
+  const displayed =
+    !selectedDate && !data.reportEntries
+      ? data.entries
+      : selectedDate || !desktop
+        ? matches
+        : matches.slice(page * 50, (page + 1) * 50);
   const count = data.reportEntries || selectedDate ? matches.length : data.totalEntries;
   const hiddenCount = hiddenSelectionCount(
     Object.keys(selection),
@@ -173,7 +186,7 @@ export function GroupTransactions({
     selection: selecting ? { onToggle: toggleDay, disabled: busy, wide: !desktop } : undefined,
   });
   const filterProps = { data, filters, disabled: bulkBusy, onChange: changeFilters };
-  const detail = source.find((entry) => entry.id === detailId);
+  const detail = source.find((entry) => entry.id === openId);
   const selectAll = {
     all: atLimit || (displayed.length > 0 && displayed.every((entry) => entry.id in selection)),
     onSelect: () => chooseRows(displayed),
@@ -195,28 +208,27 @@ export function GroupTransactions({
     />
   );
   const listRef = useRef<HTMLDivElement>(null);
+  /** Stepping past this page's records turns to the page that lists the next one. */
+  const openRecord = (id: string | null) => {
+    onOpen(id);
+    const index = id && !selectedDate ? matches.findIndex((entry) => entry.id === id) : -1;
+    if (index >= 0 && Math.floor(index / 50) !== page) setPage(Math.floor(index / 50));
+  };
+  useEffect(() => {
+    if (panelRoom && openId)
+      listRef.current?.querySelector("[data-open]")?.scrollIntoView?.({ block: "nearest" });
+  }, [panelRoom, openId, page]);
   const monthlyCount = searchLedger(source, month, { scope: "month" }).length;
   // Clearing filters can't bring back rows a month never had.
   const emptyMonth = monthlyCount === 0 && (filters.scope ?? "month") === "month";
-  const paginate = !selectedDate && (
+  const paginate = desktop && !selectedDate && (
     <TransactionPagination
       page={page}
       count={count}
-      showLabels={!desktop}
       disabled={busy}
       onChange={(next) => {
         setPage(next);
-        const list = listRef.current;
-        if (list) {
-          if (desktop) list.scrollTop = 0;
-          else {
-            // Body and nested Group scrolling both honour scrollIntoView;
-            // measured header clearance keeps the first record visible.
-            const header = list.closest(".group-page-content")?.querySelector("header");
-            list.style.scrollMarginTop = `${(header?.getBoundingClientRect().height ?? 0) + 8}px`;
-            list.scrollIntoView?.({ block: "start", behavior: "auto" });
-          }
-        }
+        if (listRef.current) listRef.current.scrollTop = 0;
       }}
     />
   );
@@ -235,6 +247,38 @@ export function GroupTransactions({
   // What both panels offer categories from, so choosing one never hides the others.
   const anyCategory =
     desktop && panels.open.length ? search(withGroupCategoryIds(filters, [])) : [];
+
+  const renderEntry = (entry: GroupEntry) => (
+    <LedgerDayItem key={entry.id} id={entry.id} date={entry.occurredOn} days={days}>
+      {(showDate) => (
+        <GroupTransactionRow
+          entry={entry}
+          data={data}
+          desktop={desktop}
+          showDate={showDate}
+          selected={entry.id in selection}
+          selecting={selecting}
+          selectionDisabled={selected.length >= MAX_GROUP_BULK && !(entry.id in selection)}
+          disabled={busy}
+          categoryDisabled={writesPaused}
+          refresh={refresh}
+          onToggle={() => toggle(entry)}
+          open={panelRoom && entry.id === openId}
+          onOpen={() => onOpen(entry.id)}
+          onEdit={() => onEdit(entry)}
+          onRefund={() => onRefund(entry)}
+          onDelete={() => void deleteEntry(entry)}
+          recentlyEdited={
+            !!editedHighlight &&
+            entry.version > 0 &&
+            !!entry.updatedAt &&
+            now >= Date.parse(entry.updatedAt) &&
+            now - Date.parse(entry.updatedAt) < 3 * 24 * 60 * 60 * 1000
+          }
+        />
+      )}
+    </LedgerDayItem>
+  );
 
   return (
     <div className="group-transactions desktop-transactions min-h-0 min-w-0 lg:flex lg:h-full lg:flex-1 lg:gap-[14px]">
@@ -352,43 +396,20 @@ export function GroupTransactions({
               className={`group-record-viewport relative min-h-0 ${desktop ? "flex flex-1 flex-col overflow-hidden" : loading && !displayed.length ? "min-h-24" : ""}`}
             >
               <div
-                className={`record-list ${desktop ? "slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain" : "record-list-connected flex flex-col"}`}
+                className={`${desktop ? "record-list slim-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain" : displayed.length ? "" : "record-list record-list-connected"}`}
                 ref={listRef}
                 inert={loading || undefined}
                 aria-busy={loading}
               >
-                {displayed.map((entry) => (
-                  <LedgerDayItem key={entry.id} id={entry.id} date={entry.occurredOn} days={days}>
-                    {(showDate) => (
-                      <GroupTransactionRow
-                        entry={entry}
-                        data={data}
-                        desktop={desktop}
-                        showDate={showDate}
-                        selected={entry.id in selection}
-                        selecting={selecting}
-                        selectionDisabled={
-                          selected.length >= MAX_GROUP_BULK && !(entry.id in selection)
-                        }
-                        disabled={busy}
-                        categoryDisabled={writesPaused}
-                        refresh={refresh}
-                        onToggle={() => toggle(entry)}
-                        onOpen={() => setDetailId(entry.id)}
-                        onEdit={() => onEdit(entry)}
-                        onRefund={() => onRefund(entry)}
-                        onDelete={() => void deleteEntry(entry)}
-                        recentlyEdited={
-                          !!editedHighlight &&
-                          entry.version > 0 &&
-                          !!entry.updatedAt &&
-                          now >= Date.parse(entry.updatedAt) &&
-                          now - Date.parse(entry.updatedAt) < 3 * 24 * 60 * 60 * 1000
-                        }
+                {desktop
+                  ? displayed.map(renderEntry)
+                  : displayed.length > 0 && (
+                      <MobileRecordList
+                        scope={`${data.group.id}:${month}:${selectedDate ?? ""}:${ledgerFilterParams(filters)}`}
+                        items={displayed}
+                        renderItem={renderEntry}
                       />
                     )}
-                  </LedgerDayItem>
-                ))}
                 {!displayed.length && !loading && (
                   <div className="p-6 text-center text-body text-muted">
                     <p>
@@ -429,11 +450,6 @@ export function GroupTransactions({
                 </div>
               )}
             </div>
-            {!desktop && !selectedDate && count > 50 && (
-              <div ref={paginationRef} className="mobile-transaction-pagination">
-                {paginate}
-              </div>
-            )}
           </div>
           {desktop && !summaryOpen && (
             <TransactionTotals
@@ -465,17 +481,30 @@ export function GroupTransactions({
         />
       )}
       {confirmation}
-      {detail && (
+      {panelRoom && (
+        <GroupRecordPanel
+          data={data}
+          entries={source}
+          ids={matches.map((entry) => entry.id)}
+          openId={openId}
+          onOpen={openRecord}
+          run={run}
+          busy={saving || writesPaused}
+          onRefund={onRefund}
+          onDelete={(entry) => void deleteEntry(entry)}
+        />
+      )}
+      {detail && !panelRoom && (
         <GroupTransactionDetail
           entry={detail}
           data={data}
-          onClose={() => setDetailId(null)}
+          onClose={() => onOpen(null)}
           onEdit={() => {
-            setDetailId(null);
+            onOpen(null);
             onEdit(detail);
           }}
           onRefund={() => {
-            setDetailId(null);
+            onOpen(null);
             onRefund(detail);
           }}
           onDelete={() => void deleteEntry(detail)}

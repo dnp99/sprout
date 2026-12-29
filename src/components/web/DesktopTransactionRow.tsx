@@ -32,6 +32,7 @@ export function DesktopTransactionRow({
   selectionMode,
   date,
   toggleOne,
+  open = false,
 }: {
   txn: Transaction;
   stripeIndex?: number;
@@ -41,6 +42,8 @@ export function DesktopTransactionRow({
   date?: string;
   /** Goes with `selectionMode`. */
   toggleOne?: (id: string) => void;
+  /** Shown in the panel beside the list. */
+  open?: boolean;
 }) {
   const set = useStore((s) => s.set);
   const fmt = useFormatters();
@@ -52,7 +55,7 @@ export function DesktopTransactionRow({
   return (
     <div
       key={txn.id}
-      data-selected={isSelected}
+      data-selected={isSelected || open}
       data-stripe={stripeIndex % 2 === 0 ? "odd" : "even"}
       style={{ height: TRANSACTION_ROW_HEIGHT }}
       onPointerDownCapture={(event) => {
@@ -67,7 +70,7 @@ export function DesktopTransactionRow({
         toggleOne?.(txn.id);
       }}
       className={`record-row txrow group ${transactionGrid(selectionMode)} cursor-pointer border-t border-edge px-3 transition ${
-        isSelected ? "bg-track" : "hover:bg-track"
+        isSelected || open ? "bg-track" : "hover:bg-track"
       }`}
     >
       {selectionMode && (

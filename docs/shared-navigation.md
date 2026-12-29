@@ -61,6 +61,21 @@ scroll pass. Same-page rerenders keep their position. Mobile retains its existin
 scroll policy. Rail labels keep the same weight between active/inactive states,
 with only colors transitioning, so selection does not change text geometry.
 
+## Search from any page
+
+**⌘K** on a Mac, or Ctrl+K elsewhere, opens a search over the open ledger on any desktop page. It
+finds pages, categories and records together; before anything is typed it lists the pages.
+
+- Arrows and Enter choose. A category opens Transactions filtered to it and its subcategories, over
+  all dates. A record opens itself. Up to 5 categories and 8 records are listed, and **See all**
+  opens the rest in Transactions.
+- It searches only the ledger that is open, from data already loaded, so it sends no request.
+- It does not open over a dialog, on phones, or on the list of groups, where no ledger is open.
+- There is no button for it, only the shortcut.
+
+[`quickSearch`](../src/lib/quick-search.ts) ranks the results; `QuickSearch` is the shared dialog, and
+`PersonalQuickSearch` and `GroupQuickSearch` supply each ledger's data and destinations.
+
 ## Shared presentation API
 
 All three public APIs use internal `selection-presentation.ts` attributes and

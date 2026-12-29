@@ -77,7 +77,7 @@ including each light/dark variant. No accounting, API or permission rules change
   Group retains payer/split information and can grow taller. Positive Personal
   amounts and Group refunds use the existing positive token on this surface.
 - `ScrollRecordAction` clears measured bottom navigation, visual-viewport keyboard
-  offsets and the Group pager. Page-end clearance reserves room for records and
+  offsets. Page-end clearance reserves room for records and
   menus beneath the floating action. Existing keyboard hiding remains in place.
   The button also hides while scrolling down and returns on the way up.
 - Until Personal rows first arrive (`transactionsLoading`), the list shows

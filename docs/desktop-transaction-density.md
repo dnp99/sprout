@@ -88,4 +88,7 @@ While Summary is closed, a bar under the list (`TransactionTotals`) keeps the nu
 transactions, their dates and the net on screen, so opening only Categories never hides the
 total. Opening Summary replaces the bar.
 
+An open [record panel](transactions.md#record-panel) takes Summary's place, and that of Categories
+below 1440px. Both return when it closes.
+
 A group's list still shows 50 records at a time, with the pager under it.

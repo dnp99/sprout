@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LedgerDayHeading } from "@/components/shared/LedgerDayHeading";
+import { GroupPurchaseRow } from "@/components/shared/GroupPurchaseRow";
 import { PendingRow } from "@/components/shared/PendingRow";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
-import type { BankPendingItem } from "@/lib/bank-sync/dto";
-import { personalDayRow, UPCOMING, type DayHeading } from "@/lib/transactions/day-groups";
+import { activityDayRow, isGroupItem, type ActivityRow } from "@/lib/bank-sync/activity";
+import type { BankGroupItem, BankPendingItem } from "@/lib/bank-sync/dto";
+import { UPCOMING, type DayHeading } from "@/lib/transactions/day-groups";
 import type { Transaction } from "@/lib/types";
 import { windowLines } from "@/lib/virtual-window";
 import { DesktopTransactionRow, TRANSACTION_ROW_HEIGHT } from "./DesktopTransactionRow";
@@ -17,7 +19,10 @@ const VIRTUALIZE_THRESHOLD = 100;
 const DAY_HEADING_HEIGHT = 36;
 
 type Line =
-  { heading: DayHeading } | { pending: BankPendingItem } | { txn: Transaction; index: number };
+  | { heading: DayHeading }
+  | { pending: BankPendingItem }
+  | { group: BankGroupItem; index: number }
+  | { txn: Transaction; index: number };
 
 /** The scrolling body of Personal's desktop table: records under day headings in
  * date order. Long lists render only the lines near the viewport. */
@@ -33,8 +38,10 @@ export function DesktopTransactionList({
   toggleDay,
   searchingAllDates,
   startOpen,
+  openId,
 }: {
-  rows: Transaction[];
+  /** Accounts also lists what the person's groups hold. */
+  rows: ActivityRow[];
   /** Purchases still pending at the bank, first under Upcoming. */
   pending: BankPendingItem[];
   byDate: boolean;
@@ -50,6 +57,8 @@ export function DesktopTransactionList({
   searchingAllDates: boolean;
   /** Begin with Upcoming expanded. */
   startOpen?: boolean;
+  /** The record in the panel beside the list, kept in view while stepping through. */
+  openId?: string | null;
 }) {
   const fmt = useFormatters();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -59,7 +68,7 @@ export function DesktopTransactionList({
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [resetKey]);
-  const dayRows = useMemo(() => rows.map(personalDayRow), [rows]);
+  const dayRows = useMemo(() => rows.map(activityDayRow), [rows]);
   const days = useLedgerDays(dayRows, dayRows, {
     pending: pending.length,
     byDate,
@@ -74,23 +83,38 @@ export function DesktopTransactionList({
       ? pending.map((item) => ({ pending: item }))
       : []),
   ];
-  const recordLines: Line[] = rows.flatMap((txn, index) => {
-    const heading = days?.headings.get(txn.id);
+  const recordLines: Line[] = rows.flatMap((row, index) => {
+    const heading = days?.headings.get(row.id);
     const hidden = !!days && !days.upcomingOpen && dayRows[index].date > days.today;
-    return [...(heading ? underHeading(heading) : []), ...(hidden ? [] : [{ txn, index }])];
+    const line = isGroupItem(row) ? { group: row, index } : { txn: row, index };
+    return [...(heading ? underHeading(heading) : []), ...(hidden ? [] : [line])];
   });
   const pendingLines = days?.pendingOnly ? underHeading(days.pendingOnly) : [];
-  const lines = ascending ? [...recordLines, ...pendingLines] : [...pendingLines, ...recordLines];
+  const lines: Line[] = ascending
+    ? [...recordLines, ...pendingLines]
+    : [...pendingLines, ...recordLines];
   const virtualize = lines.length > VIRTUALIZE_THRESHOLD;
-  const view = windowLines(
-    lines.map((line) => ("heading" in line ? DAY_HEADING_HEIGHT : TRANSACTION_ROW_HEIGHT)),
-    scrollTop,
-    VIEWPORT_H,
-    OVERSCAN,
+  const heights = lines.map((line) =>
+    "heading" in line ? DAY_HEADING_HEIGHT : TRANSACTION_ROW_HEIGHT,
   );
+  // From the known heights, because a long list has not drawn a row far from the viewport.
+  const openLine = openId ? lines.findIndex((line) => "txn" in line && line.txn.id === openId) : -1;
+  const openTop = heights.slice(0, Math.max(0, openLine)).reduce((sum, height) => sum + height, 0);
+  useEffect(() => {
+    const list = scrollRef.current;
+    if (!list || openLine < 0) return;
+    // A day heading's worth of room above, so the row never touches the edge.
+    if (openTop < list.scrollTop) list.scrollTop = openTop - DAY_HEADING_HEIGHT;
+    else if (openTop + TRANSACTION_ROW_HEIGHT > list.scrollTop + list.clientHeight)
+      list.scrollTop = openTop + TRANSACTION_ROW_HEIGHT - list.clientHeight;
+    // Only stepping moves the list, never a reader scrolling away from the open record.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
+  const view = windowLines(heights, scrollTop, VIEWPORT_H, OVERSCAN);
   /** Under a day heading the date is already said; Upcoming gathers several days. */
+  const underDay = (index: number) => !!days && dayRows[index].date <= days.today;
   const dateOf = ({ txn, index }: { txn: Transaction; index: number }) => {
-    if (days && dayRows[index].date <= days.today) return undefined;
+    if (underDay(index)) return undefined;
     return searchingAllDates ? fmt.txnSearchDate(txn.occurredAt) : fmt.txnDate(txn.occurredAt);
   };
   const renderLine = (line: Line) =>
@@ -98,6 +122,13 @@ export function DesktopTransactionList({
       <LedgerDayHeading key={line.heading.day} heading={line.heading} days={days!} />
     ) : "pending" in line ? (
       <PendingRow key={line.pending.id} item={line.pending} desktop selecting={selecting} />
+    ) : "group" in line ? (
+      <GroupPurchaseRow
+        key={line.group.id}
+        item={line.group}
+        desktop
+        showDate={!underDay(line.index)}
+      />
     ) : (
       <DesktopTransactionRow
         key={line.txn.id}
@@ -107,6 +138,7 @@ export function DesktopTransactionList({
         selectionMode={selecting}
         date={dateOf(line)}
         toggleOne={toggleOne}
+        open={line.txn.id === openId}
       />
     );
   return (
