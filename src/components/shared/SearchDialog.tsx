@@ -13,6 +13,8 @@ type DesktopTransactionToolbar = {
   primary: ReactNode;
   types: ReactNode;
   tools?: ReactNode;
+  /** Buttons for what stands beside the list, after everything that acts on it. */
+  panels?: ReactNode;
 };
 
 export type { DesktopTransactionToolbar };
@@ -177,6 +179,7 @@ export function SearchDialog({
           {desktopToolbar.types}
           <div className="desktop-transaction-tools flex flex-wrap items-center gap-2">
             {desktopToolbar.tools}
+            {desktopToolbar.panels}
           </div>
         </div>
       )}

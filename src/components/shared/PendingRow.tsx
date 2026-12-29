@@ -3,13 +3,26 @@ import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRowNote } from "@/components/shared/row-account";
 import { RecordSummary } from "@/components/shared/RecordSummary";
-import { TRANSACTION_GRID, TRANSACTION_ROW_HEIGHT } from "@/components/web/DesktopTransactionRow";
+import {
+  RowArrow,
+  transactionGrid,
+  TRANSACTION_ROW_HEIGHT,
+} from "@/components/web/DesktopTransactionRow";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { BankPendingItem } from "@/lib/bank-sync/dto";
 
 /** A purchase the bank has not posted, under Upcoming. It looks like the records
  *  around it but does nothing: there is no record yet to open, edit or select. */
-export function PendingRow({ item, desktop }: { item: BankPendingItem; desktop?: boolean }) {
+export function PendingRow({
+  item,
+  desktop,
+  selecting = false,
+}: {
+  item: BankPendingItem;
+  desktop?: boolean;
+  /** Desktop: leave room for the checkbox the other rows have. */
+  selecting?: boolean;
+}) {
   const t = useTranslations("txns");
   const fmt = useFormatters();
   const account = useRowNote(item.accountId);
@@ -19,26 +32,25 @@ export function PendingRow({ item, desktop }: { item: BankPendingItem; desktop?:
     return (
       <div
         style={{ height: TRANSACTION_ROW_HEIGHT }}
-        className={`record-row txrow ${TRANSACTION_GRID} border-t border-edge px-3`}
+        className={`record-row txrow ${transactionGrid(selecting)} border-t border-edge px-3`}
       >
-        <span />
+        {selecting && <span />}
         <span className="flex min-w-0 items-center gap-[11px] pr-2">
           <span className="flex h-[30px] w-[30px] flex-none items-center justify-center text-muted">
             <Clock size={17} strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[13.5px] font-semibold">{item.merchant}</span>
-            {account && <span className="block truncate text-[11px] text-muted">{account}</span>}
+            <span className="block truncate text-[11px] text-muted">
+              {[fmt.txnSearchDate(noon), account].filter(Boolean).join(" · ")}
+            </span>
           </span>
         </span>
         <span className="truncate pr-2 text-[13px] text-muted">{t("pending")}</span>
-        <span className="truncate pr-2 text-[12.5px] font-medium text-muted">
-          {fmt.txnSearchDate(noon)}
-        </span>
-        <span className="whitespace-nowrap pr-2 text-right text-[13.5px] font-semibold tabular-nums text-muted">
+        <span className="flex items-center justify-end whitespace-nowrap text-[13.5px] font-semibold tabular-nums text-muted">
           {amount}
+          <RowArrow hidden />
         </span>
-        <span />
       </div>
     );
   return (

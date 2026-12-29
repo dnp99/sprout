@@ -28,10 +28,8 @@ const props = {
     ["decor", 1],
   ]),
   onSelect: select,
-  collapsed: false,
-  onToggleCollapsed: vi.fn(),
-  collapseLabel: "Collapse",
-  expandLabel: "Expand",
+  onClose: vi.fn(),
+  closeLabel: "Collapse",
 };
 type Props = ComponentProps<typeof TransactionFilterRail>;
 const render = (overrides: Partial<Props> = {}) =>
@@ -110,10 +108,9 @@ it("search reveals the matching hierarchy temporarily and restores manual collap
   click("All categories");
   expect(select).toHaveBeenLastCalledWith("all");
 });
-it("keeps manual expansion on collapse/reopen and unrelated month-count updates", () => {
+it("keeps manual expansion on unrelated month-count updates", () => {
   render();
   click("Housing");
-  render({ collapsed: true });
   render({ counts: new Map() });
   expect(expanded()).toBe("true");
 });
@@ -217,25 +214,17 @@ it("Escape dismisses preferences before the sheet and keeps keyboard focus insid
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   expect(document.activeElement).toBe(button("preferences"));
 });
-it("shows compact category icons, selected child state and branch reopening", () => {
-  const expand = vi.fn();
-  render({ collapsed: true, activeId: "decor", onToggleCollapsed: expand });
-  expect(host.querySelectorAll(".category-filter-compact-option")).toHaveLength(3);
-  expect(button("Housing / Furniture & Decor").getAttribute("aria-pressed")).toBe("true");
-  expect(button("Housing").getAttribute("data-selected")).toBe("true");
-  click("Housing");
-  expect(expand).toHaveBeenCalledOnce();
-  expect(select).not.toHaveBeenCalled();
-  click("Housing / Furniture & Decor");
-  expect(select).toHaveBeenCalledWith("decor");
+it("closes from its own button on desktop", () => {
+  render();
+  click("Collapse");
+  expect(props.onClose).toHaveBeenCalledOnce();
 });
-function Multi({ mobile = false, collapsed = false }: { mobile?: boolean; collapsed?: boolean }) {
+function Multi({ mobile = false }: { mobile?: boolean }) {
   const [selectedIds, setSelected] = useState<string[]>([]);
   return (
     <TransactionFilterRail
       {...props}
       mobile={mobile}
-      collapsed={collapsed}
       selectedIds={selectedIds}
       onSelectionChange={(ids) => {
         setSelected(ids);

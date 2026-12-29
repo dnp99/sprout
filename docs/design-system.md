@@ -308,7 +308,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   footer) beside a scrolling multi-column content area. It can collapse to an
   icon rail with a header control; each icon retains an accessible name and
   hover title, and the user can expand it again. The setting is stored locally
-  (`sprout-sidebar-collapsed`) rather than in account data. Transaction creation
+  (`sprout-sidebar-collapsed`) rather than in account data. Desktop Transactions can
+  borrow its room for a second panel, without changing that setting
+  ([details](desktop-transaction-density.md#panels)). Transaction creation
   is available in every desktop page header before the time control, through
   the shared QuickAddButton; mobile primary headers use its compact form.
   Rendered by [`../src/components/web/WebApp.tsx`](../src/components/web/WebApp.tsx).

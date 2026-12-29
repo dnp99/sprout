@@ -7,12 +7,20 @@ import { hiddenSelectionCount, toggleSelection } from "@/lib/transactions/select
 import { useScopedSelection } from "@/hooks/useScopedSelection";
 import { useOriginMatch } from "@/hooks/useOriginMatch";
 import { useBankPending } from "@/hooks/useBankPending";
-import { useCategoryRail } from "@/hooks/useCategoryRail";
+import { useBankStatus } from "@/hooks/useBankSync";
+import { useTransactionPanels } from "@/hooks/useTransactionPanels";
+import { RowAccounts } from "@/components/shared/row-account";
+import { DesktopSelectionToolbar } from "@/components/shared/DesktopSelectionToolbar";
+import { accountNames, listAccounts } from "@/lib/bank-sync/account-list";
+import { personalDayRow } from "@/lib/transactions/day-groups";
 
 import { DesktopTransactionList } from "@/components/web/DesktopTransactionList";
-import { TransactionColumns } from "@/components/web/TransactionColumns";
+import {
+  EditMultipleButton,
+  TransactionPanelButtons,
+} from "@/components/web/TransactionPanelButtons";
+import { TransactionSummary } from "@/components/web/TransactionSummary";
 import { TransactionTools } from "@/components/shared/TransactionTools";
-import { TransactionTotals } from "@/components/web/TransactionTotals";
 
 import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 
@@ -31,7 +39,6 @@ import {
   TXN_TYPE_CHIPS,
   filterTransactions,
   sortTransactions,
-  type SortKey,
   UNASSIGNED_INCOME_SOURCE,
 } from "@/lib/search";
 import { resolveViewMonth } from "@/lib/trends";
@@ -100,7 +107,8 @@ export function Transactions() {
 
   // Multi-select for bulk actions (ephemeral UI state).
   const [selected, setSelected] = useScopedSelection(businessId);
-  const { collapsed: categoriesCollapsed, toggleCollapsed } = useCategoryRail();
+  const [editing, setEditing] = useState(false);
+  const panels = useTransactionPanels();
   const [incomeSourceId, setIncomeSourceId] = useState("all");
   // Desktop starts with all dates. Choosing a month keeps browsing and search
   // on that month until the user changes the scope.
@@ -134,14 +142,10 @@ export function Transactions() {
       webTxnType === "income" && incomeSourceId !== "all" ? incomeSourceId : undefined,
   });
   const rows = sortTransactions(filtered, webSortKey, webSortDir);
+  const bankStatus = useBankStatus();
   const pending = useBankPending({ allTypes: webTxnType === "all", month: transactionMonthKey });
   // Pending purchases show only under Upcoming, which only date order has.
   const nothing = rows.length === 0 && (pending.length === 0 || webSortKey !== "date");
-  // The footer is a cash total for the visible rows. Reimbursements are cash
-  // received, so they offset expenses here even though reports never call them income.
-  const visibleTotal = filtered
-    .filter((transaction) => !transaction.excludeFromBudget)
-    .reduce((sum, transaction) => sum + transaction.amountCents, 0);
   const excludedFromTotalCount = filtered.filter(
     (transaction) => transaction.excludeFromBudget,
   ).length;
@@ -160,15 +164,6 @@ export function Transactions() {
     }
   });
 
-  const sortBy = (key: SortKey) => {
-    if (webSortKey === key) {
-      set({ webSortDir: webSortDir === "asc" ? "desc" : "asc" });
-    } else {
-      set({ webSortKey: key, webSortDir: key === "amount" || key === "date" ? "desc" : "asc" });
-    }
-  };
-
-  const allVisibleSelected = rows.length > 0 && rows.every((t) => selected.has(t.id));
   const toggleOne = (id: string) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -177,35 +172,35 @@ export function Transactions() {
       return next;
     });
   const toggleMany = (ids: string[]) => setSelected((prev) => toggleSelection(prev, ids));
-  const toggleAll = () => toggleMany(rows.map((t) => t.id));
-  const clearSelection = () => {
-    setSelected(new Set());
+  const selectAll = {
+    all: rows.length > 0 && rows.every((row) => selected.has(row.id)),
+    onSelect: () => toggleMany(rows.map((row) => row.id)),
   };
+  const clearSelection = () => setSelected(new Set());
 
   const selectedTransactions = transactions.filter((transaction) => selected.has(transaction.id));
 
   const t = useTranslations("txns");
   const searchingAllDates = !transactionMonthKey && !dateFrom && !dateTo;
-  const totals = (
-    <TransactionTotals
-      count={filtered.length}
-      dateScope={searchingAllDates ? "all" : transactionMonthKey ? "month" : "range"}
-      month={monthKey}
-      monthlyCount={sourceRows.filter((row) => row.occurredAt.slice(0, 7) === monthKey).length}
-      excludedCount={excludedFromTotalCount}
-      reimbursementCount={reimbursementsInTotalCount}
-      totalCents={visibleTotal}
-    />
-  );
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const rowById = new Map(filtered.map((row) => [row.id, row]));
+  const selectedCategories = txnCategoryIds.length
+    ? txnCategoryIds
+    : txnCategory === "all"
+      ? []
+      : [txnCategory];
+  const chooseCategories = (ids: string[]) =>
+    set({ txnCategory: ids.length === 1 ? ids[0] : "all", txnCategoryIds: ids });
+  // Rows from a bank that is no longer connected still know their account's name.
+  const accounts = new Map([
+    ...sourceRows.flatMap(({ bankAccount }) =>
+      bankAccount ? [[bankAccount.id, bankAccount.name] as const] : [],
+    ),
+    ...accountNames(listAccounts(bankStatus)),
+  ]);
   return (
-    <div
-      className={`desktop-transactions mt-[18px] grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-[14px] transition-[grid-template-columns] duration-200 ${
-        categoriesCollapsed
-          ? "grid-cols-[44px_minmax(0,1fr)]"
-          : "grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)]"
-      }`}
-    >
-      {webTxnType === "income" ? (
+    <div className="desktop-transactions mt-[18px] flex min-h-0 flex-1 gap-[14px]">
+      {!panels.open.includes("categories") ? null : webTxnType === "income" ? (
         <TransactionFilterRail
           key="income"
           title={t("incomeSourcesLabel")}
@@ -231,10 +226,8 @@ export function Transactions() {
           totalCount={scopeRows.length}
           counts={incomeSourceCounts}
           onSelect={setIncomeSourceId}
-          collapsed={categoriesCollapsed}
-          onToggleCollapsed={toggleCollapsed}
-          collapseLabel={t("collapseIncomeSources")}
-          expandLabel={t("expandIncomeSources")}
+          onClose={() => panels.toggle("categories")}
+          closeLabel={t("collapseIncomeSources")}
         />
       ) : (
         <TransactionFilterRail
@@ -253,27 +246,18 @@ export function Transactions() {
               </span>
             ),
           }))}
-          onSelectionChange={(ids) =>
-            set({ txnCategory: ids.length === 1 ? ids[0] : "all", txnCategoryIds: ids })
-          }
+          onSelectionChange={chooseCategories}
           selectedIds={txnCategoryIds}
           activeId={txnCategory}
           totalCount={scopeRows.length}
           counts={categoryCounts}
-          onSelect={(categoryId) =>
-            set({
-              txnCategory: categoryId,
-              txnCategoryIds: categoryId === "all" ? [] : [categoryId],
-            })
-          }
-          collapsed={categoriesCollapsed}
-          onToggleCollapsed={toggleCollapsed}
-          collapseLabel={t("collapseCategories")}
-          expandLabel={t("expandCategories")}
+          onSelect={(id) => chooseCategories(id === "all" ? [] : [id])}
+          onClose={() => panels.toggle("categories")}
+          closeLabel={t("collapseCategories")}
         />
       )}
 
-      <section className="flex h-full min-h-0 min-w-0 flex-col gap-3">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <TransactionFilters
           desktopToolbar={{
             types: (
@@ -315,8 +299,17 @@ export function Transactions() {
               <>
                 <TransactionTools />
                 {businessId === "all" && <CategorizeBacklogButton />}
+                <EditMultipleButton
+                  on={editing}
+                  disabled={!editing && !rows.length}
+                  onClick={() => {
+                    clearSelection();
+                    setEditing(!editing);
+                  }}
+                />
               </>
             ),
+            panels: <TransactionPanelButtons panels={panels} income={webTxnType === "income"} />,
           }}
         />
         <BusinessActivitySummary rows={filtered} />
@@ -366,16 +359,12 @@ export function Transactions() {
                 </button>
               </DesktopEmpty>
             )}
-            {totals}
           </div>
         ) : (
           <div className="cozy-transaction-table flex min-h-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card">
-            {/* The column header and selection actions share one fixed-height
-                slot. Swapping content within a stable box avoids covering the
-                first row or changing the scroll viewport when selection starts. */}
-            <div className="cozy-transaction-head relative z-20 h-[58px] shrink-0 border-b border-edge bg-card">
-              {selectedTransactions.length > 0 ? (
-                <div className="flex h-full items-center px-3">
+            {editing && (
+              <div className="cozy-transaction-head relative z-20 flex shrink-0 items-center border-b border-edge bg-card px-3">
+                {selectedTransactions.length > 0 ? (
                   <DesktopBulkActions
                     selectedTransactions={selectedTransactions}
                     hiddenCount={hiddenSelectionCount(
@@ -389,59 +378,74 @@ export function Transactions() {
                     onExclude={bulkExclude}
                     onInclude={bulkInclude}
                     onDelete={bulkDelete}
-                    selectAll={{
-                      all: rows.every((row) => selected.has(row.id)),
-                      onSelect: toggleAll,
-                    }}
+                    selectAll={selectAll}
                     onClear={clearSelection}
                   />
-                </div>
-              ) : (
-                <TransactionColumns
-                  allSelected={allVisibleSelected}
-                  toggleAll={toggleAll}
-                  webSortKey={webSortKey}
-                  webSortDir={webSortDir}
-                  webTxnType={webTxnType}
-                  categoryFiltered={
-                    webTxnType === "income" ? incomeSourceId !== "all" : txnCategory !== "all"
-                  }
-                  sortBy={sortBy}
-                />
-              )}
-            </div>
+                ) : (
+                  <DesktopSelectionToolbar
+                    count={0}
+                    selectAll={selectAll}
+                    onClear={clearSelection}
+                  />
+                )}
+              </div>
+            )}
 
-            <DesktopTransactionList
-              rows={rows}
-              pending={pending}
-              byDate={webSortKey === "date"}
-              ascending={webSortDir === "asc"}
-              resetKey={JSON.stringify([
-                webTxnType,
-                txnQuickType,
-                txnOrigin,
-                webDateFrom,
-                webDateTo,
-                txnAmountMin,
-                txnAmountMax,
-                txnCategory,
-                incomeSourceId,
-                txnCategoryIds,
-                txnQuery,
-                webSortKey,
-                webSortDir,
-                monthKey,
-              ])}
-              selected={selected}
-              toggleOne={toggleOne}
-              toggleDay={toggleMany}
-              searchingAllDates={searchingAllDates}
-            />
-
-            {totals}
+            <RowAccounts value={accounts}>
+              <DesktopTransactionList
+                rows={rows}
+                pending={pending}
+                byDate={webSortKey === "date"}
+                ascending={webSortDir === "asc"}
+                resetKey={JSON.stringify([
+                  webTxnType,
+                  txnQuickType,
+                  txnOrigin,
+                  webDateFrom,
+                  webDateTo,
+                  txnAmountMin,
+                  txnAmountMax,
+                  txnCategory,
+                  incomeSourceId,
+                  txnCategoryIds,
+                  txnQuery,
+                  webSortKey,
+                  webSortDir,
+                  monthKey,
+                ])}
+                selecting={editing}
+                selected={selected}
+                toggleOne={toggleOne}
+                toggleDay={toggleMany}
+                searchingAllDates={searchingAllDates}
+              />
+            </RowAccounts>
           </div>
         )}
       </section>
+      {panels.open.includes("summary") && (
+        <TransactionSummary
+          rows={filtered.map(personalDayRow)}
+          categoryOf={(id) => rowById.get(id)?.categoryId || null}
+          describe={(id) => {
+            const category = categoryById.get(id);
+            return (
+              category && {
+                label: categoryLabel(categories, category),
+                icon: <EntitySymbol emoji={category.emoji} color={category.color} size={16} />,
+              }
+            );
+          }}
+          selectedIds={selectedCategories}
+          onSelect={(id) => chooseCategories(selectedCategories.includes(id) ? [] : [id])}
+          dateScope={searchingAllDates ? "all" : transactionMonthKey ? "month" : "range"}
+          month={monthKey}
+          monthlyCount={sourceRows.filter((row) => row.occurredAt.slice(0, 7) === monthKey).length}
+          excludedCount={excludedFromTotalCount}
+          reimbursementCount={reimbursementsInTotalCount}
+          onClose={() => panels.toggle("summary")}
+        />
+      )}
     </div>
   );
 }

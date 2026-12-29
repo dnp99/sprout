@@ -414,14 +414,8 @@ the existing reset/open action. Its prior floating button is removed only from
 desktop Transactions, keeping the visible-total footer unobstructed. Home and
 mobile record actions are unchanged.
 
-Header and row columns share responsive minimum widths, including a dedicated
-date column. Fixed row height is 64px through the same exported constant used by
-virtualization. Reporting date and recorded timestamp stay within two lines;
-the timestamp truncates on narrow widths and retains its full title. Notes sit
-under merchant names, and category/source selectors stay editable with quieter
-borderless controls and visible hover/focus feedback. Footer totals remain
-nonshrinking. These layout changes apply to all three themes, preserving palette
-colors and 44px controls. Mobile layouts and accounting/search behavior are
+The current rows, panels and toolbar are described in
+[desktop-transaction-density.md](desktop-transaction-density.md). Mobile layouts and accounting/search behavior are
 unchanged. Styling is scoped in `desktop-transactions.css`.
 
 ## Import/export placement

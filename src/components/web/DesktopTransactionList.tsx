@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LedgerDayHeading } from "@/components/shared/LedgerDayHeading";
 import { PendingRow } from "@/components/shared/PendingRow";
+import { useFormatters } from "@/i18n/useFormatters";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import type { BankPendingItem } from "@/lib/bank-sync/dto";
 import { personalDayRow, UPCOMING, type DayHeading } from "@/lib/transactions/day-groups";
@@ -26,6 +27,7 @@ export function DesktopTransactionList({
   byDate,
   ascending,
   resetKey,
+  selecting = false,
   selected,
   toggleOne,
   toggleDay,
@@ -39,14 +41,17 @@ export function DesktopTransactionList({
   ascending: boolean;
   /** Changes with the filters and sort, returning the list to its top. */
   resetKey: string;
-  /** The three selection props go together; without them rows have no checkboxes. */
+  /** Rows and days show checkboxes. The other selection props go with it. */
+  selecting?: boolean;
   selected?: Set<string>;
   toggleOne?: (id: string) => void;
   toggleDay?: (ids: string[]) => void;
+  /** The rows span years, so a date on one gives its year. */
   searchingAllDates: boolean;
   /** Begin with Upcoming expanded. */
   startOpen?: boolean;
 }) {
+  const fmt = useFormatters();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   // Imperative, so a shorter list never strands you midway; the resulting
@@ -60,7 +65,7 @@ export function DesktopTransactionList({
     byDate,
     startOpen,
     isSelected: (id) => !!selected?.has(id),
-    selection: toggleDay && { onToggle: toggleDay },
+    selection: selecting && toggleDay ? { onToggle: toggleDay } : undefined,
   });
 
   const underHeading = (heading: DayHeading): Line[] => [
@@ -83,19 +88,24 @@ export function DesktopTransactionList({
     VIEWPORT_H,
     OVERSCAN,
   );
+  /** Under a day heading the date is already said; Upcoming gathers several days. */
+  const dateOf = ({ txn, index }: { txn: Transaction; index: number }) => {
+    if (days && dayRows[index].date <= days.today) return undefined;
+    return searchingAllDates ? fmt.txnSearchDate(txn.occurredAt) : fmt.txnDate(txn.occurredAt);
+  };
   const renderLine = (line: Line) =>
     "heading" in line ? (
       <LedgerDayHeading key={line.heading.day} heading={line.heading} days={days!} />
     ) : "pending" in line ? (
-      <PendingRow key={line.pending.id} item={line.pending} desktop />
+      <PendingRow key={line.pending.id} item={line.pending} desktop selecting={selecting} />
     ) : (
       <DesktopTransactionRow
         key={line.txn.id}
         txn={line.txn}
         stripeIndex={line.index}
         isSelected={!!selected?.has(line.txn.id)}
-        selectionMode={!!selected?.size}
-        searchingAllDates={searchingAllDates}
+        selectionMode={selecting}
+        date={dateOf(line)}
         toggleOne={toggleOne}
       />
     );

@@ -9,10 +9,9 @@ import { Modal } from "@/components/ui/overlays";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { RecordSummary } from "@/components/shared/RecordSummary";
-import { LedgerSortButton } from "@/components/shared/LedgerSortButton";
+import { RowArrow } from "@/components/web/DesktopTransactionRow";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
-import type { GroupLedgerFilters } from "@/lib/groups/search";
 import { groupCategoryLabel } from "@/lib/groups/category-tree";
 import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
 import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
@@ -22,58 +21,12 @@ import { SplitBadge } from "./SplitBadge";
 import { buttonClass, dangerClass, primaryClass } from "./ui";
 import { recordName } from "@/lib/record-name";
 
-export const GROUP_TRANSACTION_GRID =
-  "grid grid-cols-[24px_minmax(108px,1.8fr)_minmax(84px,1.2fr)_minmax(72px,1fr)_minmax(142px,1.2fr)_122px_44px] items-center gap-2";
-export function GroupTransactionColumns({
-  allSelected,
-  toggleAll,
-  filters,
-  onSort,
-  disabled,
-}: {
-  allSelected: boolean;
-  toggleAll: () => void;
-  filters: GroupLedgerFilters;
-  onSort: (key: NonNullable<GroupLedgerFilters["sort"]>) => void;
-  disabled: boolean;
-}) {
-  const t = useTranslations("txns"),
-    g = useTranslations("groups");
-  const columns = [
-    ["merchant", t("colMerchant")],
-    ["category", t(filters.kind === "income" ? "incomeSource" : "colCategory")],
-    ["payer", g("paidBy")],
-    ["date", t("colDate")],
-    ["amount", t("colAmount")],
-  ] as const;
-  return (
-    <div
-      className={`${GROUP_TRANSACTION_GRID} min-h-[58px] px-3 text-[11px] font-semibold tracking-[.03em] text-muted`}
-    >
-      <span className={disabled ? "pointer-events-none opacity-50" : ""}>
-        <Checkbox
-          disabled={disabled}
-          checked={allSelected}
-          onChange={toggleAll}
-          label={t("selectAll")}
-        />
-      </span>
-      {columns.map(([key, label]) => (
-        <LedgerSortButton
-          key={key}
-          label={label}
-          active={(filters.sort ?? "date") === key}
-          direction={filters.direction ?? "desc"}
-          onClick={() => {
-            if (!disabled) onSort(key);
-          }}
-          title={t("sortBy", { column: label.toLowerCase() })}
-          className={key === "amount" ? "justify-end pr-9" : ""}
-        />
-      ))}
-    </div>
-  );
-}
+/** Merchant, category, payer, then amount with its split and the arrow. */
+const GROUP_COLUMNS =
+  "grid grid-cols-[minmax(108px,1.8fr)_minmax(84px,1.2fr)_minmax(72px,1fr)_158px] items-center gap-2";
+const GROUP_COLUMNS_SELECTING =
+  "grid grid-cols-[24px_minmax(108px,1.8fr)_minmax(84px,1.2fr)_minmax(72px,1fr)_158px] items-center gap-2";
+
 export function GroupTransactionRow({
   entry,
   data,
@@ -103,7 +56,7 @@ export function GroupTransactionRow({
   onDelete: () => void;
   recentlyEdited: boolean;
   selectionDisabled?: boolean;
-  /** Phone rows under a day heading leave the date to it. */
+  /** Rows under a day heading leave the date to it. */
   showDate?: boolean;
 }) {
   const t = useTranslations("groups"),
@@ -129,6 +82,7 @@ export function GroupTransactionRow({
   );
   // Plan 036: only the viewer's own links reach their snapshot.
   const linked = !!data.personal?.linkedEntryIds.includes(entry.id);
+  const date = showDate ? fmt.txnSearchDate(`${entry.occurredOn}T12:00:00Z`) : undefined;
   const merchant = (
     <span className="block min-w-0">
       <span className="flex min-w-0 items-center gap-2">
@@ -145,7 +99,11 @@ export function GroupTransactionRow({
           </span>
         )}
       </span>
-      {desktop && entry.note && <RecordSummary category={entry.note} />}
+      {desktop && (entry.note || date) && (
+        <span className="block truncate text-meta font-normal text-muted">
+          {[date, entry.note].filter(Boolean).join(" · ")}
+        </span>
+      )}
     </span>
   );
   if (desktop)
@@ -153,28 +111,37 @@ export function GroupTransactionRow({
       <article
         data-selected={selected}
         data-highlight={recentlyEdited}
-        className={`record-row txrow ${GROUP_TRANSACTION_GRID} min-h-14 border-t border-edge px-3 text-[12.5px] ${selected ? "bg-primary-soft" : "bg-card hover:bg-track"}`}
+        // The merchant button is the keyboard's way in; its click bubbles here.
+        onClick={disabled ? undefined : selecting ? onToggle : onOpen}
+        className={`record-row txrow ${selecting ? GROUP_COLUMNS_SELECTING : GROUP_COLUMNS} min-h-14 cursor-pointer border-t border-edge px-3 text-[12.5px] ${selected ? "bg-primary-soft" : "bg-card hover:bg-track"}`}
       >
-        <Checkbox
-          disabled={disabled || selectionDisabled}
-          checked={selected}
-          onChange={onToggle}
-          label={t("bulkSelectRecord", { name })}
-        />
-        {/* The whole cell opens the record: the inner button's click (mouse or
-            keyboard) bubbles here, while the wallet icon stops its own. */}
-        <div className="flex min-h-14 min-w-0 cursor-pointer items-center gap-2" onClick={onOpen}>
+        {selecting && (
+          <span onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              disabled={disabled || selectionDisabled}
+              checked={selected}
+              onChange={onToggle}
+              label={t("bulkSelectRecord", { name })}
+            />
+          </span>
+        )}
+        <div className="flex min-h-14 min-w-0 items-center gap-2">
           <button
             type="button"
             className="flex min-h-14 min-w-0 items-center gap-2 text-left"
-            aria-label={`${t("recordDetails")}: ${name}`}
+            aria-label={
+              selecting ? t("bulkSelectRecord", { name }) : `${t("recordDetails")}: ${name}`
+            }
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-track text-[11px] font-semibold">
               {name.slice(0, 1).toUpperCase()}
             </span>
             {merchant}
           </button>
-          {linked && <PersonalShareMark />}
+          {linked && !selecting && <PersonalShareMark />}
+          {linked && selecting && (
+            <Wallet size={13} strokeWidth={2} aria-hidden className="shrink-0 text-primary" />
+          )}
         </div>
         <span className="flex min-w-0 items-center gap-2" title={categoryName}>
           <EntitySymbol emoji={icon} color={category?.color} size={16} />
@@ -183,30 +150,17 @@ export function GroupTransactionRow({
         <span className="truncate text-muted" title={payer}>
           {payer}
         </span>
-        <div className="desktop-transaction-date min-w-0 overflow-hidden text-muted">
-          <span className="block truncate">
-            {fmt.txnSearchDate(`${entry.occurredOn}T12:00:00Z`)}
-          </span>
-          <RecordedTime value={entry.createdAt} />
-        </div>
         {/* Keep amounts aligned even when a record has no split control. */}
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_32px] items-center gap-1">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_32px_36px] items-center">
           <strong
             className={`min-w-0 break-words text-right tabular-nums ${entry.kind === "income" ? "text-green" : "text-ink"}`}
           >
             {fmt.money(entry.amountCents, { signed: true })}
           </strong>
-          {splitControl}
+          {/* The shares open here, not the record. */}
+          <span onClick={(event) => event.stopPropagation()}>{splitControl}</span>
+          <RowArrow />
         </div>
-        <GroupRowActions
-          entry={entry}
-          disabled={disabled}
-          archived={!!data.group.archivedAt}
-          onOpen={onOpen}
-          onEdit={onEdit}
-          onRefund={onRefund}
-          onDelete={onDelete}
-        />
       </article>
     );
   return (

@@ -1,6 +1,6 @@
 # Group Transactions
 
-Group Transactions follows Personal’s responsive browsing hierarchy and shared semantic theme tokens. Desktop uses a collapsible category rail, toolbar, searchable table and totals footer. Mobile uses compact transaction cards, a selection bar and the existing floating Add action. Desktop Add transaction lives in the toolbar; Split & settle remains a secondary toolbar action.
+Group Transactions follows Personal’s responsive browsing hierarchy and shared semantic theme tokens. Desktop uses the [shared layout](desktop-transaction-density.md): a toolbar and list, with optional Categories and Summary panels. Mobile uses compact transaction cards, a selection bar and the existing floating Add action. Desktop Add transaction lives in the toolbar; Split & settle remains a secondary toolbar action.
 
 ## Filters and ordering
 
@@ -29,19 +29,15 @@ The shared domain search applies filters and sorting before server pagination. W
 
 ## Records and selection
 
-Desktop columns are Merchant, Category, Paid by, Date and Amount, with checkboxes and a row action menu. Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view and row menu. Archived groups remain read-only.
+Desktop rows have merchant, category, payer and amount, then an arrow; pressing one opens the record. Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view, and on phones from the row menu. Archived groups remain read-only.
 
-The desktop columns need 668px: the sum of the `GROUP_TRANSACTION_GRID` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. The date column keeps 142px so the recorded time fits. This fits from 1024px with the Categories rail collapsed (its default below 1280px); narrower tables scroll sideways.
+The desktop columns need 470px: the sum of the `GROUP_COLUMNS` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. Narrower tables scroll sideways.
 
-Desktop selection begins with table checkboxes; bulk controls appear inside the table header, with Set category and Delete (`SelectionDeleteButton`, shared with Personal) beside More. Delete asks for confirmation, is hidden in archived groups and is not repeated under More; phones keep it in Actions. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
+Desktop selection begins with **Edit multiple**; bulk controls appear in a bar above the rows, with Set category and Delete (`SelectionDeleteButton`, shared with Personal) beside More. Delete asks for confirmation, is hidden in archived groups and is not repeated under More; phones keep it in Actions. Mobile Select enables checkboxes and a bulk action area. Selection carries record versions across pages, is capped at 200 records, and clears when filters change. Existing bulk permissions, version conflict handling, import/export and refund accounting remain unchanged.
 
 All surfaces and interaction fills consume existing theme tokens, preserving Cozy, Elegant and Vibrant light/dark palettes. No database changes are required.
 
 Validation covers filter parsing, serialization, intersections, sorting, selection across pages, the selection cap, record details and toolbar/menu actions. The modal focus fixture uses an explicit intermediate assertion for its synthetic DOMRectList so standalone TypeScript checks can validate the tests as well.
-
-## Personal row-menu consistency
-
-Personal desktop row menus use equally sized, labelled Edit, Exclude and Delete actions with 44px touch targets. The popup uses viewport-bounded fixed placement and opens above its trigger when space below is insufficient. Scrolling the ledger or resizing dismisses it so it cannot remain detached from a record. Already-excluded records retain the disabled Exclude action. Mobile Personal cards continue to open the existing editor directly, without adding a second row menu. Regression tests exercise desktop and narrow viewport bounds, dismissal and the Edit callback.
 
 ## Split breakdown
 
@@ -53,9 +49,9 @@ Member-paid expenses awaiting calculation show Estimated split. Calculated trans
 
 ## Pagination and month counts
 
-Desktop paging shares the totals footer: month count and filtered-match count on the left, compact range/arrows in the middle, visible cash total on the right. A single-page result (zero to 50 records) has no pagination controls. Mobile fixes the labelled compact pager directly above the measured bottom navigation, making it reachable throughout the list. A 56px pager strip has reserved page space; the floating Add action moves above it. Paging continues to use 50 records, disables unavailable/busy directions and retains cross-page selection. The desktop list returns to its top when a page is requested. Mobile scrolls the first transaction into view with clearance based on the measured sticky header. Single-page results have neither the pager nor its additional reserved spacing.
+Desktop paging is a compact range with arrows under the list. A single-page result (zero to 50 records) has no pagination controls. Mobile fixes the labelled compact pager directly above the measured bottom navigation, making it reachable throughout the list. A 56px pager strip has reserved page space; the floating Add action moves above it. Paging continues to use 50 records, disables unavailable/busy directions and retains cross-page selection. The desktop list returns to its top when a page is requested. Mobile scrolls the first transaction into view with clearance based on the measured sticky header. Single-page results have neither the pager nor its additional reserved spacing.
 
-Both ledgers show the selected month's transaction count independently of search, category/type, payer and amount filters. Group counts exclude voided records; Personal counts use the loaded ledger/business dataset. These counts include budget-excluded records because exclusion affects financial totals rather than record existence. The visible total and filtered match count retain their existing meaning and may cover more than the selected month when browsing all dates. Neither count is a database-wide total beyond the authorized loaded dataset.
+Both ledgers can show the selected month's transaction count (on desktop in Summary, when it differs from the matches) independently of search, category/type, payer and amount filters. Group counts exclude voided records; Personal counts use the loaded ledger/business dataset. These counts include budget-excluded records because exclusion affects financial totals rather than record existence. Totals and the match count follow the filters and may cover more than the selected month when browsing all dates. Neither count is a database-wide total beyond the authorized loaded dataset.
 
 ## Refresh feedback
 

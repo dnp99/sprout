@@ -49,9 +49,8 @@ apricot/stone selection and ink tokens. Generic card controls must not restore
 Personal sage ink inside this rail. The same rail roles resolve to the warm dark
 palette; Personal's sage sidebar and other themes retain their own tokens.
 
-Desktop Personal Transactions uses the soft selection tint for its column header
-and the stronger sage panel token for the totals footer, emphasizing the visible
-total. Both roles resolve through Cozy’s existing light/dark palette.
+Desktop Transactions keeps its Summary panel on a neutral card and uses the soft
+selection tint for the bulk-action bar. Both resolve through Cozy’s light/dark palette.
 
 Group Overview selected-date circles and Income summary surfaces use the warm
 butter panel role across desktop/mobile and light/dark modes. Positive monetary

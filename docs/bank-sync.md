@@ -104,7 +104,7 @@ switched off, someone with a bank left keeps the page, to disconnect.
   is Plaid's `subtype`, saved when an account is connected and with each read of balances. One
   that is neither, or connected before the kind was kept and not synced since, is under **Cash**.
 - Desktop shows the list beside the activity, pending first, in the same rows as Transactions. It
-  opens on **All activity**, where each row names its account (`RowAccounts` in
+  opens on **All activity**, where each row names its account, as on desktop Transactions (`RowAccounts` in
   `src/components/shared/row-account.ts`), until one is chosen. A phone opens either on its own
   screen (`accountDetail`). With one account there is no All activity.
 - An account without activity, as savings often are, gets a short card (`NoActivity`) that says

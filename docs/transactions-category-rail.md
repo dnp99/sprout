@@ -1,7 +1,7 @@
 # Transactions category rail and sheet
 
 Personal and Group Transactions share `TransactionFilterRail` and
-`CategoryFilterPanel`. Desktop keeps its existing ledger-specific rail width.
+`CategoryFilterPanel`. Desktop shows it as a panel, the same width in both ledgers.
 Below the existing 1024px boundary, a category chip opens the same browser in a
 sheet. Category entry forms and their picker layout remain unchanged.
 
@@ -100,18 +100,15 @@ sheet open. There is no Apply button. The portal inherits ledger context.
   reused; no endpoint, permission, schema or dependency changes were introduced.
 
 
-## Collapsed browsing and multiple category filters
+## Opening and closing
 
-The collapsed rail is exactly one 44px icon wide, so its list scrolls with the
-scrollbar hidden (`no-scrollbar`); a visible one covers half of every icon. The
-open panel hides it too: with always-on scrollbars, the browser paints a white
-track over the tinted panel.
+On desktop this is the optional **Categories** panel. The toolbar button and the
+panel's own arrow open and close it; see
+[Desktop Transactions](desktop-transaction-density.md#panels) for when it fits.
+It hides its scrollbar (`no-scrollbar`): with always-on scrollbars, the browser
+paints a white track over the tinted panel.
 
-Collapsed desktop rails display root category icons and active child icons in an
-independent scroller. Full paths are available as tooltips/accessibility labels;
-selected icons have a check marker and selected descendants mark their parent.
-Opening the compact rail reveals the current selected icon without page scrolling.
-Branch icons reopen/expand the hierarchy; leaf/selected-child icons toggle filters.
+## Multiple category filters
 
 Both ledgers toggle multiple exact categories using OR semantics. Adding an
 unrelated category preserves manually collapsed selected branches. Personal uses
@@ -135,8 +132,8 @@ Fixtures use sample data and do not exercise signed-in backend/device flows.
 
 Mobile Personal and Group Transactions now use the main Filters dialog for
 category selection, without a separate category-trigger row above the ledger.
-Personal's income-source trigger remains available in Income mode. Desktop rails
-and their compact category icons are unchanged.
+Personal's income-source trigger remains available in Income mode. The desktop
+panel is unchanged.
 
 On phones, the dialog's independently scrolling category list has a semantic
 border, a thin scrollbar and a localized “More categories below” continuation

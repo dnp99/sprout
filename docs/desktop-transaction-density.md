@@ -1,20 +1,76 @@
-# Desktop transaction density
+# Desktop Transactions
 
-Personal and Group Transactions use a compact desktop layout from 1024px. Search and its advanced-filter disclosure share the toolbar with secondary actions and Add transaction. Transaction types and business/payer filters appear on the preceding row, above the search/action toolbar. On narrower desktop windows the toolbar wraps rather than hiding controls; opening advanced filters expands the same toolbar naturally.
+From 1024px, Personal and Group Transactions share one layout: the list in the middle, and
+two optional panels, **Categories** on the left and **Summary** on the right. Phones have
+their own layout ([mobile-transactions.md](mobile-transactions.md)), which this page does
+not affect.
 
-Rows are 56px tall in both ledgers. Personal’s `TRANSACTION_ROW_HEIGHT` is the source for both the rendered row and virtualized offsets, so scrolling a large ledger cannot drift from the row geometry. Group rows use matching 56px minimums and may grow for additional metadata. Table headings are 44px high and totals footers use reduced vertical padding while retaining labels and financial context. Category rail options also use compact desktop spacing. All themes share this geometry, while mobile layouts and touch targets remain unchanged.
+## Toolbar
 
-In date order (the default), both tables group rows under 36px day headings with the day's spending, and gather records dated after today in one collapsed **Upcoming** row, sharing [the phone lists' rules](mobile-transactions.md). Rows keep their date column. Upcoming also opens when it holds a selected record, so the header checkbox never selects unseen ones. In Personal it also lists purchases still [pending at the bank](bank-sync.md#pending-purchases). Other sorts have no headings. `DesktopTransactionList` windows long Personal lists from the fixed row and heading heights through [`virtual-window.ts`](../src/lib/virtual-window.ts).
+Search, Filters and Add transaction are on the first row. The second holds the types, then
+Saved (Personal), Split & settle (Group), Categorize, **Edit multiple**, **Sort** and the two
+panel buttons. It wraps in a narrow window rather than hiding controls.
 
-Each day heading has a checkbox in the row-checkbox column that selects that day;
-see [Mobile transactions](mobile-transactions.md) for its rules. Because a box on every
-day is too busy, it shows only while the heading is hovered or has keyboard focus, even
-when the day is selected. Its space stays reserved, and touch screens always show it.
+- **Sort** is a `Select` that `TransactionFilterControl` adds for both ledgers, from the same
+  options as the Filters panel and writing to the same setting.
+- **Edit multiple** shows the checkboxes and the bar of bulk actions above the list; it then
+  reads **Done**, which clears the selection and hides them. While it is on, pressing a row
+  ticks it. The bar's checkbox selects everything listed, or clears it.
 
-The selection toolbar covers the table header, so it carries the header's checkbox:
-ticked when everything listed is selected (or the Group limit is reached), when pressing
-it clears the whole selection, and otherwise a dash, when pressing it selects the rest.
+## Rows
 
-Each desktop row leads with the transaction's category mark via the shared `EntitySymbol`, matching the mobile `TransactionCard`, the Overview agenda rows and the category filter rail. Following the shared design language, these icon tiles render as bare tinted lucide marks (no filled background) rather than a merchant-initial monogram, so the leading glyph reinforces the same category identity shown in the Category column.
+A row has the merchant, category, payer (Group) and amount, then an arrow. Pressing it opens
+the record, where every action lives: Edit, Exclude from budget, Move to group and Delete in
+Personal; Edit, Refund and Delete in a group. There is no row menu. Personal's category
+control and a group's split icon still work in place. When the record was added is stated in
+the record, not on the row.
 
-This reclaims a dedicated search row and reduces repeated row/chrome spacing without hiding information, changing pagination or altering accounting. The number of visible records depends on viewport height, browser zoom, wrapping and any expanded filters or bulk controls.
+- The line under a Personal merchant gives its bank account, then its note
+  (`RowAccounts`). Accounts of a bank that is no longer connected keep their name.
+- In date order, rows sit under 36px day headings with the day's spending, and records dated
+  after today gather in one collapsed **Upcoming** row, sharing
+  [the phone lists' rules](mobile-transactions.md). A row states its own date only where no
+  heading does: under Upcoming, and in the other sorts.
+- Upcoming opens when it holds a selected record, so selecting everything never picks unseen
+  ones. In Personal it also lists purchases still
+  [pending at the bank](bank-sync.md#pending-purchases).
+- While editing multiple, each day heading has a checkbox for that day. It shows only on hover
+  or keyboard focus, with its space reserved; touch screens always show it.
+
+Personal rows are exactly 56px (`TRANSACTION_ROW_HEIGHT`) because `DesktopTransactionList`
+windows long lists from fixed row and heading heights
+([`virtual-window.ts`](../src/lib/virtual-window.ts)). Group rows are at least 56px.
+
+## Panels
+
+`useTransactionPanels` decides what is open. The choice is kept on the device
+(`sprout-transaction-panels`) and shared by both ledgers. Summary starts open and Categories
+closed; either, both or neither can be open.
+
+| Window          | Both panels                              |
+| --------------- | ---------------------------------------- |
+| 1440px and over | Fit beside the full sidebar.             |
+| 1200 to 1439px  | Fit once the sidebar shrinks to icons.   |
+| Under 1200px    | Don't fit. Opening one closes the other. |
+
+The sidebar shrinks only when someone opens the second panel, never because the page was
+opened: if both are remembered but don't fit, only Summary shows. It returns to how it was
+when a panel closes, the page is left or the window grows. Reopening the sidebar by hand
+closes Categories instead. None of this touches the person's own saved sidebar choice
+(`stepSidebarAside` and `restoreSidebar` in `useSidebarCollapsed`).
+
+**Categories** is the browser described in
+[transactions-category-rail.md](transactions-category-rail.md).
+
+**Summary** (`TransactionSummary`) replaces the old totals bar. It covers every record that
+matches the filters, not only the page shown:
+
+- the number of transactions and their date scope, with the header month's own count when it
+  differs;
+- income, spending and net, using the day headings' rules (`dayRowTotals`): records excluded
+  from the budget count toward nothing, repayments and refunds reduce spending, and notes say
+  how many there are;
+- up to five categories with the most spending (`topSpending`). Pressing one narrows the list
+  to it; pressing it again shows everything. Spending without a category is stated only.
+
+A group's list still shows 50 records at a time, with the pager under it.
