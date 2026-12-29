@@ -25,6 +25,12 @@ lives in [`../docs/`](../docs/) instead.
   **Remaining:** step 6 of the beta, then the public launch.
 - [`041-bank-sync-landing-page.md`](041-bank-sync-landing-page.md) — draft landing page
   wording for when bank sync opens to everyone.
+- [`044-budget-months-and-desktop.md`](044-budget-months-and-desktop.md) — Personal budgets by month and
+  desktop budget columns (built, not released), then ⌘K search, a transaction side panel and the
+  Overview budget card.
+- [`043-parent-budgets.md`](043-parent-budgets.md) — a parent category's budget covers
+  its subcategories, so overspending shows. All steps built.
+  **Remaining:** release, then move to `completed/`.
 - [`042-accounts-page.md`](042-accounts-page.md) — a page for connected bank
   accounts with balances, a Home card on phones, and an icon-only bottom bar.
   Steps 1 to 3 (the bottom bar, the page and balances) built. **Remaining:** the
