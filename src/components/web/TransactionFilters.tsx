@@ -212,12 +212,7 @@ export function TransactionFilters({
         desktopToolbar={
           desktopToolbar && {
             ...desktopToolbar,
-            tools: (
-              <>
-                <SavedViews collection={collection} />
-                {desktopToolbar.tools}
-              </>
-            ),
+            end: <SavedViews collection={collection} />,
           }
         }
         compact={mobile}

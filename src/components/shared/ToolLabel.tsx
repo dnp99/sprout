@@ -8,7 +8,7 @@ export function ToolLabel({
   collapse,
   children,
 }: {
-  collapse: "wide" | "medium" | "narrow";
+  collapse: "wide" | "medium";
   children: ReactNode;
 }) {
   return (
@@ -24,7 +24,8 @@ export function ToolTip({
   collapse,
   children,
 }: {
-  collapse: "wide" | "medium" | "narrow";
+  /** "always" is for a button that is only ever an icon. */
+  collapse: "wide" | "medium" | "always";
   children: ReactNode;
 }) {
   return (

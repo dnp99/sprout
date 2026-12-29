@@ -8,13 +8,12 @@ not affect.
 ## Toolbar
 
 Search, Filters and Add transaction are on the first row. The second holds the types, then
-Saved (Personal), Split & settle (Group), Categorize, **Edit multiple**, **Sort** and the two
-panel buttons. To stay on one
-row, buttons drop to their icons as panels or a small window narrow the toolbar: Saved and
-Split & settle first, then Edit multiple and Sort, then the panel buttons
-(`data-tool-label`, container queries in `desktop-transactions.css`). A button without
-its word shows it in a tooltip as soon as it is pointed at or reached with the keyboard
-(`ToolLabel`), and screen readers always have it. Longer languages and the Categorize button may still wrap.
+Categorize, **Edit multiple**, **Sort** and, at the end, Saved (Personal) or Split & settle
+(Group). To stay on one row, buttons drop to their icons as panels or a small window narrow
+the toolbar: Saved and Split & settle first, then Edit multiple and Sort (`data-tool-label`,
+container queries in `desktop-transactions.css`). A button without its word shows it in a
+tooltip as soon as it is pointed at or reached with the keyboard (`ToolLabel`), and screen
+readers always have it. Longer languages and the Categorize button may still wrap.
 
 - **Sort** is a `Select` that `TransactionFilterControl` adds for both ledgers, from the same
   options as the Filters panel and writing to the same setting.
@@ -49,6 +48,10 @@ windows long lists from fixed row and heading heights
 ([`virtual-window.ts`](../src/lib/virtual-window.ts)). Group rows are at least 56px.
 
 ## Panels
+
+Two icons in the page's title row, before the month, open and close them. Each icon shows the
+side its panel is on, is filled while the panel is open and names itself in a tooltip
+(`TransactionPanelButtons`, placed there through `HeaderActions`).
 
 `useTransactionPanels` decides what is open. The choice is kept on the device
 (`sprout-transaction-panels`) and shared by both ledgers. Summary starts open and Categories

@@ -102,7 +102,7 @@ sheet open. There is no Apply button. The portal inherits ledger context.
 
 ## Opening and closing
 
-On desktop this is the optional **Categories** panel. The toolbar button and the
+On desktop this is the optional **Categories** panel. The icon in the title row and the
 panel's own arrow open and close it; see
 [Desktop Transactions](desktop-transaction-density.md#panels) for when it fits.
 It hides its scrollbar (`no-scrollbar`): with always-on scrollbars, the browser

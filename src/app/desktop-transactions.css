@@ -54,23 +54,24 @@
     white-space: nowrap;
     pointer-events: none;
   }
-  /* --tool-tip is set only at the widths where the words are gone. */
+  /* Above the toolbar, which the panel buttons' tooltips reach. */
+  header:has(.transaction-panel-buttons) { z-index: 31; }
+  [data-tool-tip="always"] { --tool-tip: block; }
+  /* --tool-tip is otherwise set only at the widths where the words are gone. */
   button:focus-visible:not([aria-expanded="true"]) > [data-tool-tip] { display: var(--tool-tip, none); }
   @media (hover: hover) {
     button:hover:not([aria-expanded="true"]) > [data-tool-tip] { display: var(--tool-tip, none); }
   }
-  @container ledger-toolbar (max-width: 979px) {
+  @container ledger-toolbar (max-width: 759px) {
     [data-tool-tip="wide"] { --tool-tip: block; }
     [data-tool-label="wide"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  @container ledger-toolbar (max-width: 839px) {
+  @container ledger-toolbar (max-width: 619px) {
     [data-tool-tip="medium"] { --tool-tip: block; }
     :is([data-tool-label="medium"], .ledger-sort-select > span:not([data-tool-tip])) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .ledger-sort-select > svg:last-child { display: none; }
   }
-  @container ledger-toolbar (max-width: 679px) {
-    [data-tool-tip="narrow"] { --tool-tip: block; }
-    [data-tool-label="narrow"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @container ledger-toolbar (max-width: 579px) {
     .cozy-type-chip > svg { display: none; }
   }
   /* Pills size themselves (pill.css); the row's plain tool buttons stay compact

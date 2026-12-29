@@ -20,7 +20,6 @@ import {
   TransactionPanelButtons,
 } from "@/components/web/TransactionPanelButtons";
 import { TransactionSummary } from "@/components/web/TransactionSummary";
-import { TransactionTools } from "@/components/shared/TransactionTools";
 
 import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 
@@ -205,6 +204,7 @@ export function Transactions() {
   ]);
   return (
     <div className="desktop-transactions mt-[18px] flex min-h-0 flex-1 gap-[14px]">
+      <TransactionPanelButtons panels={panels} income={webTxnType === "income"} />
       {!panels.open.includes("categories") ? null : webTxnType === "income" ? (
         <TransactionFilterRail
           key="income"
@@ -302,7 +302,6 @@ export function Transactions() {
             ),
             tools: (
               <>
-                <TransactionTools />
                 {businessId === "all" && <CategorizeBacklogButton />}
                 <EditMultipleButton
                   on={editing}
@@ -314,7 +313,6 @@ export function Transactions() {
                 />
               </>
             ),
-            panels: <TransactionPanelButtons panels={panels} income={webTxnType === "income"} />,
           }}
         />
         <BusinessActivitySummary rows={filtered} />

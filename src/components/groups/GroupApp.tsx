@@ -334,6 +334,7 @@ export function GroupApp() {
                   <GroupSectionTitle section={tab} name={groupName} members={snapshot?.members} />
                 </div>
               </div>
+              {tab === "transactions" && <HeaderActionsSlot />}
               {headerReportControls}
               {desktop && tab === "overview" && (
                 <QuickAddButton disabled={addDisabled} onClick={openAdd} />

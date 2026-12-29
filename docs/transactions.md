@@ -73,7 +73,7 @@ and says how many are included.
 
 Personal and Group share the same toolbar layout on desktop. Live search and
 **Filters** sit beside **Add transaction**. The second row holds transaction
-types, list actions and the panel buttons. Applied filter chips appear
+types and list actions. Applied filter chips appear
 immediately below those controls. **Edit multiple** adds checkboxes and bulk
 actions, and the **Summary** panel gives counts and totals. The full layout is in
 [desktop-transaction-density.md](desktop-transaction-density.md).

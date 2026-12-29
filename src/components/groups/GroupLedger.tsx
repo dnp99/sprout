@@ -227,6 +227,7 @@ export function GroupTransactions({
 
   return (
     <div className="group-transactions desktop-transactions min-h-0 min-w-0 lg:flex lg:h-full lg:flex-1 lg:gap-[14px]">
+      {desktop && <TransactionPanelButtons panels={panels} income={filters.kind === "income"} />}
       {desktop && panels.open.includes("categories") && (
         <GroupCategoryRail
           data={data}
@@ -245,7 +246,6 @@ export function GroupTransactions({
               types: <GroupTypeFilters {...filterProps} />,
               tools: (
                 <>
-                  <TransactionTools groupId={data.group.id} disabled={busy} />
                   {categorize}
                   <EditMultipleButton
                     on={selecting}
@@ -257,9 +257,7 @@ export function GroupTransactions({
                   />
                 </>
               ),
-              panels: (
-                <TransactionPanelButtons panels={panels} income={filters.kind === "income"} />
-              ),
+              end: <TransactionTools groupId={data.group.id} disabled={busy} />,
               primary: (
                 <button
                   type="button"

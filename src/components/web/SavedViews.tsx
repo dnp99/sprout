@@ -96,7 +96,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
       </Pill>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">
+        <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">
           <SaveViewFields collection={collection} filters={currentFilters} />
           <SavedViewList collection={collection} onRecall={(view) => recall(view.filters)} />
 
