@@ -26,12 +26,12 @@ import {
   ChevronRight,
   FileUp,
   Home,
-  LayoutGrid,
   Settings,
   Sprout,
   Target,
   TrendingUp,
 } from "lucide-react";
+import { NAV_ICON } from "@/components/shared/nav-icons";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
@@ -70,7 +70,7 @@ const emptyLedgerFilters: GroupLedgerFilters = { scope: "month" };
 const tabs = [
   { id: "overview", icon: Home },
   { id: "transactions", icon: ArrowRightLeft },
-  { id: "budget", icon: LayoutGrid },
+  { id: "budget", icon: NAV_ICON.budget },
   { id: "trends", icon: TrendingUp },
   { id: "goals", icon: Target },
   { id: "import", icon: FileUp },

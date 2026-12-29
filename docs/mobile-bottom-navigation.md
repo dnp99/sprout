@@ -21,7 +21,7 @@ share the bar and have no accounts, and most people have no bank sync. See [the 
 
 The glyphs are stroked **lucide** icons shared with the desktop sidebar through
 `src/components/shared/nav-icons.ts` (`NAV_ICON`), so the two bars never drift:
-house (Home), transfer arrows (Transactions), trend line (Trends) and grid
+house (Home), transfer arrows (Transactions), trend line (Trends) and pie
 (Budget). On phones, the selected Home and Budget glyphs turn solid
 (`NAV_ICON_SELECTED`); the arrows and trend line are open strokes with nothing to
 fill, so they rely on the tinted pill and accent ink alone. The Budget tab is named

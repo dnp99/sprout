@@ -1,9 +1,9 @@
 import {
   ArrowRightLeft,
+  ChartPie,
   FileUp,
   Home,
   Landmark,
-  LayoutGrid,
   Settings as SettingsIcon,
   Target,
   TrendingUp,
@@ -20,7 +20,7 @@ export const NAV_ICON = {
   overview: Home,
   transactions: ArrowRightLeft,
   accounts: Landmark,
-  budget: LayoutGrid,
+  budget: ChartPie,
   trends: TrendingUp,
   goals: Target,
   import: FileUp,
@@ -43,16 +43,16 @@ export const NAV_ICON_SELECTED: Partial<Record<keyof typeof NAV_ICON, LucideIcon
       },
     ],
   ]),
-  budget: createLucideIcon(
-    "layout-grid-solid",
+  // The slice and the rest, with the outline's gap between them left clear.
+  budget: createLucideIcon("chart-pie-solid", [
     [
-      [3, 3],
-      [14, 3],
-      [14, 14],
-      [3, 14],
-    ].map(([x, y]) => [
-      "rect",
-      { ...solid, width: "7", height: "7", x: `${x}`, y: `${y}`, rx: "1", key: `${x}-${y}` },
-    ]),
-  ),
+      "path",
+      {
+        ...solid,
+        d: "M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z",
+        key: "slice",
+      },
+    ],
+    ["path", { ...solid, d: "M21.21 15.89A10 10 0 1 1 8 2.83v12.06a1 1 0 0 0 1 1z", key: "rest" }],
+  ]),
 };
