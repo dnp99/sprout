@@ -77,7 +77,7 @@ it("keeps every tab but drops the labels while scrolling down", () => {
   expect(compact()).toBe("false");
 });
 
-it("fills only the selected Home or Budget glyph", () => {
+it("fills only the selected glyph", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -91,5 +91,7 @@ it("fills only the selected Home or Budget glyph", () => {
   expect(filled("overview")).toEqual(["overview"]);
   expect(filled("budget")).toEqual(["budget"]);
   expect(filled("goals")).toEqual(["budget"]);
-  expect(filled("trends")).toEqual([]);
+  expect(filled("transactions")).toEqual(["transactions"]);
+  expect(filled("trends")).toEqual(["trends"]);
+  expect(filled("settings")).toEqual([]);
 });

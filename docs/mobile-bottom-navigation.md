@@ -21,12 +21,12 @@ Settings is not a tab: it opens from the avatar, so no tab is highlighted on a
 settings page. [Accounts](account-and-ledger-navigation.md#accounts) isn't a tab either: groups
 share the bar and have no accounts, and most people have no bank sync. See [the account menu](account-and-ledger-navigation.md#account-access).
 
-The glyphs are stroked **lucide** icons shared with the desktop sidebar through
-`src/components/shared/nav-icons.ts` (`NAV_ICON`), so the two bars never drift:
-house (Home), transfer arrows (Transactions), trend line (Trends) and pie
-(Budget). On phones, the selected Home and Budget glyphs turn solid
-(`NAV_ICON_SELECTED`); the arrows and trend line are open strokes with nothing to
-fill, so they rely on the tinted pill and accent ink alone. The Budget tab is named
+The glyphs are shared with both ledgers' desktop sidebars through
+`src/components/shared/nav-icons.ts`, so they never drift: house (Home), card
+(Records), bars (Trends) and pie (Budget). `navIcon(id, selected)` returns the
+stroked glyph, or its **solid** twin for the page you're on, on phones and desktop
+alike. A new destination needs a closed shape and a solid twin; arrows and lines have
+nothing to fill. The Budget tab is named
 **Budget & goals**, and both pages highlight it.
 
 The navigation measurement includes the gap below the pill and the safe-area

@@ -8,27 +8,27 @@ import { ContextSwitch } from "@/components/groups/ContextSwitch";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import { ChevronLeft, ChevronRight, Sprout, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sprout } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { WebView } from "@/lib/types";
-import { NAV_ICON } from "@/components/shared/nav-icons";
+import { navIcon, type NavIconId } from "@/components/shared/nav-icons";
 import { hasBankAccess, useBankSync } from "@/hooks/useBankSync";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 
 // Lucide (stroked) icons mirror the design's sidebar glyphs — the app no longer
-// uses emoji for navigation. Glyphs come from the shared `NAV_ICON` map so the
+// uses emoji for navigation. Glyphs come from the shared `navIcon` map so the
 // mobile tab bar stays in lockstep; labels come from the `nav` namespace.
-const NAV: { view: WebView; icon: LucideIcon; labelKey: string }[] = [
-  { view: "overview", icon: NAV_ICON.overview, labelKey: "overview" },
-  { view: "transactions", icon: NAV_ICON.transactions, labelKey: "transactions" },
-  { view: "accounts", icon: NAV_ICON.accounts, labelKey: "accounts" },
-  { view: "categories", icon: NAV_ICON.budget, labelKey: "budget" },
-  { view: "trends", icon: NAV_ICON.trends, labelKey: "trends" },
-  { view: "goals", icon: NAV_ICON.goals, labelKey: "goals" },
-  { view: "import", icon: NAV_ICON.import, labelKey: "import" },
-  { view: "settings", icon: NAV_ICON.settings, labelKey: "settings" },
+const NAV: { view: WebView; icon: NavIconId; labelKey: string }[] = [
+  { view: "overview", icon: "overview", labelKey: "overview" },
+  { view: "transactions", icon: "transactions", labelKey: "transactions" },
+  { view: "accounts", icon: "accounts", labelKey: "accounts" },
+  { view: "categories", icon: "budget", labelKey: "budget" },
+  { view: "trends", icon: "trends", labelKey: "trends" },
+  { view: "goals", icon: "goals", labelKey: "goals" },
+  { view: "import", icon: "import", labelKey: "import" },
+  { view: "settings", icon: "settings", labelKey: "settings" },
 ];
 
 export function Sidebar() {
@@ -84,7 +84,7 @@ export function Sidebar() {
         {NAV.filter((item) => banks || item.view !== "accounts").map((item) => {
           const active =
             webView === item.view || (item.view === "transactions" && webView === "bills");
-          const Icon = item.icon;
+          const Icon = navIcon(item.icon, active);
           return (
             <NavigationItem
               key={item.view}

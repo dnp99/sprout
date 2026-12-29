@@ -296,6 +296,8 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
 - Stroked [`lucide-react`](https://lucide.dev) icons for navigation and UI
   chrome — size 14–18, `strokeWidth={2}`. Sidebar/tab nav, search, chevrons,
   sort glyphs, empty-state tiles, etc.
+- The selected page's navigation icon is **solid**, in both desktop sidebars and the
+  phone bar. `navIcon` in `src/components/shared/nav-icons.ts` picks the version.
 - Stored `emoji` values identify category/goal/merchant icons; render them through
   `EntitySymbol` as monochrome Lucide SVGs in every palette.
 - The shared category, income-source and business icon picker searches names

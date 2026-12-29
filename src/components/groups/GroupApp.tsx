@@ -19,20 +19,8 @@ import { UNCATEGORIZED_ROW } from "@/lib/groups/budget-view";
 import { GroupPeriodPlanning } from "./GroupPeriodPlanning";
 
 import { useSidebarCollapsed } from "@/components/shared/useSidebarCollapsed";
-import {
-  Archive,
-  ArrowRightLeft,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  FileUp,
-  Home,
-  Settings,
-  Sprout,
-  Target,
-  TrendingUp,
-} from "lucide-react";
-import { NAV_ICON } from "@/components/shared/nav-icons";
+import { Archive, ChevronLeft, ChevronRight, CircleAlert, Sprout } from "lucide-react";
+import { navIcon } from "@/components/shared/nav-icons";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 
@@ -69,13 +57,13 @@ function routeId(pathname: string): string | undefined {
 const emptyLedgerFilters: GroupLedgerFilters = { scope: "month" };
 
 const tabs = [
-  { id: "overview", icon: Home },
-  { id: "transactions", icon: ArrowRightLeft },
-  { id: "budget", icon: NAV_ICON.budget },
-  { id: "trends", icon: TrendingUp },
-  { id: "goals", icon: Target },
-  { id: "import", icon: FileUp },
-  { id: "settings", icon: Settings },
+  "overview",
+  "transactions",
+  "budget",
+  "trends",
+  "goals",
+  "import",
+  "settings",
 ] as const;
 /** One responsive household shell avoids parallel desktop/mobile data requests. */
 export function GroupApp() {
@@ -293,19 +281,22 @@ export function GroupApp() {
               aria-label={t("groupNavigation")}
               className="mt-[22px] hidden lg:block"
             >
-              {tabs.map((item) => (
-                <NavigationItem
-                  key={item.id}
-                  disabled={busy}
-                  active={activeTab === item.id}
-                  collapsed={collapsed}
-                  label={tabLabel(item.id)}
-                  icon={<item.icon size={17} strokeWidth={2} />}
-                  onClick={() =>
-                    navigate(`/groups/${id}${item.id === "overview" ? "" : `/${item.id}`}`)
-                  }
-                />
-              ))}
+              {tabs.map((item) => {
+                const Icon = navIcon(item, activeTab === item);
+                return (
+                  <NavigationItem
+                    key={item}
+                    disabled={busy}
+                    active={activeTab === item}
+                    collapsed={collapsed}
+                    label={tabLabel(item)}
+                    icon={<Icon size={17} strokeWidth={2} />}
+                    onClick={() =>
+                      navigate(`/groups/${id}${item === "overview" ? "" : `/${item}`}`)
+                    }
+                  />
+                );
+              })}
             </Navigation>
           )}
           <div className="mt-auto hidden border-t border-edge pt-3 lg:block">

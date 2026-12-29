@@ -27,7 +27,8 @@ import { TransactionTypeIcon } from "@/components/ui/TransactionTypeIcon";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 
 import { useState } from "react";
-import { ArrowRightLeft, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { NAV_ICON } from "@/components/shared/nav-icons";
 import { DesktopEmpty } from "@/components/web/DesktopEmpty";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ReimbursementInfo } from "@/components/shared/ReimbursementInfo";
@@ -340,7 +341,7 @@ export function Transactions() {
           <div className="cozy-transaction-table flex min-h-0 flex-1 flex-col overflow-clip rounded-[14px] border border-edge bg-card">
             {transactions.length === 0 ? (
               <DesktopEmpty
-                icon={ArrowRightLeft}
+                icon={NAV_ICON.transactions}
                 title={t("emptyTitle")}
                 description="Connect an account or import a CSV, and your transactions will show up here."
               >
@@ -361,7 +362,7 @@ export function Transactions() {
               </DesktopEmpty>
             ) : emptyMonth ? (
               <DesktopEmpty
-                icon={ArrowRightLeft}
+                icon={NAV_ICON.transactions}
                 title={t("emptyMonth", { month: fmt.monthKey(monthKey) })}
               />
             ) : (

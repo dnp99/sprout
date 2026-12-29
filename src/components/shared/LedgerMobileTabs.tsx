@@ -6,7 +6,7 @@ import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { useScrollingDown } from "@/hooks/useScrollingDown";
 import { MOBILE_LEDGER_TABS } from "./ledger-navigation";
-import { NAV_ICON, NAV_ICON_SELECTED } from "./nav-icons";
+import { navIcon } from "./nav-icons";
 
 /** Both ledgers measure the same pinned navigation, including the safe area.
  * Scrolling down leaves only the icons; each tab keeps its accessible name. */
@@ -50,10 +50,10 @@ export function LedgerMobileTabs({
       className="mobile-bottom-nav lg:hidden"
     >
       {MOBILE_LEDGER_TABS.map((tab) => {
-        // Same glyphs as the desktop sidebar (shared NAV_ICON), so the two
-        // surfaces read as one navigation system. Selected closed shapes go solid.
+        // Same glyphs as the desktop sidebar (shared navIcon), so the two
+        // surfaces read as one navigation system. The selected one goes solid.
         const selected = activeTab === tab.id;
-        const Icon = (selected && NAV_ICON_SELECTED[tab.id]) || NAV_ICON[tab.id];
+        const Icon = navIcon(tab.id, selected);
         return (
           <NavigationItem
             key={tab.id}
