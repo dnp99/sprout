@@ -26,6 +26,13 @@ vi.mock("@/i18n/useFormatters", () => ({
 vi.mock("@/state/store", () => ({
   useStore: (select: (state: unknown) => unknown) =>
     select({
+      user: { budgetPoolCents: 100000 },
+      webBudgets: {},
+      incomeSources: [],
+      budgetChanges: [
+        { subject: "limit", month: "0000-00", amountCents: 60000 },
+        { subject: "limit", month: "2026-10", amountCents: 100000 },
+      ],
       summary: {
         budgetCents: 100000,
         spentCents: 10000,
@@ -224,15 +231,15 @@ it("uses the established signed comparison engine for a full month, with a short
   );
   // Food is net of its refund, and the future-dated row belongs to the full month.
   expect([...host.querySelectorAll("li")].map((row) => row.textContent)).toEqual([
-    "food47%$80",
-    "rent29%$50",
-    "travel18%$30",
-    "books6%$10",
+    "🏷️food47%$80",
+    "🏷️rent29%$50",
+    "🏷️travel18%$30",
+    "🏷️books6%$10",
   ]);
   expect(host.querySelector("[class*=comparison-chart]")).toBeNull();
 });
 
-it("Personal Overview uses the chosen month and says it uses the current budget", () => {
+it("Personal Overview uses the chosen month and that month's own budget", () => {
   capture.month = "2026-09";
   capture.rows = [
     {
@@ -247,12 +254,10 @@ it("Personal Overview uses the chosen month and says it uses the current budget"
   ] as Transaction[];
   act(() => root.render(<PersonalOverview />));
   expect(budgetCard().textContent).toContain("$120");
-  expect(ring()?.textContent).toContain("$880");
+  expect(ring()?.textContent).toContain("$480");
   expect(
     host.querySelector("[data-personal-calendar]")?.getAttribute("data-personal-calendar"),
   ).toBe("2026-09");
-  act(() => ring()!.click());
-  expect(document.querySelector('[role="dialog"]')?.textContent).toContain("currentBudgetScope");
 });
 
 it.each([true, false])("Personal opens with the budget ring once (mobile=%s)", (mobile) => {

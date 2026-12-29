@@ -99,6 +99,18 @@ export function frequentSpots<T extends Transaction>(
     .slice(0, limit);
 }
 
+/** Places visited on exactly one day in the window, latest first: one more day makes
+ * each a frequent spot. Same exclusions as `frequentSpots`. */
+export function placesVisitedOnce<T extends Transaction>(
+  rows: T[],
+  { limit, ...window }: { from?: string; to: string; limit: number },
+): FrequentSpot<T>[] {
+  return frequentSpots(rows, { ...window, limit: Infinity, minVisits: 1 })
+    .filter((spot) => spot.visits === 1)
+    .sort((a, b) => b.lastDate.localeCompare(a.lastDate) || b.cents - a.cents)
+    .slice(0, limit);
+}
+
 /** "About $21": whole dollars from $10 up, exact cents below, where rounding
  * would misstate a small habit such as coffee. */
 export function aboutCents(cents: number): number {

@@ -20,7 +20,7 @@ const viewAll = vi.fn(),
   budget = vi.fn(),
   explore = vi.fn(),
   edit = vi.fn();
-function Harness({ noSpots }: { noSpots?: boolean }) {
+function Harness() {
   const [month, setMonth] = useState("2026-11");
   return (
     <OverviewDashboard
@@ -45,7 +45,6 @@ function Harness({ noSpots }: { noSpots?: boolean }) {
         />
       )}
       budget={<button onClick={budget}>Budget action</button>}
-      merchantsEmpty={noSpots}
       merchants={<p>Frequent merchants</p>}
       insights={<button onClick={explore}>Explore Trends</button>}
     />
@@ -135,13 +134,6 @@ it("uses independent stacks when wide and the correct single-copy mobile DOM ord
   expect(host.querySelectorAll(".everyday-calendar")).toHaveLength(1);
   expect(host.querySelectorAll(".dashboard-recent")).toHaveLength(1);
   expect(host.querySelectorAll(".calendar-day")).toHaveLength(7);
-});
-it("gives the budget the full width when there are no frequent spots", () => {
-  act(() => root.render(<Harness noSpots />));
-  expect(host.querySelector(".dashboard-lead")?.textContent).toBe("Budget action");
-  expect(host.querySelector(".dashboard-column")?.lastElementChild?.textContent).toBe(
-    "Frequent merchants",
-  );
 });
 it("preserves calendar mode, selected day and agenda scope across composition changes", () => {
   click("month");

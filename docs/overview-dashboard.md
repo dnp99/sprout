@@ -2,9 +2,8 @@
 
 Personal and Group Overview use `OverviewDashboard`. The budget card comes first on
 every screen. Wide layouts put Frequent spots to its right, then Calendar and
-**Where it went** in the left column with Recent transactions on the right. When no
-place qualifies, the budget takes the full width and the Frequent spots card, which
-says why it is empty, goes last in the left column.
+**Where it went** in the left column with Recent transactions on the right. Frequent spots
+keeps that place when nothing qualifies: it says there are none and how a place gets listed.
 Narrow layouts run Calendar, Recent transactions, Where it went, Frequent spots
 and contextual actions. Recent stays next to the calendar because choosing a day
 changes it. The DOM follows the same order for keyboard
@@ -27,7 +26,7 @@ Phones and desktop share the same cards in both ledgers:
 - **Recent transactions:** `RecentRecordsCard` groups records under day headings
   ("Yesterday", "Friday, Dec 18"), five on phones and eight on desktop. Group rows
   say who paid. Choosing a calendar day narrows the list to it, with a way back.
-- **Where it went:** the top four categories with share and amount on one line.
+- **Where it went:** the top four categories with icon, share and amount on one line.
 - **Setup:** the checklist is one line naming the next step until it is opened
   (`ActivationChecklist`'s `compact`). Personal only.
 
@@ -97,9 +96,8 @@ Group. The desktop header uses `PersonalOverviewPeriod` with the existing month
 picker; mobile Overview changes month through its calendar, with no extra
 snapshot picker, also matching Group. Its calendar reads/writes that same key. The current month
 retains the authoritative API `summary`; other months reuse `monthTotals` and
-the current Personal budget pool, matching the existing Budget view. Personal
-budget history is not stored, so other months explicitly identify current budget
-settings. Choosing a month
+that month's own limit, matching Budget
+([Amounts by month](budget-tracking.md#amounts-by-month)). Choosing a month
 does not clear explicit Transactions date filters or write independent Trends periods.
 
 Personal's zero budget retains its existing unconfigured meaning.
@@ -132,6 +130,9 @@ and future-dated records are excluded.
   place; the other two facts stay muted. All are past amounts. The average is rounded to whole dollars from $10 up.
 - A row opens the exact records it counts. It does not filter Transactions by text,
   which would also catch other places and categories with the same word.
+- With none, Home lists up to three places visited once, each with one of two dots filled, because a
+  second visit puts it here (`placesVisitedOnce`). With none of those either, the card shows the two
+  dots as a picture and explains the rule. Trends says it in text, with its period's own minimum.
 - **See all** opens Trends at its [Frequent spots card](trends-reports.md#frequent-spots).
 
 `groupTrendSource` supplies the complete non-voided Group history; missing complete
@@ -184,6 +185,8 @@ state.
 mobile max-width constraints). At 856px or more `OverviewCardLayout` renders two
 flex stacks with 16px gaps in a `1.5fr / 1fr` split. The top row (budget, Frequent
 spots) uses the same split so its edges line up, and its two cards share a height.
+When Frequent spots is taller, the budget card's spending chart grows to fill it, so no blank
+strip is left; the chart is never shorter than it is on its own.
 The budget stays mounted when the columns change. The left stack (Calendar, Where
 it went) is wider than the right (Recent) because it carries the
 seven-column calendar — while still giving the calendar at least 420px. Below that width it

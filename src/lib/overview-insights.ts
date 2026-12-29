@@ -79,6 +79,8 @@ export function buildOverviewInsights(
           dimension === "payer"
             ? (payer?.name ?? id)
             : (category?.name ?? (id === UNCATEGORIZED ? undefined : group[0]?.categoryName)),
+        // The category's own, or its records' when it was archived or never chosen.
+        emoji: category?.emoji ?? group[0]?.emoji ?? "",
         color: (dimension === "payer" ? payer?.color : category?.color) ?? "var(--primary-ink)",
         currentCents,
         compareCents,
