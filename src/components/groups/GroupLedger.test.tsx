@@ -261,7 +261,7 @@ it("matches Personal's desktop table hierarchy and selects matches from the head
   expect(container.querySelector(".cozy-transaction-summary")).not.toBeNull();
   expect(container.querySelector(".cozy-transaction-head")).toBeNull();
   expect(container.querySelector('input[type="checkbox"]')).toBeNull();
-  expect(container.querySelector(".cozy-transaction-total")).not.toBeNull();
+  expect(container.querySelector(".desktop-transaction-pagination")).not.toBeNull();
   expect(container.querySelector(".mobile-selection-bar")).toBeNull();
   expect(container.textContent).not.toContain("bulkSelectPage");
   click("addTransaction");
@@ -354,7 +354,7 @@ it("counts the selected month separately from all-date matching records", () => 
   expect(container.querySelector(".cozy-transaction-summary")?.textContent).toContain(
     "monthCount: 59",
   );
-  expect(container.querySelector(".cozy-transaction-total nav")?.textContent).toContain(
+  expect(container.querySelector(".desktop-transaction-pagination nav")?.textContent).toContain(
     "1–50 / 60",
   );
 });
