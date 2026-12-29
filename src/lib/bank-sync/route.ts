@@ -1,3 +1,4 @@
+import { isUuid } from "@/lib/uuid";
 import { getSessionUser } from "@/lib/auth/currentUser";
 import { notFound, serverError, unauthorized } from "@/lib/http";
 import type { User } from "@/lib/types";
@@ -6,10 +7,7 @@ import type { BankSyncConfig } from "./config";
 import { BankSyncError } from "./connections";
 import { PlaidError } from "./plaid";
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-export const isUuid = (value: unknown): value is string =>
-  typeof value === "string" && UUID.test(value);
+export { isUuid };
 
 /** Sign-in and error handling shared by every bank sync route. Unexpected errors
  *  are logged by name only: a database error quotes the values of its query. */

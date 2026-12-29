@@ -185,7 +185,8 @@ share their own accounts. It covers typed, imported and bank purchases, one at a
   the bank account, or the fact that the record was moved.
 - **Without a share** ("Add my share to Personal" off, or a share of zero) the purchase
   leaves Personal completely. If it has a private note, the form says that is deleted too.
-- **Bank purchases:** the bank record becomes `dismissed`, so the bank never adds it back.
+- **Bank purchases:** the bank record becomes `dismissed`, so the bank never adds it back. The
+  person's own [Accounts page](bank-sync.md#accounts-page) keeps listing it, with the group's name.
 - **No undo.** Delete the group expense and add the purchase to Personal again by hand.
   Importing an old statement that contains the purchase can also add it again.
 

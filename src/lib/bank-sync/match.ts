@@ -68,6 +68,23 @@ export function possibleMatches(bank: Subject, candidates: readonly Candidate[])
     .map(({ candidate }) => candidate);
 }
 
+/** The group record an already answered bank transaction went to. The amount may have been
+ *  changed in the group since, so the same merchant close by will do as well. */
+export function groupRecordFor(
+  bank: Subject,
+  candidates: readonly Candidate[],
+): Candidate | undefined {
+  return (
+    possibleMatches(bank, candidates)[0] ??
+    candidates.find(
+      (candidate) =>
+        candidate.type === "expense" &&
+        daysApart(bank.occurredOn, candidate.occurredOn) <= WINDOW_DAYS &&
+        sameMerchant(bank.merchant, candidate.merchant),
+    )
+  );
+}
+
 /** Whether these matches leave no real doubt that a group expense covers this purchase,
  *  so it may be answered together with others. `records` is every bank transaction that
  *  could use up that expense, this one included: two coffees and one group expense for

@@ -16,6 +16,7 @@ import {
 import { previewImport, persistResolvedRows } from "@/lib/import/run";
 import type { DerivedRow } from "@/lib/import/types";
 import { shiftCalendarDate } from "@/lib/calendar";
+import { listGroupPurchases } from "./group-purchases";
 import { answerCovered, answerReview, listReview } from "./review";
 
 vi.mock("@/lib/import/ai-categorize", () => ({ categorizeMerchants: async () => new Map() }));
@@ -281,6 +282,37 @@ describe.skipIf(!url)("Check these in isolated PostgreSQL", () => {
     await answerReview(user, first, { action: "leaveOut" });
     await synced();
     expect(await listReview(user)).toMatchObject([{ question: "group", clear: false }]);
+  });
+
+  it("lists what a group holds instead of Personal, under that group's name", async () => {
+    const { alex, taylor, paid } = await household();
+    await paid(alex, { merchant: "Lakeside Grill" });
+    // The amount was changed in the group after the move.
+    await paid(alex, { merchant: "Corner Market", amountCents: -4500 });
+    // Paid by someone else, voided, or with no group record at all.
+    await paid(taylor, { merchant: "City Lot", amountCents: -700 });
+    await paid(alex, { merchant: "Main St Fuel", amountCents: -800, voidedAt: new Date() });
+    const dismissed = (merchant: string, amountCents: number) =>
+      reported({ merchant, amountCents, state: "dismissed" });
+    const grill = await dismissed("Lakeside Grill", -10000);
+    const market = await dismissed("Corner Market", -5000);
+    await dismissed("City Lot", -700);
+    await dismissed("Main St Fuel", -800);
+    await dismissed("Noodle Bar", -900);
+    // Still in Personal, or not answered yet.
+    await synced();
+    await reported();
+    const items = await listGroupPurchases(user);
+    expect(items.map(({ id }) => id).sort()).toEqual([grill, market].sort());
+    expect(items.find(({ id }) => id === grill)).toEqual({
+      id: grill,
+      accountId: visa,
+      merchant: "Lakeside Grill",
+      amountCents: -10000,
+      occurredOn: today,
+      groupName: "Maple House",
+    });
+    expect(await listGroupPurchases(await person("Robin"))).toEqual([]);
   });
 
   it("does not ask again about an amount they already cut to their share", async () => {

@@ -113,8 +113,17 @@ switched off, someone with a bank left keeps the page, to disconnect.
   and balances with that same line. There is no All activity, and accounts do not open.
 - A pending purchase saved without its account is under All activity only.
 - The activity is the ledger rows whose `bankAccount.id` is that account, already loaded in
-  the browser. So a purchase someone deleted, moved to a group or was never added is not
-  there, and the list is not a bank statement.
+  the browser, and the purchases a group holds instead. One someone deleted or never added is
+  not there, so the list is not a bank statement.
+- **Held by a group** (`group-purchases.ts`, `GET /api/bank-sync/group-purchases`): moving a
+  purchase to a group, or answering **Group expense** or **Group repayment** in
+  [Check these](#check-these), takes it out of Personal and marks the bank's record `dismissed`.
+  Accounts still lists it, with the bank's merchant, amount and date, and the group's name where
+  others have a category. It opens nothing and adds to no day total, because Personal counts at
+  most the person's share. The share itself has no bank account, so it is not listed as well.
+- Which group is worked out on each read (`groupRecordFor`) and never stored: the same amount, or
+  the same merchant if the amount was changed there, within four days. If the group's record was
+  deleted, given another payer or moved further in time, the purchase is not listed.
 - **Manage banks** opens [Settings → Banks](#settings--banks), where banks are looked after.
 - A bank in `needs_reconnect` has an alert with **Reconnect** at the top of the page. It gives
   the date its balances are from.

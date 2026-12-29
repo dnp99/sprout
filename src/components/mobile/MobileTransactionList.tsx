@@ -1,13 +1,14 @@
 "use client";
 import { Fragment } from "react";
 import { LedgerDayHeading, LedgerDayItem } from "@/components/shared/LedgerDayHeading";
+import { GroupPurchaseRow } from "@/components/shared/GroupPurchaseRow";
 import { PendingRow } from "@/components/shared/PendingRow";
 import { TransactionCard } from "@/components/ui/rows";
 import { TransactionRowActions } from "@/components/web/TransactionRowActions";
 import type { LedgerDays } from "@/hooks/useLedgerDays";
 import { useMoveToGroup } from "@/hooks/useMoveToGroup";
+import { activityDayRow, isGroupItem, type ActivityRow } from "@/lib/bank-sync/activity";
 import type { BankPendingItem } from "@/lib/bank-sync/dto";
-import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { MobileRecordList } from "./MobileRecordList";
 
@@ -25,7 +26,8 @@ export function MobileTransactionList({
 }: {
   /** Identifies the view, so going back restores how much of it was shown. */
   scope: string;
-  rows: Transaction[];
+  /** Accounts also lists what the person's groups hold. */
+  rows: ActivityRow[];
   pending: BankPendingItem[];
   days: LedgerDays | null;
   ascending?: boolean;
@@ -37,7 +39,7 @@ export function MobileTransactionList({
   const bulkExclude = useStore((s) => s.bulkExclude);
   const bulkDelete = useStore((s) => s.bulkDelete);
   const pendingRows = pending.map((item) => <PendingRow key={item.id} item={item} />);
-  const items: (Transaction | typeof PENDING_ONLY)[] = days?.pendingOnly
+  const items: (ActivityRow | typeof PENDING_ONLY)[] = days?.pendingOnly
     ? ascending
       ? [...rows, PENDING_ONLY]
       : [PENDING_ONLY, ...rows]
@@ -57,34 +59,38 @@ export function MobileTransactionList({
           <LedgerDayItem
             key={txn.id}
             id={txn.id}
-            date={txn.occurredAt.slice(0, 10)}
+            date={activityDayRow(txn).date}
             days={days}
             pending={pendingRows}
           >
-            {(showDate) => (
-              <TransactionCard
-                txn={txn}
-                showDate={showDate}
-                actions={
-                  <TransactionRowActions
-                    txn={txn}
-                    excluded={!!txn.excludeFromBudget}
-                    onEdit={() => openTransaction(txn.id)}
-                    onMove={moveToGroup(txn)}
-                    onExclude={async () => {
-                      await bulkExclude([txn.id]);
-                    }}
-                    onDelete={async () => {
-                      await bulkDelete([txn.id]);
-                    }}
-                  />
-                }
-                selectable={!!selection}
-                selected={selection?.selected.has(txn.id)}
-                onToggle={() => selection?.onToggle(txn.id)}
-                onClick={() => openTransaction(txn.id)}
-              />
-            )}
+            {(showDate) =>
+              isGroupItem(txn) ? (
+                <GroupPurchaseRow item={txn} showDate={showDate} />
+              ) : (
+                <TransactionCard
+                  txn={txn}
+                  showDate={showDate}
+                  actions={
+                    <TransactionRowActions
+                      txn={txn}
+                      excluded={!!txn.excludeFromBudget}
+                      onEdit={() => openTransaction(txn.id)}
+                      onMove={moveToGroup(txn)}
+                      onExclude={async () => {
+                        await bulkExclude([txn.id]);
+                      }}
+                      onDelete={async () => {
+                        await bulkDelete([txn.id]);
+                      }}
+                    />
+                  }
+                  selectable={!!selection}
+                  selected={selection?.selected.has(txn.id)}
+                  onToggle={() => selection?.onToggle(txn.id)}
+                  onClick={() => openTransaction(txn.id)}
+                />
+              )
+            }
           </LedgerDayItem>
         )
       }
