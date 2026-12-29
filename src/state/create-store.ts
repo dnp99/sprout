@@ -242,8 +242,9 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
 
       saveCategory: async (input, id) => {
         if (id) await updateCategoryApi(id, input);
-        else await createCategoryApi(input);
+        const saved = id ?? (await createCategoryApi(input));
         await load();
+        return saved;
       },
 
       removeCategory: async (id) => {

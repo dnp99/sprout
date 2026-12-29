@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { TrendingUp } from "lucide-react";
+import { NAV_ICON } from "@/components/shared/nav-icons";
 import { useTranslations } from "next-intl";
 import { useShallow } from "zustand/react/shallow";
 import { SkeletonRows } from "@/components/ui/Skeleton";
@@ -42,7 +42,7 @@ export function PersonalTrends({
     ) : (
       <div className="flex flex-col items-center px-6 pb-4 pt-14 text-center lg:pt-24">
         <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">
-          <TrendingUp size={26} strokeWidth={1.8} className="text-muted" aria-hidden="true" />
+          <NAV_ICON.trends size={26} strokeWidth={1.8} className="text-muted" aria-hidden="true" />
         </span>
         <h2 className="mt-4 text-[16px] font-semibold text-ink">{t("emptyTitle")}</h2>
         <p className="mt-1 max-w-[380px] text-body text-muted">{t("emptyBody")}</p>

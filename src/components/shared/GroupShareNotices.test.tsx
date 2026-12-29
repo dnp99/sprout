@@ -136,6 +136,7 @@ it("filters to uncategorized when several shares need a category", async () => {
     webView: "transactions",
     webTxnType: "all",
     txnQuickType: "uncategorized",
+    webTxnSelectedMonth: false,
   });
   expect(openTransaction).not.toHaveBeenCalled();
 });

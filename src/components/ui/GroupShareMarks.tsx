@@ -19,7 +19,7 @@ export function useSharePercent() {
     );
 }
 
-/** "Maple House · 40%". The group's emoji is left out: a badge or tag shows it. */
+/** "Maple House · 40%". The group's emoji is left out: the badge shows it. */
 function useShareLabel() {
   const t = useTranslations("groupPersonal");
   const percent = useSharePercent();
@@ -34,7 +34,7 @@ function useShareLabel() {
  * A Personal row's category symbol, with a badge on its corner saying where the
  * row came from: the group's emoji for a share of a group expense (plan 036), or
  * a bank for one that bank sync added or matched. The badge lets these rows be
- * spotted while scrolling; GroupShareTag names the group, and the editor names
+ * spotted while scrolling; RowNote names the group, and the editor names
  * the account. A group share keeps its own badge even when a bank matched it.
  */
 export function TxnSymbol({ txn, children }: { txn: Transaction; children: ReactNode }) {
@@ -79,20 +79,41 @@ export function GroupShareInline({ link }: { link: TransactionGroupLink }) {
   );
 }
 
-/** Group name and share, shown beside the merchant on a linked desktop row. */
-export function GroupShareTag({ txn }: { txn: Transaction }) {
+/** The line under a merchant, ending with the group a share came from: "Date night ·
+ * Maple House". A long group name is cut at a set width, and the note gives way before
+ * it does. The share's percentage is in the tooltip and the editor. */
+export function RowNote({
+  txn,
+  note,
+  className,
+}: {
+  txn: Transaction;
+  note?: string;
+  className: string;
+}) {
+  const t = useTranslations("groupPersonal");
   const shareLabel = useShareLabel();
   const link = txn.groupLink;
-  if (!link) return null;
-  const label = shareLabel(link);
+  if (!note && !link) return null;
   return (
-    <span
-      data-group-tag=""
-      title={label}
-      className="inline-flex min-w-0 max-w-[11rem] flex-none items-center gap-1 rounded-full bg-primary-soft px-1.5 py-px text-[10.5px] font-medium text-primary"
-    >
-      <GroupEmoji name={link.groupName} size={12} />
-      <span className="truncate">{label}</span>
+    <span className={`flex min-w-0 ${className}`}>
+      {note && (
+        <span className="min-w-0 truncate" title={note}>
+          {note}
+        </span>
+      )}
+      {link && (
+        <>
+          {note && <span className="flex-none whitespace-pre"> · </span>}
+          <span
+            data-group-name=""
+            title={shareLabel(link)}
+            className={`max-w-[9rem] truncate ${note ? "flex-none" : ""}`}
+          >
+            {link.groupName ? splitGroupName(link.groupName).label : t("formerGroup")}
+          </span>
+        </>
+      )}
     </span>
   );
 }

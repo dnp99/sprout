@@ -132,8 +132,7 @@ this and names the owner, and asks before removing someone or transferring owner
 ([settings-layout.md](settings-layout.md#group-sections)). Any member may leave; owner departure retains the existing
 succession rules. Deleting is a soft
 void: the entry keeps its history but leaves lists, balances and linked Personal
-copies. **Delete** is in the row menu, the record details and Edit on phones and
-desktop. `useDeleteEntry` confirms all three, naming the record, which then leaves the screen
+copies. **Delete** is in the record details and Edit, and on phones also in the row menu. `useDeleteEntry` confirms all three, naming the record, which then leaves the screen
 at once and returns if the delete fails ([details](state-management.md#deletes)). An expense's linked
 refunds must be deleted first, and there is no undo.
 

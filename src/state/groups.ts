@@ -1,3 +1,4 @@
+import { refundFamily } from "@/lib/groups/ai-category-plan";
 import { ledgerFilterParams, type GroupLedgerFilters } from "@/lib/groups/search";
 import { groupToday } from "@/lib/groups/navigation";
 import type { GroupListItem, GroupSnapshot } from "@/lib/groups/dto";
@@ -34,6 +35,9 @@ export interface GroupState {
     /** A group id means its newest known revision when the request is sent. */
     destination?: GroupWriteTarget | string,
   ) => Promise<GroupSaveResult>;
+  /** Change one record's category. Its expense and refunds always move together,
+   * against the newest loaded versions. Reload the group afterwards. */
+  setGroupEntryCategory: (entryId: string, categoryId: string | null) => Promise<void>;
 }
 /** What a group write returns; personalShare reports plan-036 effects on the
  * signed-in member's own Personal ledger. */
@@ -216,6 +220,25 @@ export function groupSlice(
         if (e instanceof GroupApiError && e.status === 401 && get().user.id === user) {
           get().clearSessionState();
         }
+        throw e;
+      }
+    },
+    setGroupEntryCategory: async (entryId, categoryId) => {
+      const data = get().groupData;
+      const family = data && refundFamily(data.reportEntries ?? data.entries, entryId);
+      if (!data || !family?.length) throw new Error("Reload the selected group.");
+      const user = get().user.id;
+      try {
+        await groupFetch(`/api/groups/${data.group.id}/bulk`, {
+          action: "category",
+          categoryId,
+          entries: family.map(({ id, version }) => ({ id, version })),
+          revision: data.group.revision,
+          mutationId: crypto.randomUUID(),
+        });
+      } catch (e) {
+        if (e instanceof GroupApiError && e.status === 401 && get().user.id === user)
+          get().clearSessionState();
         throw e;
       }
     },

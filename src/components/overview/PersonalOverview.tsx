@@ -150,7 +150,12 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
                 s.set(
                   mobile
                     ? { txnQuickType: "uncategorized", txnCategory: "all" }
-                    : { webTxnType: "all", txnQuickType: "uncategorized" },
+                    : {
+                        webTxnType: "all",
+                        txnQuickType: "uncategorized",
+                        // The count beside this covers every month.
+                        webTxnSelectedMonth: false,
+                      },
                 );
                 transactions();
               }}

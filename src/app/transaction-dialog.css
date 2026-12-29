@@ -11,12 +11,9 @@
   outline-offset: 2px;
 }
 /* The desktop menu sits over a dialog with the same card fill. Give it its
-   own edge and header so it remains distinguishable in every appearance. */
+   own edge so it remains distinguishable in every appearance. */
 .transaction-category-popover {
   border-color: color-mix(in srgb, var(--fg) 46%, var(--card));
-}
-.transaction-category-popover > header {
-  background: var(--muted-bg);
 }
 @media (min-width: 1024px) {
   .transaction-entry-actions {

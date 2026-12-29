@@ -1,4 +1,5 @@
 "use client";
+import { IconNames } from "@/components/shared/IconNames";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
 import { useEffect, useRef, useState } from "react";
 import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
@@ -14,33 +15,31 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { useDesktop } from "@/hooks/useDesktop";
-import { useCategoryRail } from "@/hooks/useCategoryRail";
+import { useTransactionPanels } from "@/hooks/useTransactionPanels";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
 import { useStore } from "@/state/store";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { TransactionTools } from "@/components/shared/TransactionTools";
 import { MobileSelectionBar } from "@/components/shared/MobileSelectionBar";
-import { TransactionFilterRail } from "@/components/web/TransactionFilterRail";
+import { DesktopSelectionToolbar } from "@/components/shared/DesktopSelectionToolbar";
+import {
+  EditMultipleButton,
+  TransactionPanelButtons,
+} from "@/components/web/TransactionPanelButtons";
 import { TransactionTotals } from "@/components/web/TransactionTotals";
 import { MAX_GROUP_BULK } from "@/lib/groups/bulk-validation";
-import {
-  searchLedger,
-  groupCategoryIds,
-  groupEntryClassificationId,
-  withGroupCategoryIds,
-} from "@/lib/groups/search";
+import { searchLedger, withGroupCategoryIds } from "@/lib/groups/search";
 import type { GroupLedgerFilters } from "@/lib/groups/search";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
-import { orderGroupCategories, groupCategoryLabel } from "@/lib/groups/category-tree";
 import { GroupCategorizeButton } from "./GroupCategorizeButton";
 import { GroupSearch } from "./GroupSearch";
 import { GroupTypeFilters } from "./GroupTransactionFilters";
+import { GroupTransactionRow, GroupTransactionDetail } from "./GroupTransactionRows";
 import {
-  GroupTransactionColumns,
-  GroupTransactionRow,
-  GroupTransactionDetail,
-} from "./GroupTransactionRows";
+  GroupCategoryRail,
+  groupDateScope,
+  GroupTransactionSummary,
+} from "./GroupTransactionPanels";
 import { GroupBulkActions } from "./GroupBulkActions";
 import { buttonClass, primaryClass } from "./ui";
 import { useDeleteEntry } from "./useDeleteEntry";
@@ -88,7 +87,8 @@ export function GroupTransactions({
   const paginationRef = useMobileNavHeight("--mobile-pagination-height");
   const desktop = useDesktop(),
     editedHighlight = useStore((s) => s.editedHighlight);
-  const { collapsed, toggleCollapsed } = useCategoryRail();
+  const panels = useTransactionPanels();
+  const summaryOpen = desktop && panels.open.includes("summary");
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [selecting, setSelecting] = useState(false),
     [bulkBusy, setBulkBusy] = useState(false);
@@ -110,11 +110,11 @@ export function GroupTransactions({
     members: data.members,
     incomeSources: data.incomeSources,
   };
-  const income = filters.kind === "income";
-  const searched = searchLedger(source, month, filters, labels);
-  const matches = selectedDate
-    ? searched.filter((entry) => entry.occurredOn === selectedDate)
-    : searched;
+  const search = (by: GroupLedgerFilters) => {
+    const found = searchLedger(source, month, by, labels);
+    return selectedDate ? found.filter((entry) => entry.occurredOn === selectedDate) : found;
+  };
+  const matches = search(filters);
   const displayed = selectedDate
     ? matches
     : data.reportEntries
@@ -125,7 +125,6 @@ export function GroupTransactions({
     Object.keys(selection),
     matches.map((entry) => entry.id),
   );
-  const allPageSelected = displayed.length > 0 && displayed.every((entry) => entry.id in selection);
   const clear = () => setSelection({});
   const changeFilters = (next: GroupLedgerFilters) => {
     // Search/filter changes narrow results without discarding reviewed selections.
@@ -140,11 +139,6 @@ export function GroupTransactions({
       return next;
     });
   const { deleteEntry, confirmation } = useDeleteEntry(run);
-  const remove = async (entry: GroupEntry) => {
-    if (!(await deleteEntry(entry))) return;
-    // A deleted record left in the selection would make the next batch fail.
-    setSelection(({ [entry.id]: _deleted, ...rest }) => rest);
-  };
   const toggle = (entry: GroupEntry) => {
     if (loading || bulkBusy) return;
     setSelection((current) => {
@@ -155,15 +149,6 @@ export function GroupTransactions({
     });
   };
   const atLimit = selected.length >= MAX_GROUP_BULK;
-  const togglePage = () => {
-    if (allPageSelected)
-      setSelection((current) =>
-        Object.fromEntries(
-          Object.entries(current).filter(([id]) => !displayed.some((entry) => entry.id === id)),
-        ),
-      );
-    else chooseRows(displayed);
-  };
   /** At the selection limit a partly selected day can only be cleared. */
   const toggleDay = (ids: string[]) => {
     if (loading || bulkBusy) return;
@@ -179,35 +164,23 @@ export function GroupTransactions({
     const timer = setInterval(tick, 60000);
     return () => clearInterval(timer);
   }, []);
-  const selectedCategories = groupCategoryIds(filters);
-  const scopeRows = searchLedger(source, month, withGroupCategoryIds(filters, []), labels);
-  const counts = new Map<string, number>();
-  for (const entry of scopeRows) {
-    const id = groupEntryClassificationId(entry) ?? (income ? "uncategorized" : null);
-    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
-  }
-  const totalCents = matches.reduce((sum, entry) => sum + entry.amountCents, 0);
   const dayRows = matches.map(groupDayRow);
   const busy = bulkBusy || loading;
   const days = useLedgerDays(displayed.map(groupDayRow), dayRows, {
     byDate: (filters.sort ?? "date") === "date",
-    selecting,
+    selecting: selecting && !desktop,
     isSelected: (id) => id in selection,
-    selection:
-      desktop || selecting ? { onToggle: toggleDay, disabled: busy, wide: !desktop } : undefined,
+    selection: selecting ? { onToggle: toggleDay, disabled: busy, wide: !desktop } : undefined,
   });
   const filterProps = { data, filters, disabled: bulkBusy, onChange: changeFilters };
   const detail = source.find((entry) => entry.id === detailId);
+  const selectAll = {
+    all: atLimit || (displayed.length > 0 && displayed.every((entry) => entry.id in selection)),
+    onSelect: () => chooseRows(displayed),
+  };
   const bulk = selected.length > 0 && (
     <GroupBulkActions
-      selectAll={
-        desktop
-          ? {
-              all: atLimit || displayed.every((entry) => entry.id in selection),
-              onSelect: () => chooseRows(displayed),
-            }
-          : undefined
-      }
+      selectAll={desktop ? selectAll : undefined}
       onSelectMatches={desktop ? () => chooseRows(matches) : undefined}
       data={data}
       selection={selected}
@@ -223,6 +196,8 @@ export function GroupTransactions({
   );
   const listRef = useRef<HTMLDivElement>(null);
   const monthlyCount = searchLedger(source, month, { scope: "month" }).length;
+  // Clearing filters can't bring back rows a month never had.
+  const emptyMonth = monthlyCount === 0 && (filters.scope ?? "month") === "month";
   const paginate = !selectedDate && (
     <TransactionPagination
       page={page}
@@ -257,57 +232,23 @@ export function GroupTransactions({
     />
   );
 
+  // What both panels offer categories from, so choosing one never hides the others.
+  const anyCategory =
+    desktop && panels.open.length ? search(withGroupCategoryIds(filters, [])) : [];
+
   return (
-    <div
-      className={`group-transactions desktop-transactions min-h-0 min-w-0 lg:grid lg:h-full lg:flex-1 lg:gap-[14px] ${collapsed ? "lg:grid-cols-[44px_minmax(0,1fr)]" : "lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)]"}`}
-    >
-      {desktop && (
-        <TransactionFilterRail
-          mobile={!desktop}
-          title={t(income ? "incomeSourcesLabel" : "categoriesLabel")}
-          description={t(income ? "chooseIncomeSource" : "chooseCategory")}
-          allLabel={t(income ? "allIncomeSources" : "allCategories")}
-          items={
-            income
-              ? [
-                  ...(data.incomeSources ?? []).map((row) => ({ id: row.id, label: row.name })),
-                  { id: "uncategorized", label: t("unassignedIncome") },
-                ].map((row) => ({ ...row, icon: <EntitySymbol emoji="💰" size={16} /> }))
-              : orderGroupCategories(data.categories)
-                  .filter(
-                    (row) =>
-                      !row.archived ||
-                      counts.has(row.id) ||
-                      selectedCategories.includes(row.id) ||
-                      data.categories.some(
-                        (child) =>
-                          child.parentId === row.id &&
-                          (counts.has(child.id) || selectedCategories.includes(child.id)),
-                      ),
-                  )
-                  .map((row) => ({
-                    id: row.id,
-                    label: row.name,
-                    accessibleLabel: groupCategoryLabel(data.categories, row.id),
-                    parentId: row.parentId,
-                    icon: <EntitySymbol emoji={row.emoji} color={row.color} size={16} />,
-                  }))
-          }
-          selectedIds={selectedCategories}
-          onSelectionChange={(ids) => changeFilters(withGroupCategoryIds(filters, ids))}
-          activeId={filters.category ?? "all"}
-          totalCount={scopeRows.length}
-          counts={counts}
-          onSelect={(category) =>
-            changeFilters({ ...filters, category: category === "all" ? undefined : category })
-          }
-          collapsed={collapsed}
-          onToggleCollapsed={toggleCollapsed}
-          collapseLabel={t(income ? "collapseIncomeSources" : "collapseCategories")}
-          expandLabel={t(income ? "expandIncomeSources" : "expandCategories")}
+    <div className="group-transactions desktop-transactions min-h-0 min-w-0 lg:flex lg:h-full lg:flex-1 lg:gap-[14px]">
+      {desktop && <TransactionPanelButtons panels={panels} income={filters.kind === "income"} />}
+      {desktop && panels.open.includes("categories") && (
+        <GroupCategoryRail
+          data={data}
+          filters={filters}
+          rows={anyCategory}
+          onChange={changeFilters}
+          onClose={() => panels.toggle("categories")}
         />
       )}
-      <section className="flex min-h-0 min-w-0 flex-col gap-3 lg:h-full">
+      <section className="flex min-h-0 min-w-0 flex-col gap-3 lg:flex-1">
         {desktop ? (
           <GroupSearch
             {...filterProps}
@@ -316,10 +257,18 @@ export function GroupTransactions({
               types: <GroupTypeFilters {...filterProps} />,
               tools: (
                 <>
-                  <TransactionTools groupId={data.group.id} disabled={busy} />
                   {categorize}
+                  <EditMultipleButton
+                    on={selecting}
+                    disabled={busy || (!selecting && !displayed.length)}
+                    onClick={() => {
+                      clear();
+                      setSelecting(!selecting);
+                    }}
+                  />
                 </>
               ),
+              end: <TransactionTools groupId={data.group.id} disabled={busy} />,
               primary: (
                 <button
                   type="button"
@@ -348,6 +297,7 @@ export function GroupTransactions({
             {selectedDate} · {g("showFullMonth")}
           </button>
         )}
+        {!desktop && <IconNames />}
         {!desktop && (
           <MobileSelectionBar
             summary={
@@ -384,25 +334,17 @@ export function GroupTransactions({
               desktop ? "group-table-scroll flex min-h-0 flex-1 flex-col overflow-x-auto" : ""
             }
           >
-            {desktop && (
-              <div className="cozy-transaction-head shrink-0 border-b border-edge bg-card">
-                {selected.length ? (
-                  bulk
-                ) : (
-                  <GroupTransactionColumns
-                    allSelected={allPageSelected}
-                    toggleAll={togglePage}
-                    filters={filters}
-                    disabled={busy}
-                    onSort={(sort) =>
-                      changeFilters({
-                        ...filters,
-                        sort,
-                        direction:
-                          filters.sort === sort && filters.direction === "asc" ? "desc" : "asc",
-                      })
-                    }
-                  />
+            {desktop && selecting && (
+              <div className="cozy-transaction-head flex shrink-0 flex-col justify-center border-b border-edge bg-card">
+                {bulk || (
+                  <div className="px-3">
+                    <DesktopSelectionToolbar
+                      count={0}
+                      disabled={busy}
+                      selectAll={selectAll}
+                      onClear={clear}
+                    />
+                  </div>
                 )}
               </div>
             )}
@@ -429,11 +371,13 @@ export function GroupTransactions({
                           selected.length >= MAX_GROUP_BULK && !(entry.id in selection)
                         }
                         disabled={busy}
+                        categoryDisabled={writesPaused}
+                        refresh={refresh}
                         onToggle={() => toggle(entry)}
                         onOpen={() => setDetailId(entry.id)}
                         onEdit={() => onEdit(entry)}
                         onRefund={() => onRefund(entry)}
-                        onDelete={() => void remove(entry)}
+                        onDelete={() => void deleteEntry(entry)}
                         recentlyEdited={
                           !!editedHighlight &&
                           entry.version > 0 &&
@@ -447,24 +391,30 @@ export function GroupTransactions({
                 ))}
                 {!displayed.length && !loading && (
                   <div className="p-6 text-center text-body text-muted">
-                    <p>{t("noMatchTitle")}</p>
-                    <button
-                      type="button"
-                      className="mt-2 min-h-11 px-3 text-primary underline"
-                      onClick={() =>
-                        changeFilters({
-                          // Phones list the type among the filters being cleared.
-                          kind:
-                            desktop && (filters.kind === "expense" || filters.kind === "income")
-                              ? filters.kind
-                              : "all",
-                          query: filters.query,
-                          scope: "month",
-                        })
-                      }
-                    >
-                      {t("clearFilters")}
-                    </button>
+                    <p>
+                      {emptyMonth
+                        ? t("emptyMonth", { month: fmt.monthKey(month) })
+                        : t("noMatchTitle")}
+                    </p>
+                    {!emptyMonth && (
+                      <button
+                        type="button"
+                        className="mt-2 min-h-11 px-3 text-primary underline"
+                        onClick={() =>
+                          changeFilters({
+                            // Phones list the type among the filters being cleared.
+                            kind:
+                              desktop && (filters.kind === "expense" || filters.kind === "income")
+                                ? filters.kind
+                                : "all",
+                            query: filters.query,
+                            scope: "month",
+                          })
+                        }
+                      >
+                        {t("clearFilters")}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -485,26 +435,35 @@ export function GroupTransactions({
               </div>
             )}
           </div>
-          {desktop && (
+          {desktop && !summaryOpen && (
             <TransactionTotals
-              count={count}
-              dateScope={
-                selectedDate || filters.dateFrom || filters.dateTo
-                  ? "range"
-                  : filters.scope === "all"
-                    ? "all"
-                    : "month"
-              }
+              rows={dayRows}
+              dateScope={groupDateScope(filters, selectedDate)}
               month={month}
               monthlyCount={monthlyCount}
               pagination={count > 50 ? paginate : undefined}
-              excludedCount={0}
-              reimbursementCount={0}
-              totalCents={totalCents}
             />
+          )}
+          {summaryOpen && paginate && count > 50 && (
+            <div className="cozy-transaction-total flex shrink-0 justify-end border-t border-edge px-3">
+              <div className="desktop-transaction-pagination">{paginate}</div>
+            </div>
           )}
         </div>
       </section>
+      {summaryOpen && (
+        <GroupTransactionSummary
+          data={data}
+          filters={filters}
+          rows={matches}
+          categoryRows={anyCategory}
+          selectedDate={selectedDate}
+          month={month}
+          monthlyCount={monthlyCount}
+          onChange={changeFilters}
+          onClose={() => panels.toggle("summary")}
+        />
+      )}
       {confirmation}
       {detail && (
         <GroupTransactionDetail
@@ -519,7 +478,7 @@ export function GroupTransactions({
             setDetailId(null);
             onRefund(detail);
           }}
-          onDelete={() => void remove(detail)}
+          onDelete={() => void deleteEntry(detail)}
         />
       )}
     </div>

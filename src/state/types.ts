@@ -128,6 +128,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
   // Advanced (popover) filters on the Transactions table. Dates are ISO
   // "YYYY-MM-DD"; amounts are raw dollar strings parsed to cents when filtering.
   webDateFrom: string;
+  /** The list follows the header month unless the reader picks All dates in Filters. */
   webTxnSelectedMonth: boolean;
   webDateTo: string;
   webBudgets: Record<string, number>;
@@ -223,7 +224,8 @@ export interface AppActions {
   sweepRoundups: () => Promise<RoundupSweepResult>;
   saveRecurring: (input: RecurringInput, id?: string) => Promise<void>;
   removeRecurring: (id: string) => Promise<void>;
-  saveCategory: (input: CategoryInput, id?: string) => Promise<void>;
+  /** Returns the category's id, so a new one can be used right away. */
+  saveCategory: (input: CategoryInput, id?: string) => Promise<string>;
   removeCategory: (id: string) => Promise<void>;
   saveIncomeSource: (
     input: { name: string; emoji: string; expectedMonthlyCents: number },

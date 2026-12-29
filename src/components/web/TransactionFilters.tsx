@@ -163,7 +163,7 @@ export function TransactionFilters({
     return {
       forKind: mobile ? configFor : undefined,
       multipleCategories: true,
-      defaultMonth: mobile || s.selectedMonth,
+      defaultMonth: true,
       month,
       categories: income
         ? []
@@ -212,12 +212,7 @@ export function TransactionFilters({
         desktopToolbar={
           desktopToolbar && {
             ...desktopToolbar,
-            tools: (
-              <>
-                <SavedViews collection={collection} />
-                {desktopToolbar.tools}
-              </>
-            ),
+            end: <SavedViews collection={collection} />,
           }
         }
         compact={mobile}

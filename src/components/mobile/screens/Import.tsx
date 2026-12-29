@@ -1,7 +1,7 @@
 "use client";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
-import { Download, FileUp, ShieldCheck } from "lucide-react";
+import { CircleAlert, Download, FileUp, ShieldCheck } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { ImportSourceCard } from "@/components/shared/ImportSourceCard";
 import { ImportHighlights } from "@/components/shared/ImportHighlights";
@@ -19,6 +19,7 @@ import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
 import { ImportComplete } from "@/components/shared/ImportComplete";
 import { importIsoRange } from "@/lib/import/display";
 import { ImportStepper } from "@/components/shared/ImportStepper";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { useImport } from "@/components/shared/useImport";
 import { SPROUT_TEMPLATE_CSV, SPROUT_TEMPLATE_FILENAME } from "@/lib/import/template";
@@ -161,12 +162,7 @@ export function Import() {
                   screen width so names and categories aren't cut short. */}
               <div className="mt-4">
                 {error && (
-                  <div
-                    role="alert"
-                    className="mb-3 rounded-[12px] border border-primary/30 bg-primary-soft px-3 py-2 text-[12.5px] font-semibold text-primary-dark"
-                  >
-                    {error}
-                  </div>
+                  <PageAlert icon={CircleAlert} title={error} tone="error" className="mb-3" />
                 )}
                 <ImportReviewPanel
                   rows={reviewRows}

@@ -1,6 +1,7 @@
 "use client";
 import { Pill } from "@/components/ui/Pill";
 import { Bookmark, X } from "lucide-react";
+import { ToolLabel } from "@/components/shared/ToolLabel";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -86,16 +87,17 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
     <Popover open={open} onClose={() => setOpen(false)} className="relative inline-flex max-w-full">
       <Pill
         icon={<Bookmark size={13} strokeWidth={2} />}
+        aria-expanded={open}
         onClick={() => {
           if (!open) void collection.load();
           setOpen(!open);
         }}
       >
-        {t("saved")}
+        <ToolLabel collapse="wide">{t("saved")}</ToolLabel>
       </Pill>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">
+        <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[280px] max-w-[calc(100vw-32px)] rounded-[14px] border border-edge bg-card p-3.5 shadow-lg">
           <SaveViewFields collection={collection} filters={currentFilters} />
           <SavedViewList collection={collection} onRecall={(view) => recall(view.filters)} />
 

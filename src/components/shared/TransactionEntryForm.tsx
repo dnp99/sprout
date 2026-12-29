@@ -56,6 +56,8 @@ export function TransactionEntryFields({
   categoryFieldLabel,
   categoryPlaceholder,
   categoryDisabled = false,
+  suggestCategories,
+  onCreateCategory,
   afterCategory,
   note,
   onNoteChange,
@@ -96,6 +98,9 @@ export function TransactionEntryFields({
   categoryFieldLabel?: string;
   categoryPlaceholder?: string;
   categoryDisabled?: boolean;
+  /** Spending only: what the category menu offers first, and how it adds a new one. */
+  suggestCategories?: () => string[];
+  onCreateCategory?: (name: string) => Promise<string>;
   afterCategory?: ReactNode;
   note: string;
   onNoteChange: (value: string) => void;
@@ -162,8 +167,9 @@ export function TransactionEntryFields({
     const region = field.closest<HTMLElement>(".transaction-entry-scroll");
     if (region) revealTransactionField(region, field);
   };
+  const categoryLocked = categoryDisabled || (!categories.length && !onCreateCategory);
   const nextCategory = () => {
-    if (categoryDisabled || !categories.length) return;
+    if (categoryLocked) return;
     const field =
       categoryRef.current?.querySelector<HTMLButtonElement>('button[role="combobox"]') ??
       categoryRef.current?.querySelector<HTMLSelectElement>("select");
@@ -245,8 +251,10 @@ export function TransactionEntryFields({
           describedBy={categoryError ? `${id}-category-error` : undefined}
           required={categoryRequired}
           value={categoryId}
-          disabled={categoryDisabled || !categories.length}
+          disabled={categoryLocked}
           onChange={chooseCategory}
+          suggest={suggestCategories}
+          onCreate={onCreateCategory}
           placeholder={
             categoryPlaceholder ?? t(categoryRequired ? "chooseCategory" : "uncategorized")
           }

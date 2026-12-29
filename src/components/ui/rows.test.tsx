@@ -1,3 +1,4 @@
+import { RowNote } from "./GroupShareMarks";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -128,4 +129,25 @@ it("badges what came from the bank, and leaves group shares their own badge", ()
     groupLink: { groupName: "🏠 Maple House", basis: { weight: 6000 } },
   } as Partial<Transaction>);
   expect(badge()!.textContent).toBe("🏠");
+});
+
+it("ends the line under a desktop merchant with the group's name", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  const shared = {
+    groupLink: { groupName: "🏠 Maple House", basis: { weight: 6000 } },
+  } as Transaction;
+  const show = (txn: Transaction, note?: string) =>
+    act(() => root.render(<RowNote txn={txn} note={note} className="" />));
+  show(shared, "Date night");
+  expect(container.textContent).toBe("Date night · Maple House");
+  expect(container.querySelector("[data-group-name]")!.getAttribute("title")).toBe(
+    "Maple House · 60%",
+  );
+  show(shared);
+  expect(container.textContent).toBe("Maple House");
+  show({} as Transaction);
+  expect(container.innerHTML).toBe("");
 });

@@ -136,7 +136,8 @@ afterEach(() => {
 /** Settings → Banks. */
 const render = () => act(async () => root.render(<BankList />));
 /** The Accounts page's list. */
-const renderPage = () => act(async () => root.render(<AccountList onSelect={select} />));
+const renderPage = (quiet = false) =>
+  act(async () => root.render(<AccountList quiet={quiet} onSelect={select} />));
 const button = (text: string) =>
   [...document.querySelectorAll("button")].filter((b) => b.textContent === text).at(-1);
 const click = (text: string) => act(async () => button(text)!.click());
@@ -477,4 +478,20 @@ it("leaves looking after banks to Settings, but can connect the first one", asyn
   expect(container.querySelector('button[aria-label="manageBank"]')).toBeNull();
   await click("manageBanks");
   expect(push).toHaveBeenCalledExactlyOnceWith("/settings#settings-banks", { scroll: false });
+});
+
+it("offers All activity, and opening an account, only once there is some", async () => {
+  const [account] = bank().accounts;
+  const accounts = [account, { ...account, id: "a2", name: "Savings" }];
+  status = { enabled: true, connections: [bank({ accounts })] };
+  const rows = () => [...container.querySelectorAll("section button")].length;
+  await renderPage(true);
+  expect(container.textContent).toContain("Savings");
+  expect(container.textContent).toContain("noActivityHint");
+  expect([button("all"), rows()]).toEqual([undefined, 0]);
+  await renderPage();
+  expect(container.textContent).not.toContain("noActivityHint");
+  expect(rows()).toBe(2);
+  await click("all");
+  expect(select).toHaveBeenLastCalledWith(null);
 });

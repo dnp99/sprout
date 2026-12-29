@@ -8,18 +8,27 @@ const capture = vi.hoisted(() => ({
   push: vi.fn(),
   desktop: false,
   hidden: 0,
+  setCategory: vi.fn(),
+  saveGroup: vi.fn(),
 }));
 vi.mock("@/hooks/useTransactionFieldVisibility", () => ({
   useTransactionFieldVisibility: () => {},
 }));
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => capture.desktop }));
 vi.mock("@/state/store", () => ({
-  useStore: (select: (s: unknown) => unknown) => select({ editedHighlight: true, locale: "en-CA" }),
+  useStore: (select: (s: unknown) => unknown) =>
+    select({
+      editedHighlight: true,
+      locale: "en-CA",
+      setGroupEntryCategory: capture.setCategory,
+      saveGroup: capture.saveGroup,
+    }),
 }));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { count?: number }) =>
     key === "monthCount" ? `monthCount: ${values?.count}` : key,
 }));
+vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: capture.push }) }));
 vi.mock("@/i18n/useFormatters", () => ({
   useFormatters: () => ({
@@ -62,6 +71,7 @@ afterEach(() => {
   capture.push.mockClear();
   capture.desktop = false;
   capture.hidden = 0;
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 const rows = (count: number) =>
@@ -136,7 +146,10 @@ function start(
   return { render, onFiltersChange, onEdit, onAdd, onRefund, run };
 }
 function click(text: string) {
-  const button = [...container.querySelectorAll("button")].find((b) => b.textContent === text)!;
+  // A toolbar button also holds its name as a tooltip.
+  const button = [...container.querySelectorAll("button")].find(
+    (b) => (b.querySelector("[data-tool-label]") ?? b).textContent === text,
+  )!;
   act(() => button.click());
 }
 it("adds pages to the selection and retains reviewed versions through refreshes", () => {
@@ -241,13 +254,16 @@ it("toggles mobile rows in selection mode instead of opening a record", () => {
 it("matches Personal's desktop table hierarchy and selects matches from the header", () => {
   capture.desktop = true;
   const { onAdd, onFiltersChange } = start(fixture(210));
-  expect(container.querySelector(".cozy-transaction-rail")).not.toBeNull();
-  expect(container.querySelector(".cozy-transaction-head")).not.toBeNull();
+  expect(container.querySelector(".cozy-transaction-rail")).toBeNull();
+  expect(container.querySelector(".cozy-transaction-summary")).not.toBeNull();
+  expect(container.querySelector(".cozy-transaction-head")).toBeNull();
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
   expect(container.querySelector(".cozy-transaction-total")).not.toBeNull();
   expect(container.querySelector(".mobile-selection-bar")).toBeNull();
   expect(container.textContent).not.toContain("bulkSelectPage");
   click("addTransaction");
   expect(onAdd).toHaveBeenCalledOnce();
+  click("editMultiple");
   const header = container.querySelector('.cozy-transaction-head input[type="checkbox"]')!;
   act(() => (header as HTMLInputElement).click());
   expect(capture.selection).toHaveLength(50);
@@ -262,14 +278,27 @@ it("matches Personal's desktop table hierarchy and selects matches from the head
   expect(capture.selection).toHaveLength(200);
 });
 
-it("provides Edit and Refund in the row menu", () => {
+const openRecord = () => act(() => container.querySelector<HTMLElement>("article.txrow")!.click());
+it("opens a desktop row anywhere, with its actions inside", () => {
   capture.desktop = true;
   const data = fixture(1);
   const { onRefund } = start(data);
-  const menu = container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!;
-  act(() => menu.click());
+  expect(container.querySelector('button[aria-label="rowActions"]')).toBeNull();
+  openRecord();
   click("refund");
   expect(onRefund).toHaveBeenCalledWith(data.entries[0]);
+});
+
+it("ticks a desktop row instead of opening it while editing multiple, until Done", () => {
+  capture.desktop = true;
+  start(fixture(2));
+  click("editMultiple");
+  openRecord();
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
+  expect(capture.selection).toHaveLength(1);
+  click("done");
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(container.querySelector("[data-selection]")).toBeNull();
 });
 
 const dialogButton = (name: string) =>
@@ -277,14 +306,16 @@ const dialogButton = (name: string) =>
     (b) => b.textContent === name,
   )!;
 it.each([true, false])(
-  "confirms a row-menu delete before removing it (desktop: %s)",
+  "confirms a delete before removing the record (desktop: %s)",
   async (desktop) => {
     capture.desktop = desktop;
     const { run } = start(fixture(1));
     const openMenu = () =>
-      act(() =>
-        container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
-      );
+      desktop
+        ? openRecord()
+        : act(() =>
+            container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
+          );
     openMenu();
     click("delete");
     expect(run).not.toHaveBeenCalled();
@@ -301,32 +332,12 @@ it.each([true, false])(
     });
   },
 );
-it("drops a deleted record from the selection but keeps it when the delete fails", async () => {
-  capture.desktop = true;
-  const { run } = start(fixture(2));
-  const boxes = container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
-  boxes.forEach((box) => act(() => box.click()));
-  const remove = async () => {
-    act(() =>
-      container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click(),
-    );
-    click("delete");
-    await act(async () => dialogButton("delete").click());
-  };
-  run.mockRejectedValueOnce(new Error("changed"));
-  await remove();
-  expect(capture.selection).toHaveLength(2);
-  await remove();
-  const deleted = run.mock.lastCall![0].id;
-  expect(capture.selection).toHaveLength(1);
-  expect(capture.selection[0].id).not.toBe(deleted);
-});
 it("hides delete in archived groups", () => {
   capture.desktop = true;
   const data = fixture(1);
   data.group.archivedAt = "2026-10-02T00:00:00Z";
   start(data);
-  act(() => container.querySelector<HTMLButtonElement>('button[aria-label="rowActions"]')!.click());
+  openRecord();
   expect([...container.querySelectorAll("button")].some((b) => b.textContent === "delete")).toBe(
     false,
   );
@@ -337,12 +348,22 @@ it("counts the selected month separately from all-date matching records", () => 
   const data = fixture(60);
   data.reportEntries![0].occurredOn = "2026-09-01";
   start(data, { scope: "all" });
-  expect(container.querySelector(".cozy-transaction-total")?.textContent).toContain(
+  expect(container.querySelector(".cozy-transaction-summary")?.textContent).toContain(
     "monthCount: 59",
   );
   expect(container.querySelector(".cozy-transaction-total nav")?.textContent).toContain(
     "1–50 / 60",
   );
+});
+
+it("keeps the total under the list while the summary is closed", () => {
+  capture.desktop = true;
+  localStorage.setItem("sprout-transaction-panels", "categories");
+  start(fixture(60));
+  const bar = container.querySelector(".cozy-transaction-total")!;
+  expect(container.querySelector(".cozy-transaction-summary")).toBeNull();
+  expect(bar.textContent).toContain("visibleTotal");
+  expect(bar.querySelector("nav")?.textContent).toContain("1–50 / 60");
 });
 
 it("veils only the record viewport and prevents interacting with stale rows", () => {
@@ -374,7 +395,7 @@ it.each([false, true])(
     capture.desktop = desktop;
     const data = fixture(3);
     const { render } = start(data);
-    if (!desktop) click("select");
+    click(desktop ? "editMultiple" : "select");
     act(() =>
       container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]')[0]!.click(),
     );
@@ -399,12 +420,14 @@ it("keeps rail disclosure across months while resetting reviewed bulk entries", 
     { id: "housing", name: "Housing", emoji: "", parentId: null, archived: false },
     { id: "decor", name: "Furniture & Decor", emoji: "", parentId: "housing", archived: false },
   ] as GroupSnapshot["categories"];
+  localStorage.setItem("sprout-transaction-panels", "categories");
   const { render, onFiltersChange } = start(data, { category: "decor", query: "Market" });
   const branch = () =>
     container.querySelector<HTMLButtonElement>('[data-category-branch][aria-label="Housing"]')!;
   expect(branch().getAttribute("aria-expanded")).toBe("true");
   act(() => branch().click());
   render(data, { query: "Market" });
+  click("editMultiple");
   const checkbox = container.querySelector<HTMLInputElement>(
     '.cozy-transaction-head input[type="checkbox"]',
   )!;
@@ -416,16 +439,14 @@ it("keeps rail disclosure across months while resetting reviewed bulk entries", 
   expect(branch().getAttribute("aria-expanded")).toBe("false");
   render(data, { query: "Market", category: "decor" }, "2026-12");
   expect(branch().getAttribute("aria-expanded")).toBe("false");
-  expect(
-    container.querySelector(".cozy-transaction-head input")?.getAttribute("checked"),
-  ).toBeNull();
+  expect(container.querySelector(".cozy-transaction-head")).toBeNull();
   act(() =>
     container.querySelector<HTMLButtonElement>('button[aria-label="allCategories"]')!.click(),
   );
   expect(onFiltersChange).toHaveBeenLastCalledWith({ query: "Market", category: undefined });
 });
 
-it("groups rows by day in date order only; the desktop table keeps its date column", () => {
+it("groups rows by day in date order only; a row states its date where no heading does", () => {
   const headings = () =>
     [...container.querySelectorAll(".record-day-heading")].map((h) => h.firstChild!.textContent);
   const { render } = start(fixture(60));
@@ -437,6 +458,8 @@ it("groups rows by day in date order only; the desktop table keeps its date colu
   capture.desktop = true;
   render(fixture(60), {});
   expect(headings()).toEqual(["2026-10-01"]);
+  expect(container.querySelector(".record-row")!.textContent).not.toContain("2026-10-01");
+  render(fixture(60), { sort: "amount" });
   expect(container.querySelector(".record-row")!.textContent).toContain("2026-10-01");
 });
 
@@ -474,6 +497,7 @@ it("opens Upcoming on desktop once it holds a selected record", () => {
   const data = fixture(3);
   data.reportEntries![0].occurredOn = "2099-10-02";
   start(data, { scope: "all" });
+  click("editMultiple");
   const boxes = () => container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
   expect(container.querySelectorAll(".record-row")).toHaveLength(2);
   act(() => boxes()[2].click());
@@ -492,6 +516,7 @@ it("selects a day from its heading, completing a partly selected one first", () 
   const data = fixture(3);
   data.reportEntries![2].occurredOn = "2026-09-30";
   start(data, { scope: "all" });
+  click("editMultiple");
   const recordBoxes = () =>
     container.querySelectorAll<HTMLInputElement>('article input[type="checkbox"]');
   act(() => recordBoxes()[0].click());
@@ -510,6 +535,7 @@ it("selects a day from its heading, completing a partly selected one first", () 
 it("selects a day across pages up to the limit, then only clears it", () => {
   capture.desktop = true;
   start(fixture(201), { scope: "all" });
+  click("editMultiple");
   act(() => dayBox().click());
   expect(capture.selection).toHaveLength(200);
   expect(dayBox().indeterminate).toBe(true);
@@ -524,4 +550,33 @@ it("offers day selection on phones only while selecting", () => {
   click("select");
   act(() => dayBox().click());
   expect(capture.selection).toHaveLength(2);
+});
+
+it("changes a category from a desktop row without opening the record", async () => {
+  capture.desktop = true;
+  capture.setCategory.mockReset().mockResolvedValue(undefined);
+  capture.saveGroup.mockReset().mockResolvedValue({ id: "new" });
+  const data = fixture(1);
+  data.categories = [{ id: "food", name: "Food", emoji: "🥕", color: "#c98a5a", archived: false }];
+  start(data);
+  const open = () =>
+    act(() => container.querySelector<HTMLButtonElement>('.txrow [role="combobox"]')!.click());
+  const pick = (text: string) =>
+    [
+      ...document.querySelectorAll<HTMLButtonElement>("[data-transaction-category-picker] button"),
+    ].find((button) => button.textContent!.endsWith(text))!;
+  open();
+  await act(async () => pick("Food").click());
+  expect(capture.setCategory).toHaveBeenCalledWith("row-0", "food");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  open();
+  act(() => pick("newCategory").click());
+  const name = document.querySelector<HTMLInputElement>('input[aria-label="newName"]')!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "Garden");
+    name.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => pick("add").click());
+  expect(capture.saveGroup.mock.calls[0][0]).toMatchObject({ type: "category", name: "Garden" });
+  expect(capture.setCategory).toHaveBeenLastCalledWith("row-0", "new");
 });

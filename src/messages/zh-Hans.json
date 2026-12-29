@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "搜索类别",
-    "hint": "打开类别以查看子类别，或在其中选择父类别。",
+    "suggested": "建议",
+    "all": "所有类别",
+    "newCategory": "新建类别",
+    "newName": "类别名称",
+    "add": "添加",
+    "createFailed": "无法添加此类别，请重试。",
     "expand": "{name}的子类别",
     "empty": "没有匹配的类别。",
     "selectParent": "仅{name}"
@@ -72,6 +77,7 @@
     "home": "首页",
     "overview": "概览",
     "transactions": "交易",
+    "records": "交易",
     "budget": "预算",
     "trends": "趋势",
     "goals": "目标",
@@ -973,12 +979,10 @@
     "categoriesLabel": "分类",
     "chooseCategory": "选择分类",
     "collapseCategories": "收起分类",
-    "expandCategories": "显示分类",
     "allCategories": "所有分类",
     "incomeSourcesLabel": "收入来源",
     "chooseIncomeSource": "选择收入来源",
     "collapseIncomeSources": "收起收入来源",
-    "expandIncomeSources": "显示收入来源",
     "uncategorized": "未分类",
     "category": "分类",
     "selectCategory": "选择分类",
@@ -1034,6 +1038,7 @@
     "cancel": "取消",
     "done": "完成",
     "emptyTitle": "暂无交易",
+    "emptyMonth": "{month}没有交易",
     "noMatchTitle": "没有匹配的交易",
     "noMatchBody": "没有符合当前搜索与筛选的交易。清除条件后可查看全部。",
     "chipAll": "全部",
@@ -1042,7 +1047,6 @@
     "chipReimbursement": "报销",
     "chipUncategorized": "未分类",
     "chipExcluded": "已排除",
-    "sortBy": "按{column}排序",
     "summaryCount": "{count} 笔交易",
     "visibleTotal": "当前显示总额",
     "excludedFromTotal": "{count} 笔未计入总额",
@@ -1068,7 +1072,15 @@
     "originAll": "所有记录",
     "originBank": "任意银行",
     "originManual": "手动添加",
-    "originGone": "已断开的银行"
+    "originGone": "已断开的银行",
+    "editMultiple": "批量编辑",
+    "panels": "面板",
+    "summary": "摘要",
+    "closeSummary": "关闭摘要",
+    "summaryRecords": "交易",
+    "summarySpending": "支出",
+    "summaryNet": "净额",
+    "topCategories": "支出最多的分类"
   },
   "addFlow": {
     "chooseCategory": "选择分类",
@@ -1838,7 +1850,8 @@
     "one": "{bank} 需要重新登录",
     "many": "{count, plural, other {# 家银行需要重新登录}}",
     "detail": "新的消费未被添加。",
-    "action": "重新连接"
+    "action": "重新连接",
+    "dismiss": "关闭"
   },
   "bankReview": {
     "title": "请核对",
@@ -2180,7 +2193,7 @@
     "balanceHidden": "余额已隐藏",
     "chequing": "支票账户",
     "savings": "储蓄账户",
-    "all": "所有账户",
+    "all": "所有交易记录",
     "noActivity": "暂无交易记录",
     "noActivityHint": "{date}起的消费、存款和转账在银行入账后会显示在这里。"
   }

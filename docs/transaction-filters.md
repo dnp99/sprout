@@ -6,6 +6,11 @@ Search remains live. Advanced controls open in a fixed, trigger-anchored 640px
 popover at the shared desktop breakpoint (1024px), or a bottom sheet below it.
 Opening never inserts a panel into the results layout.
 
+An empty list names its cause. A month with no transactions of its own says "No
+transactions in November 2026" with no button, since clearing filters would change
+nothing. **Clear filters** appears only when the month has transactions that the
+search, filters or dates are hiding. Both ledgers, phone and desktop, do the same.
+
 ## Applied state and drafts
 
 The ledger adapter owns applied values. Opening mounts a local `FilterDraft`;
@@ -102,9 +107,7 @@ retains the current sort. Phone sorting uses the existing four presets.
 
 All dates, month, day and custom inclusive date bounds remain available through
 `SearchDateScope`. Explicit bounds replace the ordinary month scope. Without
-bounds, the existing ledger scope applies: desktop Personal defaults to all dates,
-mobile Personal retains its current month/all-dates flag, and Group defaults to
-the selected month. The editor states its effective scope. Reset/Clear do not
+bounds, both ledgers follow the selected month on every layout until All dates is chosen. The editor states its effective scope. Reset/Clear do not
 change the month selector. On phones they also return the type to All, because it is
 chosen in this panel; on desktop the toolbar owns the type and it stays. Search remains independent of Reset.
 Business period behavior and Group search's all-date scope remain intact.

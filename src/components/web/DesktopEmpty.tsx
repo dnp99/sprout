@@ -11,7 +11,7 @@ export function DesktopEmpty({
 }: {
   icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -20,9 +20,11 @@ export function DesktopEmpty({
         <Icon size={30} strokeWidth={1.7} className="text-muted" />
       </span>
       <div className="mt-[18px] text-[18px] font-bold">{title}</div>
-      <p className="mt-[7px] max-w-[380px] text-[13.5px] font-medium leading-[1.55] text-muted">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-[7px] max-w-[380px] text-[13.5px] font-medium leading-[1.55] text-muted">
+          {description}
+        </p>
+      )}
       {children && <div className="mt-5 flex gap-3">{children}</div>}
     </div>
   );

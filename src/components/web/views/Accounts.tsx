@@ -16,15 +16,17 @@ import { useStore } from "@/state/store";
 import { DesktopTransactionList } from "../DesktopTransactionList";
 
 /** Desktop: every account beside the activity of the chosen one, or of all of them until
- *  one is chosen, each scrolling on its own. */
+ *  one is chosen, each scrolling on its own. Just the accounts until there is some. */
 export function Accounts() {
   const desktop = useDesktop();
   const set = useStore((s) => s.set);
   const id = useStore((s) => s.selectedAccountId);
   const accounts = listAccounts(useBankStatus());
   const chosen = accounts.find((account) => account.id === id);
+  const activity = useAccountActivity(accounts, desktop, chosen?.id);
+  const { quiet } = activity;
   // One account needs no choice between it and all of them.
-  const open = chosen ? [chosen] : accounts;
+  const open = quiet ? [] : chosen ? [chosen] : accounts;
   if (!desktop) return null;
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-4">
@@ -36,20 +38,28 @@ export function Accounts() {
           }`}
         >
           <AccountList
+            quiet={quiet}
             selectedId={open.length === 1 ? open[0].id : null}
             onSelect={(next) => set({ selectedAccountId: next ?? "" })}
           />
         </div>
-        {open.length > 0 && <AccountActivity key={chosen?.id ?? "all"} accounts={open} />}
+        {open.length > 0 && (
+          <AccountActivity key={chosen?.id ?? "all"} accounts={open} activity={activity} />
+        )}
       </div>
     </div>
   );
 }
 
 /** Fills the height only when there is a list to scroll. */
-function AccountActivity({ accounts }: { accounts: ListedAccount[] }) {
+function AccountActivity({
+  accounts,
+  activity: { rows, pending, loading },
+}: {
+  accounts: ListedAccount[];
+  activity: ReturnType<typeof useAccountActivity>;
+}) {
   const t = useTranslations("accounts");
-  const { rows, pending, loading } = useAccountActivity(accounts, true);
   const single = accounts.length === 1 ? accounts[0] : null;
   const empty = !loading && !rows.length && !pending.length;
   const title = single?.name ?? t("all");

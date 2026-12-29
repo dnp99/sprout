@@ -104,11 +104,14 @@ switched off, someone with a bank left keeps the page, to disconnect.
   is Plaid's `subtype`, saved when an account is connected and with each read of balances. One
   that is neither, or connected before the kind was kept and not synced since, is under **Cash**.
 - Desktop shows the list beside the activity, pending first, in the same rows as Transactions. It
-  opens on **All accounts**, where each row names its account (`RowAccounts` in
+  opens on **All activity**, where each row names its account, as on desktop Transactions (`RowAccounts` in
   `src/components/shared/row-account.ts`), until one is chosen. A phone opens either on its own
-  screen (`accountDetail`). With one account there is no All accounts.
+  screen (`accountDetail`). With one account there is no All activity.
 - An account without activity, as savings often are, gets a short card (`NoActivity`) that says
   what would appear and from which date.
+- Until any account has activity (`quiet` in `useAccountActivity`), the page is only the accounts
+  and balances with that same line. There is no All activity, and accounts do not open.
+- A pending purchase saved without its account is under All activity only.
 - The activity is the ledger rows whose `bankAccount.id` is that account, already loaded in
   the browser. So a purchase someone deleted, moved to a group or was never added is not
   there, and the list is not a bank statement.
@@ -294,7 +297,7 @@ Shown in Personal's transaction list under **Upcoming**, marked **Pending**, on 
 desktop (`pending.ts`, `useBankPending`, `PendingRow`).
 
 - Each remembers its account, for the [Accounts page](#accounts-page). Rows saved before
-  `account_id` existed have none and appear only in Transactions until they post.
+  `account_id` existed have none and appear in Transactions and under All activity, not under an account, until they post.
 - They are **not in the ledger**: no total, budget, report, export or alert includes them, and
   they cannot be opened or selected. The amount can still change and some never happen.
 - Each sync replaces what it reports. Plaid removes a pending purchase when it posts, under a
@@ -437,9 +440,10 @@ to the link token, so the return finishes the right one.
 
 Reconnect is hidden, and its routes answer 404, while the feature is off.
 **The alert.** While a bank is in `needs_reconnect`, Personal's Home and Transactions show
-"… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It returns on
-every visit and cannot be dismissed, because purchases are missing until the person
-reconnects. It checks again whenever the app comes back into view, since an installed app is
+"… needs a new sign-in", which opens Accounts (`BankSignInAlert.tsx`). It can be
+dismissed on that device until the bank next stops: a dismissal is kept as the connection
+and its last sync, which only moves after reconnecting. Accounts and Settings → Banks keep
+showing it, because purchases are still missing. It checks again whenever the app comes back into view, since an installed app is
 rarely opened anew. An `expiring` bank still syncs, so only Settings → Banks mentions it.
 
 ## Disconnecting

@@ -33,6 +33,7 @@
 .home-note-dismiss {
   display: inline-flex;
   flex: none;
+  align-self: flex-start; /* the corner, as on page alerts */
   align-items: center;
   justify-content: center;
   width: 44px;

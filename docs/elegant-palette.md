@@ -73,8 +73,7 @@ Spending-insight report month controls share the calendar's subtle ochre treatme
 ### Desktop Transactions surfaces
 
 The desktop Personal Transactions workspace uses ivory card surfaces for the
-category rail, table header and rows. The totals footer uses the existing soft
-gold panel token to highlight the visible total, with its dark-mode equivalent. Thin themed borders replace large
+Categories and Summary panels, and the rows. Thin themed borders replace large
 coloured fills and alternating stripes. Inactive type filters share one neutral
 style; the active filter and Add transaction retain forest emphasis. Selected
 categories and hovered/selected rows use the soft selection token. The sidebar
@@ -93,7 +92,7 @@ hover. Selection, financial status, charts, forest navigation and gold accents
 retain their semantic colors. Row hover uses the shared
 `var(--row-hover, var(--muted-bg))` and selection `var(--selection-fill, var(--primary-soft))`,
 the same tokens as every other palette. These rules apply to both ledgers and use the same
-light/dark theme tokens; Transactions keeps its separate gold totals footer.
+light/dark theme tokens.
 
 ### Desktop ledger switcher
 

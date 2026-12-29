@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "Rechercher une catégorie",
-    "hint": "Ouvrez une catégorie pour voir ses sous-catégories ou choisir la catégorie parente.",
+    "suggested": "Suggestions",
+    "all": "Toutes les catégories",
+    "newCategory": "Nouvelle catégorie",
+    "newName": "Nom de la catégorie",
+    "add": "Ajouter",
+    "createFailed": "Impossible d’ajouter cette catégorie. Réessayez.",
     "expand": "Sous-catégories de {name}",
     "empty": "Aucune catégorie correspondante.",
     "selectParent": "{name} seulement"
@@ -72,6 +77,7 @@
     "home": "Accueil",
     "overview": "Aperçu",
     "transactions": "Transactions",
+    "records": "Opérations",
     "budget": "Budget",
     "trends": "Tendances",
     "goals": "Objectifs",
@@ -973,12 +979,10 @@
     "categoriesLabel": "Catégories",
     "chooseCategory": "Choisir une catégorie",
     "collapseCategories": "Réduire les catégories",
-    "expandCategories": "Afficher les catégories",
     "allCategories": "Toutes les catégories",
     "incomeSourcesLabel": "Sources de revenus",
     "chooseIncomeSource": "Choisir une source de revenus",
     "collapseIncomeSources": "Réduire les sources de revenus",
-    "expandIncomeSources": "Afficher les sources de revenus",
     "uncategorized": "Sans catégorie",
     "category": "Catégorie",
     "selectCategory": "Choisir une catégorie",
@@ -1034,6 +1038,7 @@
     "cancel": "Annuler",
     "done": "Terminé",
     "emptyTitle": "Aucune transaction pour l'instant",
+    "emptyMonth": "Aucune transaction en {month}",
     "noMatchTitle": "Aucune transaction correspondante",
     "noMatchBody": "Aucune transaction ne correspond à vos recherches et filtres. Effacez-les pour tout voir.",
     "chipAll": "Toutes",
@@ -1042,7 +1047,6 @@
     "chipReimbursement": "Remboursements",
     "chipUncategorized": "Sans catégorie",
     "chipExcluded": "Exclues",
-    "sortBy": "Trier par {column}",
     "summaryCount": "{count, plural, one {# transaction} other {# transactions}}",
     "visibleTotal": "Total affiché",
     "excludedFromTotal": "{count, plural, one {# exclue du total} other {# exclues du total}}",
@@ -1068,7 +1072,15 @@
     "originAll": "Toutes les opérations",
     "originBank": "N’importe quelle banque",
     "originManual": "Ajoutées manuellement",
-    "originGone": "Banque déconnectée"
+    "originGone": "Banque déconnectée",
+    "editMultiple": "Modifier plusieurs",
+    "panels": "Panneaux",
+    "summary": "Sommaire",
+    "closeSummary": "Fermer le sommaire",
+    "summaryRecords": "Transactions",
+    "summarySpending": "Dépenses",
+    "summaryNet": "Net",
+    "topCategories": "Principales catégories"
   },
   "addFlow": {
     "chooseCategory": "Choisir une catégorie",
@@ -1838,7 +1850,8 @@
     "one": "{bank} demande une nouvelle connexion",
     "many": "{count, plural, one {# banque demande une nouvelle connexion} other {# banques demandent une nouvelle connexion}}",
     "detail": "Les nouveaux achats ne sont pas ajoutés.",
-    "action": "Reconnecter"
+    "action": "Reconnecter",
+    "dismiss": "Fermer"
   },
   "bankReview": {
     "title": "À vérifier",
@@ -2180,7 +2193,7 @@
     "balanceHidden": "Solde masqué",
     "chequing": "Chèques",
     "savings": "Épargne",
-    "all": "Tous les comptes",
+    "all": "Toute l’activité",
     "noActivity": "Aucune activité pour le moment",
     "noActivityHint": "Les achats, dépôts et virements à partir du {date} s’affichent ici une fois comptabilisés par votre banque."
   }

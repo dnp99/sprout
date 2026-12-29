@@ -13,6 +13,7 @@ import { BusinessActivitySummary } from "@/components/shared/BusinessActivity";
 import { useBusinessLedger } from "@/hooks/useBusinessLedger";
 import { useScopedSelection } from "@/hooks/useScopedSelection";
 import { resolveViewMonth } from "@/lib/trends";
+import { useFormatters } from "@/i18n/useFormatters";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { PersonalCategoryFilter } from "../PersonalCategoryFilter";
 import { IconAction } from "@/components/ui/IconAction";
@@ -40,9 +41,11 @@ import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
+import { IconNames } from "@/components/shared/IconNames";
 
 export function Activity() {
   const t = useTranslations("txns");
+  const fmt = useFormatters();
   const { showToast } = useToast();
   const {
     transactions,
@@ -174,6 +177,15 @@ export function Activity() {
   const monthlyCount = sourceRows.filter(
     (row) => row.occurredAt.slice(0, 7) === selectedMonth,
   ).length;
+  // Clearing filters can't bring back rows a month never had.
+  const emptyMonth =
+    monthlyCount === 0 &&
+    !!ledgerMonthScope(
+      selectedMonth,
+      businessId,
+      period,
+      search.allDates || !!search.from || !!search.to,
+    );
   const selectedIncomeCount = sourceRows.filter(
     (transaction) => selected.has(transaction.id) && transaction.isIncome,
   ).length;
@@ -257,6 +269,7 @@ export function Activity() {
 
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
+      <IconNames />
       <BankSignInAlert className="mb-2" mobile />
       <BankReview className="mb-2" mobile />
       <GroupShareNotices className="mb-2" mobile />
@@ -420,21 +433,29 @@ export function Activity() {
           <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-track">
             <ArrowLeftRight size={26} strokeWidth={1.8} className="text-muted" />
           </span>
-          <div className="mt-4 text-[15px] font-semibold text-ink">{t("noMatchTitle")}</div>
-          <div className="mt-1 text-[12px] font-medium leading-relaxed text-muted">
-            {t("noMatchBody")}
+          <div className="mt-4 text-[15px] font-semibold text-ink">
+            {emptyMonth
+              ? t("emptyMonth", { month: fmt.monthKey(selectedMonth) })
+              : t("noMatchTitle")}
           </div>
-          <button
-            type="button"
-            className="mt-3 min-h-11 px-3 text-primary underline"
-            onClick={() => {
-              setIncomeSourceFilter("all");
-              setSort("newest");
-              set({ ...personalAdvancedReset(true), mobileTxnScope: "all" });
-            }}
-          >
-            {t("clearFilters")}
-          </button>
+          {!emptyMonth && (
+            <>
+              <div className="mt-1 text-[12px] font-medium leading-relaxed text-muted">
+                {t("noMatchBody")}
+              </div>
+              <button
+                type="button"
+                className="mt-3 min-h-11 px-3 text-primary underline"
+                onClick={() => {
+                  setIncomeSourceFilter("all");
+                  setSort("newest");
+                  set({ ...personalAdvancedReset(true), mobileTxnScope: "all" });
+                }}
+              >
+                {t("clearFilters")}
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <MobileTransactionList

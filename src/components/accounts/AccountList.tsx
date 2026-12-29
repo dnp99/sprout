@@ -11,16 +11,20 @@ import { AccountRows, AllAccountsRow } from "./AccountRows";
 import { BalanceEye } from "./Balance";
 import { BankConnections } from "./BankList";
 import { BankNotices, BankProblem } from "./BankNotices";
+import { ActivityHint } from "./NoActivity";
 import { BanksReady } from "./BanksReady";
 
 /** The Accounts page's list: every account by kind. Banks are looked after in Settings,
  *  except that someone without an account yet can connect one here. */
 export function AccountList({
   selectedId,
+  quiet,
   onSelect,
 }: {
   /** Null when all of them are open together; absent where nothing is open beside it. */
   selectedId?: string | null;
+  /** No account has any activity yet, so there is nothing to open. */
+  quiet: boolean;
   /** Null for all of them. */
   onSelect: (id: string | null) => void;
 }) {
@@ -57,7 +61,7 @@ export function AccountList({
               </button>
               <BalanceEye accounts={accounts} />
             </div>
-            {accounts.length > 1 && (
+            {accounts.length > 1 && !quiet && (
               <AllAccountsRow selected={selectedId === null} onSelect={onSelect} />
             )}
             {ACCOUNT_KINDS.map((kind) => (
@@ -66,9 +70,14 @@ export function AccountList({
                 title={a(kind)}
                 accounts={accounts.filter((account) => accountKind(account) === kind)}
                 selectedId={selectedId}
-                onSelect={onSelect}
+                onSelect={quiet ? undefined : onSelect}
               />
             ))}
+            {quiet && (
+              <div className="px-1">
+                <ActivityHint accounts={accounts} />
+              </div>
+            )}
           </div>
         );
       }}

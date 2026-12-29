@@ -1,7 +1,7 @@
 "use client";
 import { useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronRight, ListFilter } from "lucide-react";
+import { ChevronDown, ListFilter } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useModalFocus } from "@/hooks/useModalFocus";
 import {
@@ -10,7 +10,6 @@ import {
 } from "@/components/shared/category-filter/CategoryFilterPanel";
 import { categoryFilterIndex, categoryFilterView } from "@/components/shared/category-filter/model";
 import { useCategoryDisclosure } from "@/components/shared/category-filter/useCategoryDisclosure";
-import { CollapsedCategoryRail } from "@/components/shared/category-filter/CollapsedCategoryRail";
 import { toggleCategorySelection } from "@/components/shared/category-filter/selection";
 import { useHideEmptyCategories } from "@/components/shared/category-filter/preference";
 export type TransactionFilterRailItem = FilterItem;
@@ -25,10 +24,8 @@ export function TransactionFilterRail({
   totalCount,
   counts,
   onSelect,
-  collapsed,
-  onToggleCollapsed,
-  collapseLabel,
-  expandLabel,
+  onClose,
+  closeLabel,
   mobile = false,
   selectedIds,
   onSelectionChange,
@@ -41,10 +38,9 @@ export function TransactionFilterRail({
   totalCount: number;
   counts: ReadonlyMap<string, number>;
   onSelect: (id: string) => void;
-  collapsed: boolean;
-  onToggleCollapsed: () => void;
-  collapseLabel: string;
-  expandLabel: string;
+  /** Desktop: hides the panel. The phone sheet closes itself. */
+  onClose?: () => void;
+  closeLabel?: string;
   mobile?: boolean;
   selectedIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
@@ -94,9 +90,9 @@ export function TransactionFilterRail({
       hideEmpty={hideEmpty}
       onHideEmpty={setHideEmpty}
       onSelect={select}
-      closeLabel={mobile ? tx("close") : collapseLabel}
+      closeLabel={closeLabel ?? tx("close")}
       mobile={mobile}
-      onClose={() => (mobile ? setOpen(false) : onToggleCollapsed())}
+      onClose={() => (mobile ? setOpen(false) : onClose?.())}
     />
   );
   if (mobile)
@@ -132,44 +128,10 @@ export function TransactionFilterRail({
     );
   return (
     <aside
-      className={`cozy-transaction-rail category-filter-rail ${collapsed ? "is-collapsed" : ""}`}
+      className="cozy-transaction-rail category-filter-rail w-[190px] flex-none xl:w-[230px]"
       aria-label={title}
     >
-      {collapsed ? (
-        <>
-          <button
-            type="button"
-            className="category-filter-icon category-filter-expand"
-            onClick={onToggleCollapsed}
-            aria-label={expandLabel}
-            title={expandLabel}
-            aria-expanded={false}
-          >
-            <ChevronRight size={17} />
-          </button>
-          <button
-            type="button"
-            className="category-filter-icon"
-            title={allLabel}
-            aria-label={`${allLabel}: ${totalCount}`}
-            aria-pressed={!selection.length}
-            onClick={() => select("all")}
-          >
-            <ListFilter size={16} />
-          </button>
-          <CollapsedCategoryRail
-            index={index}
-            view={categoryFilterView(index, counts, selection, "", hideEmpty)}
-            onSelect={select}
-            onOpenBranch={(id) => {
-              onToggleCollapsed();
-              disclosure.toggle(id, false);
-            }}
-          />
-        </>
-      ) : (
-        panel
-      )}
+      {panel}
     </aside>
   );
 }

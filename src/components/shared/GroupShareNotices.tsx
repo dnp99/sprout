@@ -54,7 +54,13 @@ export function GroupShareNotices({
     set(
       mobile
         ? { txnQuickType: "uncategorized", txnCategory: "all" }
-        : { webView: "transactions", webTxnType: "all", txnQuickType: "uncategorized" },
+        : {
+            webView: "transactions",
+            webTxnType: "all",
+            txnQuickType: "uncategorized",
+            // The shares counted here can be from any month.
+            webTxnSelectedMonth: false,
+          },
     );
   };
   const dismiss = (ids: string[]) => {

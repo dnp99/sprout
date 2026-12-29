@@ -90,10 +90,6 @@ export function PersonalCategoryFilter({
               txnCategoryIds: id === "all" ? [] : [id],
             })
       }
-      collapsed={false}
-      onToggleCollapsed={() => {}}
-      collapseLabel={t("collapseCategories")}
-      expandLabel={t("expandCategories")}
     />
   );
 }

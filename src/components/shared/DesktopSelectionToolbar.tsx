@@ -29,7 +29,7 @@ export function DesktopSelectionToolbar({
   selectAll: SelectAllState;
   disabled?: boolean;
   onClear: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const t = useTranslations("txns");
   return (
@@ -39,7 +39,7 @@ export function DesktopSelectionToolbar({
     >
       <Checkbox
         checked={selectAll.all}
-        mixed={!selectAll.all}
+        mixed={count > 0 && !selectAll.all}
         disabled={disabled}
         onChange={selectAll.all ? onClear : selectAll.onSelect}
         label={t("selectAll")}
@@ -51,6 +51,7 @@ export function DesktopSelectionToolbar({
       {children}
       <button
         type="button"
+        hidden={!count}
         onClick={onClear}
         disabled={disabled}
         aria-label={t("clearSelection")}

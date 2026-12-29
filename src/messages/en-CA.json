@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "Search categories",
-    "hint": "Open a category to see its subcategories, or choose the parent inside.",
+    "suggested": "Suggested",
+    "all": "All categories",
+    "newCategory": "New category",
+    "newName": "Category name",
+    "add": "Add",
+    "createFailed": "Couldn’t add this category. Try again.",
     "expand": "Subcategories in {name}",
     "empty": "No matching categories.",
     "selectParent": "{name} only"
@@ -72,6 +77,7 @@
     "home": "Home",
     "overview": "Overview",
     "transactions": "Transactions",
+    "records": "Records",
     "budget": "Budget",
     "trends": "Trends",
     "goals": "Goals",
@@ -973,12 +979,10 @@
     "categoriesLabel": "Categories",
     "chooseCategory": "Choose a category",
     "collapseCategories": "Collapse categories",
-    "expandCategories": "Show categories",
     "allCategories": "All categories",
     "incomeSourcesLabel": "Income sources",
     "chooseIncomeSource": "Choose an income source",
     "collapseIncomeSources": "Collapse income sources",
-    "expandIncomeSources": "Show income sources",
     "uncategorized": "Uncategorized",
     "category": "Category",
     "selectCategory": "Select a category",
@@ -1034,6 +1038,7 @@
     "cancel": "Cancel",
     "done": "Done",
     "emptyTitle": "No transactions yet",
+    "emptyMonth": "No transactions in {month}",
     "noMatchTitle": "No matching transactions",
     "noMatchBody": "No transactions match your current search and filters. Try clearing them to see everything.",
     "chipAll": "All",
@@ -1042,7 +1047,6 @@
     "chipReimbursement": "Reimbursements",
     "chipUncategorized": "Uncategorized",
     "chipExcluded": "Excluded",
-    "sortBy": "Sort by {column}",
     "summaryCount": "{count, plural, one {# transaction} other {# transactions}}",
     "visibleTotal": "Visible total",
     "excludedFromTotal": "{count, plural, one {# excluded from total} other {# excluded from total}}",
@@ -1068,7 +1072,15 @@
     "originAll": "All records",
     "originBank": "Any bank",
     "originManual": "Added manually",
-    "originGone": "Disconnected bank"
+    "originGone": "Disconnected bank",
+    "editMultiple": "Edit multiple",
+    "panels": "Panels",
+    "summary": "Summary",
+    "closeSummary": "Close summary",
+    "summaryRecords": "Transactions",
+    "summarySpending": "Spending",
+    "summaryNet": "Net",
+    "topCategories": "Top categories"
   },
   "addFlow": {
     "chooseCategory": "Choose a category",
@@ -1838,7 +1850,8 @@
     "one": "{bank} needs a new sign-in",
     "many": "{count, plural, one {# bank needs a new sign-in} other {# banks need a new sign-in}}",
     "detail": "New purchases aren't being added.",
-    "action": "Reconnect"
+    "action": "Reconnect",
+    "dismiss": "Dismiss"
   },
   "bankReview": {
     "title": "Check these",
@@ -2180,7 +2193,7 @@
     "balanceHidden": "Balance hidden",
     "chequing": "Chequing",
     "savings": "Savings",
-    "all": "All accounts",
+    "all": "All activity",
     "noActivity": "No activity yet",
     "noActivityHint": "Purchases, deposits and transfers from {date} on appear here after your bank posts them."
   }

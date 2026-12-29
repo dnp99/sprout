@@ -15,7 +15,9 @@ Automatic categorization stops at the first step with an answer:
 5. AI, offered only that ledger's active categories.
 
 No step creates a rule. An AI answer is saved on the transaction, which makes it
-history for next time. A category picked by hand always stands.
+history for next time. A category picked by hand always stands. The category menu's
+Suggested list also reads this history, but only offers it; see
+[transaction-category-picker.md](transaction-category-picker.md).
 
 `merchantCategorizer()` in [`history.ts`](../src/lib/rules/history.ts) is steps 2
 to 4. Everything that categorizes automatically calls it:

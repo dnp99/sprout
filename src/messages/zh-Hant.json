@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "搜尋類別",
-    "hint": "開啟類別以查看子類別，或在其中選擇父類別。",
+    "suggested": "建議",
+    "all": "所有類別",
+    "newCategory": "新增類別",
+    "newName": "類別名稱",
+    "add": "新增",
+    "createFailed": "無法新增此類別，請再試一次。",
     "expand": "{name}的子類別",
     "empty": "沒有相符的類別。",
     "selectParent": "僅{name}"
@@ -72,6 +77,7 @@
     "home": "首頁",
     "overview": "概覽",
     "transactions": "交易",
+    "records": "交易",
     "budget": "預算",
     "trends": "趨勢",
     "goals": "目標",
@@ -973,12 +979,10 @@
     "categoriesLabel": "分類",
     "chooseCategory": "選擇分類",
     "collapseCategories": "收起分類",
-    "expandCategories": "顯示分類",
     "allCategories": "所有分類",
     "incomeSourcesLabel": "收入來源",
     "chooseIncomeSource": "選擇收入來源",
     "collapseIncomeSources": "收起收入來源",
-    "expandIncomeSources": "顯示收入來源",
     "uncategorized": "未分類",
     "category": "分類",
     "selectCategory": "選擇分類",
@@ -1034,6 +1038,7 @@
     "cancel": "取消",
     "done": "完成",
     "emptyTitle": "暫無交易",
+    "emptyMonth": "{month}沒有交易",
     "noMatchTitle": "沒有匹配的交易",
     "noMatchBody": "沒有符合當前搜索與篩選的交易。清除條件後可查看全部。",
     "chipAll": "全部",
@@ -1042,7 +1047,6 @@
     "chipReimbursement": "報銷",
     "chipUncategorized": "未分類",
     "chipExcluded": "已排除",
-    "sortBy": "按{column}排序",
     "summaryCount": "{count} 筆交易",
     "visibleTotal": "當前顯示總額",
     "excludedFromTotal": "{count} 筆未計入總額",
@@ -1068,7 +1072,15 @@
     "originAll": "所有記錄",
     "originBank": "任何銀行",
     "originManual": "手動新增",
-    "originGone": "已中斷連接的銀行"
+    "originGone": "已中斷連接的銀行",
+    "editMultiple": "批次編輯",
+    "panels": "面板",
+    "summary": "摘要",
+    "closeSummary": "關閉摘要",
+    "summaryRecords": "交易",
+    "summarySpending": "支出",
+    "summaryNet": "淨額",
+    "topCategories": "支出最多的分類"
   },
   "addFlow": {
     "chooseCategory": "選擇分類",
@@ -1838,7 +1850,8 @@
     "one": "{bank} 需要重新登入",
     "many": "{count, plural, other {# 家銀行需要重新登入}}",
     "detail": "新的消費未被加入。",
-    "action": "重新連接"
+    "action": "重新連接",
+    "dismiss": "關閉"
   },
   "bankReview": {
     "title": "請核對",
@@ -2180,7 +2193,7 @@
     "balanceHidden": "餘額已隱藏",
     "chequing": "支票帳戶",
     "savings": "儲蓄帳戶",
-    "all": "所有帳戶",
+    "all": "所有交易記錄",
     "noActivity": "暫無交易記錄",
     "noActivityHint": "{date}起的消費、存款和轉帳在銀行入帳後會顯示在這裡。"
   }

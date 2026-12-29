@@ -1,8 +1,10 @@
 # Transactions
 
-Desktop Transactions starts across all dates. Selecting a month in the header
-or opening **View all** from the Overview calendar switches to that month
-without adding an explicit date range. Mobile starts in the selected month.
+Transactions opens on the month in the header, on desktop and phones and in both
+ledgers. **All dates** in Filters shows the whole history; its chip, Clear filters
+or choosing a month returns to the month. Links to records that can be from any
+month, such as a business's history or everything that needs a category, open on all
+dates.
 
 ## Scope rules
 
@@ -19,36 +21,25 @@ without adding an explicit date range. Mobile starts in the selected month.
   and clear action while a query is active; `/` focuses it from outside an
   editable control, and `Escape` clears the current query.
 - Clearing the query returns an ordinary filter to the selected month.
-- The Transactions footer total uses the same budget/reporting scope as Budget
-  and Trends: rows marked **Exclude from budget** remain visible in the table
-  but are omitted from that total. When present in the current result set, the
-  footer states how many rows are excluded.
-- Selecting a category highlights the Category table header in terracotta so
-  the active filter is visually tied to the affected column.
-- On desktop, category filtering lives in a dedicated left column beside the
-  transaction workspace. Its counts reflect the active month/search and type
-  scope; the transaction table occupies the right column. The former category
-  dropdown is intentionally removed so category choices stay visible. Users
-  can collapse the category rail to a compact icon rail when they want more
-  table width. Below 1280px it starts collapsed, in Personal and Group, because
-  an open rail leaves too little room for merchant names and Group amounts;
-  once someone toggles it, their choice holds until they leave the page
-  ([`useCategoryRail`](../src/hooks/useCategoryRail.ts)). Every category or income source remains selectable there; each
-  icon has a label tooltip, accessible name, and the active choice retains the
-  terracotta treatment.
-- Every desktop table row has a trailing actions menu: **Edit**, **Exclude from
-  budget**, and **Delete**. Exclusion is reversible from the edit form; Delete
+- Desktop totals use the same budget/reporting scope as Budget and Trends: rows
+  marked **Exclude from budget** remain listed but count toward nothing, and the
+  Summary panel states how many there are.
+- On desktop, category filtering lives in an optional **Categories** panel beside
+  the list. Its counts reflect the active month/search and type scope. See
+  [desktop-transaction-density.md](desktop-transaction-density.md#panels).
+- Pressing a desktop row opens the record, which holds **Exclude from budget**,
+  **Move to group** and **Delete**. Exclusion is reversible there; Delete
   always asks for confirmation before permanently removing the transaction. The row
   disappears on confirmation and returns if the delete fails
   ([details](state-management.md#deletes)).
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It
-  supports All income sources, each saved source, and Unassigned income; the
-  table's category column is relabeled Income source for the same scope.
-- Individual desktop expense rows expose an inline category picker. Income rows
+  supports All income sources, each saved source, and Unassigned income.
+- Individual desktop expense rows open the shared
+  [category menu](transaction-category-picker.md) from their category. Income rows
   use that same cell for an inline **Income source** picker instead; income has
   no expense category, and the picker updates only the selected transaction.
-  Inline changes, row-menu exclusion/deletion, and edit-form saves all show the
+  Inline changes and edit-form saves and deletions all show the
   same success or error toast used by bulk transaction actions.
   Adding, saving or deleting one record names it in the toast ("Expense added",
   then merchant and amount); a Personal add from any composer also offers **Undo**
@@ -78,23 +69,17 @@ view immediately after Income; reimbursements are excluded from both Income and
 Expenses filtering so each view represents one financial activity type. That
 filter shows a non-dismissible explanation banner on desktop and mobile so the
 category and reporting treatment remains clear while reviewing reimbursements.
-The Transactions footer is separately labelled **Visible total**: it is the net
-cash movement of the rows currently shown, so it includes reimbursements while
-still excluding transactions explicitly marked **Exclude from budget**. The
-footer calls this out so a reimbursement is never mistaken for income.
+The desktop Summary counts a reimbursement as less spending, never as income,
+and says how many are included.
 
 ## Desktop workspace
 
 Personal and Group share the same toolbar layout on desktop. Live search and
 **Filters** sit beside **Add transaction**. The second row holds transaction
-types on the left and ledger-specific actions on the right. Applied filter
-chips appear immediately below those controls. Selecting transactions uses the
-table header for bulk actions. Each row keeps a visible trailing action menu.
-
-The footer shows the number of matches, their date scope, the independent count
-for the header month, and the **Visible total** together. The Group footer
-stays in view when the table scrolls horizontally to show payer and action
-columns. Mobile keeps its existing layout.
+types and list actions. Applied filter chips appear
+immediately below those controls. **Edit multiple** adds checkboxes and bulk
+actions, and the **Summary** panel gives counts and totals. The full layout is in
+[desktop-transaction-density.md](desktop-transaction-density.md).
 
 ## Advanced filters and saved views
 
@@ -123,9 +108,7 @@ Income filter offers the same sources, including **Unassigned income**.
 
 ## Bulk actions
 
-On desktop, the category column becomes Income source when filtering income;
-both column headings are localized in the transaction message catalog.
-The shared desktop header/row grid reserves at least 90px for amounts, and money
+The desktop row grid reserves a fixed width for amounts, and money
 stays on one line so negative signs cannot detach at the 1024px breakpoint.
 
 Desktop table checkboxes and mobile Select mode support bulk categorization,

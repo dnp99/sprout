@@ -12,6 +12,7 @@ import {
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useMoveToGroup } from "@/hooks/useMoveToGroup";
+import { usePersonalCategoryMenu } from "@/hooks/useCategoryMenu";
 import { usePersonalQuickPicks } from "@/hooks/useEntryQuickPicks";
 
 import { formatBudgetInput, parseMoneyInput } from "@/lib/format";
@@ -86,6 +87,7 @@ export function EditTransactionForm({
   useEffect(() => {
     onBusyChange?.(busy);
   }, [busy, onBusyChange]);
+  const categoryMenu = usePersonalCategoryMenu();
   const addSource = kind === "income" && (
     <AddIncomeSourceField
       disabled={busy}
@@ -325,6 +327,10 @@ export function EditTransactionForm({
         categoryId={kind === "income" ? incomeSourceId : categoryId}
         onCategoryChange={kind === "income" ? setIncomeSourceId : setCategoryId}
         categories={kind === "income" ? incomeSources : categories}
+        suggestCategories={
+          kind === "income" ? undefined : () => categoryMenu.suggest(merchant, categoryId)
+        }
+        onCreateCategory={kind === "income" ? undefined : categoryMenu.create}
         categoryRequired={false}
         categoryFieldLabel={kind === "income" ? t("incomeSource") : undefined}
         categoryPlaceholder={kind === "income" ? t("unassignedIncome") : undefined}

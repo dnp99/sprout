@@ -220,3 +220,37 @@ it("writes to the composer destination without replacing the open group's snapsh
   });
   expect(s.getState().groupData?.group.id).toBe("open");
 });
+it("changes a record's category together with its refunds, at their loaded versions", async () => {
+  const s = store();
+  const entry = (id: string, version: number, refundOf: string | null, voidedAt?: string) => ({
+    id,
+    version,
+    refundOf,
+    voidedAt: voidedAt ?? null,
+  });
+  s.setState({
+    groupData: {
+      group: { id: "a", revision: 7 },
+      entries: [],
+      reportEntries: [
+        entry("expense", 2, null),
+        entry("refund", 1, "expense"),
+        entry("removed", 0, "expense", "2026-10-02"),
+        entry("other", 0, null),
+      ],
+    } as unknown as AppStore["groupData"],
+  });
+  vi.mocked(fetch).mockResolvedValue(response({ count: 2 }));
+  await s.getState().setGroupEntryCategory("refund", "food");
+  const [url, init] = vi.mocked(fetch).mock.calls[0];
+  expect(url).toBe("/api/groups/a/bulk");
+  expect(JSON.parse(String(init?.body))).toMatchObject({
+    action: "category",
+    categoryId: "food",
+    revision: 7,
+    entries: [
+      { id: "expense", version: 2 },
+      { id: "refund", version: 1 },
+    ],
+  });
+});

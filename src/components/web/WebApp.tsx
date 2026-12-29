@@ -126,13 +126,16 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
                 />
               </>
             ) : monthScoped ? (
-              <MonthStepper
-                showToday={webView === "bills"}
-                defaultToCurrent={webView === "bills"}
-                ledger={webView === "transactions"}
-                disabled={loading || searchingAllDates}
-                disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
-              />
+              <>
+                {webView === "transactions" && <HeaderActionsSlot />}
+                <MonthStepper
+                  showToday={webView === "bills"}
+                  defaultToCurrent={webView === "bills"}
+                  ledger={webView === "transactions"}
+                  disabled={loading || searchingAllDates}
+                  disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
+                />
+              </>
             ) : webView === "import" ? (
               // Import/Export portals its toggle here; a month doesn't apply.
               <HeaderActionsSlot />

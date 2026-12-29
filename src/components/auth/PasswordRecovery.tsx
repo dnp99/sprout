@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Mail } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { EMAIL_RE, MIN_PASSWORD } from "@/lib/auth/validation";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { AuthFrame } from "./AuthGate";
 
 export function ForgotPasswordForm() {
@@ -32,9 +33,7 @@ export function ForgotPasswordForm() {
   return (
     <RecoveryShell title={t("forgotTitle")} subtitle={t("forgotSub")}>
       {sent ? (
-        <p className="mt-5 rounded-[14px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
-          {t("forgotConfirmation")}
-        </p>
+        <PageAlert icon={Mail} detail={t("forgotConfirmation")} role="status" className="mt-5" />
       ) : (
         <form className="mt-5" onSubmit={submit}>
           <input
@@ -97,9 +96,12 @@ export function ResetPasswordForm({ token }: { token?: string }) {
     <RecoveryShell title={t("resetTitle")} subtitle={t("resetSub")}>
       {complete ? (
         <>
-          <p className="mt-5 rounded-[14px] border border-soft-border bg-primary-soft px-4 py-3 text-[13px] font-medium leading-relaxed text-primary-dark">
-            {t("resetComplete")}
-          </p>
+          <PageAlert
+            icon={CheckCircle2}
+            detail={t("resetComplete")}
+            role="status"
+            className="mt-5"
+          />
           <Link href="/login" className={`${buttonClass} flex items-center justify-center`}>
             {t("backToLogin")}
           </Link>

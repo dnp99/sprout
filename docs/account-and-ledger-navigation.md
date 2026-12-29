@@ -23,9 +23,10 @@ search retains categories, amount bounds, clear filters and saved views. The
 legacy mobile Search destination reuses Transactions instead of maintaining a
 second independent search page.
 
-All dates is the initial scope. A month becomes inclusive first/last-day bounds;
+The header month is the initial scope
+([transactions.md](transactions.md)). A month becomes inclusive first/last-day bounds;
 an exact date uses the same start/end date. Existing saved custom ranges remain
-available. An empty query never introduces an implicit selected-month filter.
+available. An empty query never changes the date scope.
 Explicit calendar navigation still selects that month/day through the same date
 bounds. Personal mobile summaries total the visible result set, excluding
 internal moves and preserving reimbursement accounting.
@@ -123,7 +124,7 @@ safe areas. They use the existing active-ledger composer and disabled rules.
 On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
 moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`).
-The bottom bar stays put and doesn't change. The button stays in the tab order, and reduced-motion settings
+The bottom bar stays and drops its labels at the same moment. The button stays in the tab order, and reduced-motion settings
 remove the fade. On phone Transactions the rows also fade out beneath the resting
 button (`.record-action-fade`), so no visible row menu is half covered; that fade
 leaves with the button.
@@ -260,7 +261,7 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation shows icons only,
+final row scrollable above the action. Mobile navigation labels its icons except while scrolling down,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 
@@ -414,14 +415,8 @@ the existing reset/open action. Its prior floating button is removed only from
 desktop Transactions, keeping the visible-total footer unobstructed. Home and
 mobile record actions are unchanged.
 
-Header and row columns share responsive minimum widths, including a dedicated
-date column. Fixed row height is 64px through the same exported constant used by
-virtualization. Reporting date and recorded timestamp stay within two lines;
-the timestamp truncates on narrow widths and retains its full title. Notes sit
-under merchant names, and category/source selectors stay editable with quieter
-borderless controls and visible hover/focus feedback. Footer totals remain
-nonshrinking. These layout changes apply to all three themes, preserving palette
-colors and 44px controls. Mobile layouts and accounting/search behavior are
+The current rows, panels and toolbar are described in
+[desktop-transaction-density.md](desktop-transaction-density.md). Mobile layouts and accounting/search behavior are
 unchanged. Styling is scoped in `desktop-transactions.css`.
 
 ## Import/export placement

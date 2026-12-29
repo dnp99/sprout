@@ -127,15 +127,16 @@ to Personal" on that record again does.
 - **Personal ledger:** linked rows are marked two ways (`GroupShareMarks`), on
   phone and desktop rows and in the category detail list: the group's
   emoji (👥 by default) on the category icon's corner (`TxnSymbol`), for spotting them while
-  scrolling, and the member's share. Desktop rows and the category detail list
-  use a tag beside the merchant, e.g. "Maple House · 40%" (`GroupShareTag`).
+  scrolling, and a few words. Desktop rows and the category detail list end the
+  line under the merchant with the group's name, e.g. "Date night · Maple House"
+  (`RowNote`); a long name is cut with "…", and the share's percentage is in its tooltip.
   Phone rows show only "40%" after the category (`GroupShareInline`), so the
   merchant isn't cut short; members of several groups also see the group's name
   there, and screen readers always hear it. The badge sits on a
   card-coloured disc, so it never blends into the category icon; `.origin-badge`
   exempts it from the rule that strips fills behind lone icons
-  (`cozy-workspaces.css`). The badge and tag use the `bg-card` and
-  `bg-primary-soft` tokens, so they follow every appearance and mode.
+  (`cozy-workspaces.css`). The badge uses the `bg-card` token, so it
+  follows every appearance and mode.
 - **Personal edit form:** for a linked copy, the amount entry, type control and
   date field are replaced by a read-only **From group** panel
   (`GroupLinkPanel`, via `TransactionEntryFields`' `lockedValues`): the share

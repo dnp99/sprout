@@ -296,6 +296,8 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
 - Stroked [`lucide-react`](https://lucide.dev) icons for navigation and UI
   chrome — size 14–18, `strokeWidth={2}`. Sidebar/tab nav, search, chevrons,
   sort glyphs, empty-state tiles, etc.
+- The selected page's navigation icon is **solid**, in both desktop sidebars and the
+  phone bar. `navIcon` in `src/components/shared/nav-icons.ts` picks the version.
 - Stored `emoji` values identify category/goal/merchant icons; render them through
   `EntitySymbol` as monochrome Lucide SVGs in every palette.
 - The shared category, income-source and business icon picker searches names
@@ -308,7 +310,9 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   footer) beside a scrolling multi-column content area. It can collapse to an
   icon rail with a header control; each icon retains an accessible name and
   hover title, and the user can expand it again. The setting is stored locally
-  (`sprout-sidebar-collapsed`) rather than in account data. Transaction creation
+  (`sprout-sidebar-collapsed`) rather than in account data. Desktop Transactions can
+  borrow its room for a second panel, without changing that setting
+  ([details](desktop-transaction-density.md#panels)). Transaction creation
   is available in every desktop page header before the time control, through
   the shared QuickAddButton; mobile primary headers use its compact form.
   Rendered by [`../src/components/web/WebApp.tsx`](../src/components/web/WebApp.tsx).
@@ -786,7 +790,7 @@ labels. Their container may scroll horizontally when translations or browser
 text scaling exceed available width. Never combine zero flex bases,
 `min-width: 0`, and `overflow-wrap: anywhere` for segment labels: intrinsic-width
 controls then shrink below even short words. Arrow-key navigation reveals the
-focused option in the scroll track. The bottom bar shows no labels and the
+focused option in the scroll track. The bottom bar drops its labels while scrolling and the
 navigation rail truncates its own; this sizing rule belongs to segments/content tabs.
 
 Local extraction-regression audit (November 5, 2026): Appearance labels stay on
@@ -908,16 +912,20 @@ at least 68px tall and 480px wide on desktop. Below 1024px they match the page c
 
 [`PageAlert`](../src/components/ui/PageAlert.tsx) is the one card for messages that sit
 in the page: an icon, a bold title and a detail line. It shares the toast's shape but
-uses the theme accent (`src/app/page-alert.css`), since nothing failed. Use a toast to
-confirm what someone just did, and this for something they still need to know.
+uses the theme accent (`src/app/page-alert.css`), or red when something failed
+(`tone="error"`, which is also announced). Use a toast to confirm what someone just
+did, and this for something they still need to know.
 
 - **Several of one kind** use [`PageAlertSummary`](../src/components/ui/PageAlertSummary.tsx):
   one card with a count, **View** to open a scrolling list inside it, and one close
   button for all. Never stack repeated alerts; they push the page's content down.
-- **Used by:** group share notices, shares needing a category, the reimbursement
-  explanation and archived groups.
+- **Used by:** every boxed message in a page, such as bank sign-ins, group share notices,
+  import and loading errors, and confirmations. Don't draw another box for one.
 - **Dismissible** when it is one-time news. Standing explanations have no close button.
-- **With an action,** the whole card is the button, so it can't also be dismissible.
+  It sits in the top right corner.
+- **With an action,** the whole card opens it. It can have a close button as well, as the
+  bank sign-in alert does. The action drops under the text when the card is too narrow
+  for both, whatever the window size.
 - **Field and form errors** stay as red text beside the field.
 
 ### Transaction modal

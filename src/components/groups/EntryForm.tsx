@@ -7,12 +7,13 @@ import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
 import { useMemo, useState, type ReactNode } from "react";
-import { Trash2, Undo2 } from "lucide-react";
+import { Trash2, Undo2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
 import { estimateExpenseSplit, transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
 import { sameCustomSplit } from "@/lib/groups/custom-split";
+import { groupCategorySuggestions, newGroupCategory } from "@/hooks/useCategoryMenu";
 import { useGroupCategoryLookup } from "@/hooks/useCategoryLookup";
 import { useEntryQuickPicks } from "@/hooks/useEntryQuickPicks";
 import type { GroupSnapshot, GroupEntry } from "@/lib/groups/dto";
@@ -23,6 +24,7 @@ import { EntrySplitSection } from "./EntrySplitSection";
 import { useCustomSplit } from "./useCustomSplit";
 import { PersonalShareOption } from "./PersonalShareOption";
 import { usePersonalShare } from "./usePersonalShare";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AddIncomeSourceField } from "@/components/shared/AddIncomeSourceField";
 import {
@@ -238,6 +240,11 @@ export function EntryForm({
     !(income || kind === "refund"),
   );
   const categoryForMerchant = useGroupCategoryLookup(data);
+  const createCategory = async (name: string) => {
+    const id = (await run(newGroupCategory(name)))?.id;
+    if (!id) throw new Error(t("failed"));
+    return id;
+  };
   const moveOutcome = move?.outcome(share.enabled ? (share.basis?.shareCents ?? 0) : 0);
   const submitLabel =
     move?.submitLabel ??
@@ -309,6 +316,10 @@ export function EntryForm({
         categoryFieldLabel={income ? entry("incomeSource") : undefined}
         categoryPlaceholder={income ? entry("unassignedIncome") : undefined}
         categoryDisabled={kind === "refund"}
+        suggestCategories={
+          kind === "expense" ? () => groupCategorySuggestions(data, merchant, category) : undefined
+        }
+        onCreateCategory={kind === "expense" ? createCategory : undefined}
         categories={
           income
             ? (data.incomeSources ?? [])
@@ -431,9 +442,10 @@ export function EntryForm({
           />
         )}
         {share.refundEffect !== null && share.refundEffect > 0 && (
-          <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
-            {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
-          </p>
+          <PageAlert
+            icon={Wallet}
+            title={personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
+          />
         )}
         {confirmation}
         {confirmRemove && (
