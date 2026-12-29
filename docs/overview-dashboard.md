@@ -12,6 +12,19 @@ navigation.
 Personal and group Home may show a [daily note](home-notes.md) above the budget card. It appears
 only while viewing the current month.
 
+### A month with nothing recorded
+
+One card (`QuietMonthCard`) replaces the cards that would each say there is nothing, in both
+ledgers and at every size. It offers **Add transaction** and a way to the latest month with
+records, up to today ([`quietMonth`](../src/lib/quiet-month.ts)). Its wording depends on whether
+the month is past, current or still to come.
+
+- The calendar always stays, because it is how phones change month.
+- The budget card stays when that month has a budget, and Recent transactions when there are
+  earlier records to list: neither is empty then, such as on the first of a month.
+- It never shows while loading. An archived group gets no Add button, and a ledger without any
+  records has no month to go to.
+
 ## What each card shows
 
 Phones and desktop share the same cards in both ledgers:

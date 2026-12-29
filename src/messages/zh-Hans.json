@@ -288,6 +288,17 @@
     "emptyFrequent": "这段时间没有常去商户",
     "emptyFrequentHow": "在同一商户至少 {count} 个不同日子有消费后，这里会显示总金额、光顾次数和最近一次光顾日期。",
     "emptyFrequentSkips": "收入、退款和定期账单不计算在内。",
+    "quietTitle": {
+      "past": "{month}安静得有点可疑",
+      "current": "{month}还是一张白纸",
+      "future": "{month}还没到呢"
+    },
+    "quietDetail": {
+      "past": "没有任何记录。是忘了记，还是特别自律？",
+      "current": "还没有记录。你的钱包正在享受清静。",
+      "future": "没有任何记录。未来的你表示感谢。"
+    },
+    "quietGoTo": "前往{month}",
     "spotsHowTitle": "还没有老地方",
     "spotsHowDetail": "一个月内有 {count} 天光顾同一家店，它就能在这里占个位置。",
     "spotDetail": "<v>{count} 次</v> · <n>每次约 {amount}</n> · <n>最近 {date}</n>",

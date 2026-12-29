@@ -12,6 +12,7 @@ import { formatMoney } from "@/lib/format";
 const capture = vi.hoisted(() => ({
   set: vi.fn(),
   goMobile: vi.fn(),
+  resetAdd: vi.fn(),
   month: "",
   summary: {} as Record<string, number>,
   rows: [] as Transaction[],
@@ -49,6 +50,7 @@ vi.mock("@/state/store", () => ({
       recurring: [],
       set: capture.set,
       goMobile: capture.goMobile,
+      resetAdd: capture.resetAdd,
     }),
 }));
 vi.mock("@/components/shared/useActivationItems", () => ({ useActivationItems: () => [] }));
@@ -147,6 +149,8 @@ it("keeps Group summary and widgets tied to the supplied group, including missin
           onMonthChange={vi.fn()}
           loading={false}
           busy={false}
+          addDisabled={false}
+          onAdd={vi.fn()}
           onEdit={vi.fn()}
           onViewAll={viewAll}
           onExplore={explore}
@@ -339,6 +343,8 @@ it("links Group's budget card to Split & settle and, once, to the budget", () =>
         onMonthChange={vi.fn()}
         loading={false}
         busy={false}
+        addDisabled={false}
+        onAdd={vi.fn()}
         onEdit={vi.fn()}
         onViewAll={vi.fn()}
         onExplore={vi.fn()}
@@ -356,4 +362,74 @@ it("links Group's budget card to Split & settle and, once, to the budget", () =>
   expect(
     [...host.querySelectorAll("button")].filter((b) => b.textContent === "viewBudget"),
   ).toHaveLength(1);
+});
+
+const quietCard = () => host.querySelector("[data-quiet-month]");
+const press = (label: string) =>
+  act(() => [...host.querySelectorAll("button")].find((b) => b.textContent === label)!.click());
+const decemberRow = {
+  occurredAt: "2026-12-10T12:00:00Z",
+  amountCents: -12000,
+  merchant: "Maple Cafe",
+  categoryName: "",
+} as Transaction;
+
+it("gives Personal's empty month one card that adds a record or goes to a recorded month", () => {
+  capture.month = "2026-08";
+  capture.rows = [decemberRow];
+  act(() => root.render(<PersonalOverview />));
+  // August has its own $600 limit, so the budget is not empty and stays.
+  expect(budgetCard().textContent).toContain("$600");
+  expect(quietCard()).not.toBeNull();
+  expect(host.textContent).not.toMatch(/frequentSpots|seeTrends/);
+  // Nothing earlier to list, and the calendar stays.
+  expect(host.querySelector('[data-dashboard-slot="recent"]')).toBeNull();
+  expect(host.querySelector("[data-personal-calendar]")).not.toBeNull();
+  press("quietGoTo");
+  expect(capture.set).toHaveBeenLastCalledWith({ viewMonthKey: "2026-12" });
+  press("addTransaction");
+  expect(capture.resetAdd).toHaveBeenCalled();
+  expect(capture.set).toHaveBeenLastCalledWith({ webAddOpen: true });
+  // A later empty month still lists what came before it.
+  capture.month = "2027-01";
+  act(() => root.render(<PersonalOverview key="later" />));
+  expect(quietCard()).not.toBeNull();
+  expect(host.querySelector('[data-dashboard-slot="recent"]')).not.toBeNull();
+});
+
+it("gives a group the same card, without Add once it is archived", () => {
+  const add = vi.fn(),
+    changeMonth = vi.fn();
+  const render = (data: GroupSnapshot, loading = false) =>
+    act(() =>
+      root.render(
+        <GroupOverview
+          data={data}
+          month="2026-08"
+          onMonthChange={changeMonth}
+          loading={loading}
+          busy={false}
+          addDisabled={false}
+          onAdd={add}
+          onEdit={vi.fn()}
+          onViewAll={vi.fn()}
+          onExplore={vi.fn()}
+          onBudget={vi.fn()}
+          onSettle={vi.fn()}
+        />,
+      ),
+    );
+  const data = group("maple", 12000, false);
+  data.summary = { ...data.summary, spendingCents: 0, incomeCents: 0 };
+  render(data, true);
+  expect(quietCard()).toBeNull();
+  render(data);
+  expect(quietCard()).not.toBeNull();
+  expect(host.querySelector('[aria-label="sharedBudget"]')).toBeNull();
+  press("addTransaction");
+  expect(add).toHaveBeenCalledOnce();
+  press("quietGoTo");
+  expect(changeMonth).toHaveBeenCalledWith("2026-11");
+  render({ ...data, group: { ...data.group, archivedAt: "2026-12-01T00:00:00Z" } });
+  expect(quietCard()!.textContent).not.toContain("addTransaction");
 });

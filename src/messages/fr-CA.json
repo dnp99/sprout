@@ -288,6 +288,17 @@
     "emptyFrequent": "Aucune habitude fréquente pour cette période",
     "emptyFrequentHow": "Lorsque vous achetez au même endroit pendant au moins {count} jours différents, il apparaît ici avec le total, le nombre de visites et la dernière visite.",
     "emptyFrequentSkips": "Les revenus, les remboursements et les factures récurrentes ne comptent pas.",
+    "quietTitle": {
+      "past": "C’était étrangement calme en {month}",
+      "current": "Page blanche pour {month}",
+      "future": "On n’est pas encore en {month}"
+    },
+    "quietDetail": {
+      "past": "Rien d’enregistré. Un oubli, ou une discipline de fer?",
+      "current": "Rien d’enregistré pour l’instant. Votre portefeuille savoure le calme.",
+      "future": "Rien d’enregistré. Votre futur vous remercie."
+    },
+    "quietGoTo": "Aller à {month}",
     "spotsHowTitle": "Pas encore de repaire attitré",
     "spotsHowDetail": "Passez au même endroit {count} jours différents en un mois et il gagnera sa place ici.",
     "spotDetail": "<v>{count, plural, one {# visite} other {# visites}}</v> · <n>environ {amount} chacune</n> · <n>dernière le {date}</n>",

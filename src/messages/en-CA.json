@@ -288,6 +288,17 @@
     "emptyFrequent": "No frequent spots in this period",
     "emptyFrequentHow": "When you buy from the same place on {count} or more different days, it appears here with your total, visits and last visit.",
     "emptyFrequentSkips": "Income, refunds and recurring bills don’t count.",
+    "quietTitle": {
+      "past": "{month} was suspiciously quiet",
+      "current": "{month} is a blank page",
+      "future": "{month} hasn’t happened yet"
+    },
+    "quietDetail": {
+      "past": "Nothing recorded. Forgot something, or just very disciplined?",
+      "current": "Nothing recorded yet. Your wallet is enjoying the peace.",
+      "future": "Nothing recorded. Your future self says thanks."
+    },
+    "quietGoTo": "Go to {month}",
     "spotsHowTitle": "No regular haunts yet",
     "spotsHowDetail": "Drop by the same place on {count} different days in a month and it earns a spot here.",
     "spotDetail": "<v>{count, plural, one {# visit} other {# visits}}</v> · <n>about {amount} each</n> · <n>last on {date}</n>",

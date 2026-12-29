@@ -409,6 +409,8 @@ export function GroupApp() {
                     onMonthChange={changeMonth}
                     loading={loading}
                     busy={busy}
+                    addDisabled={addDisabled}
+                    onAdd={openAdd}
                     onEdit={(entry) => {
                       setRefund(null);
                       setEditing(entry);

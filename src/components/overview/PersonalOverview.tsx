@@ -7,6 +7,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
 import { personalOverviewSummary } from "@/lib/personal-overview";
 import { groupToday } from "@/lib/groups/navigation";
+import { quietMonth } from "@/lib/quiet-month";
 import { filterTransactions } from "@/lib/search";
 import { PersonalCalendar } from "@/components/shared/PersonalCalendar";
 import { ActivationChecklist } from "@/components/shared/ActivationChecklist";
@@ -18,6 +19,7 @@ import { OverviewDashboard } from "./OverviewDashboard";
 import { HomeNote } from "./HomeNote";
 import { BudgetOverview } from "./BudgetOverview";
 import { BudgetSpendingChart } from "./BudgetSpendingChart";
+import { QuietMonthCard } from "./QuietMonthCard";
 import { FrequentSpots, useHomeSpots } from "./FrequentSpots";
 import { SpendingPreview } from "./SpendingPreview";
 
@@ -33,6 +35,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       categories: s.categories,
       set: s.set,
       goMobile: s.goMobile,
+      resetAdd: s.resetAdd,
     })),
   );
   const t = useTranslations("dashboard"),
@@ -62,12 +65,41 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
   );
   const hasBudget = summary.budgetCents > 0;
   const homeSpots = useHomeSpots(s.transactions, month);
+  // The totals can arrive before the records, and a month with either isn't quiet.
+  const quiet = useMemo(
+    () =>
+      s.loading || summary.spentCents || summary.incomeCents
+        ? null
+        : quietMonth(
+            s.transactions.map((row) => row.occurredAt),
+            month,
+          ),
+    [s.loading, summary.spentCents, summary.incomeCents, s.transactions, month],
+  );
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
   const transactions = () => (mobile ? s.goMobile("history") : s.set({ webView: "transactions" }));
   const explore = () => (mobile ? s.goMobile("trends") : s.set({ webView: "trends" }));
   return (
     <OverviewDashboard
+      quiet={
+        quiet && {
+          keepBudget: hasBudget,
+          keepRecent: quiet.hasEarlier,
+          card: (
+            <QuietMonthCard
+              quiet={quiet}
+              month={month}
+              onAdd={() => {
+                s.resetAdd();
+                if (mobile) s.goMobile("add");
+                else s.set({ webAddOpen: true });
+              }}
+              onMonthChange={(viewMonthKey) => s.set({ viewMonthKey })}
+            />
+          ),
+        }
+      }
       // The note is about now, so it stays out of other months.
       note={
         month === currentMonth && <HomeNote today={groupToday()} visible={desktop !== mobile} />

@@ -6,12 +6,14 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { groupToday } from "@/lib/groups/navigation";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { overviewHeroMetrics } from "@/lib/overview-hero-metrics";
+import { quietMonth } from "@/lib/quiet-month";
 import { memberMonthlyShareCents } from "@/lib/groups/split-breakdown";
 import type { GroupEntry, GroupSnapshot } from "@/lib/groups/dto";
 import { DailyNote } from "@/components/overview/HomeNote";
 import { OverviewDashboard } from "@/components/overview/OverviewDashboard";
 import { BudgetOverview } from "@/components/overview/BudgetOverview";
 import { BudgetSpendingChart } from "@/components/overview/BudgetSpendingChart";
+import { QuietMonthCard } from "@/components/overview/QuietMonthCard";
 import { FrequentSpots, useHomeSpots } from "@/components/overview/FrequentSpots";
 import { SpendingPreview } from "@/components/overview/SpendingPreview";
 import { GroupCalendar } from "./GroupCalendar";
@@ -24,6 +26,8 @@ export function GroupOverview({
   onMonthChange,
   loading,
   busy,
+  addDisabled,
+  onAdd,
   onEdit,
   onViewAll,
   onExplore,
@@ -35,6 +39,8 @@ export function GroupOverview({
   onMonthChange: (month: string) => void;
   loading: boolean;
   busy: boolean;
+  addDisabled: boolean;
+  onAdd: () => void;
   onEdit: (entry: GroupEntry) => void;
   onViewAll: () => void;
   onExplore: () => void;
@@ -70,6 +76,16 @@ export function GroupOverview({
   );
   const homeSpots = useHomeSpots(source.transactions, month);
   const spotsLoading = loading || source.loading;
+  const quiet = useMemo(
+    () =>
+      spotsLoading || spendingCents || incomeCents
+        ? null
+        : quietMonth(
+            source.transactions.map((row) => row.occurredAt),
+            month,
+          ),
+    [spotsLoading, spendingCents, incomeCents, source.transactions, month],
+  );
   // The jokes speak to several people, and an archived group has no "today".
   const showNote =
     month === groupToday().slice(0, 7) &&
@@ -77,6 +93,21 @@ export function GroupOverview({
     data.members.filter((member) => member.status === "active").length > 1;
   return (
     <OverviewDashboard
+      quiet={
+        quiet && {
+          keepBudget: data.budget.exists,
+          keepRecent: quiet.hasEarlier,
+          card: (
+            <QuietMonthCard
+              quiet={quiet}
+              month={month}
+              onAdd={data.group.archivedAt ? undefined : onAdd}
+              addDisabled={addDisabled}
+              onMonthChange={onMonthChange}
+            />
+          ),
+        }
+      }
       note={
         showNote && (
           <DailyNote
