@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { useFormatters } from "@/i18n/useFormatters";
 import { StatTile } from "./import-map/StatTile";
 import { formatImportDay, importedTotals } from "@/lib/import/display";
@@ -65,6 +66,13 @@ export function ImportComplete({
     },
   ].filter((tile) => tile.key === "added" || tile.value > 0);
 
+  const attention = {
+    icon: CircleAlert,
+    title: t("attentionTitle", { count: result.uncategorized }),
+    detail: t("attentionBody"),
+    className: "mt-3",
+  };
+
   return (
     <div className="mt-4 rounded-[18px] border border-edge bg-card p-5 sm:p-6">
       <div className={compact ? "text-center" : "flex items-center gap-4"}>
@@ -92,26 +100,11 @@ export function ImportComplete({
       </div>
 
       {result.uncategorized > 0 ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-[12px] bg-primary-soft px-4 py-3">
-          <CircleAlert size={18} strokeWidth={2} className="flex-none text-primary" aria-hidden />
-          <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-semibold text-primary-dark">
-              {t("attentionTitle", { count: result.uncategorized })}
-            </div>
-            <div className="text-[12.5px] font-medium text-primary-dark">{t("attentionBody")}</div>
-          </div>
-          {onViewUncategorized && (
-            <button
-              type="button"
-              onClick={onViewUncategorized}
-              className={`action-button min-h-11 rounded-[10px] bg-card px-4 text-[13.5px] font-semibold text-primary transition hover:bg-bg ${
-                compact ? "w-full" : ""
-              }`}
-            >
-              {t("attentionAction")}
-            </button>
-          )}
-        </div>
+        onViewUncategorized ? (
+          <PageAlert {...attention} onClick={onViewUncategorized} action={t("attentionAction")} />
+        ) : (
+          <PageAlert {...attention} />
+        )
       ) : (
         <div className="mt-3 flex items-center gap-2 rounded-[12px] bg-bg px-4 py-3 text-[13px] font-semibold text-ink">
           <CheckCircle2 size={16} strokeWidth={2.2} className="text-green" aria-hidden />

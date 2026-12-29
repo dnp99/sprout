@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/Select";
 
 import { groupToday } from "@/lib/groups/navigation";
 import { useMemo, useState, type ReactNode } from "react";
-import { Trash2, Undo2 } from "lucide-react";
+import { Trash2, Undo2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { savedSplit } from "@/lib/groups/split";
@@ -23,6 +23,7 @@ import { EntrySplitSection } from "./EntrySplitSection";
 import { useCustomSplit } from "./useCustomSplit";
 import { PersonalShareOption } from "./PersonalShareOption";
 import { usePersonalShare } from "./usePersonalShare";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AddIncomeSourceField } from "@/components/shared/AddIncomeSourceField";
 import {
@@ -431,9 +432,10 @@ export function EntryForm({
           />
         )}
         {share.refundEffect !== null && share.refundEffect > 0 && (
-          <p className="rounded-[10px] border border-primary bg-primary-soft p-3 text-sm text-ink">
-            {personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
-          </p>
+          <PageAlert
+            icon={Wallet}
+            title={personalText("refundEffect", { amount: fmt.money(share.refundEffect) })}
+          />
         )}
         {confirmation}
         {confirmRemove && (

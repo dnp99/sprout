@@ -910,18 +910,20 @@ at least 68px tall and 480px wide on desktop. Below 1024px they match the page c
 
 [`PageAlert`](../src/components/ui/PageAlert.tsx) is the one card for messages that sit
 in the page: an icon, a bold title and a detail line. It shares the toast's shape but
-uses the theme accent (`src/app/page-alert.css`), since nothing failed. Use a toast to
-confirm what someone just did, and this for something they still need to know.
+uses the theme accent (`src/app/page-alert.css`), or red when something failed
+(`tone="error"`, which is also announced). Use a toast to confirm what someone just
+did, and this for something they still need to know.
 
 - **Several of one kind** use [`PageAlertSummary`](../src/components/ui/PageAlertSummary.tsx):
   one card with a count, **View** to open a scrolling list inside it, and one close
   button for all. Never stack repeated alerts; they push the page's content down.
-- **Used by:** group share notices, shares needing a category, the reimbursement
-  explanation and archived groups.
-- **Dismissible** when it is one-time news. Standing explanations have no close button. It sits in
-  the top right corner.
+- **Used by:** every boxed message in a page, such as bank sign-ins, group share notices,
+  import and loading errors, and confirmations. Don't draw another box for one.
+- **Dismissible** when it is one-time news. Standing explanations have no close button.
+  It sits in the top right corner.
 - **With an action,** the whole card opens it. It can have a close button as well, as the
-  bank sign-in alert does; on phones the action then sits under the text.
+  bank sign-in alert does. The action drops under the text when the card is too narrow
+  for both, whatever the window size.
 - **Field and form errors** stay as red text beside the field.
 
 ### Transaction modal

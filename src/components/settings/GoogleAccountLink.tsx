@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { useTranslations } from "next-intl";
 import { passwordRequestError, TooManyAttemptsError } from "@/lib/auth/passwordError";
 
@@ -36,18 +37,7 @@ export function GoogleAccountLink() {
         {t("googleAccount")}
       </h4>
       {status.linked ? (
-        <p
-          role="status"
-          className="mt-3 flex items-start gap-3 rounded-[10px] border border-edge bg-primary-soft p-3 text-body font-medium leading-relaxed text-ink"
-        >
-          <CheckCircle2
-            size={20}
-            strokeWidth={2}
-            className="mt-0.5 shrink-0 text-green"
-            aria-hidden="true"
-          />
-          <span className="min-w-0">{t("googleLinked")}</span>
-        </p>
+        <PageAlert icon={CheckCircle2} detail={t("googleLinked")} role="status" className="mt-3" />
       ) : (
         <form
           onSubmit={async (event) => {

@@ -1,16 +1,20 @@
 /* In-page alert (src/components/ui/PageAlert.tsx). Same recipe as the toast, but
-   in the theme accent: mixed with --card and --fg, so palettes and dark mode need
-   no overrides. */
+   in the theme accent, or red for a failure: mixed with --card and --fg, so
+   palettes and dark mode need no overrides. */
 .page-alert {
-  --alert-bg: color-mix(in srgb, var(--primary) 14%, var(--card));
-  --alert-strong: color-mix(in srgb, var(--primary) 55%, var(--fg));
+  --alert-hue: var(--primary);
+  --alert-bg: color-mix(in srgb, var(--alert-hue) 14%, var(--card));
+  --alert-strong: color-mix(in srgb, var(--alert-hue) 55%, var(--fg));
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 60px;
   padding: 8px 8px 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--primary) 60%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--alert-hue) 60%, var(--card));
   background: var(--alert-bg);
+}
+.page-alert[data-tone="error"] {
+  --alert-hue: var(--danger);
 }
 /* The row takes the card's padding, so the list below can reach its edges. */
 .page-alert-summary {
@@ -39,7 +43,7 @@
   gap: 12px;
   /* Lines up with the title: row padding, icon and gap. */
   padding: 8px 20px 8px 58px;
-  border-top: 1px solid color-mix(in srgb, var(--primary) 30%, var(--alert-bg));
+  border-top: 1px solid color-mix(in srgb, var(--alert-hue) 30%, var(--alert-bg));
 }
 .page-alert-icon {
   display: flex;
@@ -57,7 +61,17 @@
 }
 /* Closer to the text colour than the icon: Cozy's light primary is too pale to read. */
 .page-alert-action {
-  color: color-mix(in srgb, var(--primary) 25%, var(--fg));
+  color: color-mix(in srgb, var(--alert-hue) 25%, var(--fg));
+}
+/* The action drops under the text when the card, not the window, is too narrow. */
+.page-alert-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.page-alert-split > :first-child {
+  flex: 1 1 256px;
 }
 /* In the corner however tall the text makes the card. */
 :is(.page-alert, .page-alert-row) > .page-alert-close {
@@ -77,7 +91,7 @@
   outline: none;
 }
 .page-alert-stretch:focus-visible::after {
-  box-shadow: 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 2px var(--alert-hue);
 }
 .page-alert-opens > .page-alert-close {
   position: relative;
@@ -87,6 +101,6 @@
   .page-alert-opens:has(> :not(.page-alert-close):hover),
   button.page-alert:hover,
   .page-alert-close:hover {
-    background: color-mix(in srgb, var(--primary) 24%, var(--card));
+    background: color-mix(in srgb, var(--alert-hue) 24%, var(--card));
   }
 }

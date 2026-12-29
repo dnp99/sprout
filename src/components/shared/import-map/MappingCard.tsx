@@ -2,8 +2,9 @@
 import { StatTile } from "./StatTile";
 
 import { useState, type ReactNode } from "react";
-import { CircleCheck, FileText, Info, SlidersHorizontal } from "lucide-react";
+import { CircleAlert, CircleCheck, FileText, Info, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { Toggle } from "@/components/ui/controls";
 import { RemoveFileButton } from "@/components/shared/RemoveFileButton";
 import { PRESET_PICKER, type useImport } from "@/components/shared/useImport";
@@ -123,14 +124,7 @@ export function MappingCard({
         </div>
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="mt-3 rounded-[10px] border border-primary/30 bg-primary-soft px-3 py-2 text-[13px] font-semibold text-primary-dark"
-        >
-          {error}
-        </div>
-      )}
+      {error && <PageAlert icon={CircleAlert} title={error} tone="error" className="mt-3" />}
 
       {preset === "custom" && (
         <CustomMappingFields

@@ -24,6 +24,7 @@ import {
   ArrowRightLeft,
   ChevronLeft,
   ChevronRight,
+  CircleAlert,
   FileUp,
   Home,
   Settings,
@@ -58,7 +59,7 @@ import { GroupTrends } from "./GroupTrends";
 import type { TrendPeriod } from "@/lib/reports";
 import { NewTransactionDialog } from "@/components/shared/NewTransactionDialog";
 import { GroupEntryDialog } from "./GroupEntryDialog";
-import { buttonClass, useGroupMutation } from "./ui";
+import { useGroupMutation } from "./ui";
 import type { GroupEntry } from "@/lib/groups/dto";
 
 function routeId(pathname: string): string | undefined {
@@ -366,12 +367,13 @@ export function GroupApp() {
             {!id ? (
               <GroupDirectory />
             ) : error ? (
-              <div role="alert" className="rounded-[14px] border border-edge bg-card p-5">
-                <p>{error}</p>
-                <button onClick={() => void refresh()} className={`${buttonClass} mt-3`}>
-                  {t("reload")}
-                </button>
-              </div>
+              <PageAlert
+                icon={CircleAlert}
+                title={error}
+                tone="error"
+                action={t("reload")}
+                onClick={() => void refresh()}
+              />
             ) : !snapshot || budgetLoading ? (
               <LoadingRegion />
             ) : (

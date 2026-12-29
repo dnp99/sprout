@@ -1,4 +1,5 @@
 "use client";
+import { CircleAlert } from "lucide-react";
 import { Tabs, TabPanel } from "@/components/ui/Tabs";
 
 import { useEffect, useMemo, useState } from "react";
@@ -13,6 +14,7 @@ import { ImportReviewPanel } from "@/components/shared/ImportReviewPanel";
 import { MappingCard } from "@/components/shared/import-map/MappingCard";
 import { MappingPreview } from "@/components/shared/import-map/MappingPreview";
 import { ImportStepper } from "@/components/shared/ImportStepper";
+import { PageAlert } from "@/components/ui/PageAlert";
 import { PortTabs, type PortTab } from "@/components/shared/PortTabs";
 import { HeaderActions } from "@/components/shared/HeaderActions";
 import { useImport } from "@/components/shared/useImport";
@@ -169,12 +171,7 @@ export function Import({
                 </div>
                 {confirmation}
                 {error && (
-                  <div
-                    role="alert"
-                    className="mt-3 rounded-[10px] border border-primary/30 bg-primary-soft px-3 py-2 text-[13px] font-semibold text-primary-dark"
-                  >
-                    {error}
-                  </div>
+                  <PageAlert icon={CircleAlert} title={error} tone="error" className="mt-3" />
                 )}
                 <div className="mt-4">
                   <ImportReviewPanel
