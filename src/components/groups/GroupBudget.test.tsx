@@ -35,7 +35,7 @@ const data = (archivedAt: string | null = null) =>
 let root: Root;
 let host: HTMLElement;
 const run = vi.fn(async () => {});
-const onOpenCategory = vi.fn();
+const onOpenCategory = vi.fn<(id: string, general?: boolean) => void>();
 const render = (snapshot: GroupSnapshot) =>
   act(() =>
     root.render(
@@ -54,6 +54,9 @@ const render = (snapshot: GroupSnapshot) =>
   );
 const button = (text: string) =>
   [...document.querySelectorAll("button")].find((b) => b.textContent === text);
+/** Families start closed, unless a row opened just before had one open. */
+const openFamily = () =>
+  act(() => host.querySelector<HTMLButtonElement>('section [aria-expanded="false"]')?.click());
 const openEditor = () =>
   act(() => document.querySelector<HTMLButtonElement>('[aria-label="Edit budget"]')!.click());
 const dialog = () => document.querySelector('[role="dialog"]');
@@ -85,7 +88,7 @@ it("saves typed amounts for the month and accepts an explicit zero", async () =>
   expect(dialog()!.textContent).toContain("$25 spent");
   expect(dialog()!.textContent).not.toContain("Old");
   type("Budget amount for Food / Groceries", "0");
-  type("Budget amount for Food (general)", "250");
+  type("Budget amount for Food", "250");
   await act(async () => button("Save changes")!.click());
   expect(run).toHaveBeenCalledWith({
     type: "budget",
@@ -104,12 +107,22 @@ it("blocks saving more than the monthly budget", () => {
   expect(dialog()!.textContent).toContain("$500 over");
 });
 
+it("shows the spending a parent's amount pays for beside it", () => {
+  render(data());
+  openEditor();
+  const row = () => field("Budget amount for Food").closest("div")!.textContent;
+  expect(row()).toContain("$0 spent");
+  type("Budget amount for Food / Groceries", "");
+  type("Budget amount for Food", "100");
+  expect(row()).toContain("$25 spent");
+});
+
 it("clears rows the copied month left empty", async () => {
   groupFetch.mockResolvedValue({ budget: { poolCents: 50000, allocations: { food: 10000 } } });
   render(data());
   openEditor();
   await act(async () => button("Copy previous month")!.click());
-  expect(field("Budget amount for Food (general)").value).toBe("100");
+  expect(field("Budget amount for Food").value).toBe("100");
   expect(field("Budget amount for Food / Groceries").value).toBe("");
 });
 
@@ -127,10 +140,61 @@ it("tracks planned, spent and left, and opens a category", () => {
   render(data());
   expect(host.textContent).toContain("$600 budget · $25 spent");
   expect(host.textContent).toContain("$575 left");
+  expect(host.textContent).toContain("2 categories");
+  expect(host.textContent).not.toContain("Groceries");
+  openFamily();
   act(() =>
     [...host.querySelectorAll("button")].find((b) => b.textContent!.includes("Groceries"))!.click(),
   );
-  expect(onOpenCategory).toHaveBeenCalledWith("groceries");
+  expect(onOpenCategory).toHaveBeenCalledWith("groceries", false);
+});
+
+it("opens only what was filed on the parent from its general row", () => {
+  render({
+    ...data(),
+    summary: { categorySpending: { food: 1000, groceries: 2500 }, spendingCents: 3500 },
+  } as unknown as GroupSnapshot);
+  openFamily();
+  const general = [...host.querySelectorAll("button")].find((b) =>
+    b.textContent!.includes("Food (general)"),
+  )!;
+  expect(general.textContent).toContain("$10 spent");
+  act(() => general.click());
+  expect(onOpenCategory.mock.calls.map(([id]) => id)).toEqual(["food"]);
+});
+
+it("edits amounts in place on desktop, each save building on the last", async () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const finish: (() => void)[] = [];
+  run.mockImplementation(() => new Promise<void>((resolve) => finish.push(resolve)));
+  const enter = (label: string, value: string) => {
+    act(() => host.querySelector<HTMLButtonElement>(`[aria-label^="${label}"]`)!.click());
+    const name = host.querySelector("input:not(:disabled)")!.getAttribute("aria-label")!;
+    type(name, value);
+    return act(async () => {
+      field(name).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+  };
+  render(data());
+  openFamily();
+  await enter("Change the budget for Groceries", "500");
+  await enter("Change the budget for Food", "700");
+  expect(run).toHaveBeenCalledTimes(1);
+  // The first save's figures arrive before the second is sent.
+  render({ ...data(), budget: { poolCents: 100000, allocations: { groceries: 50000 } } } as never);
+  await act(async () => finish[0]());
+  expect(run).toHaveBeenLastCalledWith({
+    type: "budget",
+    month: "2026-12",
+    poolCents: 100000,
+    allocations: { food: 10000, groceries: 50000 },
+  });
+  await act(async () => finish[1]());
+  run.mockImplementation(async () => {});
 });
 
 it("prompts for a budget but still lists spending", () => {
@@ -143,21 +207,33 @@ it("prompts for a budget but still lists spending", () => {
 
 it("keeps an archived group readable but not editable", () => {
   render(data("2026-12-01"));
+  openFamily();
   expect(host.textContent).toContain("Groceries");
   expect(host.querySelector('[aria-label="Edit budget"]')).toBeNull();
 });
 
-it("offers a budget for unplanned spending and opens its field", () => {
+it("offers one budget for an unplanned family and opens the parent's field", () => {
   render({
     ...data(),
-    budget: { poolCents: 100000, allocations: { food: 5000 }, exists: true },
+    budget: { poolCents: 100000, allocations: {}, exists: true },
   } as GroupSnapshot);
-  expect(host.textContent).toContain("$25 spent · No budget");
   expect(host.textContent).not.toContain("over");
-  act(() =>
-    host.querySelector<HTMLButtonElement>('[aria-label="Set a budget for Groceries"]')!.click(),
-  );
-  expect(field("Budget amount for Food / Groceries").hasAttribute("data-initial-focus")).toBe(true);
+  expect(host.querySelector('[aria-label="Set a budget for Groceries"]')).toBeNull();
+  act(() => host.querySelector<HTMLButtonElement>('[aria-label="Set a budget for Food"]')!.click());
+  expect(field("Budget amount for Food").hasAttribute("data-initial-focus")).toBe(true);
+});
+
+it("covers a subcategory with its parent's budget", () => {
+  render({
+    ...data(),
+    budget: { poolCents: 100000, allocations: { food: 2000 }, exists: true },
+  } as GroupSnapshot);
+  expect(host.textContent).toContain("$5 over");
+  expect(host.textContent).not.toContain("No budget");
+  expect(host.textContent).not.toContain("Food (general)");
+  // The heading already says it, so there is no count beside it.
+  expect(host.textContent).not.toContain("over budget");
+  expect(host.querySelector('[aria-label^="Set a budget"]')).toBeNull();
 });
 
 it("counts over-budget rows in a closed section and folds unused ones", () => {
@@ -166,7 +242,7 @@ it("counts over-budget rows in a closed section and folds unused ones", () => {
     budget: { poolCents: 100000, allocations: { groceries: 1000 }, exists: true },
   } as GroupSnapshot);
   const header = host.querySelector<HTMLButtonElement>("section [aria-expanded]")!;
-  act(() => header.click());
+  expect(header.getAttribute("aria-expanded")).toBe("false");
   expect(header.textContent).toContain("1 over budget");
   act(() => header.click());
   expect(host.textContent).not.toContain("Food (general)");

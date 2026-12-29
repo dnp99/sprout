@@ -8,12 +8,14 @@ import { BriefcaseBusiness, Info, MoreHorizontal, Pencil, Trash2 } from "lucide-
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 import { Modal } from "@/components/ui/overlays";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { EmojiIconPickerButton } from "@/components/shared/EmojiIconPicker";
+import { EmojiPickerButton } from "@/components/ui/EmojiPickerButton";
 import { Popover } from "@/components/ui/Popover";
 import { formatBudgetInput, formatMoney, parseBudgetInput } from "@/lib/format";
+import { budgetSaveMonth } from "@/lib/trends";
 import type { IncomeSource } from "@/lib/types";
+import { useMonthBudget } from "@/hooks/useMonthBudget";
+import { PastMonthHint } from "./budget-editor/PastMonthHint";
 import { useStore } from "@/state/store";
-import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 
 export type IncomeSourcesBudgetPanelHandle = {
@@ -30,9 +32,8 @@ export const IncomeSourcesBudgetPanel = forwardRef<
   }
 >(function IncomeSourcesBudgetPanel({ monthKey, compact = false, showAddButton = true }, ref) {
   const t = useTranslations("budget");
-  const { incomeSources, transactions } = useStore(
-    useShallow((s) => ({ incomeSources: s.incomeSources, transactions: s.transactions })),
-  );
+  const transactions = useStore((s) => s.transactions);
+  const { incomeSources } = useMonthBudget(monthKey);
   const [editing, setEditing] = useState<IncomeSource | null | "new">(null);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<IncomeSource | null>(null);
@@ -66,6 +67,7 @@ export const IncomeSourcesBudgetPanel = forwardRef<
           <div className="mt-4">
             <IncomeSourceForm
               source={editing === "new" ? undefined : editing}
+              month={budgetSaveMonth(monthKey)}
               onDone={() => setEditing(null)}
             />
           </div>
@@ -243,7 +245,16 @@ function IncomeRow({
     </div>
   );
 }
-function IncomeSourceForm({ source, onDone }: { source?: IncomeSource; onDone: () => void }) {
+function IncomeSourceForm({
+  source,
+  month,
+  onDone,
+}: {
+  source?: IncomeSource;
+  /** The expected amount counts from here onward. */
+  month: string;
+  onDone: () => void;
+}) {
   const t = useTranslations("budget");
   const save = useStore((s) => s.saveIncomeSource);
   const [name, setName] = useState(source?.name ?? "");
@@ -258,7 +269,7 @@ function IncomeSourceForm({ source, onDone }: { source?: IncomeSource; onDone: (
     if (!valid) return;
     setBusy(true);
     try {
-      await save({ name: name.trim(), emoji, expectedMonthlyCents: cents }, source?.id);
+      await save({ name: name.trim(), emoji, expectedMonthlyCents: cents, month }, source?.id);
       onDone();
     } finally {
       setBusy(false);
@@ -276,12 +287,7 @@ function IncomeSourceForm({ source, onDone }: { source?: IncomeSource; onDone: (
         <label className="block text-[12px] font-semibold text-ink">
           {t("icon")}
           <div className="mt-1.5">
-            <EmojiIconPickerButton
-              value={emoji}
-              onChange={setEmoji}
-              title={t("incomeSourceIcon")}
-              ariaLabel={t("incomeSourceIcon")}
-            />
+            <EmojiPickerButton value={emoji} onChange={setEmoji} label={t("incomeSourceIcon")} />
           </div>
         </label>
         <label className="block min-w-0 flex-1 text-[12px] font-semibold text-ink">
@@ -304,6 +310,7 @@ function IncomeSourceForm({ source, onDone }: { source?: IncomeSource; onDone: (
           className="mt-1.5 h-11 w-full rounded-[9px] border border-edge bg-card px-3 text-[13px] outline-none focus:border-primary"
         />
       </label>
+      <PastMonthHint month={month} />
       <button
         disabled={!valid || busy}
         className="action-button h-11 w-full rounded-[9px] bg-primary text-[13px] font-semibold text-onprimary disabled:opacity-50"

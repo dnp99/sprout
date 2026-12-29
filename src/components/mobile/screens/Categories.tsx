@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/overlays";
 
 import { useMemo, useState } from "react";
 import { IncomeSourcesBudgetPanel } from "@/components/shared/IncomeSourcesBudgetPanel";
+import { useMonthBudget } from "@/hooks/useMonthBudget";
 import { buildBudgetTrackingView } from "@/lib/budget-view";
 import { resolveViewMonth } from "@/lib/trends";
 import { useStore } from "@/state/store";
@@ -21,46 +22,35 @@ import { useTranslations } from "next-intl";
 export function Categories() {
   const t = useTranslations("budget");
   const fmt = useFormatters();
-  const {
-    user,
-    categories,
-    recurring,
-    transactions,
-    viewMonthKey,
-    webBudgets,
-    openCategory,
-    goMobile,
-    set,
-  } = useStore(
-    useShallow((s) => ({
-      user: s.user,
-      categories: s.categories,
-      recurring: s.recurring,
-      transactions: s.transactions,
-      viewMonthKey: s.viewMonthKey,
-      webBudgets: s.webBudgets,
-      openCategory: s.openCategory,
-      goMobile: s.goMobile,
-      set: s.set,
-    })),
-  );
+  const { categories, recurring, transactions, viewMonthKey, openCategory, goMobile, set } =
+    useStore(
+      useShallow((s) => ({
+        categories: s.categories,
+        recurring: s.recurring,
+        transactions: s.transactions,
+        viewMonthKey: s.viewMonthKey,
+        openCategory: s.openCategory,
+        goMobile: s.goMobile,
+        set: s.set,
+      })),
+    );
   const [addingCategory, setAddingCategory] = useState(false);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<"expenses" | "income">("expenses");
 
   const monthKey = resolveViewMonth(viewMonthKey, transactions);
+  const { poolCents, budgets } = useMonthBudget(monthKey);
   const view = useMemo(
     () =>
       buildBudgetTrackingView({
-        totalBudgetCents: user.budgetPoolCents,
-        budgets: webBudgets,
+        totalBudgetCents: poolCents,
+        budgets,
         categories,
         recurring,
         transactions,
         monthKey,
         labels: { fixed: t("fixed"), flexible: t("flexible") },
       }),
-    [user.budgetPoolCents, webBudgets, categories, recurring, transactions, monthKey, t],
+    [poolCents, budgets, categories, recurring, transactions, monthKey, t],
   );
 
   return (
@@ -69,7 +59,7 @@ export function Categories() {
         {addingCategory && (
           <Modal title={t("addCategory")} onClose={() => setAddingCategory(false)}>
             <div className="mt-3">
-              <AddCategoryForm onDone={() => setAddingCategory(false)} />
+              <AddCategoryForm month={monthKey} onDone={() => setAddingCategory(false)} />
             </div>
           </Modal>
         )}
@@ -98,6 +88,8 @@ export function Categories() {
               <div className="mt-4">
                 <BudgetSections
                   compact
+                  monthKey={monthKey}
+                  ledger="personal"
                   groups={view.groups}
                   onOpen={openCategory}
                   onSetBudget={(id) => {
