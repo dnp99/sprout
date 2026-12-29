@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "Rechercher une catégorie",
-    "hint": "Ouvrez une catégorie pour voir ses sous-catégories ou choisir la catégorie parente.",
+    "suggested": "Suggestions",
+    "all": "Toutes les catégories",
+    "newCategory": "Nouvelle catégorie",
+    "newName": "Nom de la catégorie",
+    "add": "Ajouter",
+    "createFailed": "Impossible d’ajouter cette catégorie. Réessayez.",
     "expand": "Sous-catégories de {name}",
     "empty": "Aucune catégorie correspondante.",
     "selectParent": "{name} seulement"

@@ -224,7 +224,8 @@ export interface AppActions {
   sweepRoundups: () => Promise<RoundupSweepResult>;
   saveRecurring: (input: RecurringInput, id?: string) => Promise<void>;
   removeRecurring: (id: string) => Promise<void>;
-  saveCategory: (input: CategoryInput, id?: string) => Promise<void>;
+  /** Returns the category's id, so a new one can be used right away. */
+  saveCategory: (input: CategoryInput, id?: string) => Promise<string>;
   removeCategory: (id: string) => Promise<void>;
   saveIncomeSource: (
     input: { name: string; emoji: string; expectedMonthlyCents: number },

@@ -35,7 +35,8 @@ dates.
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It
   supports All income sources, each saved source, and Unassigned income.
-- Individual desktop expense rows expose an inline category picker. Income rows
+- Individual desktop expense rows open the shared
+  [category menu](transaction-category-picker.md) from their category. Income rows
   use that same cell for an inline **Income source** picker instead; income has
   no expense category, and the picker updates only the selected transaction.
   Inline changes and edit-form saves and deletions all show the

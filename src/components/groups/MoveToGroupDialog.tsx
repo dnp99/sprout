@@ -39,8 +39,13 @@ function MoveDialog({ txn }: { txn: Transaction }) {
   const fmt = useFormatters();
   const router = useRouter();
   const { showToast } = useToast();
-  const { list, set, move } = useStore(
-    useShallow((s) => ({ list: s.groupList, set: s.set, move: s.moveToGroup })),
+  const { list, set, move, saveGroup } = useStore(
+    useShallow((s) => ({
+      list: s.groupList,
+      set: s.set,
+      move: s.moveToGroup,
+      saveGroup: s.saveGroup,
+    })),
   );
   const options = list.filter((group) => !group.archivedAt);
   // With several groups nothing is preselected: a wrong guess would share a
@@ -76,6 +81,12 @@ function MoveDialog({ txn }: { txn: Transaction }) {
     if (busy || !current?.data) return null;
     setBusy(true);
     try {
+      if (operation.type !== "entry") {
+        // A category added from the form's menu. Only the record itself is the move.
+        const added = await saveGroup(operation, current.data.group);
+        setRead({ id: groupId, data: await readGroup(groupId) });
+        return added;
+      }
       const result = await move(txn.id, operation, current.data.group);
       showToast(
         { title: t("done", { name }), detail: `${draft.merchant} · ${fmt.money(draft.cents)}` },

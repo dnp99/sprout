@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "搜索类别",
-    "hint": "打开类别以查看子类别，或在其中选择父类别。",
+    "suggested": "建议",
+    "all": "所有类别",
+    "newCategory": "新建类别",
+    "newName": "类别名称",
+    "add": "添加",
+    "createFailed": "无法添加此类别，请重试。",
     "expand": "{name}的子类别",
     "empty": "没有匹配的类别。",
     "selectParent": "仅{name}"

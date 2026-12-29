@@ -1,5 +1,14 @@
 import type { GroupEntry } from "./dto";
 
+/** An expense with its refunds, from any one of them: they always share a category. */
+export function refundFamily(entries: GroupEntry[], entryId: string): GroupEntry[] {
+  const active = entries.filter((entry) => !entry.voidedAt);
+  const entry = active.find((row) => row.id === entryId);
+  if (!entry) return [];
+  const original = entry.refundOf ?? entry.id;
+  return active.filter((row) => row.id === original || row.refundOf === original);
+}
+
 /** Keep refund families together and never replace an existing manual category. */
 export function groupCategoryCandidates(entries: GroupEntry[], limit = 200): GroupEntry[] {
   const active = entries.filter((e) => !e.voidedAt);

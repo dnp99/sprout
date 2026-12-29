@@ -371,6 +371,8 @@ export function GroupTransactions({
                           selected.length >= MAX_GROUP_BULK && !(entry.id in selection)
                         }
                         disabled={busy}
+                        categoryDisabled={writesPaused}
+                        refresh={refresh}
                         onToggle={() => toggle(entry)}
                         onOpen={() => setDetailId(entry.id)}
                         onEdit={() => onEdit(entry)}

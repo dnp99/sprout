@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "搜尋類別",
-    "hint": "開啟類別以查看子類別，或在其中選擇父類別。",
+    "suggested": "建議",
+    "all": "所有類別",
+    "newCategory": "新增類別",
+    "newName": "類別名稱",
+    "add": "新增",
+    "createFailed": "無法新增此類別，請再試一次。",
     "expand": "{name}的子類別",
     "empty": "沒有相符的類別。",
     "selectParent": "僅{name}"

@@ -8,18 +8,27 @@ const capture = vi.hoisted(() => ({
   push: vi.fn(),
   desktop: false,
   hidden: 0,
+  setCategory: vi.fn(),
+  saveGroup: vi.fn(),
 }));
 vi.mock("@/hooks/useTransactionFieldVisibility", () => ({
   useTransactionFieldVisibility: () => {},
 }));
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => capture.desktop }));
 vi.mock("@/state/store", () => ({
-  useStore: (select: (s: unknown) => unknown) => select({ editedHighlight: true, locale: "en-CA" }),
+  useStore: (select: (s: unknown) => unknown) =>
+    select({
+      editedHighlight: true,
+      locale: "en-CA",
+      setGroupEntryCategory: capture.setCategory,
+      saveGroup: capture.saveGroup,
+    }),
 }));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { count?: number }) =>
     key === "monthCount" ? `monthCount: ${values?.count}` : key,
 }));
+vi.mock("@/components/ui/Toast", () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: capture.push }) }));
 vi.mock("@/i18n/useFormatters", () => ({
   useFormatters: () => ({
@@ -541,4 +550,33 @@ it("offers day selection on phones only while selecting", () => {
   click("select");
   act(() => dayBox().click());
   expect(capture.selection).toHaveLength(2);
+});
+
+it("changes a category from a desktop row without opening the record", async () => {
+  capture.desktop = true;
+  capture.setCategory.mockReset().mockResolvedValue(undefined);
+  capture.saveGroup.mockReset().mockResolvedValue({ id: "new" });
+  const data = fixture(1);
+  data.categories = [{ id: "food", name: "Food", emoji: "🥕", color: "#c98a5a", archived: false }];
+  start(data);
+  const open = () =>
+    act(() => container.querySelector<HTMLButtonElement>('.txrow [role="combobox"]')!.click());
+  const pick = (text: string) =>
+    [
+      ...document.querySelectorAll<HTMLButtonElement>("[data-transaction-category-picker] button"),
+    ].find((button) => button.textContent!.endsWith(text))!;
+  open();
+  await act(async () => pick("Food").click());
+  expect(capture.setCategory).toHaveBeenCalledWith("row-0", "food");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  open();
+  act(() => pick("newCategory").click());
+  const name = document.querySelector<HTMLInputElement>('input[aria-label="newName"]')!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "Garden");
+    name.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => pick("add").click());
+  expect(capture.saveGroup.mock.calls[0][0]).toMatchObject({ type: "category", name: "Garden" });
+  expect(capture.setCategory).toHaveBeenLastCalledWith("row-0", "new");
 });

@@ -29,7 +29,7 @@ The shared domain search applies filters and sorting before server pagination. W
 
 ## Records and selection
 
-Desktop rows have merchant, category, payer and amount, then an arrow; pressing one opens the record. Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view, and on phones from the row menu. Archived groups remain read-only.
+Desktop rows have merchant, category, payer and amount, then an arrow; pressing one opens the record, except its category, which opens the shared [category menu](transaction-category-picker.md). Mobile cards retain category, payer, recorded time and amount. The transaction date is shown next to the category in medium-weight ink, with the category and separator in muted ink. Split and edited badges remain alongside the merchant. Opening a record displays its details and shares; Edit and expense Refund are available from the details view, and on phones from the row menu. Archived groups remain read-only.
 
 The desktop columns need 470px: the sum of the `GROUP_COLUMNS` minimums, gaps and padding, repeated as the `.group-table-scroll` minimum in `desktop-transactions.css`. Change both together. Narrower tables scroll sideways.
 

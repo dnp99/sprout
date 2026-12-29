@@ -1,16 +1,18 @@
 "use client";
-import { categoryLabel } from "@/lib/categories/labels";
 
 import { Select } from "@/components/ui/Select";
 
 import { useState } from "react";
+import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { usePersonalCategoryMenu } from "@/hooks/useCategoryMenu";
+import { CategoryMenuButton } from "./CategoryMenuButton";
 import { useToast } from "@/components/ui/Toast";
 import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 
-/** A compact category or income-source dropdown for a single transaction, used
+/** A compact category menu or income-source dropdown for a single transaction, used
  *  inline in the web Transactions table so the row remains editable without
  *  opening the full editor. */
 export function InlineCategoryPicker({
@@ -31,6 +33,7 @@ export function InlineCategoryPicker({
       updateTransaction: s.updateTransaction,
     })),
   );
+  const categoryMenu = usePersonalCategoryMenu();
   const [busy, setBusy] = useState(false);
 
   if (txn.isIncome) {
@@ -75,15 +78,14 @@ export function InlineCategoryPicker({
     );
   }
 
-  async function change(value: string) {
+  async function change(value: string, name: string) {
     setBusy(true);
     try {
       await setTransactionCategory(txn.id, value || null);
-      const category = categories.find((item) => item.id === value);
       showToast(
         tTxns("bulkCategoryChanged", {
           count: 1,
-          category: category?.name ?? tTxns("uncategorized"),
+          category: name || tTxns("uncategorized"),
         }),
       );
     } catch {
@@ -93,37 +95,48 @@ export function InlineCategoryPicker({
     }
   }
 
-  const uncategorized = txn.categoryId === null;
+  const category = categories.find((item) => item.id === txn.categoryId);
   return (
-    <InlineSelect
-      value={txn.categoryId ?? ""}
-      disabled={busy || disabled}
-      ariaLabel={t("category")}
-      uncategorized={uncategorized}
-      onChange={change}
+    <span
+      // The row opens the full editor; its category opens the menu instead.
+      onClick={(event) => event.stopPropagation()}
+      className="relative inline-flex w-full max-w-full items-center"
     >
-      <option value="">{uncategorized ? t("categorize") : t("uncategorized")}</option>
-      {categories.map((c) => (
-        <option data-icon={c.emoji} key={c.id} value={c.id}>
-          {categoryLabel(categories, c)}
-        </option>
-      ))}
-    </InlineSelect>
+      <CategoryMenuButton
+        categories={categories}
+        value={txn.categoryId ?? ""}
+        onChange={(value, name) => void change(value, name)}
+        label={t("category")}
+        placeholder={category ? t("uncategorized") : t("categorize")}
+        required={false}
+        disabled={busy || disabled}
+        suggest={() => categoryMenu.suggest(txn.merchant, txn.categoryId ?? "")}
+        onCreate={categoryMenu.create}
+        leading={category && <EntitySymbol emoji={category.emoji} size={16} />}
+        className={rowPickerClass(!category)}
+      />
+    </span>
   );
 }
+
+/** Quiet until hovered; a missing category stands out. Shared with group rows. */
+export const rowPickerClass = (uncategorized: boolean) =>
+  `themed-select-trigger max-w-full rounded-[8px] border py-1 text-[12px] font-semibold outline-none transition ${
+    uncategorized
+      ? "border-soft-border bg-primary-soft text-primary"
+      : "border-edge bg-transparent text-ink hover:border-soft-border hover:bg-track focus:border-primary"
+  }`;
 
 function InlineSelect({
   value,
   disabled,
   ariaLabel,
-  uncategorized = false,
   onChange,
   children,
 }: {
   value: string;
   disabled: boolean;
   ariaLabel: string;
-  uncategorized?: boolean;
   onChange: (value: string) => void | Promise<void>;
   children: React.ReactNode;
 }) {
@@ -138,11 +151,7 @@ function InlineSelect({
         disabled={disabled}
         onChange={(event) => void onChange(event.target.value)}
         aria-label={ariaLabel}
-        className={`max-w-full cursor-pointer truncate rounded-[8px] border py-1 pl-2.5 pr-[26px] text-[12px] font-semibold outline-none transition ${
-          uncategorized
-            ? "border-soft-border bg-primary-soft text-primary"
-            : "border-edge bg-transparent text-ink hover:border-soft-border hover:bg-track focus:border-primary"
-        } appearance-none disabled:opacity-50`}
+        className={rowPickerClass(false)}
       >
         {children}
       </Select>

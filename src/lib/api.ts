@@ -253,7 +253,7 @@ export const updateProfile = (input: ProfileInput) => patchMe({ ...input });
 /** Acknowledge a curated release for the signed-in account, without editing profile fields. */
 export const acknowledgeReleaseApi = (version: number) => patchMe({ whatsNewSeenVersion: version });
 
-async function writeJson(url: string, method: string, body?: unknown): Promise<void> {
+async function sendJson(url: string, method: string, body?: unknown): Promise<Response> {
   const res = await fetch(url, {
     method,
     headers: body === undefined ? undefined : { "content-type": "application/json" },
@@ -262,7 +262,11 @@ async function writeJson(url: string, method: string, body?: unknown): Promise<v
   if (!res.ok) {
     throw new Error((await res.json().catch(() => ({}))).error ?? "Request failed.");
   }
+  return res;
 }
+const writeJson = async (...request: Parameters<typeof sendJson>): Promise<void> => {
+  await sendJson(...request);
+};
 
 /** Save the monthly plan's changed amounts in one all-or-nothing request. */
 export const saveBudgetPlanApi = (plan: BudgetPlanPatch) => writeJson("/api/budget", "PATCH", plan);
@@ -427,8 +431,9 @@ export async function categorizeBacklogApi(): Promise<BacklogResult> {
   return (await res.json()).result;
 }
 
-export const createCategoryApi = (input: CategoryInput) =>
-  writeJson("/api/categories", "POST", input);
+/** Returns the new category's id. */
+export const createCategoryApi = async (input: CategoryInput): Promise<string> =>
+  (await (await sendJson("/api/categories", "POST", input)).json()).category.id;
 export const updateCategoryApi = (id: string, input: CategoryInput) =>
   writeJson(`/api/categories/${id}`, "PATCH", input);
 export const deleteCategoryApi = (id: string) => writeJson(`/api/categories/${id}`, "DELETE");

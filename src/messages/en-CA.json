@@ -21,7 +21,12 @@
   },
   "categoryPicker": {
     "search": "Search categories",
-    "hint": "Open a category to see its subcategories, or choose the parent inside.",
+    "suggested": "Suggested",
+    "all": "All categories",
+    "newCategory": "New category",
+    "newName": "Category name",
+    "add": "Add",
+    "createFailed": "Couldn’t add this category. Try again.",
     "expand": "Subcategories in {name}",
     "empty": "No matching categories.",
     "selectParent": "{name} only"

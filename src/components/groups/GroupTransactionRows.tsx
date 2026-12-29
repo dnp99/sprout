@@ -16,6 +16,7 @@ import { groupCategoryLabel } from "@/lib/groups/category-tree";
 import { groupIncomeSourceName } from "@/lib/groups/income-source-label";
 import { transactionSplitBreakdown } from "@/lib/groups/split-breakdown";
 import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
+import { GroupRowCategory } from "./GroupRowCategory";
 import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
 import { buttonClass, dangerClass, primaryClass } from "./ui";
@@ -42,6 +43,8 @@ export function GroupTransactionRow({
   onDelete,
   recentlyEdited,
   selectionDisabled = false,
+  categoryDisabled = false,
+  refresh,
   showDate = true,
 }: {
   entry: GroupEntry;
@@ -57,6 +60,9 @@ export function GroupTransactionRow({
   onDelete: () => void;
   recentlyEdited: boolean;
   selectionDisabled?: boolean;
+  /** Another write is settling, so a category change would be refused. */
+  categoryDisabled?: boolean;
+  refresh: (background?: boolean) => Promise<void>;
   /** Rows under a day heading leave the date to it. */
   showDate?: boolean;
 }) {
@@ -144,10 +150,19 @@ export function GroupTransactionRow({
             <Wallet size={13} strokeWidth={2} aria-hidden className="shrink-0 text-primary" />
           )}
         </div>
-        <span className="flex min-w-0 items-center gap-2" title={categoryName}>
-          <EntitySymbol emoji={icon} color={category?.color} size={16} />
-          <CategoryPath label={categoryName} />
-        </span>
+        {income || selecting || data.group.archivedAt ? (
+          <span className="flex min-w-0 items-center gap-2" title={categoryName}>
+            <EntitySymbol emoji={icon} color={category?.color} size={16} />
+            <CategoryPath label={categoryName} />
+          </span>
+        ) : (
+          <GroupRowCategory
+            entry={entry}
+            data={data}
+            disabled={disabled || categoryDisabled}
+            refresh={refresh}
+          />
+        )}
         <span className="truncate text-muted" title={payer}>
           {payer}
         </span>
