@@ -23,9 +23,10 @@ search retains categories, amount bounds, clear filters and saved views. The
 legacy mobile Search destination reuses Transactions instead of maintaining a
 second independent search page.
 
-All dates is the initial scope. A month becomes inclusive first/last-day bounds;
+The header month is the initial scope
+([transactions.md](transactions.md)). A month becomes inclusive first/last-day bounds;
 an exact date uses the same start/end date. Existing saved custom ranges remain
-available. An empty query never introduces an implicit selected-month filter.
+available. An empty query never changes the date scope.
 Explicit calendar navigation still selects that month/day through the same date
 bounds. Personal mobile summaries total the visible result set, excluding
 internal moves and preserving reimbursement accounting.

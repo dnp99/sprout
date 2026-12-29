@@ -13,7 +13,8 @@ export function businessTransactionView(id: string): Partial<AppState> {
     txnOrigin: "all",
     txnQuery: "",
     webDateFrom: "",
-    webTxnSelectedMonth: false,
+    // The business period above opens all dates; without a business the month applies again.
+    webTxnSelectedMonth: true,
     webDateTo: "",
     txnAmountMin: "",
     txnAmountMax: "",

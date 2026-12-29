@@ -107,9 +107,7 @@ retains the current sort. Phone sorting uses the existing four presets.
 
 All dates, month, day and custom inclusive date bounds remain available through
 `SearchDateScope`. Explicit bounds replace the ordinary month scope. Without
-bounds, the existing ledger scope applies: desktop Personal defaults to all dates,
-mobile Personal retains its current month/all-dates flag, and Group defaults to
-the selected month. The editor states its effective scope. Reset/Clear do not
+bounds, both ledgers follow the selected month on every layout until All dates is chosen. The editor states its effective scope. Reset/Clear do not
 change the month selector. On phones they also return the type to All, because it is
 chosen in this panel; on desktop the toolbar owns the type and it stays. Search remains independent of Reset.
 Business period behavior and Group search's all-date scope remain intact.

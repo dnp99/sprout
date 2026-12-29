@@ -18,6 +18,6 @@ export function personalAdvancedReset(mobile: boolean): Partial<AppState> {
     webDateTo: "",
     ...(mobile
       ? { searchDateFrom: "", searchDateTo: "", mobileTxnAllDates: false }
-      : { webSortKey: "date", webSortDir: "desc" }),
+      : { webTxnSelectedMonth: true, webSortKey: "date", webSortDir: "desc" }),
   };
 }

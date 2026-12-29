@@ -94,7 +94,7 @@ export function Import({
       webTxnType: "uncategorized",
       webDateFrom: range?.from ?? "",
       webDateTo: range?.to ?? "",
-      webTxnSelectedMonth: false,
+      webTxnSelectedMonth: !!range,
     });
   };
 

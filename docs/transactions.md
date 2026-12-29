@@ -1,8 +1,10 @@
 # Transactions
 
-Desktop Transactions starts across all dates. Selecting a month in the header
-or opening **View all** from the Overview calendar switches to that month
-without adding an explicit date range. Mobile starts in the selected month.
+Transactions opens on the month in the header, on desktop and phones and in both
+ledgers. **All dates** in Filters shows the whole history; its chip, Clear filters
+or choosing a month returns to the month. Links to records that can be from any
+month, such as a business's history or everything that needs a category, open on all
+dates.
 
 ## Scope rules
 

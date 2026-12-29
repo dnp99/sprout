@@ -163,7 +163,7 @@ export function TransactionFilters({
     return {
       forKind: mobile ? configFor : undefined,
       multipleCategories: true,
-      defaultMonth: mobile || s.selectedMonth,
+      defaultMonth: true,
       month,
       categories: income
         ? []
