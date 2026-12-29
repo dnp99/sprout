@@ -104,11 +104,9 @@ export function BudgetRow({
             <div
               className={`flex items-center gap-2 text-[13px] text-ink ${nested ? "font-medium" : "font-semibold"}`}
             >
-              {!nested && (
-                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
-                  <EntitySymbol emoji={row.emoji} />
-                </span>
-              )}
+              <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
+                <EntitySymbol emoji={row.emoji} />
+              </span>
               <span className="truncate">{name}</span>
             </div>
             {!inline && (
@@ -119,9 +117,7 @@ export function BudgetRow({
               </div>
             )}
           </div>
-          <div
-            className={`flex-none text-right ${nested ? "" : "pt-1"} text-[12px] font-medium text-muted`}
-          >
+          <div className="flex-none pt-1 text-right text-[12px] font-medium text-muted">
             {inline ? amounts : planned && <BudgetLeft cents={row.remainingCents} />}
           </div>
         </div>

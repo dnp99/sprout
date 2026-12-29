@@ -29,7 +29,7 @@ collapsed section cannot hide a problem. Rows depend on their status:
 ### Three levels, and what starts open
 
 Each level looks different at every size. A section is a plain heading on the page with its totals and
-its number of categories. Its categories share one card below it. A subcategory has no icon and is
+its number of categories. Its categories share one card below it. A subcategory's icon is
 indented to its parent's name; on phones, one without an amount of its own is a single line.
 
 **A parent with subcategories can be closed too**, with the arrow at its left. Its row keeps the

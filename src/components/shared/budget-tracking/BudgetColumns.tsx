@@ -125,11 +125,9 @@ export function BudgetColumnsRow({
         onClick={() => onOpen(row.categoryId, general)}
         className={`flex min-h-11 min-w-0 items-center gap-2 text-left text-[14px] text-ink ${nested ? "font-medium" : "font-bold"} ${STRETCHED}`}
       >
-        {!nested && (
-          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
-            <EntitySymbol emoji={row.emoji} />
-          </span>
-        )}
+        <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
+          <EntitySymbol emoji={row.emoji} />
+        </span>
         <span className="min-w-0">
           <span className="block truncate" title={name}>
             {name}
