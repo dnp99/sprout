@@ -185,7 +185,7 @@
     "keepEditing": "Keep editing",
     "allocated": "Allocated",
     "spentThisMonth": "Spent this month",
-    "budgetAndSpent": "{budget} budget · {spent} spent",
+    "budgetAndSpent": "{spent} of {budget}",
     "spentAmount": "{amount} spent",
     "categoryCount": "{count, plural, one {# category} other {# categories}}",
     "otherCategories": "Other categories",
@@ -929,14 +929,10 @@
       "roundUp": "Round up"
     },
     "form": {
-      "icon": "Icon",
-      "name": "Name",
       "namePlaceholder": "Japan trip",
       "target": "Target",
       "savedSoFar": "Saved so far",
       "targetDate": "Target date (optional)",
-      "color": "Color",
-      "colorAria": "color {color}",
       "roundupTitle": "Round-up destination",
       "roundupBody": "Spare change from your purchases sweeps into this goal.",
       "errName": "Give your goal a name.",

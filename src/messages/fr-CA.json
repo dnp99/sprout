@@ -185,7 +185,7 @@
     "keepEditing": "Continuer",
     "allocated": "Réparti",
     "spentThisMonth": "Dépensé ce mois-ci",
-    "budgetAndSpent": "Budget {budget} · {spent} dépensés",
+    "budgetAndSpent": "{spent} sur {budget}",
     "spentAmount": "{amount} dépensés",
     "categoryCount": "{count, plural, one {# catégorie} other {# catégories}}",
     "otherCategories": "Autres catégories",
@@ -929,14 +929,10 @@
       "roundUp": "Arrondir"
     },
     "form": {
-      "icon": "Icône",
-      "name": "Nom",
       "namePlaceholder": "Voyage au Japon",
       "target": "Cible",
       "savedSoFar": "Épargné à ce jour",
       "targetDate": "Date cible (facultatif)",
-      "color": "Couleur",
-      "colorAria": "couleur {color}",
       "roundupTitle": "Destination des arrondis",
       "roundupBody": "La petite monnaie de vos achats est versée dans cet objectif.",
       "errName": "Donnez un nom à votre objectif.",

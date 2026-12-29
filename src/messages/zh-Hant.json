@@ -185,7 +185,7 @@
     "keepEditing": "繼續編輯",
     "allocated": "已分配",
     "spentThisMonth": "本月已花費",
-    "budgetAndSpent": "預算 {budget} · 已花費 {spent}",
+    "budgetAndSpent": "{spent} / {budget}",
     "spentAmount": "已花費 {amount}",
     "categoryCount": "{count, plural, other {# 個分類}}",
     "otherCategories": "其他分類",
@@ -929,14 +929,10 @@
       "roundUp": "歸集零錢"
     },
     "form": {
-      "icon": "圖示",
-      "name": "名稱",
       "namePlaceholder": "日本旅行",
       "target": "目標金額",
       "savedSoFar": "已存金額",
       "targetDate": "目標日期（可選）",
-      "color": "顏色",
-      "colorAria": "顏色 {color}",
       "roundupTitle": "零錢存入目標",
       "roundupBody": "消費湊整的零錢將歸集到此目標。",
       "errName": "請填寫目標名稱。",

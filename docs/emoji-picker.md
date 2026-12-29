@@ -1,6 +1,6 @@
 # Emoji picker
 
-One picker sets every icon a person can choose: categories, income sources, businesses, a
+One picker sets every icon a person can choose: categories, income sources, businesses, goals, a
 group's icon and the Personal icon. It has the whole emoji catalogue, about 1,900.
 
 | Piece                          | Role                                                      |

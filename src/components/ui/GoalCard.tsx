@@ -46,8 +46,8 @@ export function GoalCard({
       </div>
       <div className="mt-3.5 h-2.5 overflow-hidden rounded-full bg-track">
         <div
-          className="soft-chart-mark h-full rounded-full"
-          style={{ width: `${percent}%`, background: goal.color }}
+          className="soft-chart-mark h-full rounded-full bg-primary"
+          style={{ width: `${percent}%` }}
         />
       </div>
       <div className="mt-2.5 flex justify-between text-[12.5px] font-semibold text-muted">

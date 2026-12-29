@@ -71,6 +71,12 @@ it.each([
   expect(save().disabled).toBe(true);
 });
 
+it("picks a goal's emoji from the shared picker, with no colour to choose", () => {
+  render(<EditGoalForm goal={goal} onDone={vi.fn()} />);
+  expect(container.querySelector('button[aria-haspopup="dialog"]')).not.toBeNull();
+  expect(container.textContent).not.toContain("Color");
+});
+
 it("leaves Save on for a new one, which says what is missing", () => {
   render(<EditGoalForm onDone={vi.fn()} />);
   expect(save().disabled).toBe(false);
