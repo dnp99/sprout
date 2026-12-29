@@ -1,7 +1,7 @@
 "use client";
 
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
-import { GroupShareTag, TxnSymbol } from "@/components/ui/GroupShareMarks";
+import { RowNote, TxnSymbol } from "@/components/ui/GroupShareMarks";
 
 import { ChevronLeft } from "lucide-react";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -107,13 +107,14 @@ export function CategoryDetailPanel({
                     </TxnSymbol>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-ink">
-                      <span className="truncate">{recordName(txn.merchant)}</span>
-                      <GroupShareTag txn={txn} />
+                    <div className="truncate text-[12.5px] font-semibold text-ink">
+                      {recordName(txn.merchant)}
                     </div>
-                    <div className="text-[10.5px] font-medium text-muted">
-                      {fmt.txnDate(txn.occurredAt)}
-                    </div>
+                    <RowNote
+                      txn={txn}
+                      note={fmt.txnDate(txn.occurredAt)}
+                      className="text-[10.5px] font-medium text-muted"
+                    />
                   </div>
                   <span
                     className={`text-[12.5px] font-semibold tabular-nums ${

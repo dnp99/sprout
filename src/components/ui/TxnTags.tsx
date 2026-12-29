@@ -4,7 +4,7 @@ import type { Transaction } from "@/lib/types";
 /** Small badges that mark a transaction as excluded from budget (internal move)
  *  or as having had its spare change swept into a goal. Renders nothing for an
  *  ordinary transaction. Shared by the web table + mobile card. Group shares
- *  are marked beside the merchant instead (GroupShareTag). */
+ *  are named under the merchant instead (RowNote). */
 export function TxnTags({ txn, className = "" }: { txn: Transaction; className?: string }) {
   if (!txn.excludeFromBudget && !txn.roundupSwept) return null;
   return (

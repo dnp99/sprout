@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineCategoryPicker } from "@/components/shared/InlineCategoryPicker";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { TxnTags } from "@/components/ui/TxnTags";
-import { GroupShareTag, TxnSymbol } from "@/components/ui/GroupShareMarks";
+import { RowNote, TxnSymbol } from "@/components/ui/GroupShareMarks";
 import type { Transaction } from "@/lib/types";
 import { useStore } from "@/state/store";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -95,15 +95,10 @@ export function DesktopTransactionRow({
           </TxnSymbol>
         </span>
         <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[13.5px] font-semibold">{recordName(txn.merchant)}</span>
-            <GroupShareTag txn={txn} />
+          <span className="block truncate text-[13.5px] font-semibold">
+            {recordName(txn.merchant)}
           </span>
-          {note && (
-            <span className="block truncate text-[11px] font-normal text-muted" title={note}>
-              {note}
-            </span>
-          )}
+          <RowNote txn={txn} note={note} className="text-[11px] font-normal text-muted" />
         </span>
         <TxnTags txn={txn} />
       </button>
