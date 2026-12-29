@@ -124,7 +124,7 @@ safe areas. They use the existing active-ledger composer and disabled rules.
 On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
 moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`).
-The bottom bar stays put and doesn't change. The button stays in the tab order, and reduced-motion settings
+The bottom bar stays and drops its labels at the same moment. The button stays in the tab order, and reduced-motion settings
 remove the fade. On phone Transactions the rows also fade out beneath the resting
 button (`.record-action-fade`), so no visible row menu is half covered; that fade
 leaves with the button.
@@ -261,7 +261,7 @@ is available within More. Desktop transaction tools retain their existing layout
 Home and Transactions keep one persistent mobile record action. Its transparent
 dock sits 12px above the measured bottom navigation; only the button receives
 touches. No opaque strip hides records, and bottom content padding keeps the
-final row scrollable above the action. Mobile navigation shows icons only,
+final row scrollable above the action. Mobile navigation labels its icons except while scrolling down,
 record metadata uses 12px text, and date/scope/report mode controls
 provide touch targets of at least 44px. Both appearances share this geometry.
 

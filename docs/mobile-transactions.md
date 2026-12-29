@@ -33,9 +33,9 @@ including each light/dark variant. No accounting, API or permission rules change
   again closes the field and clears the query. A query set elsewhere, such as by a
   saved view, always shows the field, so results are never narrowed invisibly.
   Active filter chips appear below. With neither, the area takes no space.
-- Pressing and holding any icon on this screen, including the header and tab bar, shows
+- Pressing and holding any icon on this screen, including the header's, shows
   its name (`IconNames`, both ledgers); letting go does nothing. The name is the button's
-  `aria-label`, so a new icon only needs that. Buttons that show words are left out.
+  `aria-label`, so a new icon only needs that. Buttons with words are left out, and so are the tabs.
 - `MobileTransactionTotals` and the record count share one line beside Select,
   wrapping the count beneath when amounts or translations need the room, with tabular figures and positive income ink. Integer-cent
   calculations and formatting remain at their existing call sites. Large amounts

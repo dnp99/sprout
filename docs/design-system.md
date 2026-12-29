@@ -788,7 +788,7 @@ labels. Their container may scroll horizontally when translations or browser
 text scaling exceed available width. Never combine zero flex bases,
 `min-width: 0`, and `overflow-wrap: anywhere` for segment labels: intrinsic-width
 controls then shrink below even short words. Arrow-key navigation reveals the
-focused option in the scroll track. The bottom bar shows no labels and the
+focused option in the scroll track. The bottom bar drops its labels while scrolling and the
 navigation rail truncates its own; this sizing rule belongs to segments/content tabs.
 
 Local extraction-regression audit (November 5, 2026): Appearance labels stay on

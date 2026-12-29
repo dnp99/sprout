@@ -77,7 +77,8 @@ Settings, which lists accounts on one line and gives Disconnect the most weight.
 
 Each is tested and shown before the next one starts.
 
-1. **Icon-only bottom bar.** Independent of the rest. Built; see
+1. **Icon-only bottom bar.** Independent of the rest. Built, then changed 2026-12-29: labels are
+   back, and only scrolling down leaves the icons alone; see
    [mobile navigation](../docs/mobile-bottom-navigation.md).
 2. **Accounts page without balances:** list, purchases for one account, Manage, sidebar item and
    the Settings link. Built; see [Accounts page](../docs/bank-sync.md#accounts-page). At the

@@ -1,14 +1,15 @@
 "use client";
 
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { useMobileNavHeight } from "@/hooks/useMobileNavHeight";
+import { useScrollingDown } from "@/hooks/useScrollingDown";
 import { MOBILE_LEDGER_TABS } from "./ledger-navigation";
 import { NAV_ICON, NAV_ICON_SELECTED } from "./nav-icons";
 
 /** Both ledgers measure the same pinned navigation, including the safe area.
- * Tabs show icons only; `collapsed` drops the visible label while each tab keeps
- * its accessible name and gains a matching tooltip, as in the collapsed rail. */
+ * Scrolling down leaves only the icons; each tab keeps its accessible name. */
 export function LedgerMobileTabs({
   active,
   onSelect,
@@ -22,6 +23,14 @@ export function LedgerMobileTabs({
 }) {
   const t = useTranslations("nav");
   const measure = useMobileNavHeight();
+  const { marker: markerRef, down, reset } = useScrollingDown<HTMLElement>(active);
+  const ref = useCallback(
+    (bar: HTMLElement | null) => {
+      markerRef.current = bar;
+      measure(bar);
+    },
+    [markerRef, measure],
+  );
   const activeTab =
     active === "goals"
       ? "budget"
@@ -32,7 +41,12 @@ export function LedgerMobileTabs({
     <Navigation
       layout="mobile"
       aria-label={label}
-      ref={measure}
+      ref={ref}
+      data-compact={down}
+      onFocus={(event) => {
+        // Keyboard users get the labels back; a tap also focuses, but keeps them away.
+        if (event.target.matches(":focus-visible")) reset();
+      }}
       className="mobile-bottom-nav lg:hidden"
     >
       {MOBILE_LEDGER_TABS.map((tab) => {
@@ -44,14 +58,16 @@ export function LedgerMobileTabs({
           <NavigationItem
             key={tab.id}
             variant="mobile"
-            collapsed
             data-destination={tab.id}
             active={selected}
-            label={t(tab.labelKey)}
+            // What people see is also what they can say to a voice assistant.
+            label={t(tab.id === "transactions" ? "records" : tab.labelKey)}
             icon={<Icon size={22} strokeWidth={2} aria-hidden="true" />}
             disabled={disabled}
             onClick={() => onSelect(tab)}
-          />
+          >
+            {tab.id === "budget" ? t("budget") : undefined}
+          </NavigationItem>
         );
       })}
     </Navigation>

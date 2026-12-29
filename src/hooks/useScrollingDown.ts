@@ -7,9 +7,10 @@ const TOP = 24;
 const STEP = 8;
 
 /** True while a phone page is being read downwards; false after scrolling up
- * and at either end. The floating Add button steps aside with it. Attach `marker`
- * to any element in the ledger shell. */
-export function useScrollingDown<T extends HTMLElement>() {
+ * and at either end. The Add button and the bottom bar share it so they always
+ * change together. Attach `marker` to any element in the ledger shell. `page`
+ * starts afresh on another screen, so a restored offset isn't read as a scroll. */
+export function useScrollingDown<T extends HTMLElement>(page?: string | null) {
   const marker = useRef<T>(null);
   const [down, setDown] = useState(false);
   useEffect(() => {
@@ -33,6 +34,6 @@ export function useScrollingDown<T extends HTMLElement>() {
       scroller.removeEventListener("scroll", update);
       setDown(false);
     };
-  }, []);
+  }, [page]);
   return { marker, down, reset: () => setDown(false) };
 }

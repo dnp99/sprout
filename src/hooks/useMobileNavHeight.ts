@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Safe-area insets can change the navigation height. Measure the
+/** Labels and safe-area insets can change the navigation height. Measure the
  * actual bar so the record dock never overlaps tabs, including after resizing.
  * The pager and dock reuse this measurement with their own height property. */
 export function useMobileNavHeight(property = "--mobile-nav-height") {
