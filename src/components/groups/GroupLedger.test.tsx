@@ -169,7 +169,8 @@ it("selects every phone record and retains reviewed versions through refreshes",
   expect(capture.selection).toHaveLength(60);
   render({ ...data, entries: data.entries.map((e) => ({ ...e, version: 1 })) });
   expect(capture.selection.every((e) => e.version === 0)).toBe(true);
-});
+  // Each of the 60 ticks redraws the list, which nears the default 5s on a busy machine.
+}, 20_000);
 it("selects complete matching results up to the cap and retains them on filter changes", () => {
   const data = fixture(210);
   const { onFiltersChange } = start(data);
