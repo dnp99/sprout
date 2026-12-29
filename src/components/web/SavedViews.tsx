@@ -87,6 +87,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
     <Popover open={open} onClose={() => setOpen(false)} className="relative inline-flex max-w-full">
       <Pill
         icon={<Bookmark size={13} strokeWidth={2} />}
+        aria-expanded={open}
         onClick={() => {
           if (!open) void collection.load();
           setOpen(!open);
