@@ -177,12 +177,13 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   including dropdowns and dialogs. Preserve existing corner radii and border
   treatments. Keep ledger-specific functions in logical secondary areas for
   later review, without changing their permissions or accounting behavior.
-- Desktop account controls use the bottom Account menu (no avatar, name or
-  greeting in the rail), including a separated Log out action. On mobile the
-  avatar opens one menu with two labelled parts: the open ledger's Settings
-  (plus Members in a group), then the person's account and Log out. Keep those
-  parts separate. The mobile tabs are Home, Transactions, Trends, Budget;
-  Settings is not a tab there, and stays in the desktop rail.
+- Settings is one page per ledger, headed by the open ledger's name, then Your
+  account, then Help & app; there is no separate account dialog. The phone avatar
+  and the desktop rail's bottom Account menu (no avatar, name or greeting in the
+  rail) hold the same three entries: Settings, Appearance and a separated Sign
+  out. The mobile tabs are Home, Transactions (labelled "Records" in the bar
+  only), Trends, Budget; Settings is not a tab there, and stays in the desktop
+  rail.
   Accounts (bank sync) is a Personal-only page for people with that feature: in the
   desktop rail, and on phones under Settings → Banks, never a tab.
   Budget and Goals share a navigation slot but retain separate pages and data.
@@ -218,8 +219,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   scroll rather than compress labels or shrink fonts. Verify shared-control
   changes in Appearance, calendars, transaction types, reports, and content
   tabs, including long translations.
-- **Phone bottom bar** shows icons without visible labels in both ledgers. Every
-  tab keeps a translated accessible name, a 44px target, the tinted active pill
+- **Phone bottom bar** shows icons with labels in both ledgers; only scrolling
+  down drops the labels and narrows the bar. Every tab keeps a translated accessible name, a 44px target, the tinted active pill
   and a visible keyboard focus ring. See
   [`docs/mobile-bottom-navigation.md`](docs/mobile-bottom-navigation.md).
 - **Selection styling** is shared across appearances: filled active
