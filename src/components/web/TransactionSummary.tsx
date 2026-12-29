@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
+import { CategoryPath } from "@/components/shared/CategoryPath";
 import { MonthTransactionCount } from "@/components/shared/MonthTransactionCount";
 import { dayRowTotals, type DayRow } from "@/lib/transactions/day-groups";
 import { topSpending } from "@/lib/transactions/top-spending";
@@ -119,9 +120,7 @@ export function TransactionSummary({
               const content = (
                 <>
                   <span className="flex w-5 flex-none justify-center">{category?.icon}</span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {category?.label ?? t("uncategorized")}
-                  </span>
+                  <CategoryPath label={category?.label ?? t("uncategorized")} />
                   <span className="font-semibold tabular-nums">{fmt.money(cents)}</span>
                 </>
               );

@@ -19,6 +19,7 @@ import { GroupSplitBreakdown } from "./GroupSplitBreakdown";
 import { GroupSplitPopover } from "./GroupSplitPopover";
 import { SplitBadge } from "./SplitBadge";
 import { buttonClass, dangerClass, primaryClass } from "./ui";
+import { CategoryPath } from "@/components/shared/CategoryPath";
 import { recordName } from "@/lib/record-name";
 
 /** Merchant, category, payer, then amount with its split and the arrow. */
@@ -145,7 +146,7 @@ export function GroupTransactionRow({
         </div>
         <span className="flex min-w-0 items-center gap-2" title={categoryName}>
           <EntitySymbol emoji={icon} color={category?.color} size={16} />
-          <span className="truncate">{categoryName}</span>
+          <CategoryPath label={categoryName} />
         </span>
         <span className="truncate text-muted" title={payer}>
           {payer}

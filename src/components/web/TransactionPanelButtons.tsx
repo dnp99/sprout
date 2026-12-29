@@ -1,18 +1,22 @@
 "use client";
 import { ChartNoAxesColumn, ListFilter, SquareCheckBig, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ToolLabel } from "@/components/shared/ToolLabel";
 import type { useTransactionPanels } from "@/hooks/useTransactionPanels";
 
-/** A toolbar button that stays pressed while what it controls is on. */
+/** A toolbar button that stays pressed while what it controls is on. `collapse` names
+ * the toolbar width at which only its icon stays (desktop-transactions.css). */
 function ToolbarToggle({
   icon: Icon,
   on,
   disabled,
   onClick,
+  collapse,
   children,
 }: {
   icon: LucideIcon;
   on: boolean;
+  collapse: "medium" | "narrow";
   disabled?: boolean;
   onClick: () => void;
   children: string;
@@ -28,7 +32,7 @@ function ToolbarToggle({
       }`}
     >
       <Icon size={16} strokeWidth={2} aria-hidden="true" />
-      {children}
+      <ToolLabel collapse={collapse}>{children}</ToolLabel>
     </button>
   );
 }
@@ -46,7 +50,13 @@ export function EditMultipleButton({
   const t = useTranslations("txns");
   return (
     <div className="flex">
-      <ToolbarToggle icon={SquareCheckBig} on={on} disabled={disabled} onClick={onClick}>
+      <ToolbarToggle
+        icon={SquareCheckBig}
+        on={on}
+        disabled={disabled}
+        onClick={onClick}
+        collapse="medium"
+      >
         {t(on ? "done" : "editMultiple")}
       </ToolbarToggle>
     </div>
@@ -67,6 +77,7 @@ export function TransactionPanelButtons({
     <div className="flex gap-2" role="group" aria-label={t("panels")}>
       <ToolbarToggle
         icon={ListFilter}
+        collapse="narrow"
         on={open.includes("categories")}
         onClick={() => toggle("categories")}
       >
@@ -74,6 +85,7 @@ export function TransactionPanelButtons({
       </ToolbarToggle>
       <ToolbarToggle
         icon={ChartNoAxesColumn}
+        collapse="narrow"
         on={open.includes("summary")}
         onClick={() => toggle("summary")}
       >

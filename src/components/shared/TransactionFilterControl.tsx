@@ -5,6 +5,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { filterAmount, resetFilterDraft, type FilterDraft } from "@/lib/transactions/filter-draft";
 import { ArrowDownUp } from "lucide-react";
 import { Select } from "@/components/ui/Select";
+import { ToolTip } from "./ToolLabel";
 import { SearchDialog, type DesktopTransactionToolbar } from "./SearchDialog";
 import { TransactionFilterEditor, type FilterConfig } from "./TransactionFilterEditor";
 import { transactionFilterChips } from "./TransactionFilterChips";
@@ -85,7 +86,15 @@ export function TransactionFilterControl({
               {desktopToolbar.tools}
               <Select
                 aria-label={t("sortLabel")}
-                leading={<ArrowDownUp size={16} strokeWidth={2} aria-hidden="true" />}
+                leading={
+                  <>
+                    <ArrowDownUp size={16} strokeWidth={2} aria-hidden="true" />
+                    <ToolTip collapse="medium">
+                      {t("sortLabel")}:{" "}
+                      {config.sorts.find((option) => option.value === applied.sort)?.label}
+                    </ToolTip>
+                  </>
+                }
                 className="ledger-sort-select"
                 disabled={disabled}
                 value={applied.sort}

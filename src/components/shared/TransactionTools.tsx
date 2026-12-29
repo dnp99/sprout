@@ -4,6 +4,7 @@ import { ArrowLeftRight, Ellipsis, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { HeaderMenu, HeaderMenuItem } from "@/components/ui/HeaderMenu";
+import { ToolLabel } from "./ToolLabel";
 import { useStore } from "@/state/store";
 
 const iconButton =
@@ -74,7 +75,7 @@ export function TransactionTools({
           type="button"
           disabled={disabled}
           aria-label={label}
-          title={label}
+          title={mobile ? label : undefined}
           onClick={() => open(section)}
           className={
             mobile
@@ -83,7 +84,7 @@ export function TransactionTools({
           }
         >
           <Icon size={mobile ? 17 : 16} strokeWidth={2} aria-hidden="true" />
-          {!mobile && label}
+          {!mobile && <ToolLabel collapse="wide">{label}</ToolLabel>}
         </button>
       ))}
     </div>

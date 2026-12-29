@@ -9,7 +9,12 @@ not affect.
 
 Search, Filters and Add transaction are on the first row. The second holds the types, then
 Saved (Personal), Split & settle (Group), Categorize, **Edit multiple**, **Sort** and the two
-panel buttons. It wraps in a narrow window rather than hiding controls.
+panel buttons. To stay on one
+row, buttons drop to their icons as panels or a small window narrow the toolbar: Saved and
+Split & settle first, then Edit multiple and Sort, then the panel buttons
+(`data-tool-label`, container queries in `desktop-transactions.css`). A button without
+its word shows it in a tooltip as soon as it is pointed at or reached with the keyboard
+(`ToolLabel`), and screen readers always have it. Longer languages and the Categorize button may still wrap.
 
 - **Sort** is a `Select` that `TransactionFilterControl` adds for both ledgers, from the same
   options as the Filters panel and writing to the same setting.
@@ -25,6 +30,8 @@ Personal; Edit, Refund and Delete in a group. There is no row menu. Personal's c
 control and a group's split icon still work in place. When the record was added is stated in
 the record, not on the row.
 
+- Where a parent and its category don't both fit, a group row and the Summary show only the
+  category (`CategoryPath`), never a cut-off parent.
 - The line under a Personal merchant gives its bank account, then its note
   (`RowAccounts`). Accounts of a bank that is no longer connected keep their name.
 - In date order, rows sit under 36px day headings with the day's spending, and records dated

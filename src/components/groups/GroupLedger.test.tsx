@@ -137,7 +137,10 @@ function start(
   return { render, onFiltersChange, onEdit, onAdd, onRefund, run };
 }
 function click(text: string) {
-  const button = [...container.querySelectorAll("button")].find((b) => b.textContent === text)!;
+  // A toolbar button also holds its name as a tooltip.
+  const button = [...container.querySelectorAll("button")].find(
+    (b) => (b.querySelector("[data-tool-label]") ?? b).textContent === text,
+  )!;
   act(() => button.click());
 }
 it("adds pages to the selection and retains reviewed versions through refreshes", () => {

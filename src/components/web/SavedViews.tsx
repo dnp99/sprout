@@ -1,6 +1,7 @@
 "use client";
 import { Pill } from "@/components/ui/Pill";
 import { Bookmark, X } from "lucide-react";
+import { ToolLabel } from "@/components/shared/ToolLabel";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -91,7 +92,7 @@ export function SavedViews({ collection }: { collection: ReturnType<typeof useSa
           setOpen(!open);
         }}
       >
-        {t("saved")}
+        <ToolLabel collapse="wide">{t("saved")}</ToolLabel>
       </Pill>
 
       {open && (
