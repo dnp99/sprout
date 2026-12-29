@@ -3,8 +3,8 @@ import {
   aboutCents,
   frequentSpots,
   minVisitsFor,
+  monthWindow,
   placeNames,
-  placesVisitedOnce,
   recentWindow,
 } from "./places";
 import type { Transaction } from "./types";
@@ -26,44 +26,32 @@ const names = (rows: Transaction[], options = window) =>
   frequentSpots(rows, options).map((spot) => [spot.name, spot.visits, spot.cents]);
 
 describe("frequentSpots", () => {
-  it("lists places from the second visit, most visits first, then by amount", () => {
+  it("lists places from the third visit, most visits first, then by amount", () => {
     const rows = [
       row("Maple Market", "2026-06-02", -500),
       row("Maple Market", "2026-06-09", -500),
+      row("Maple Market", "2026-06-16", -500),
+      row("Harbour Cafe", "2026-06-02", -900),
       row("Harbour Cafe", "2026-06-03", -900),
       row("Harbour Cafe", "2026-06-04", -900),
       row("Corner Deli", "2026-06-03", -100),
       row("Corner Deli", "2026-06-04", -100),
       row("Corner Deli", "2026-06-05", -100),
+      row("Corner Deli", "2026-06-06", -100),
+      row("Twice Only", "2026-06-05", -90000),
+      row("Twice Only", "2026-06-06", -90000),
       row("One Off", "2026-06-05", -90000),
     ];
     expect(names(rows)).toEqual([
-      ["Corner Deli", 3, 300],
-      ["Harbour Cafe", 2, 1800],
-      ["Maple Market", 2, 1000],
+      ["Corner Deli", 4, 400],
+      ["Harbour Cafe", 3, 2700],
+      ["Maple Market", 3, 1500],
     ]);
     expect(names(rows, { ...window, limit: 1 })).toHaveLength(1);
   });
 
-  it("lists places seen on one day only, latest first", () => {
-    const rows = [
-      row("Maple Market", "2026-06-02"),
-      row("Maple Market", "2026-06-09"),
-      row("Corner Deli", "2026-06-03"),
-      row("Harbour Cafe", "2026-06-05"),
-      row("Harbour Cafe", "2026-06-05"),
-      row("Before", "2026-05-31"),
-    ];
-    const once = placesVisitedOnce(rows, window);
-    expect(once.map((spot) => [spot.name, spot.cents])).toEqual([
-      ["Harbour Cafe", 2000],
-      ["Corner Deli", 1000],
-    ]);
-    expect(placesVisitedOnce(rows, { ...window, limit: 1 })).toHaveLength(1);
-  });
-
   it("asks for more visits over a longer period", () => {
-    expect([1, 2, 5, 6, 12].map(minVisitsFor)).toEqual([2, 2, 3, 3, 6]);
+    expect([1, 2, 5, 6, 12].map(minVisitsFor)).toEqual([3, 3, 3, 3, 6]);
     const rows = [2, 9, 16].map((day) => row("Maple Market", `2026-06-${10 + day}`));
     expect(frequentSpots(rows, { ...window, minVisits: 3 })).toHaveLength(1);
     expect(frequentSpots(rows, { ...window, minVisits: 4 })).toEqual([]);
@@ -72,15 +60,18 @@ describe("frequentSpots", () => {
   it("counts a day once, however many receipts it has", () => {
     const sameDay = [row("Maple Market", "2026-06-02"), row("Maple Market", "2026-06-02")];
     expect(names(sameDay)).toEqual([]);
-    const [spot] = frequentSpots([...sameDay, row("Maple Market", "2026-06-08", -1001)], window);
+    const [spot] = frequentSpots(
+      [...sameDay, row("Maple Market", "2026-06-05"), row("Maple Market", "2026-06-08", -1001)],
+      window,
+    );
     expect(spot).toMatchObject({
-      visits: 2,
-      cents: 3001,
-      perVisitCents: 1501,
+      visits: 3,
+      cents: 4001,
+      perVisitCents: 1334,
       lastDate: "2026-06-08",
     });
     // Newest first, and they add up to the total.
-    expect(spot.rows.map((r) => r.amountCents)).toEqual([-1001, -1000, -1000]);
+    expect(spot.rows.map((r) => r.amountCents)).toEqual([-1001, -1000, -1000, -1000]);
   });
 
   it("joins spellings under the latest one", () => {
@@ -95,18 +86,31 @@ describe("frequentSpots", () => {
   });
 
   it("leaves out bills, income, refunds and internal moves", () => {
-    const twice = (merchant: string, extra: object, cents = -1000) => [
+    const often = (merchant: string, extra: object, cents = -1000) => [
       row(merchant, "2026-06-02", cents, extra),
       row(merchant, "2026-06-09", cents, extra),
+      row(merchant, "2026-06-16", cents, extra),
     ];
     expect(
       names([
-        ...twice("Internet", { recurringItemId: "bill" }),
-        ...twice("Work", { isIncome: true }, 1000),
-        ...twice("Refund", { kind: "reimbursement" }, 1000),
-        ...twice("Transfer", { excludeFromBudget: true }),
+        ...often("Internet", { recurringItemId: "bill" }),
+        ...often("Work", { isIncome: true }, 1000),
+        ...often("Refund", { kind: "reimbursement" }, 1000),
+        ...often("Transfer", { excludeFromBudget: true }),
       ]),
     ).toEqual([]);
+  });
+
+  it("covers the month being viewed, up to today", () => {
+    expect(monthWindow("2026-10", "2026-11-12")).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(monthWindow("2026-11", "2026-11-12")).toEqual({ from: "2026-11-01", to: "2026-11-12" });
+    const rows = ["2026-09-30", "2026-10-01", "2026-10-15", "2026-10-31", "2026-11-01"].map((day) =>
+      row("Maple Market", day),
+    );
+    const viewed = (month: string) =>
+      names(rows, { ...monthWindow(month, "2026-11-12"), limit: 3 });
+    expect(viewed("2026-10")).toEqual([["Maple Market", 3, 3000]]);
+    expect(viewed("2026-11")).toEqual([]);
   });
 
   it("uses 30 ledger dates including today, without future or invalid dates", () => {
@@ -115,11 +119,12 @@ describe("frequentSpots", () => {
     const rows = [
       row("Maple Market", "2026-10-13"),
       row("Maple Market", "2026-10-14"),
+      row("Maple Market", "2026-11-01"),
       row("Maple Market", "2026-11-12"),
       row("Maple Market", "2026-11-13"),
       row("Maple Market", "x", -1000, { occurredAt: "invalid" }),
     ];
-    expect(names(rows, { ...recentWindow(now), limit: 3 })).toEqual([["Maple Market", 2, 2000]]);
+    expect(names(rows, { ...recentWindow(now), limit: 3 })).toEqual([["Maple Market", 3, 3000]]);
   });
 });
 

@@ -71,16 +71,16 @@ future-dated records. Because of those exclusions a place's total here can be
 lower than in the Places list, which covers every record.
 
 The minimum grows with the period, about one visit every two months and never
-below two (`minVisitsFor`), and the card states it:
+below three (`minVisitsFor`), and the card states it:
 
 | Period | Visits needed |
 | --- | --- |
-| Month | 2 |
+| Month | 3 |
 | 6 mo | 3 |
 | 12 mo | 6 |
-| YTD | Half the months shown, rounded up, at least 2 |
+| YTD | Half the months shown, rounded up, at least 3 |
 
-Home always needs two visits. It counts the last 30 days while Trends counts the chosen period, so their
+Home always needs three visits. It counts the month being viewed while Trends counts the chosen period, so their
 figures can differ. Home's **See all** opens Trends on Spending and scrolls to this
 card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). On desktop
 the card sits under the main card; on phones it follows Where it went.

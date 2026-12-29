@@ -116,22 +116,23 @@ it("opens the records behind a category and behind the net figure", () => {
 it("lists frequent spots for the period, one per place, and leaves them off income", () => {
   const visits = [
     row("a", "2026-10-05", -1000, { merchant: "Harbour Cafe" }),
+    row("d", "2026-10-07", -1200, { merchant: "Harbour Cafe" }),
     row("b", "2026-10-09", -1400, { merchant: "HarbourCafe #4" }),
     row("c", "2026-09-09", -900, { merchant: "Harbour Cafe" }),
   ];
   render({ transactions: [...transactions, ...visits] });
   const card = host.querySelector('[aria-label="Frequent spots"]')!;
   expect([...card.querySelectorAll("li")].map((node) => node.textContent)).toEqual([
-    expect.stringContaining("HarbourCafe #4$242 visits · about $12 each · last on Oct 9"),
+    expect.stringContaining("HarbourCafe #4$363 visits · about $12 each · last on Oct 9"),
   ]);
   // Only the visit count stands out from the muted line.
   expect([...card.querySelectorAll("li .text-ink")].map((node) => node.textContent)).toEqual([
-    "2 visits",
+    "3 visits",
   ]);
   act(() => card.querySelector("button")!.click());
-  expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
+  expect(dialog()!.querySelectorAll("li")).toHaveLength(3);
   act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-  expect(card.textContent).toContain("October 2026 · 2+ visits");
+  expect(card.textContent).toContain("October 2026 · 3+ visits");
   // The same places need more visits before a longer period calls them frequent.
   render({ transactions: [...transactions, ...visits], period: "12m" });
   expect(card.textContent).toContain("6+ visits");
@@ -139,7 +140,7 @@ it("lists frequent spots for the period, one per place, and leaves them off inco
   render({ transactions: [...transactions, ...visits] });
   // The Places list joins the same spellings.
   click("Places");
-  expect(button("HarbourCafe #4").textContent).toContain("2 transactions");
+  expect(button("HarbourCafe #4").textContent).toContain("3 transactions");
   render({ side: "income" });
   expect(host.querySelector('[aria-label="Frequent spots"]')).toBeNull();
 });

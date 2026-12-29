@@ -65,7 +65,7 @@ it("names a spot after four visits, counting a day once", () => {
   });
 });
 
-it("counts a spot exactly as the Frequent spots card does", () => {
+it("counts a spot like the Frequent spots card, over 30 days", () => {
   const transactions = [
     buy("2026-05-21", 6), // one day too old
     ...["2026-05-22", "2026-05-30", "2026-06-02", "2026-06-09"].map((day) => buy(day, 6)),

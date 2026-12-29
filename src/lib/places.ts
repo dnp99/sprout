@@ -6,8 +6,8 @@ import type { Transaction } from "./types";
 /** Frequent spots and the "Places" list in Trends. Both ledgers use this, so a
  * place is one place however its name was typed. Pure; cents throughout. */
 
-/** A place is never frequent before its second visit. */
-export const MIN_VISITS = 2;
+/** A place is never frequent before its third visit. */
+export const MIN_VISITS = 3;
 const RECENT_DAYS = 30;
 
 export interface FrequentSpot<T extends Transaction = Transaction> {
@@ -44,14 +44,21 @@ export function placeNames(rows: Transaction[]): Map<string, string> {
   );
 }
 
-/** Home's window: today and the preceding 29 ledger dates. Ledger dates rather
+/** Home's Frequent spots window: the month being viewed, up to today, so records dated
+ * ahead never count as visits. */
+export function monthWindow(month: string, today = localCalendarDate()) {
+  const end = `${month}-31`;
+  return { from: `${month}-01`, to: end < today ? end : today };
+}
+
+/** The daily note's window: today and the preceding 29 ledger dates. Ledger dates rather
  * than elapsed hours, so DST and date-only Group entries agree with Personal. */
 export function recentWindow(now = new Date()): { from: string; to: string } {
   const to = localCalendarDate(now);
   return { from: shiftCalendarDate(to, -(RECENT_DAYS - 1)), to };
 }
 
-/** Two visits in a month are a habit; two in a year are not. Longer periods ask
+/** Three visits in a month are a habit; three in a year are not. Longer periods ask
  * for about one visit every two months. */
 export function minVisitsFor(months: number): number {
   return Math.max(MIN_VISITS, Math.ceil(months / 2));
@@ -96,18 +103,6 @@ export function frequentSpots<T extends Transaction>(
     })
     .filter((spot) => spot.visits >= minVisits)
     .sort((a, b) => b.visits - a.visits || b.cents - a.cents)
-    .slice(0, limit);
-}
-
-/** Places visited on exactly one day in the window, latest first: one more day makes
- * each a frequent spot. Same exclusions as `frequentSpots`. */
-export function placesVisitedOnce<T extends Transaction>(
-  rows: T[],
-  { limit, ...window }: { from?: string; to: string; limit: number },
-): FrequentSpot<T>[] {
-  return frequentSpots(rows, { ...window, limit: Infinity, minVisits: 1 })
-    .filter((spot) => spot.visits === 1)
-    .sort((a, b) => b.lastDate.localeCompare(a.lastDate) || b.cents - a.cents)
     .slice(0, limit);
 }
 

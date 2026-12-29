@@ -9,7 +9,6 @@ vi.mock("next-intl", () => ({
 vi.mock("@/i18n/useFormatters", () => ({
   useFormatters: () => ({
     locale: "en-CA",
-    shortDate: (date: Date) => date.toISOString().slice(5, 10),
   }),
 }));
 import { FrequentSpotList } from "./FrequentSpotList";
@@ -24,14 +23,11 @@ it("says when there are none, and how a place gets listed", () => {
     "emptyFrequentHow 3",
     "emptyFrequentSkips",
   ]);
-  // Home lists places one visit short, or draws how it works when there are none.
-  const spot = { key: "a", name: "harbour cafe", emoji: "☕", cents: 900, visits: 1 };
-  const once = [{ ...spot, perVisitCents: 900, lastDate: "2026-06-05", rows: [] }];
-  act(() => root.render(<FrequentSpotList spots={[]} once={once} range="" minVisits={2} />));
-  expect(host.querySelector("button")?.textContent).toContain("Harbour cafe06-05");
-  expect(host.querySelector('[role="img"]')?.children).toHaveLength(2);
-  act(() => root.render(<FrequentSpotList spots={[]} once={[]} range="" minVisits={2} />));
-  expect(host.textContent).toContain("spotsHowTitle 2");
+  // Home draws the rule instead, one day for each visit needed, and lists no place yet.
+  act(() => root.render(<FrequentSpotList spots={[]} illustrated range="" minVisits={3} />));
+  expect(host.textContent).toContain("spotsHowDetail 3");
+  expect(host.textContent?.match(/☕/g)).toHaveLength(3);
+  expect(host.querySelector("button")).toBeNull();
   act(() => root.unmount());
   vi.unstubAllGlobals();
 });

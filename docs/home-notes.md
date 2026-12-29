@@ -40,8 +40,8 @@ Groups have their own, edgier set; see [Groups](#groups).
   Spending that was never logged is not a saving.
 - "Around" means two Home visits, or another record, during the quiet days.
 - Fixed costs such as rent are left out of category notes; they move with due dates.
-- Spots use the same records and 30 days as the [Frequent spots](overview-dashboard.md)
-  card below the note, so the two counts always match.
+- Spots count visits like the [Frequent spots](overview-dashboard.md) card below the note, but
+  over the last 30 days, which the lines mention. The card follows the month, so its count can differ.
 - Rows added from a group share don't count toward streaks or milestones.
 - Budget notes compare each finished month with [its own budget](budget-tracking.md#amounts-by-month).
 - Amounts are cents, rounded down to whole dollars, so praise never overstates.

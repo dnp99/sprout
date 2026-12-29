@@ -61,7 +61,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
     [summary, s.transactions, month],
   );
   const hasBudget = summary.budgetCents > 0;
-  const homeSpots = useHomeSpots(s.transactions);
+  const homeSpots = useHomeSpots(s.transactions, month);
   const uncategorized = filterTransactions(s.transactions, { type: "uncategorized" }).length;
   const budget = () => (mobile ? s.goMobile("budget") : s.set({ webEditBudgetOpen: true }));
   const transactions = () => (mobile ? s.goMobile("history") : s.set({ webView: "transactions" }));
@@ -123,6 +123,7 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
       merchants={
         <FrequentSpots
           home={homeSpots}
+          month={month}
           loading={s.loading}
           onSeeAll={() => {
             // Trends remembers its side, and places belong to spending.
