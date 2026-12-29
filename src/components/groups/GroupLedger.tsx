@@ -1,4 +1,5 @@
 "use client";
+import { IconNames } from "@/components/shared/IconNames";
 import { hiddenSelectionCount } from "@/lib/transactions/selection";
 import { useEffect, useRef, useState } from "react";
 import { LedgerDayItem } from "@/components/shared/LedgerDayHeading";
@@ -285,6 +286,7 @@ export function GroupTransactions({
             {selectedDate} · {g("showFullMonth")}
           </button>
         )}
+        {!desktop && <IconNames />}
         {!desktop && (
           <MobileSelectionBar
             summary={

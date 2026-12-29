@@ -40,6 +40,7 @@ import { TXN_SORTS, type TxnSort, sortTransactions } from "@/lib/search";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
+import { IconNames } from "@/components/shared/IconNames";
 
 export function Activity() {
   const t = useTranslations("txns");
@@ -257,6 +258,7 @@ export function Activity() {
 
   return (
     <div data-workspace="transactions" className="flex min-h-full flex-col px-4 pb-28 pt-1.5">
+      <IconNames />
       <BankSignInAlert className="mb-2" mobile />
       <BankReview className="mb-2" mobile />
       <GroupShareNotices className="mb-2" mobile />

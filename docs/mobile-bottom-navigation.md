@@ -44,8 +44,9 @@ new person than "Transactions" and "Budget".
 
 `LedgerMobileTabs` passes `collapsed` to `NavigationItem`, the same switch as the
 collapsed desktop rail. Each tab therefore keeps its translated name for screen
-readers (`aria-label`) and shows it as a tooltip under a mouse. Keep both when
-changing the bar: with no text, they are the only words a tab has.
+readers (`aria-label`) and shows it as a tooltip under a mouse. On Transactions, press and hold shows it too
+([details](mobile-transactions.md)). Keep these when
+changing the bar: with no text, they hold the only words a tab has.
 
 The floating Add button still leaves while scrolling down (`useScrollingDown`);
 the bar no longer takes part in that.
