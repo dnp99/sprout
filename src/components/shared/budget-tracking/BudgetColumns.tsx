@@ -117,7 +117,7 @@ export function BudgetColumnsRow({
   });
   return (
     <div
-      className={`relative border-t border-edge py-1.5 first:border-t-0 ${grid(!!onEdit)} ${gutter ? "!pl-[46px]" : ""}`}
+      className={`relative border-t border-edge py-1.5 first:border-t-0 ${grid(!!onEdit)} ${nested ? "!pl-[82px]" : gutter ? "!pl-[46px]" : ""}`}
     >
       {family && <FamilyToggle name={name} {...family} className="absolute left-1 top-1.5" />}
       <button
@@ -125,9 +125,11 @@ export function BudgetColumnsRow({
         onClick={() => onOpen(row.categoryId, general)}
         className={`flex min-h-11 min-w-0 items-center gap-2 text-left text-[14px] text-ink ${nested ? "font-medium" : "font-bold"} ${STRETCHED}`}
       >
-        <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
-          <EntitySymbol emoji={row.emoji} />
-        </span>
+        {!nested && (
+          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
+            <EntitySymbol emoji={row.emoji} />
+          </span>
+        )}
         <span className="min-w-0">
           <span className="block truncate" title={name}>
             {name}
@@ -169,8 +171,6 @@ export function BudgetColumnsHeading({
   family,
   open,
   onToggle,
-  percent,
-  color,
   overLabel,
   planning,
   onStartEdit,
@@ -180,8 +180,6 @@ export function BudgetColumnsHeading({
   family?: BudgetCategoryRow | null;
   open: boolean;
   onToggle: () => void;
-  percent: number;
-  color: string;
   overLabel?: string;
   planning?: BudgetPlanning;
   onStartEdit?: () => void;
@@ -196,7 +194,7 @@ export function BudgetColumnsHeading({
     onStart: onStartEdit,
   });
   return (
-    <div className={`budget-section-head relative py-3 ${grid(pencil)}`}>
+    <div className={`relative border border-transparent py-1 ${grid(pencil)}`}>
       <button
         type="button"
         aria-expanded={open}
@@ -210,7 +208,7 @@ export function BudgetColumnsHeading({
           className={`flex-none text-muted ${open ? "rotate-90" : ""}`}
         />
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-bold text-ink">{group.label}</span>
+          <span className="block truncate text-[16px] font-bold text-ink">{group.label}</span>
           <span className="block text-label font-medium text-muted">
             {t("categoryCount", { count: group.rowCount })}
             {overLabel && (
@@ -227,9 +225,6 @@ export function BudgetColumnsHeading({
         spentCents={group.spentCents}
         leftCents={group.budgetCents > 0 ? group.remainingCents : null}
       />
-      {group.budgetCents > 0 && (
-        <ProgressBar percent={percent} color={color} height={7} className="col-span-4 mt-2" />
-      )}
       {message && <div className="col-span-4 pt-1.5 text-right">{message}</div>}
     </div>
   );

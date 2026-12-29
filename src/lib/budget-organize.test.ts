@@ -1,11 +1,5 @@
 import { expect, it } from "vitest";
-import {
-  displayOrder,
-  keepOrder,
-  organizeBudgetRows,
-  organizeSections,
-  sectionPercent,
-} from "./budget-organize";
+import { displayOrder, keepOrder, organizeBudgetRows, organizeSections } from "./budget-organize";
 import { addBudgetRow, budgetRow, emptyGroup } from "./budget-view";
 
 const row = (id: string, budget: number, spent: number, parentId: string | null = null) =>
@@ -159,7 +153,6 @@ it("folds unused sections unless every section is unused", () => {
   addBudgetRow(busy, row("a", 100, 95));
   expect(organizeSections([idle, busy])).toEqual({ used: [busy], unused: [idle] });
   expect(organizeSections([idle]).used).toEqual([idle]);
-  expect(sectionPercent(busy)).toBe(95);
 });
 
 it("holds the order once editing starts, with newly used rows last", () => {

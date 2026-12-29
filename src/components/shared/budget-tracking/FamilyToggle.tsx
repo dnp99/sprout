@@ -23,7 +23,7 @@ export function FamilyToggle({
       aria-expanded={open}
       aria-label={t("subcategoriesOf", { name })}
       onClick={onToggle}
-      className={`z-10 flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-muted hover:text-ink ${className}`}
+      className={`budget-family-toggle z-10 flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-muted hover:text-ink ${className}`}
     >
       <ChevronRight
         size={15}

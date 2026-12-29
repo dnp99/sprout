@@ -14,7 +14,7 @@ In Personal it splits what is left:
 - **Free to use** is what is left minus that. It regroups the month's real figures and
   is not a forecast.
 
-Each section header has its own meter, what is left and an "N over budget" count, so a
+Each section heading says what is spent, what is left and how many are over budget, so a
 collapsed section cannot hide a problem. Rows depend on their status:
 
 | Status     | When                                     | Shown                                                |
@@ -28,10 +28,9 @@ collapsed section cannot hide a problem. Rows depend on their status:
 
 ### Three levels, and what starts open
 
-Sections, categories and subcategories look different at every size: a section is a band tinted with
-the theme's own colour, its categories are plain rows, and a parent's subcategories sit beside a
-line down their left (`.budget-section-head`, `.budget-section-rows` and `.budget-subcategories` in
-[`budget-editor.css`](../src/app/budget-editor.css)). Every section says how many categories it has.
+Each level looks different at every size. A section is a plain heading on the page with its totals and
+its number of categories. Its categories share one card below it. A subcategory has no icon and is
+indented to its parent's name; on phones, one without an amount of its own is a single line.
 
 **A parent with subcategories can be closed too**, with the arrow at its left. Its row keeps the
 family's amounts, and says "1 over budget" while a subcategory that is over is hidden. The rest of

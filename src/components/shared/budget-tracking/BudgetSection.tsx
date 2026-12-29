@@ -3,13 +3,11 @@
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import {
   displayOrder,
   familyOverCount,
   keepOrder,
   organizeBudgetRows,
-  sectionPercent,
   type BudgetCluster,
 } from "@/lib/budget-organize";
 import type { BudgetCategoryRow, BudgetGroup } from "@/lib/budget-view";
@@ -65,11 +63,11 @@ interface RowPlace {
   family?: FamilyDisclosure;
 }
 
-/** One collapsible section. Its header carries the section's own meter and
- *  over-budget count, so a closed section cannot hide a problem. */
+/** One collapsible section: a plain heading on the page, and its categories in one card
+ *  below. The heading has the section's totals and over-budget count, so a closed section
+ *  cannot hide a problem. */
 export function BudgetSection({
   group,
-  surface,
   compact,
   hasBudget,
   open,
@@ -79,7 +77,6 @@ export function BudgetSection({
   ...actions
 }: BudgetRowActions & {
   group: BudgetGroup;
-  surface: string;
   compact: boolean;
   hasBudget: boolean;
   open: boolean;
@@ -100,7 +97,6 @@ export function BudgetSection({
   const holdOrder = () => setOrder((current) => current ?? displayOrder(organized));
   const money = (cents: number) => formatMoney(cents, { locale });
   const planned = group.budgetCents > 0;
-  const percent = sectionPercent(group);
   const amounts = planned
     ? t("budgetAndSpent", { budget: money(group.budgetCents), spent: money(group.spentCents) })
     : t("spentAmount", { amount: money(group.spentCents) });
@@ -108,8 +104,6 @@ export function BudgetSection({
   const sectionFamily = clusters.find(
     (cluster) => cluster.family?.categoryId === group.familyId,
   )?.family;
-  const meterColor =
-    group.remainingCents < 0 ? "var(--danger)" : percent >= 75 ? "var(--warning)" : "var(--pos)";
   const isFamily = ({ family }: BudgetCluster) => !!family && family.categoryId !== group.familyId;
   // Every row keeps the chevron's space once one has it, so names line up.
   const gutter = clusters.some(isFamily);
@@ -149,18 +143,13 @@ export function BudgetSection({
   const foldUnused = clusters.length > 0 && unused.length > 0;
 
   return (
-    <section
-      data-cozy-surface={surface}
-      className={`overflow-hidden border border-edge ${compact ? "rounded-[12px]" : "rounded-[14px] bg-card"}`}
-    >
+    <section>
       {!compact && (
         <BudgetColumnsHeading
           group={group}
           family={sectionFamily}
           open={open}
           onToggle={() => onToggle(!open)}
-          percent={percent}
-          color={meterColor}
           overLabel={
             hasBudget && overCount > 0 ? t("overBudgetCount", { count: overCount }) : undefined
           }
@@ -170,12 +159,12 @@ export function BudgetSection({
         />
       )}
       {compact && (
-        <div className="budget-section-head flex items-center">
+        <div className="flex items-center">
           <button
             type="button"
             aria-expanded={open}
             onClick={() => onToggle(!open)}
-            className="block min-w-0 flex-1 px-3.5 py-3.5 text-left"
+            className="block min-w-0 flex-1 rounded-[8px] px-3.5 py-2 text-left"
           >
             <span className="flex items-start gap-2.5">
               <ChevronRight
@@ -186,18 +175,13 @@ export function BudgetSection({
               />
               <span className="min-w-0 flex-1">
                 <span className="flex items-start justify-between gap-3">
-                  <span className="min-w-0 text-[15px] font-bold text-ink">
-                    {group.label}{" "}
-                    <span className="whitespace-nowrap pl-1 text-[11px] font-medium text-muted">
-                      {t("categoryCount", { count: group.rowCount })}
-                    </span>
-                  </span>
+                  <span className="min-w-0 text-[16px] font-bold text-ink">{group.label}</span>
                   <span className="flex-none pt-0.5 text-[12px] font-medium text-muted">
                     {planned && <BudgetLeft cents={group.remainingCents} />}
                   </span>
                 </span>
                 <span className="mt-1 block text-[11px] font-medium text-muted">
-                  {amounts}
+                  {t("categoryCount", { count: group.rowCount })} · {amounts}
                   {hasBudget && overCount > 0 && (
                     <>
                       {" · "}
@@ -207,9 +191,6 @@ export function BudgetSection({
                     </>
                   )}
                 </span>
-                {planned && (
-                  <ProgressBar percent={percent} color={meterColor} height={6} className="mt-2.5" />
-                )}
               </span>
             </span>
           </button>
@@ -224,7 +205,9 @@ export function BudgetSection({
         </div>
       )}
       {open && (
-        <div className="budget-section-rows">
+        <div
+          className={`budget-section-rows mt-1.5 overflow-hidden border border-edge bg-card ${compact ? "rounded-[12px]" : "rounded-[14px]"}`}
+        >
           {clusters.map((cluster) => {
             const { family, rows } = cluster;
             if (!family || !isFamily(cluster)) return rows.map((item) => row(item));
@@ -244,7 +227,7 @@ export function BudgetSection({
                   },
                 })}
                 {shown && (
-                  <div className={`budget-subcategories ${compact ? "ml-5" : "ml-[29px]"}`}>
+                  <div className="border-t border-edge">
                     {rows.map((item) =>
                       row(item, { nested: true, general: item.categoryId === family.categoryId }),
                     )}

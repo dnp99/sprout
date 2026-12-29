@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { organizeSections, startsOpen } from "@/lib/budget-organize";
-import { cozyBudgetSurface } from "@/lib/appearance/workspace";
 import type { BudgetGroup } from "@/lib/budget-view";
 import { BudgetColumnHeadings } from "./BudgetColumns";
 import { useOpenSections } from "./useOpenSections";
@@ -35,7 +34,7 @@ export function BudgetSections({
   const { used, unused } = organizeSections(groups);
   const unusedCount = unused.reduce((sum, group) => sum + group.rowCount, 0);
   return (
-    <div className={`flex flex-col ${compact ? "gap-2.5" : "gap-3"}`}>
+    <div className={`flex flex-col ${compact ? "gap-4" : "gap-5"}`}>
       {!compact && <BudgetColumnHeadings pencil={!!actions.onEdit} />}
       {[...used, ...(showUnused ? unused : [])].map((group) => (
         <BudgetSection
@@ -49,7 +48,6 @@ export function BudgetSections({
             sections.leave();
             onOpen(...row);
           }}
-          surface={cozyBudgetSurface(groups, group.id)}
           compact={compact}
           hasBudget={hasBudget}
           {...actions}

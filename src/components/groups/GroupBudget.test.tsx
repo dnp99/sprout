@@ -138,7 +138,7 @@ it("asks before dropping unsaved amounts", () => {
 
 it("tracks planned, spent and left, and opens a category", () => {
   render(data());
-  expect(host.textContent).toContain("$600 budget · $25 spent");
+  expect(host.textContent).toContain("$25 of $600");
   expect(host.textContent).toContain("$575 left");
   expect(host.textContent).toContain("2 categories");
   expect(host.textContent).not.toContain("Groceries");

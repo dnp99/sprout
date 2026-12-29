@@ -39,15 +39,12 @@
    just short of 4.5:1. Mixing in ink keeps it red and works in both modes. */
 .budget-over { color: color-mix(in srgb, var(--danger) 78%, var(--fg)); }
 
-/* Budget list, three levels: a tinted band for the section, plain rows for its categories,
-   and a rule down the side of a parent's subcategories. Mixed from the ledger's own colours,
-   so every appearance and mode keeps the same steps. */
-.budget-section-head {
-  --muted-bg: color-mix(in srgb, var(--primary) 20%, var(--card)); /* the meter's track on the band */
-  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+/* The card clips focus rings, so rows draw theirs inside. The arrow's 44px target overlaps its
+   neighbours, so only the arrow itself is outlined. */
+:root[data-visual-theme] .budget-section-rows button:focus-visible { outline-offset: -3px; }
+:root[data-visual-theme] .budget-section-rows .budget-family-toggle:focus-visible { outline: none; }
+.budget-family-toggle:focus-visible > svg {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
-.budget-section-rows { background: var(--card); }
-.budget-subcategories { border-left: 2px solid color-mix(in srgb, var(--primary) 30%, var(--card)); }
-/* The card clips anything outside it, which left one stray edge of the focus ring. */
-.budget-section-head button:focus-visible,
-.budget-section-rows button:focus-visible { outline-offset: -3px; }

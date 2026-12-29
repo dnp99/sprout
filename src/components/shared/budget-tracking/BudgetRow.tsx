@@ -71,6 +71,9 @@ export function BudgetRow({
   const { status } = row;
   const planned = status === "over" || status === "near" || status === "ok";
 
+  // Under its parent, a subcategory without an amount of its own is one short line.
+  const inline = nested && !planned;
+
   // A family heading can have a planned total without a verdict of its own.
   const amounts =
     row.budgetCents > 0 && status !== "covered"
@@ -85,7 +88,7 @@ export function BudgetRow({
 
   return (
     <div
-      className={`flex items-center gap-2 border-t border-edge pr-3.5 first:border-t-0 ${family ? "" : gutter ? "pl-[39px]" : "pl-3.5"}`}
+      className={`flex items-center gap-2 border-t border-edge pr-3.5 first:border-t-0 ${family ? "" : nested ? "pl-[75px]" : gutter ? "pl-[39px]" : "pl-3.5"}`}
     >
       {/* Under the section's own chevron. Its 44px reaches past the space it takes up. */}
       {family && (
@@ -101,19 +104,25 @@ export function BudgetRow({
             <div
               className={`flex items-center gap-2 text-[13px] text-ink ${nested ? "font-medium" : "font-semibold"}`}
             >
-              <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
-                <EntitySymbol emoji={row.emoji} />
-              </span>
+              {!nested && (
+                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-track">
+                  <EntitySymbol emoji={row.emoji} />
+                </span>
+              )}
               <span className="truncate">{name}</span>
             </div>
-            <div className="mt-1 text-[11px] font-medium text-muted">
-              {amounts}
-              {!!family?.overCount && !family.open && " · "}
-              <HiddenOver family={family} />
-            </div>
+            {!inline && (
+              <div className="mt-1 text-[11px] font-medium text-muted">
+                {amounts}
+                {!!family?.overCount && !family.open && " · "}
+                <HiddenOver family={family} />
+              </div>
+            )}
           </div>
-          <div className="flex-none pt-1 text-right text-[12px] font-medium text-muted">
-            {planned && <BudgetLeft cents={row.remainingCents} />}
+          <div
+            className={`flex-none text-right ${nested ? "" : "pt-1"} text-[12px] font-medium text-muted`}
+          >
+            {inline ? amounts : planned && <BudgetLeft cents={row.remainingCents} />}
           </div>
         </div>
         {planned && (

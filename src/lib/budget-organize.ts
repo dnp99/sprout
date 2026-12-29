@@ -129,9 +129,3 @@ export function familyOverCount({ family, rows }: BudgetCluster): number {
     ? rows.filter((row) => row.status === "over").length
     : 0;
 }
-
-/** Bar percent for a whole section. */
-export function sectionPercent(group: Pick<BudgetGroup, "budgetCents" | "spentCents">): number {
-  if (group.budgetCents <= 0) return 0;
-  return Math.min(100, Math.max(0, Math.round((group.spentCents / group.budgetCents) * 100)));
-}
