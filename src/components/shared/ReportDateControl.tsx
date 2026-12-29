@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
+import { formatTightMonth } from "@/lib/format";
 import { calendarDays, localCalendarDate } from "@/lib/calendar";
 import { shiftMonthKey } from "@/lib/trends";
 import { Popover } from "@/components/ui/Popover";
@@ -25,6 +26,7 @@ export function ReportDateControl({
   className = "",
   mobileSheet = false,
   fullWidth = false,
+  tightMonth = false,
   weekStep,
 }: {
   disabled?: boolean;
@@ -35,6 +37,8 @@ export function ReportDateControl({
   mobileSheet?: boolean;
   /** Span the row on mobile so a lone month control fills the width. */
   fullWidth?: boolean;
+  /** Phones: allow a shorter month where the row, shared with four buttons, is narrow. */
+  tightMonth?: boolean;
   /** Arrows step by week and the label names it; the picker still jumps by month. */
   weekStep?: {
     label: string;
@@ -95,6 +99,15 @@ export function ReportDateControl({
             : date && !yearly
               ? dateLabel(date, { month: "short", day: "numeric" })
               : dateLabel(`${month}-01`, { month: "short", year: "numeric" })
+        }
+        tightLabel={
+          tightMonth && !weekStep && !date
+            ? formatTightMonth(
+                new Date(`${month}-01T12:00:00Z`),
+                Number(today.slice(0, 4)),
+                fmt.locale,
+              )
+            : undefined
         }
         compact
         label={

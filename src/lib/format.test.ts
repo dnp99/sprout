@@ -4,6 +4,7 @@ import {
   formatMonthYear,
   formatShortDate,
   formatShortDateYear,
+  formatTightMonth,
   formatWeekday,
   parseMoneyInput,
   relativeShortDate,
@@ -157,4 +158,12 @@ describe("relativeShortDate", () => {
     expect(label("Pacific/Auckland", "2026-12-16", morning)).toBe("Today");
     expect(label("Pacific/Auckland", "2026-12-15", morning)).toBe("Yesterday");
   });
+});
+
+it("drops this year from a tight month and marks any other", () => {
+  const month = (key: string) => new Date(`${key}-01T00:00:00Z`);
+  expect(formatTightMonth(month("2026-12"), 2026, "en-CA")).toBe("Dec");
+  expect(formatTightMonth(month("2025-12"), 2026, "en-CA")).toBe("Dec ’25");
+  expect(formatTightMonth(month("2025-12"), 2026, "fr-CA")).toBe("déc. ’25");
+  expect(formatTightMonth(month("2025-12"), 2026, "zh-Hans")).toBe("25年12月");
 });

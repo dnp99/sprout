@@ -429,9 +429,8 @@ Desktop Personal and Group sidebars include Import & export immediately after
 Transactions in the upper navigation list, including collapsed icon navigation.
 It has its own active state; desktop transaction toolbars omit its duplicate
 button. Group routing and pending-operation guards stay in the existing shell.
-Mobile keeps Import & export in the transaction tools area as a direct action,
-without a More dropdown. Group settlement and any categorization child action
-remain visible there. Bills & recurring stays hidden from these toolbars. This
+Mobile keeps Import & export in the More (⋯) menu beside the month in both
+ledgers, with Split & settle beneath it in a group. Bills & recurring stays hidden from these toolbars. This
 placement is shared across all themes; mobile bottom navigation is unchanged.
 
 ## Inline ledger search

@@ -49,19 +49,62 @@
   .mobile-transaction-header > span {
     order: 1;
   }
-  /* The month sits in a row of plain bordered buttons, so it takes their edge. */
+  /* The month fills whatever the four buttons leave, but stops at 60% of a wide row. */
+  .mobile-transaction-header[data-ledger-controls] {
+    --row-gap: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 60%) auto;
+    justify-content: space-between;
+  }
+  /* One gap along the whole row: after the month, and between the buttons. */
+  .mobile-transaction-header[data-ledger-controls],
+  .mobile-transaction-header[data-ledger-controls] > :last-child,
+  .mobile-transaction-header[data-ledger-controls] #phone-ledger-actions {
+    gap: var(--row-gap);
+  }
+  .mobile-transaction-header[data-ledger-controls] > :first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  /* A group wraps its picker once more. */
+  .mobile-transaction-header[data-ledger-controls] > :first-child > .space-y-1 {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* It sits in a row of plain bordered buttons, so it takes their edge. */
   .mobile-transaction-header[data-ledger-controls] .month-selector {
+    container-type: inline-size;
+    display: flex;
+    width: 100%;
     border-color: var(--border);
   }
-  /* Below 360px the month label gives way first; every target stays 44px. */
-  .mobile-transaction-header[data-ledger-controls] > :first-child {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .mobile-transaction-header[data-ledger-controls] .month-selector-label {
-    flex: 0 1 auto;
+  .mobile-transaction-header[data-ledger-controls] .month-selector .month-selector-label {
+    flex: 1 1 0;
     min-width: 0;
     padding-inline: 0;
+    /* The arrows' 44px targets are mostly empty beside their small icons, so the
+       label may use that space; the arrows stay on top. */
+    margin-inline: -8px;
+  }
+  /* The year shows where the picker has room for it in every language. */
+  .month-roomy {
+    display: none;
+  }
+  @container (min-width: 156px) {
+    .month-roomy {
+      display: inline;
+    }
+    .month-tight {
+      display: none;
+    }
+  }
+  .mobile-transaction-header[data-ledger-controls] .month-selector-arrow {
+    position: relative;
+    z-index: 1;
+  }
+  /* Only the icon shows; the button's name says which order is on. */
+  .phone-sort-select > :not(svg:first-child) {
+    display: none;
   }
   /* Search and filters live in the month row; this area holds only an open search
      field and applied filters, and takes no space without them. */
@@ -145,12 +188,8 @@
 /* The smallest phones trade side margin and gaps for a readable month. */
 @media (max-width: 341px) {
   .mobile-transaction-header[data-ledger-controls] {
-    gap: 4px;
+    --row-gap: 2px;
     padding-inline: 8px;
-  }
-  .mobile-transaction-header[data-ledger-controls] > div,
-  .mobile-transaction-header[data-ledger-controls] #phone-ledger-actions {
-    gap: 2px;
   }
 }
 
@@ -168,8 +207,8 @@
     z-index: 30;
     display: block;
     height: calc(
-      var(--mobile-nav-height, 80px) +
-        var(--mobile-action-gap, 12px) + var(--mobile-record-action-height, 44px) + 28px
+      var(--mobile-nav-height, 80px) + var(--mobile-action-gap, 12px) +
+        var(--mobile-record-action-height, 44px) + 28px
     );
     margin-inline: auto;
     max-width: 440px;

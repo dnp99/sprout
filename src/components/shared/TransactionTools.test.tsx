@@ -23,14 +23,14 @@ function render(props: Parameters<typeof TransactionTools>[0]) {
   act(() => root.render(<TransactionTools {...props} />));
   return [...container.querySelectorAll("button")];
 }
-it("opens personal mobile imports directly with an icon tooltip", () => {
-  const buttons = render({ mobile: true });
-  expect(buttons).toHaveLength(1);
-  expect(buttons[0].textContent).toBe("");
-  expect(buttons[0].getAttribute("title")).toBe("import");
-  expect(buttons[0].getAttribute("aria-label")).toBe("import");
-  expect(buttons[0].hasAttribute("aria-haspopup")).toBe(false);
-  act(() => buttons[0].click());
+it("keeps Personal's phone import in the same menu as a group's", () => {
+  const [more, ...others] = render({ mobile: true });
+  expect(others).toHaveLength(0);
+  expect(more.getAttribute("aria-label")).toBe("more");
+  act(() => more.click());
+  const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  expect(items.map((item) => item.textContent)).toEqual(["import"]);
+  act(() => items[0].click());
   expect(mocks.goMobile).toHaveBeenCalledWith("import");
   expect(mocks.push).not.toHaveBeenCalled();
   expect(container.querySelector('[aria-expanded="true"]')).toBeNull();

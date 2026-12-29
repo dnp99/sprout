@@ -103,7 +103,8 @@ stays closed.
 
 Sort controls read/write the table's existing key and direction, including both
 directions for merchant/category (and Group payer). Applying unrelated edits
-retains the current sort. Phone sorting uses the existing four presets.
+retains the current sort. Phones also sort from an icon beside the filters
+(see [Mobile Transactions](mobile-transactions.md)); Personal offers four orders there.
 
 All dates, month, day and custom inclusive date bounds remain available through
 `SearchDateScope`. Explicit bounds replace the ordinary month scope. Without
