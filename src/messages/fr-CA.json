@@ -1,7 +1,20 @@
 {
   "iconPicker": {
-    "search": "Rechercher une icône",
-    "empty": "Aucune icône trouvée."
+    "search": "Rechercher un emoji",
+    "empty": "Aucun emoji trouvé.",
+    "loading": "Chargement des emojis…",
+    "loadFailed": "Impossible de charger le reste. Fermez puis rouvrez pour réessayer.",
+    "sections": {
+      "suggested": "Suggestions",
+      "people": "Émotions et personnes",
+      "nature": "Animaux et nature",
+      "food": "Nourriture et boissons",
+      "activities": "Activités",
+      "travel": "Voyages et lieux",
+      "objects": "Objets",
+      "symbols": "Symboles",
+      "flags": "Drapeaux"
+    }
   },
   "groupTrends": {
     "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
@@ -102,6 +115,13 @@
     "accounts": "Comptes"
   },
   "budget": {
+    "planned": "Prévu",
+    "spent": "Dépensé",
+    "left": "Restant",
+    "changeBudgetFor": "Modifier le budget de {name}, actuellement {amount}",
+    "belowSubcategories": "Ses sous-catégories utilisent déjà {amount}.",
+    "overLimitBy": "C’est {amount} de plus que le budget mensuel de {limit}.",
+    "pastMonthHint": "S’applique à partir de {month}. Un mois ultérieur qui a son propre montant le conserve.",
     "addCategory": "Ajouter une catégorie de dépenses",
     "editBudget": "Modifier le budget",
     "expenses": "Dépenses",
@@ -180,12 +200,16 @@
     "unallocatedAmount": "{amount} pas encore répartis",
     "overBudgetCount": "{count, plural, one {# dépassement} other {# dépassements}}",
     "noBudget": "Aucun budget",
+    "coveredBy": "Compris dans {name}",
+    "covered": "Compris",
+    "coversOthers": "Couvre les sous-catégories sans montant",
     "setBudgetShort": "Définir un budget",
     "setBudgetFor": "Définir un budget pour {name}",
     "showUnused": "{count, plural, one {Afficher # catégorie inutilisée} other {Afficher # catégories inutilisées}}",
     "hideUnused": "Masquer les catégories inutilisées",
     "fixed": "Fixe",
-    "flexible": "Flexible"
+    "flexible": "Flexible",
+    "subcategoriesOf": "Sous-catégories de {name}"
   },
   "home": {
     "greeting": "Salut {name}"
@@ -262,7 +286,13 @@
     "frequentSpots": "Habitudes fréquentes",
     "frequentSpot": "Habitude fréquente",
     "last30": "30 derniers jours",
-    "emptyFrequent": "Les endroits que vous visitez {count} fois ou plus apparaîtront ici.",
+    "emptyFrequent": "Aucune habitude fréquente pour cette période",
+    "emptyFrequentHow": "Lorsque vous achetez au même endroit pendant au moins {count} jours différents, il apparaît ici avec le total, le nombre de visites et la dernière visite.",
+    "emptyFrequentSkips": "Les revenus, les remboursements et les factures récurrentes ne comptent pas.",
+    "spotsOnce": "Visités un seul jour jusqu’ici. Un deuxième jour en fait un endroit fréquent.",
+    "spotDays": "{count} jour sur {needed}",
+    "spotsHowTitle": "Même endroit, {count} jours différents",
+    "spotsHowDetail": "C’est alors un endroit fréquent. Aucun pour l’instant.",
     "spotDetail": "<v>{count, plural, one {# visite} other {# visites}}</v> · <n>environ {amount} chacune</n> · <n>dernière le {date}</n>",
     "seeAllSpots": "Tout voir",
     "minVisits": "{count} visites ou plus",
@@ -1393,7 +1423,6 @@
     "editCategory": "Modifier la catégorie",
     "addCategory": "Ajouter une catégorie",
     "icon": "Icône",
-    "color": "Couleur",
     "cancel": "Annuler",
     "activityLoadMore": "Charger plus",
     "activity": "Activité · 100 dernières modifications",
@@ -1567,6 +1596,8 @@
     "splitDoneBadge": "Répartition calculée",
     "includeNextSplit": "Inclure cette modification dans la prochaine répartition",
     "includeNextSplitHint": "Le calcul précédent reste conservé jusqu’à votre vérification. Désactivez pour le conserver sans autre rappel.",
+    "iconAndName": "Icône et nom",
+    "categoryNameHint": "Nouvelle catégorie",
     "parentCategory": "Catégorie parente",
     "topLevelCategory": "Catégorie principale",
     "editedHighlightSetting": "Surligner les écritures modifiées pendant 3 jours",
@@ -1818,7 +1849,6 @@
     "noSpending": "Aucune dépense enregistrée pour ce mois.",
     "creditsHint": "Les parts montrent les dépenses positives. Les crédits restent inclus dans le total.",
     "setupHint": "Terminez la configuration de votre espace de travail.",
-    "currentBudgetScope": "Utilise vos paramètres budgétaires actuels; les budgets historiques ne sont pas conservés.",
     "spent": "Dépensé",
     "budget": "Budget",
     "left": "restant",
@@ -2196,5 +2226,24 @@
     "all": "Toute l’activité",
     "noActivity": "Aucune activité pour le moment",
     "noActivityHint": "Les achats, dépôts et virements à partir du {date} s’affichent ici une fois comptabilisés par votre banque."
+  },
+  "quickSearch": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher des opérations, catégories et pages",
+    "pages": "Pages",
+    "categories": "Catégories",
+    "records": "Opérations",
+    "none": "Aucun résultat pour « {query} ».",
+    "seeAll": "Voir les {count} opérations dans Transactions",
+    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+  },
+  "recordPanel": {
+    "previous": "Transaction précédente",
+    "next": "Transaction suivante",
+    "close": "Fermer la transaction",
+    "discardTitle": "Annuler les modifications ?",
+    "discardBody": "Vos modifications à cette transaction ne sont pas enregistrées.",
+    "discard": "Annuler les modifications",
+    "keepEditing": "Continuer la modification"
   }
 }

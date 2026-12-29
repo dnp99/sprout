@@ -23,9 +23,8 @@ const row = (date: string, amountCents: number, extra: Partial<Transaction> = {}
     ...extra,
   }) as Transaction;
 it("retains the authoritative current-month summary and live coaching", () => {
-  const result = personalOverviewSummary(current, [], "2026-11", now);
-  expect(result.summary).toBe(current);
-  expect(result.live).toBe(true);
+  const result = personalOverviewSummary(current, [], "2026-11", 1, now);
+  expect(result).toBe(current);
 });
 it("browses exact-month totals with refunds and exclusions without changing current state", () => {
   const result = personalOverviewSummary(
@@ -38,25 +37,28 @@ it("browses exact-month totals with refunds and exclusions without changing curr
       row("2026-11-01", -999),
     ],
     "2026-10",
+    100000,
     now,
   );
   expect(result).toMatchObject({
-    live: false,
-    summary: {
-      spentCents: 17000,
-      incomeCents: 50000,
-      savedCents: 33000,
-      safeToSpendCents: 83000,
-      budgetCents: 100000,
-      daysLeft: 0,
-    },
+    spentCents: 17000,
+    incomeCents: 50000,
+    savedCents: 33000,
+    safeToSpendCents: 83000,
+    budgetCents: 100000,
+    daysLeft: 0,
   });
   expect(current.spentCents).toBe(1000);
 });
 it("keeps empty periods empty and clamps available spending for overspent periods", () => {
-  expect(personalOverviewSummary(current, [], "2026-09", now).summary.spentCents).toBe(0);
+  expect(personalOverviewSummary(current, [], "2026-09", 100000, now).spentCents).toBe(0);
   expect(
-    personalOverviewSummary(current, [row("2026-10-01", -150000)], "2026-10", now).summary
+    personalOverviewSummary(current, [row("2026-10-01", -150000)], "2026-10", 100000, now)
       .safeToSpendCents,
   ).toBe(0);
+});
+it("measures a past month against its own budget", () => {
+  expect(
+    personalOverviewSummary(current, [row("2026-10-01", -20000)], "2026-10", 60000, now),
+  ).toMatchObject({ budgetCents: 60000, safeToSpendCents: 40000 });
 });

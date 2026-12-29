@@ -34,6 +34,9 @@ export interface NoteInput {
   categories: Category[];
   /** Monthly budget pool; 0 when never set. */
   budgetCents: number;
+  /** A past month's own budget. Without it the current one is used: a group's notes say
+   * nothing about past budgets. */
+  budgetFor?: (month: string) => { poolCents: number; budgets: Record<string, number> };
   /** YYYY-MM-DD on this device. */
   today: string;
   /** Earlier days this device opened Home, oldest first. */
@@ -116,8 +119,9 @@ export function ownFacts(input: NoteInput): NoteFact[] {
 
   const lastMonth = shiftMonthKey(month, -1);
   const lastMonthRows = inMonth(lastMonth);
-  if (dayOfMonth <= 7 && budgetCents > 0 && tracked(lastMonthRows)) {
-    const left = budgetCents - sum(lastMonthRows);
+  const lastBudgetCents = input.budgetFor?.(lastMonth).poolCents ?? budgetCents;
+  if (dayOfMonth <= 7 && lastBudgetCents > 0 && tracked(lastMonthRows)) {
+    const left = lastBudgetCents - sum(lastMonthRows);
     if (left > 0)
       facts.push({
         kind: "budgetKept",
@@ -137,12 +141,27 @@ export function ownFacts(input: NoteInput): NoteFact[] {
   const of = (category: Category, list: Transaction[]) =>
     list.filter((row) => row.categoryId && family.get(category.id)!.has(row.categoryId));
 
+  // Amounts are additive, as on the Budget page: spending filed under a subcategory
+  // is judged against everything planned for its family.
+  const familyBudget = ({ id }: Category, key: string) => {
+    const budgets = input.budgetFor?.(key).budgets;
+    return categories.reduce(
+      (cents, c) =>
+        cents + (family.get(id)!.has(c.id) ? (budgets?.[c.id] ?? c.monthlyBudgetCents) : 0),
+      0,
+    );
+  };
+
   if (dayOfMonth <= 10) {
     const best = teasable
       .filter((category) => category.monthlyBudgetCents > 0)
       .map((category) => ({
         category,
-        count: monthsUnder(category, (key) => of(category, inMonth(key)), month),
+        count: monthsUnder(
+          (key) => familyBudget(category, key),
+          (key) => of(category, inMonth(key)),
+          month,
+        ),
       }))
       .sort((a, b) => b.count - a.count)[0];
     if (best?.count >= 3)
@@ -237,14 +256,17 @@ function categoryFamilies(categories: Category[]): Map<string, Set<string>> {
 
 const tracked = (rows: Transaction[]) => new Set(rows.map(dayOf)).size >= MIN_TRACKED_DAYS;
 
-/** Finished months in a row with some spending, all within today's budget. Past
- * budgets are not stored, so this uses the current one, as Overview does. */
-function monthsUnder(category: Category, rowsIn: (month: string) => Transaction[], month: string) {
+/** Finished months in a row with some spending, each within its own budget. */
+function monthsUnder(
+  budgetIn: (month: string) => number,
+  rowsIn: (month: string) => Transaction[],
+  month: string,
+) {
   let count = 0;
   while (count < 12) {
-    const rows = rowsIn(shiftMonthKey(month, -(count + 1)));
-    const cents = sum(rows);
-    if (cents <= 0 || cents > category.monthlyBudgetCents) break;
+    const key = shiftMonthKey(month, -(count + 1));
+    const cents = sum(rowsIn(key));
+    if (cents <= 0 || cents > budgetIn(key)) break;
     count++;
   }
   return count;

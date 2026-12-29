@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth/currentUser";
+import { listBudgetChanges } from "@/lib/budget-plan/changes-repository";
 import { listBusinesses } from "@/lib/businesses/repository";
 import { listGoals } from "@/lib/goals/repository";
 import { listOrCreateDefaultIncomeSources } from "@/lib/income-sources/repository";
@@ -15,15 +16,26 @@ export async function GET(request: Request) {
     if (!user) return unauthorized();
 
     const now = summaryNow(new URL(request.url).searchParams.get("today"));
-    const [summary, categories, goals, recurring, incomeSources, businesses] = await Promise.all([
-      getBudgetSummary(user.id, now),
-      listCategories(user.id, now),
-      listGoals(user.id),
-      listRecurring(user.id),
-      listOrCreateDefaultIncomeSources(user.id),
-      listBusinesses(user.id),
-    ]);
-    return ok({ user, summary, categories, goals, recurring, incomeSources, businesses });
+    const [summary, categories, goals, recurring, incomeSources, businesses, budgetChanges] =
+      await Promise.all([
+        getBudgetSummary(user.id, now),
+        listCategories(user.id, now),
+        listGoals(user.id),
+        listRecurring(user.id),
+        listOrCreateDefaultIncomeSources(user.id),
+        listBusinesses(user.id),
+        listBudgetChanges(user.id),
+      ]);
+    return ok({
+      user,
+      summary,
+      categories,
+      goals,
+      recurring,
+      incomeSources,
+      businesses,
+      budgetChanges,
+    });
   } catch (error) {
     console.error("GET /api/summary failed:", error);
     return serverError();

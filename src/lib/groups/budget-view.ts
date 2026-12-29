@@ -1,3 +1,4 @@
+import { coveringParent } from "@/lib/budget-family";
 import { buildBudgetTree } from "@/lib/budget-plan/draft";
 import {
   addBudgetRow,
@@ -18,6 +19,19 @@ export interface GroupBudgetView extends BudgetTotals {
   groups: BudgetGroup[];
 }
 
+/** Every category a save must send, because it replaces the month's amounts. An archived
+ *  category still counts while the month has money in it. */
+export function savedAllocations(
+  data: Pick<GroupSnapshot, "budget" | "categories">,
+): Record<string, number> {
+  const { allocations } = data.budget;
+  return Object.fromEntries(
+    data.categories
+      .filter((c) => !c.archived || allocations[c.id])
+      .map((c) => [c.id, allocations[c.id] ?? 0]),
+  );
+}
+
 /** A group month in the shape the shared Budget page renders. Sections are
  *  parent categories, since group categories have no Fixed/Flexible setting;
  *  parents without children share one last section. */
@@ -32,11 +46,11 @@ export function buildGroupBudgetView(
     (c) => !c.archived || allocations[c.id] || categorySpending[c.id],
   );
   const row = (category: (typeof visible)[number], name = category.name) => ({
-    // No parentId: the section is already the parent.
     ...budgetRow(
-      { id: category.id, name, emoji: category.emoji, color: category.color },
+      { ...category, name },
       allocations[category.id] ?? 0,
       categorySpending[category.id] ?? 0,
+      coveringParent(category, visible, allocations)?.name,
     ),
     // The editor lists an archived category only while it has an allocation.
     canBudget: !category.archived || !!allocations[category.id],
@@ -49,7 +63,7 @@ export function buildGroupBudgetView(
       addBudgetRow(other, row(root));
       continue;
     }
-    const group = emptyGroup(root.id, root.name);
+    const group: BudgetGroup = { ...emptyGroup(root.id, root.name), familyId: root.id };
     addBudgetRow(group, row(root, labels.general(root.name)));
     for (const child of children) addBudgetRow(group, row(child));
     groups.push(group);

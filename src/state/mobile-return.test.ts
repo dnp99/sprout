@@ -12,4 +12,9 @@ it("keeps record and category editor origins scoped to their originating screen"
   store.getState().goMobile("home");
   store.getState().openCategory("category-a");
   expect(store.getState().categoryReturnTo).toBe("home");
+  // A "(general)" row's narrower page must not carry over to the next category.
+  store.getState().openCategory("category-a", true);
+  expect(store.getState().selectedCategoryOwn).toBe(true);
+  store.getState().openCategory("category-b");
+  expect(store.getState().selectedCategoryOwn).toBe(false);
 });

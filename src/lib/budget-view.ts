@@ -1,16 +1,20 @@
 import { allocation } from "./budget";
+import { coveringParent, familyRow, rowStatus, spentPercent } from "./budget-family";
 import { categorySpentForMonth, monthKeyLabel, monthTotals } from "./trends";
 import type { BudgetGroupPreference, Category, RecurringItem, Transaction } from "./types";
 
 export type BudgetGroupId = "fixed" | "flexible";
 
-/** `unbudgeted` is spending without a plan: there is nothing to be over. */
-export type BudgetRowStatus = "over" | "near" | "ok" | "unbudgeted" | "unused";
+/** `unbudgeted` is spending without a plan: there is nothing to be over.
+ *  `covered` is spending that counts toward the parent's budget. */
+export type BudgetRowStatus = "over" | "near" | "ok" | "unbudgeted" | "covered" | "unused";
 
 export interface BudgetCategoryRow {
   categoryId: string;
   /** Set when the section should nest the row under its parent. */
   parentId?: string | null;
+  /** The parent whose budget pays for this subcategory (budget-family.ts). */
+  coveredBy?: string;
   name: string;
   emoji: string;
   color: string;
@@ -19,6 +23,9 @@ export interface BudgetCategoryRow {
   remainingCents: number;
   progressPercent: number;
   status: BudgetRowStatus;
+  /** On a family heading: its subcategories' own amounts, inside `budgetCents`. Absent
+   *  when the parent itself cannot have a budget. */
+  childrenCents?: number;
   /** False when no budget can be set here (uncategorized or archived). */
   canBudget?: boolean;
 }
@@ -28,6 +35,8 @@ export interface BudgetCategoryRow {
 export interface BudgetGroup {
   id: string;
   label: string;
+  /** The parent category, when the whole section is its family (groups). */
+  familyId?: string;
   /** Nothing planned or spent, so the section can start folded. */
   startCollapsed?: boolean;
   budgetCents: number;
@@ -60,11 +69,6 @@ export interface BudgetTrackingView extends BudgetTotals {
 }
 
 const FIXED_FALLBACK_LABELS = ["bills", "rent", "mortgage", "utilities", "insurance"];
-
-function spentPercent(spentCents: number, budgetCents: number): number {
-  if (budgetCents <= 0) return spentCents > 0 ? 100 : 0;
-  return Math.min(100, Math.round((spentCents / budgetCents) * 100));
-}
 
 /** Whether a category counts as "Fixed" spend. An explicit user preference wins;
  *  legacy categories without one keep their recurring/name inference. Exported so
@@ -101,12 +105,6 @@ export function budgetTotals(
   };
 }
 
-function rowStatus(budgetCents: number, spentCents: number): BudgetRowStatus {
-  if (budgetCents <= 0) return spentCents === 0 ? "unused" : "unbudgeted";
-  if (spentCents > budgetCents) return "over";
-  return spentCents * 4 >= budgetCents * 3 ? "near" : "ok";
-}
-
 export function budgetRow(
   category: {
     id: string;
@@ -117,10 +115,13 @@ export function budgetRow(
   },
   budgetCents: number,
   spentCents: number,
+  coveredBy?: string,
 ): BudgetCategoryRow {
+  const status = rowStatus(budgetCents, spentCents);
   return {
     categoryId: category.id,
     parentId: category.parentId,
+    coveredBy,
     name: category.name,
     emoji: category.emoji,
     color: category.color,
@@ -128,8 +129,41 @@ export function budgetRow(
     spentCents,
     remainingCents: budgetCents - spentCents,
     progressPercent: spentPercent(spentCents, budgetCents),
-    status: rowStatus(budgetCents, spentCents),
+    status: coveredBy && status === "unbudgeted" ? "covered" : status,
   };
+}
+
+/** One category for its own page, with the figures its Budget row shows that month. A parent
+ *  stands for its whole family, unless `own` asks for its "(general)" row: only what
+ *  was filed on the parent itself. */
+export function categoryPageRow(
+  category: Category,
+  {
+    categories,
+    budgets,
+    transactions,
+    monthKey,
+    own = false,
+  }: {
+    categories: Category[];
+    budgets: Record<string, number>;
+    transactions: Transaction[];
+    monthKey: string;
+    own?: boolean;
+  },
+): BudgetCategoryRow {
+  const spent = categorySpentForMonth(transactions, monthKey);
+  const rowOf = (c: Category) =>
+    budgetRow(
+      c,
+      budgets[c.id] ?? 0,
+      spent.get(c.id) ?? 0,
+      coveringParent(c, categories, budgets)?.name,
+    );
+  const row = rowOf(category);
+  if (own) return row.budgetCents > 0 ? { ...row, status: "covered", coveredBy: row.name } : row;
+  const children = categories.filter((c) => c.parentId === category.id);
+  return children.length ? familyRow(row, children.map(rowOf)) : row;
 }
 
 /** Add a row and keep the section's totals equal to the sum of its rows. */
@@ -173,9 +207,16 @@ export function buildBudgetTrackingView(args: {
   const flexible = emptyGroup("flexible", labels.flexible);
 
   for (const category of categories) {
+    // Covered spending sits in the parent's section, beside the money that pays for it.
+    const payer = coveringParent(category, categories, budgets);
     addBudgetRow(
-      isFixedCategory(category, recurring) ? fixed : flexible,
-      budgetRow(category, budgets[category.id] ?? 0, spentByCategory.get(category.id) ?? 0),
+      isFixedCategory(payer ?? category, recurring) ? fixed : flexible,
+      budgetRow(
+        category,
+        budgets[category.id] ?? 0,
+        spentByCategory.get(category.id) ?? 0,
+        payer?.name,
+      ),
     );
   }
 

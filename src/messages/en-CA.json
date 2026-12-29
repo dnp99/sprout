@@ -1,7 +1,20 @@
 {
   "iconPicker": {
-    "search": "Search icons",
-    "empty": "No matching icons."
+    "search": "Search emoji",
+    "empty": "No matching emoji.",
+    "loading": "Loading emoji…",
+    "loadFailed": "Couldn’t load the rest. Close and open this again to retry.",
+    "sections": {
+      "suggested": "Suggested",
+      "people": "Smileys and people",
+      "nature": "Animals and nature",
+      "food": "Food and drink",
+      "activities": "Activities",
+      "travel": "Travel and places",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags"
+    }
   },
   "groupTrends": {
     "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
@@ -102,6 +115,13 @@
     "accounts": "Accounts"
   },
   "budget": {
+    "planned": "Planned",
+    "spent": "Spent",
+    "left": "Left",
+    "changeBudgetFor": "Change the budget for {name}, now {amount}",
+    "belowSubcategories": "Its subcategories already use {amount}.",
+    "overLimitBy": "This is {amount} over the {limit} monthly budget.",
+    "pastMonthHint": "Applies from {month} on. A later month with its own amount keeps it.",
     "addCategory": "Add expense category",
     "editBudget": "Edit budget",
     "expenses": "Expenses",
@@ -180,12 +200,16 @@
     "unallocatedAmount": "{amount} not allocated yet",
     "overBudgetCount": "{count} over budget",
     "noBudget": "No budget",
+    "coveredBy": "Covered by {name}",
+    "covered": "Covered",
+    "coversOthers": "Covers subcategories without their own amount",
     "setBudgetShort": "Set budget",
     "setBudgetFor": "Set a budget for {name}",
     "showUnused": "{count, plural, one {Show # unused category} other {Show # unused categories}}",
     "hideUnused": "Hide unused categories",
     "fixed": "Fixed",
-    "flexible": "Flexible"
+    "flexible": "Flexible",
+    "subcategoriesOf": "Subcategories of {name}"
   },
   "home": {
     "greeting": "Hey {name}"
@@ -262,7 +286,13 @@
     "frequentSpots": "Frequent spots",
     "frequentSpot": "Frequent spot",
     "last30": "Last 30 days",
-    "emptyFrequent": "Places you visit {count} or more times will appear here.",
+    "emptyFrequent": "No frequent spots in this period",
+    "emptyFrequentHow": "When you buy from the same place on {count} or more different days, it appears here with your total, visits and last visit.",
+    "emptyFrequentSkips": "Income, refunds and recurring bills don’t count.",
+    "spotsOnce": "Visited on one day so far. A second day makes it a frequent spot.",
+    "spotDays": "{count} of {needed} days",
+    "spotsHowTitle": "Same place, {count} different days",
+    "spotsHowDetail": "That makes it a frequent spot. None yet.",
     "spotDetail": "<v>{count, plural, one {# visit} other {# visits}}</v> · <n>about {amount} each</n> · <n>last on {date}</n>",
     "seeAllSpots": "See all",
     "minVisits": "{count}+ visits",
@@ -1393,7 +1423,6 @@
     "editCategory": "Edit category",
     "addCategory": "Add category",
     "icon": "Icon",
-    "color": "Color",
     "cancel": "Cancel",
     "activityLoadMore": "Load more",
     "activity": "Activity · latest 100 changes",
@@ -1567,6 +1596,8 @@
     "splitDoneBadge": "Split calculated",
     "includeNextSplit": "Include this edit in the next split",
     "includeNextSplitHint": "Keep the previous calculation until you review this edit. Turn off to keep it without another reminder.",
+    "iconAndName": "Icon and name",
+    "categoryNameHint": "New category",
     "parentCategory": "Parent category",
     "topLevelCategory": "Top-level category",
     "editedHighlightSetting": "Highlight edited records for 3 days",
@@ -1818,7 +1849,6 @@
     "noSpending": "No spending recorded for this month.",
     "creditsHint": "Category shares show positive spending. Credits remain included in the total.",
     "setupHint": "Finish setting up your workspace.",
-    "currentBudgetScope": "Uses your current budget settings; historical budget snapshots are not stored.",
     "spent": "Spent",
     "budget": "Budget",
     "left": "left",
@@ -2196,5 +2226,24 @@
     "all": "All activity",
     "noActivity": "No activity yet",
     "noActivityHint": "Purchases, deposits and transfers from {date} on appear here after your bank posts them."
+  },
+  "quickSearch": {
+    "title": "Search",
+    "placeholder": "Search records, categories and pages",
+    "pages": "Pages",
+    "categories": "Categories",
+    "records": "Records",
+    "none": "Nothing matches “{query}”.",
+    "seeAll": "See all {count} records in Transactions",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}"
+  },
+  "recordPanel": {
+    "previous": "Previous transaction",
+    "next": "Next transaction",
+    "close": "Close transaction",
+    "discardTitle": "Discard changes?",
+    "discardBody": "Your changes to this transaction are not saved.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
   }
 }

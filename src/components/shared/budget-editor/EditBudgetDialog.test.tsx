@@ -59,6 +59,7 @@ beforeEach(() => {
     incomeSources: [
       { id: "pay", name: "Paycheque", emoji: "💼", expectedMonthlyCents: 150000, sortOrder: 0 },
     ],
+    budgetChanges: [],
     viewMonthKey: "2026-12",
     transactions: [],
     saveBudgetPlan,
@@ -86,11 +87,22 @@ afterEach(() => {
 
 it("opens funded groups, folds empty ones and keeps a group open once cleared", () => {
   const toggle = (name: string) =>
-    [...host.querySelectorAll("[aria-expanded]")].find((b) => b.textContent?.startsWith(name))!;
+    [...host.querySelectorAll("[aria-expanded]")].find((b) => b.textContent?.includes(name))!;
   expect(toggle("Food").getAttribute("aria-expanded")).toBe("true");
   expect(toggle("Travel").getAttribute("aria-expanded")).toBe("false");
   type("Budget amount for Food / Groceries", "");
   expect(toggle("Food").getAttribute("aria-expanded")).toBe("true");
+});
+
+it("says what a parent's amount covers, following the draft", () => {
+  expect(host.textContent).toContain("Covers subcategories without their own amount");
+  expect(host.textContent).not.toContain("(general)");
+  const flights = () => field("Budget amount for Travel / Flights").placeholder;
+  expect(flights()).toBe("–");
+  type("Budget amount for Travel", "300");
+  expect(flights()).toBe("Covered");
+  type("Budget amount for Travel", "");
+  expect(flights()).toBe("–");
 });
 
 it("sends only changed amounts, once, on Save", async () => {
@@ -99,11 +111,14 @@ it("sends only changed amounts, once, on Save", async () => {
   expect(host.textContent).toContain("$300 left");
   expect(saveBudgetPlan).not.toHaveBeenCalled();
   await click(button("Save changes"));
-  expect(saveBudgetPlan).toHaveBeenCalledExactlyOnceWith({
-    allocations: { groceries: 70000 },
-    expectedIncome: { pay: 160000 },
-    newIncomeSources: [],
-  });
+  expect(saveBudgetPlan).toHaveBeenCalledExactlyOnceWith(
+    {
+      allocations: { groceries: 70000 },
+      expectedIncome: { pay: 160000 },
+      newIncomeSources: [],
+    },
+    "2026-12",
+  );
   expect(onClose).toHaveBeenCalledOnce();
 });
 
@@ -149,5 +164,6 @@ it("adds a named income source on Save", async () => {
     expect.objectContaining({
       newIncomeSources: [{ name: "Tutoring", emoji: "💼", expectedMonthlyCents: 5000 }],
     }),
+    "2026-12",
   );
 });

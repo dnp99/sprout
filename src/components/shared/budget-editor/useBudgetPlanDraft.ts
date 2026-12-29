@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useShallow } from "zustand/react/shallow";
+import { useMonthBudget } from "@/hooks/useMonthBudget";
 import { allocation } from "@/lib/budget";
 import {
   amountText,
@@ -19,17 +19,11 @@ export interface IncomeDraftRow {
   amount: string;
 }
 
-/** Every unsaved edit to the Personal plan. Nothing reaches the store or server
+/** Every unsaved edit to the Personal plan for one month. Nothing reaches the store or server
  *  until the caller sends `patch`, so closing the editor can discard it all. */
-export function useBudgetPlanDraft() {
-  const { locale, poolCents, webBudgets, incomeSources } = useStore(
-    useShallow((s) => ({
-      locale: s.locale,
-      poolCents: s.user.budgetPoolCents,
-      webBudgets: s.webBudgets,
-      incomeSources: s.incomeSources,
-    })),
-  );
+export function useBudgetPlanDraft(month: string) {
+  const locale = useStore((s) => s.locale);
+  const { poolCents, budgets, incomeSources } = useMonthBudget(month);
   const [pool, setPool] = useState<string | null>(null);
   const [categoryDrafts, setCategoryDrafts] = useState<AmountDrafts>({});
   const [incomeDrafts, setIncomeDrafts] = useState<AmountDrafts>({});
@@ -38,7 +32,7 @@ export function useBudgetPlanDraft() {
 
   const savedIncome = Object.fromEntries(incomeSources.map((s) => [s.id, s.expectedMonthlyCents]));
   const parsedPool = pool === null ? poolCents : parseAmountDraft(pool, locale);
-  const categories = resolveAmounts(webBudgets, categoryDrafts, locale);
+  const categories = resolveAmounts(budgets, categoryDrafts, locale);
   const income = resolveAmounts(savedIncome, incomeDrafts, locale);
   // A row added by mistake and left blank is not an edit.
   const added = newIncome
@@ -67,7 +61,7 @@ export function useBudgetPlanDraft() {
     limitText: pool ?? formatBudgetInput(poolCents, locale),
     setLimit: setPool,
     categoryCents: categories.cents,
-    categoryText: (id: string) => amountText(categoryDrafts, id, webBudgets[id] ?? 0, locale),
+    categoryText: (id: string) => amountText(categoryDrafts, id, budgets[id] ?? 0, locale),
     setCategory: (id: string, text: string) =>
       setCategoryDrafts((prev) => ({ ...prev, [id]: text })),
     incomeCents:

@@ -115,6 +115,13 @@ export function currentMonthKey(): string {
   return monthKey(ledgerNow());
 }
 
+/** The month a budget change is saved for. A future-dated record can put the view ahead of
+ *  today, where budgets can't be set yet. */
+export function budgetSaveMonth(month: string): string {
+  const current = currentMonthKey();
+  return month > current ? current : month;
+}
+
 /** Step a month key by `delta` months (handles year rollover). */
 export function shiftMonthKey(key: string, delta: number): string {
   const [year, month] = key.split("-").map(Number);

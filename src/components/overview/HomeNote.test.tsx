@@ -23,7 +23,10 @@ beforeEach(() => {
   showToast.mockClear();
   state.current = {
     homeNotes: true,
-    user: { id: "alex" },
+    user: { id: "alex", budgetPoolCents: 0 },
+    webBudgets: {},
+    incomeSources: [],
+    budgetChanges: [],
     summary: { budgetCents: 0 },
     transactionsLoading: false,
     categories: [],

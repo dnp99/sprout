@@ -141,6 +141,9 @@ it("keeps only encouragement for logging when over budget", () => {
 it("praises a kept budget only for a finished, tracked month", () => {
   const input = { transactions: lastMonth, budgetCents: 20000, today: "2026-06-03" };
   expect(find(input, "budgetKept")).toMatchObject({ amountCents: 2000 });
+  expect(
+    find({ ...input, budgetFor: () => ({ poolCents: 19000, budgets: {} }) }, "budgetKept"),
+  ).toMatchObject({ amountCents: 1000 });
   expect(find({ ...input, today: "2026-06-15" }, "budgetKept")).toBeUndefined();
   expect(find({ ...input, transactions: lastMonth.slice(0, 4) }, "budgetKept")).toBeUndefined();
 });
@@ -152,6 +155,35 @@ it("counts finished months under a category budget", () => {
   const input = { transactions: [...under, month("2026-02", 500)], today: "2026-06-02" };
   expect(find(input, "budgetStreak")).toMatchObject({ category: "Groceries", count: 3 });
   expect(find({ ...input, transactions: under.slice(0, 2) }, "budgetStreak")).toBeUndefined();
+  // April's own budget was smaller than what April spent.
+  const budgetFor = (key: string) => ({
+    poolCents: 0,
+    budgets: { groceries: key === "2026-04" ? 30000 : 40000 },
+  });
+  expect(find({ ...input, budgetFor }, "budgetStreak")).toBeUndefined();
+});
+
+it("judges a parent's streak by its whole family", () => {
+  const streak = (extraCents: number, spent: number) =>
+    find(
+      {
+        categories: [
+          category("dining", "Dining", { monthlyBudgetCents: 30000 }),
+          category("cafe", "Cafés", { parentId: "dining", monthlyBudgetCents: extraCents }),
+        ],
+        transactions: ["2026-05", "2026-04", "2026-03"].flatMap((month) => [
+          buy(`${month}-10`, 100),
+          buy(`${month}-11`, spent, { categoryId: "cafe", categoryName: "Cafés" }),
+        ]),
+        today: "2026-06-02",
+      },
+      "budgetStreak",
+    );
+  expect(streak(0, 200)).toMatchObject({ category: "Dining", count: 3 });
+  expect(streak(0, 201)).toBeUndefined();
+  // A subcategory's own amount adds to the parent's.
+  expect(streak(10000, 300)).toMatchObject({ category: "Dining", count: 3 });
+  expect(streak(10000, 301)).toBeUndefined();
 });
 
 it("calls it a quiet spell only with proof the person was around", () => {

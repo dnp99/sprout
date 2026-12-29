@@ -20,7 +20,6 @@ import {
   updateBusinessApi,
   updateCategoryApi,
   deleteCategoryApi,
-  saveBudgetPlanApi,
   createGoal as apiCreateGoal,
   createRecurring as apiCreateRecurring,
   deleteGoalApi,
@@ -53,6 +52,7 @@ import { createPersonalLoader } from "./personal-loader";
 import { createTransactionRemover } from "./remove-transactions";
 import { businessLedgerSlice } from "./business-ledger";
 import { groupSlice } from "./groups";
+import { budgetPlanActions } from "./budget-plan";
 import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
 import type { AppState, AppStore } from "./types";
@@ -109,9 +109,10 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
             ? { mobileScreen: screen, addReturnTo: prev.mobileScreen }
             : { mobileScreen: screen },
         ),
-      openCategory: (id) =>
+      openCategory: (id, own = false) =>
         set((previous) => ({
           selectedCategoryId: id,
+          selectedCategoryOwn: own,
           mobileScreen: "catDetail",
           categoryReturnTo:
             previous.mobileScreen === "catDetail"
@@ -388,23 +389,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         return result;
       },
 
-      saveBudgetPlan: async (plan) => {
-        const { id: userId, budgetPoolCents } = get().user;
-        await saveBudgetPlanApi(plan);
-        if (get().user.id !== userId) return;
-        // Funnel step: fire once when the budget goes from unset (0) to a real
-        // value. No amount is sent — just that a budget now exists.
-        if (budgetPoolCents === 0 && (plan.budgetPoolCents ?? 0) > 0) trackEvent("budget_set");
-        // The committed amounts show at once, even if the refresh below fails.
-        set((prev) => ({
-          user: {
-            ...prev.user,
-            budgetPoolCents: plan.budgetPoolCents ?? prev.user.budgetPoolCents,
-          },
-          webBudgets: { ...prev.webBudgets, ...plan.allocations },
-        }));
-        await load();
-      },
+      ...budgetPlanActions(set, get, load),
 
       login: async (email, password) => {
         const res = await fetch("/api/auth/login", {

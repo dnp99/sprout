@@ -3,7 +3,8 @@ import type { SummaryData } from "@/lib/api";
 import type { Transaction } from "@/lib/types";
 
 /** Phase 1: merge the summary payload (everything but transactions) and paint
- *  the shell. webBudgets always mirrors the saved category budgets; unsaved
+ *  the shell. webBudgets always mirrors the current category budgets (a
+ *  month's own come from budgetForMonth); unsaved
  *  edits live in the budget editor's own draft. Flags transactions as
  *  loading only when we don't already have them (so a refresh keeps stale rows
  *  on screen instead of flashing skeletons). */
@@ -15,6 +16,7 @@ export function withSummary(prev: AppState, data: SummaryData): Partial<AppState
     goals: data.goals,
     recurring: data.recurring,
     incomeSources: data.incomeSources,
+    budgetChanges: data.budgetChanges,
     businesses: data.businesses,
     loaded: true,
     loadError: false,

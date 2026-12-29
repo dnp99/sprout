@@ -29,7 +29,7 @@ Groups have their own, edgier set; see [Groups](#groups).
 | `milestone`    | 100 or 500 records, one year, or the first full month. Each once    |
 | `away`         | 7+ days since this device opened Home, and nothing logged meanwhile |
 | `budgetKept`   | Days 1–7, last month under budget with 8+ recorded days             |
-| `budgetStreak` | Days 1–10, a category under budget for 3+ finished months           |
+| `budgetStreak` | Days 1–10, a category family under budget for 3+ finished months    |
 | `totalDown`    | From day 7, $20 and 15% below last month through the same day       |
 | `categoryDown` | The same for the top-level category with the largest drop           |
 | `spot`         | 4+ visits to one place in 30 days                                   |
@@ -43,8 +43,7 @@ Groups have their own, edgier set; see [Groups](#groups).
 - Spots use the same records and 30 days as the [Frequent spots](overview-dashboard.md)
   card below the note, so the two counts always match.
 - Rows added from a group share don't count toward streaks or milestones.
-- Past budgets are not stored, so budget notes compare with the current budget, as
-  Overview does. Raising a budget can make an earlier month qualify.
+- Budget notes compare each finished month with [its own budget](budget-tracking.md#amounts-by-month).
 - Amounts are cents, rounded down to whole dollars, so praise never overstates.
 
 ## Groups
