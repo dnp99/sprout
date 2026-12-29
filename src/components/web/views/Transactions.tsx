@@ -32,6 +32,7 @@ import { DesktopEmpty } from "@/components/web/DesktopEmpty";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ReimbursementInfo } from "@/components/shared/ReimbursementInfo";
 import { TransactionFilterRail } from "@/components/web/TransactionFilterRail";
+import { useFormatters } from "@/i18n/useFormatters";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { TransactionFilters, amountBoundToCents } from "@/components/web/TransactionFilters";
 import { DesktopBulkActions } from "@/components/web/DesktopBulkActions";
@@ -146,6 +147,9 @@ export function Transactions() {
   const pending = useBankPending({ allTypes: webTxnType === "all", month: transactionMonthKey });
   // Pending purchases show only under Upcoming, which only date order has.
   const nothing = rows.length === 0 && (pending.length === 0 || webSortKey !== "date");
+  const monthlyCount = sourceRows.filter((row) => row.occurredAt.slice(0, 7) === monthKey).length;
+  // Clearing filters can't bring back rows a month never had.
+  const emptyMonth = !!transactionMonthKey && monthlyCount === 0;
   const excludedFromTotalCount = filtered.filter(
     (transaction) => transaction.excludeFromBudget,
   ).length;
@@ -181,6 +185,7 @@ export function Transactions() {
   const selectedTransactions = transactions.filter((transaction) => selected.has(transaction.id));
 
   const t = useTranslations("txns");
+  const fmt = useFormatters();
   const searchingAllDates = !transactionMonthKey && !dateFrom && !dateTo;
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const rowById = new Map(filtered.map((row) => [row.id, row]));
@@ -341,6 +346,11 @@ export function Transactions() {
                   Add manually
                 </button>
               </DesktopEmpty>
+            ) : emptyMonth ? (
+              <DesktopEmpty
+                icon={ArrowRightLeft}
+                title={t("emptyMonth", { month: fmt.monthKey(monthKey) })}
+              />
             ) : (
               <DesktopEmpty icon={Search} title={t("noMatchTitle")} description={t("noMatchBody")}>
                 <button
@@ -440,7 +450,7 @@ export function Transactions() {
           onSelect={(id) => chooseCategories(selectedCategories.includes(id) ? [] : [id])}
           dateScope={searchingAllDates ? "all" : transactionMonthKey ? "month" : "range"}
           month={monthKey}
-          monthlyCount={sourceRows.filter((row) => row.occurredAt.slice(0, 7) === monthKey).length}
+          monthlyCount={monthlyCount}
           excludedCount={excludedFromTotalCount}
           reimbursementCount={reimbursementsInTotalCount}
           onClose={() => panels.toggle("summary")}

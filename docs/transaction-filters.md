@@ -6,6 +6,11 @@ Search remains live. Advanced controls open in a fixed, trigger-anchored 640px
 popover at the shared desktop breakpoint (1024px), or a bottom sheet below it.
 Opening never inserts a panel into the results layout.
 
+An empty list names its cause. A month with no transactions of its own says "No
+transactions in November 2026" with no button, since clearing filters would change
+nothing. **Clear filters** appears only when the month has transactions that the
+search, filters or dates are hiding. Both ledgers, phone and desktop, do the same.
+
 ## Applied state and drafts
 
 The ledger adapter owns applied values. Opening mounts a local `FilterDraft`;

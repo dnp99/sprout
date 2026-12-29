@@ -1032,6 +1032,7 @@
     "cancel": "Cancel",
     "done": "Done",
     "emptyTitle": "No transactions yet",
+    "emptyMonth": "No transactions in {month}",
     "noMatchTitle": "No matching transactions",
     "noMatchBody": "No transactions match your current search and filters. Try clearing them to see everything.",
     "chipAll": "All",

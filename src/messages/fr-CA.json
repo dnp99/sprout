@@ -1032,6 +1032,7 @@
     "cancel": "Annuler",
     "done": "Terminé",
     "emptyTitle": "Aucune transaction pour l'instant",
+    "emptyMonth": "Aucune transaction en {month}",
     "noMatchTitle": "Aucune transaction correspondante",
     "noMatchBody": "Aucune transaction ne correspond à vos recherches et filtres. Effacez-les pour tout voir.",
     "chipAll": "Toutes",

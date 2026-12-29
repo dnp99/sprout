@@ -1032,6 +1032,7 @@
     "cancel": "取消",
     "done": "完成",
     "emptyTitle": "暫無交易",
+    "emptyMonth": "{month}沒有交易",
     "noMatchTitle": "沒有匹配的交易",
     "noMatchBody": "沒有符合當前搜索與篩選的交易。清除條件後可查看全部。",
     "chipAll": "全部",

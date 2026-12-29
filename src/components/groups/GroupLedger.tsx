@@ -189,6 +189,8 @@ export function GroupTransactions({
   );
   const listRef = useRef<HTMLDivElement>(null);
   const monthlyCount = searchLedger(source, month, { scope: "month" }).length;
+  // Clearing filters can't bring back rows a month never had.
+  const emptyMonth = monthlyCount === 0 && (filters.scope ?? "month") === "month";
   const paginate = !selectedDate && (
     <TransactionPagination
       page={page}
@@ -378,24 +380,30 @@ export function GroupTransactions({
                 ))}
                 {!displayed.length && !loading && (
                   <div className="p-6 text-center text-body text-muted">
-                    <p>{t("noMatchTitle")}</p>
-                    <button
-                      type="button"
-                      className="mt-2 min-h-11 px-3 text-primary underline"
-                      onClick={() =>
-                        changeFilters({
-                          // Phones list the type among the filters being cleared.
-                          kind:
-                            desktop && (filters.kind === "expense" || filters.kind === "income")
-                              ? filters.kind
-                              : "all",
-                          query: filters.query,
-                          scope: "month",
-                        })
-                      }
-                    >
-                      {t("clearFilters")}
-                    </button>
+                    <p>
+                      {emptyMonth
+                        ? t("emptyMonth", { month: fmt.monthKey(month) })
+                        : t("noMatchTitle")}
+                    </p>
+                    {!emptyMonth && (
+                      <button
+                        type="button"
+                        className="mt-2 min-h-11 px-3 text-primary underline"
+                        onClick={() =>
+                          changeFilters({
+                            // Phones list the type among the filters being cleared.
+                            kind:
+                              desktop && (filters.kind === "expense" || filters.kind === "income")
+                                ? filters.kind
+                                : "all",
+                            query: filters.query,
+                            scope: "month",
+                          })
+                        }
+                      >
+                        {t("clearFilters")}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
