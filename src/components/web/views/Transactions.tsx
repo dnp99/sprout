@@ -188,7 +188,7 @@ export function Transactions() {
   const fmt = useFormatters();
   const searchingAllDates = !transactionMonthKey && !dateFrom && !dateTo;
   const categoryById = new Map(categories.map((category) => [category.id, category]));
-  const rowById = new Map(filtered.map((row) => [row.id, row]));
+  const rowById = new Map(scopeRows.map((row) => [row.id, row]));
   const selectedCategories = txnCategoryIds.length
     ? txnCategoryIds
     : txnCategory === "all"
@@ -450,6 +450,7 @@ export function Transactions() {
       {summaryOpen && (
         <TransactionSummary
           {...totals}
+          categoryRows={scopeRows.map(personalDayRow)}
           categoryOf={(id) => rowById.get(id)?.categoryId || null}
           describe={(id) => {
             const category = categoryById.get(id);

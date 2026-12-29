@@ -13,6 +13,7 @@ it("adds up each category, largest first, letting repayments reduce it", () => {
   ];
   expect(topSpending(rows)).toEqual([row("food", 3500), row("home", 3000), row(null, 400)]);
   expect(topSpending(rows, 1)).toEqual([row("food", 3500)]);
+  expect(topSpending(rows, 1, "home")).toEqual([row("food", 3500), row("home", 3000)]);
 });
 
 it("leaves out categories with nothing spent", () => {

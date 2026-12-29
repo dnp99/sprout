@@ -110,10 +110,11 @@ export function GroupTransactions({
     members: data.members,
     incomeSources: data.incomeSources,
   };
-  const searched = searchLedger(source, month, filters, labels);
-  const matches = selectedDate
-    ? searched.filter((entry) => entry.occurredOn === selectedDate)
-    : searched;
+  const search = (by: GroupLedgerFilters) => {
+    const found = searchLedger(source, month, by, labels);
+    return selectedDate ? found.filter((entry) => entry.occurredOn === selectedDate) : found;
+  };
+  const matches = search(filters);
   const displayed = selectedDate
     ? matches
     : data.reportEntries
@@ -231,6 +232,10 @@ export function GroupTransactions({
     />
   );
 
+  // What both panels offer categories from, so choosing one never hides the others.
+  const anyCategory =
+    desktop && panels.open.length ? search(withGroupCategoryIds(filters, [])) : [];
+
   return (
     <div className="group-transactions desktop-transactions min-h-0 min-w-0 lg:flex lg:h-full lg:flex-1 lg:gap-[14px]">
       {desktop && <TransactionPanelButtons panels={panels} income={filters.kind === "income"} />}
@@ -238,7 +243,7 @@ export function GroupTransactions({
         <GroupCategoryRail
           data={data}
           filters={filters}
-          rows={searchLedger(source, month, withGroupCategoryIds(filters, []), labels)}
+          rows={anyCategory}
           onChange={changeFilters}
           onClose={() => panels.toggle("categories")}
         />
@@ -449,6 +454,7 @@ export function GroupTransactions({
           data={data}
           filters={filters}
           rows={matches}
+          categoryRows={anyCategory}
           selectedDate={selectedDate}
           month={month}
           monthlyCount={monthlyCount}

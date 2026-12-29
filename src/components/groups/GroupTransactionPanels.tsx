@@ -88,6 +88,7 @@ export function GroupTransactionSummary({
   data,
   filters,
   rows,
+  categoryRows,
   selectedDate,
   month,
   monthlyCount,
@@ -97,17 +98,20 @@ export function GroupTransactionSummary({
   data: GroupSnapshot;
   filters: GroupLedgerFilters;
   rows: GroupEntry[];
+  /** The same entries whatever category is chosen. */
+  categoryRows: GroupEntry[];
   selectedDate?: string;
   month: string;
   monthlyCount: number;
   onChange: (filters: GroupLedgerFilters) => void;
   onClose: () => void;
 }) {
-  const byId = new Map(rows.map((entry) => [entry.id, entry]));
+  const byId = new Map(categoryRows.map((entry) => [entry.id, entry]));
   const selected = groupCategoryIds(filters);
   return (
     <TransactionSummary
       rows={rows.map(groupDayRow)}
+      categoryRows={categoryRows.map(groupDayRow)}
       categoryOf={(id) => byId.get(id)?.categoryId ?? null}
       describe={(id) => {
         const category = data.categories.find((row) => row.id === id);

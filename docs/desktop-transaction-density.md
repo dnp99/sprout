@@ -81,7 +81,8 @@ page shown:
   from the budget count toward nothing, repayments and refunds reduce spending, and notes say
   how many there are;
 - up to five categories with the most spending (`topSpending`). Pressing one narrows the list
-  to it; pressing it again shows everything. Spending without a category is stated only.
+  and the figures to it, while the others stay listed so another is one press away; pressing
+  it again shows everything. Spending without a category is stated only.
 
 While Summary is closed, a bar under the list (`TransactionTotals`) keeps the number of
 transactions, their dates and the net on screen, so opening only Categories never hides the

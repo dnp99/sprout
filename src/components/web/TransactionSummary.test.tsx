@@ -32,11 +32,13 @@ const row = (id: string, spentCents: number, incomeCents = 0) => ({
 });
 const categories: Record<string, string> = { a: "food", b: "food", c: "home" };
 const onSelect = vi.fn();
+const all = [row("a", 1000), row("b", 500), row("c", 700), row("d", 200), row("e", 0, 9000)];
 const render = (over: Partial<ComponentProps<typeof TransactionSummary>> = {}) =>
   act(() =>
     root.render(
       <TransactionSummary
-        rows={[row("a", 1000), row("b", 500), row("c", 700), row("d", 200), row("e", 0, 9000)]}
+        rows={all}
+        categoryRows={all}
         categoryOf={(id) => categories[id] ?? null}
         describe={(id) => ({ label: id, icon: null })}
         selectedIds={["home"]}
@@ -74,8 +76,19 @@ it("lists top categories, each narrowing the list, with uncategorized only state
   expect(onSelect).toHaveBeenCalledWith("food");
 });
 
+it("keeps every top category listed once the list is narrowed to one", () => {
+  render({ rows: [row("c", 700)] });
+  expect(host.querySelectorAll("dd")[2].textContent).toBe("$7");
+  expect(host.querySelectorAll("li")).toHaveLength(3);
+});
+
 it("says what the totals leave out, and has no categories without spending", () => {
-  render({ rows: [row("e", 0, 9000)], excludedCount: 2, reimbursementCount: 1 });
+  render({
+    rows: [row("e", 0, 9000)],
+    categoryRows: [row("e", 0, 9000)],
+    excludedCount: 2,
+    reimbursementCount: 1,
+  });
   expect(host.textContent).toContain("excludedFromTotal 2");
   expect(host.textContent).toContain("reimbursementsIncluded 1");
   expect(host.textContent).toContain("monthCount 5");

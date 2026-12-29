@@ -17,6 +17,7 @@ export interface SummaryCategory {
  * and its totals use the same rules as the day headings. */
 export function TransactionSummary({
   rows,
+  categoryRows,
   categoryOf,
   describe,
   selectedIds,
@@ -29,6 +30,9 @@ export function TransactionSummary({
   onClose,
 }: {
   rows: DayRow[];
+  /** The same records before narrowing to a category, so the top categories stay listed
+   * once one is chosen and the reader can go straight to another. */
+  categoryRows: DayRow[];
   /** The category a record's spending belongs to. */
   categoryOf: (recordId: string) => string | null;
   describe: (categoryId: string) => SummaryCategory | undefined;
@@ -48,7 +52,9 @@ export function TransactionSummary({
   const { spentCents, incomeCents } = dayRowTotals(rows);
   const net = incomeCents - spentCents;
   const top = topSpending(
-    rows.map((row) => ({ categoryId: categoryOf(row.id), spentCents: row.spentCents })),
+    categoryRows.map((row) => ({ categoryId: categoryOf(row.id), spentCents: row.spentCents })),
+    undefined,
+    selectedIds.length === 1 ? selectedIds[0] : undefined,
   );
   const figure = (label: string, value: string, className = "text-ink") => (
     <div className="flex items-baseline justify-between gap-3">
