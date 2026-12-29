@@ -285,14 +285,22 @@
     "import": "Import",
     "frequentSpots": "Frequent spots",
     "frequentSpot": "Frequent spot",
-    "last30": "Last 30 days",
     "emptyFrequent": "No frequent spots in this period",
     "emptyFrequentHow": "When you buy from the same place on {count} or more different days, it appears here with your total, visits and last visit.",
     "emptyFrequentSkips": "Income, refunds and recurring bills don’t count.",
-    "spotsOnce": "Visited on one day so far. A second day makes it a frequent spot.",
-    "spotDays": "{count} of {needed} days",
-    "spotsHowTitle": "Same place, {count} different days",
-    "spotsHowDetail": "That makes it a frequent spot. None yet.",
+    "quietTitle": {
+      "past": "{month} was suspiciously quiet",
+      "current": "{month} is a blank page",
+      "future": "{month} hasn’t happened yet"
+    },
+    "quietDetail": {
+      "past": "Nothing recorded. Forgot something, or just very disciplined?",
+      "current": "Nothing recorded yet. Your wallet is enjoying the peace.",
+      "future": "Nothing recorded. Your future self says thanks."
+    },
+    "quietGoTo": "Go to {month}",
+    "spotsHowTitle": "No regular haunts yet",
+    "spotsHowDetail": "Drop by the same place on {count} different days in a month and it earns a spot here.",
     "spotDetail": "<v>{count, plural, one {# visit} other {# visits}}</v> · <n>about {amount} each</n> · <n>last on {date}</n>",
     "seeAllSpots": "See all",
     "minVisits": "{count}+ visits",
@@ -584,6 +592,7 @@
         "accounts": "Plaid may share every account at that bank. Sprout keeps transactions only from the accounts you choose.",
         "balances": "Sprout saves the balance of each account you choose. Only you can see it, it never counts in a budget, and disconnecting deletes it.",
         "ai": "Merchant names and your category names may be sent to AI to choose a category.",
+        "logos": "Sprout keeps the logos of stores in your bank purchases. They are shared with everyone, without saying who shopped there.",
         "personal": "Bank transactions go to your Personal ledger. Group members can't see them.",
         "leave": "You can disconnect in Settings → Banks at any time. Sprout's access ends; transactions already added stay.",
         "beta": "This is a beta. Check it against your bank statement."

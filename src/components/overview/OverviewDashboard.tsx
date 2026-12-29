@@ -13,6 +13,7 @@ export function OverviewDashboard({
   merchants,
   insights,
   actions,
+  quiet,
 }: {
   /** An occasional line above everything else. Personal only. */
   note?: ReactNode;
@@ -21,6 +22,9 @@ export function OverviewDashboard({
   merchants: ReactNode;
   insights: ReactNode;
   actions?: ReactNode;
+  /** Set for a month with nothing recorded: its card stands in for the cards that
+   * would be empty. The budget and earlier records stay where there are any. */
+  quiet?: { card: ReactNode; keepBudget: boolean; keepRecent: boolean } | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(false);
@@ -39,17 +43,24 @@ export function OverviewDashboard({
     <div ref={ref} data-overview-dashboard className="overview-dashboard">
       {note}
       {/* The budget keeps its place in the tree, so resizing never resets it. */}
-      <div className="dashboard-lead" data-dashboard-columns={columns ? 2 : 1}>
-        {budget}
-        {columns && <div data-dashboard-slot="merchants">{merchants}</div>}
+      <div
+        className="dashboard-lead"
+        data-dashboard-columns={columns && (!quiet || quiet.keepBudget) ? 2 : 1}
+      >
+        {(!quiet || quiet.keepBudget) && budget}
+        {quiet ? (
+          <div data-dashboard-slot="quiet">{quiet.card}</div>
+        ) : (
+          columns && <div data-dashboard-slot="merchants">{merchants}</div>
+        )}
       </div>
       {calendar(({ calendar: dates, recent }) => (
         <OverviewCardLayout
-          columns={columns}
+          columns={columns && (!quiet || quiet.keepRecent)}
           calendar={dates}
-          recent={recent}
-          merchants={columns ? null : merchants}
-          insights={insights}
+          recent={quiet && !quiet.keepRecent ? null : recent}
+          merchants={columns || quiet ? null : merchants}
+          insights={quiet ? null : insights}
         />
       ))}
       {actions && <div className="dashboard-actions">{actions}</div>}

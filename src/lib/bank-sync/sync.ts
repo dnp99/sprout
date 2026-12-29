@@ -6,6 +6,7 @@ import { bankSyncFor } from "./access";
 import { fetchBalances } from "./balances";
 import type { BankSyncConfig, PlaidCredentials } from "./config";
 import { collapsePages, toEntry, toPending } from "./convert";
+import { keepLogos, logosIn } from "./logos";
 import { PlaidError } from "./plaid";
 import { getTransactionsPage, type TransactionsPage } from "./plaid-api";
 import { needsCategory } from "./ledger-rows";
@@ -68,11 +69,19 @@ export async function runSync({ connection, config, lock }: SyncClaim): Promise<
   try {
     const token = decryptToken(connection, config.tokenKeys);
     const pages = await fetchChanges(config.plaid, token, connection.cursor);
-    const [result, balances] = await Promise.all([
+    const [{ accountIds, ...result }, balances] = await Promise.all([
       prepare(connection, pages),
       fetchBalances(connection, config.plaid, token),
     ]);
-    return await saveSync(connection, lock, { ...result, balances });
+    const saved = await saveSync(connection, lock, { ...result, balances });
+    if (saved) {
+      const logos = (from: TransactionsPage[]) =>
+        logosIn(collapsePages(from).current.values(), accountIds, connection.startDate);
+      await keepLogos(connection, logos(pages), async () =>
+        logos(await fetchChanges(config.plaid, token, null)),
+      );
+    }
+    return saved;
   } catch (error) {
     const code = error instanceof PlaidError ? error.code : "SYNC_FAILED";
     // By name and code only: a database error quotes the values of its query.
@@ -165,7 +174,7 @@ async function fetchChanges(
 async function prepare(
   connection: BankConnectionRow,
   pages: TransactionsPage[],
-): Promise<Omit<SyncResult, "balances">> {
+): Promise<Omit<SyncResult, "balances"> & { accountIds: Set<string | null> }> {
   const { current, removed } = collapsePages(pages);
   const linked = await getDb()
     .select({ id: accounts.id, plaidId: accounts.plaidAccountId, type: accounts.type })
@@ -199,7 +208,8 @@ async function prepare(
     { aiTimeoutMs: AI_TIMEOUT_MS },
   );
   const cursor = pages.at(-1)?.next_cursor || connection.cursor;
-  return { entries, pending, removed, cursor, categoryByMerchant };
+  const accountIds = new Set(accountByPlaidId.keys());
+  return { entries, pending, removed, cursor, categoryByMerchant, accountIds };
 }
 
 /** Already recorded, so there is no category left to choose (or to pay AI for). */

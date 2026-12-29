@@ -13,14 +13,14 @@ import { recordName } from "@/lib/record-name";
  * a text search would also catch other places and categories. */
 export function FrequentSpotList({
   spots,
-  once,
+  illustrated,
   range,
   minVisits,
   groupLedger,
 }: {
   spots: FrequentSpot[];
-  /** Home only: places one visit short, listed while there are no frequent ones. */
-  once?: FrequentSpot[];
+  /** Home only: with none, a picture explains the rule instead of text. */
+  illustrated?: boolean;
   /** The window in words, repeated on the opened list. */
   range: string;
   /** Explained when nothing qualifies. */
@@ -30,9 +30,8 @@ export function FrequentSpotList({
   const t = useTranslations("overview");
   const fmt = useFormatters();
   const [open, setOpen] = useState<FrequentSpot | null>(null);
-  const almost = !spots.length && !!once?.length;
-  if (!spots.length && once && !almost) return <FrequentSpotExplainer visits={minVisits} />;
-  if (!spots.length && !almost)
+  if (!spots.length && illustrated) return <FrequentSpotExplainer visits={minVisits} />;
+  if (!spots.length)
     return (
       <div className="space-y-1 py-2 text-body">
         <p className="font-medium text-ink">{t("emptyFrequent")}</p>
@@ -42,9 +41,8 @@ export function FrequentSpotList({
     );
   return (
     <>
-      {almost && <p className="mb-1 text-body text-muted">{t("spotsOnce")}</p>}
       <ul className="divide-y divide-edge">
-        {(almost ? once : spots).map((spot) => (
+        {spots.map((spot) => (
           <li key={spot.key}>
             <button
               type="button"
@@ -53,33 +51,29 @@ export function FrequentSpotList({
               className="dashboard-merchant-row flex min-h-11 w-full items-center gap-2 rounded-[8px] py-2 text-left"
             >
               <EntitySymbol emoji={spot.emoji} size={16} />
-              {almost ? (
-                <OneVisit spot={spot} needed={minVisits} />
-              ) : (
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-3 text-body">
-                    <span className="min-w-0 truncate font-medium">{recordName(spot.name)}</span>
-                    <span className="shrink-0 font-semibold tabular-nums">
-                      {fmt.money(spot.cents)}
-                    </span>
-                  </span>
-                  <span className="block text-meta tabular-nums text-muted">
-                    {t.rich("spotDetail", {
-                      count: spot.visits,
-                      amount: fmt.money(aboutCents(spot.perVisitCents)),
-                      date: fmt.shortDate(new Date(`${spot.lastDate}T12:00:00Z`)),
-                      // How often is what ranks a place here, so it leads the line.
-                      v: (visits) => (
-                        <span className="whitespace-nowrap text-body font-semibold text-ink">
-                          {visits}
-                        </span>
-                      ),
-                      // A line break never splits one fact in two.
-                      n: (fact) => <span className="whitespace-nowrap">{fact}</span>,
-                    })}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3 text-body">
+                  <span className="min-w-0 truncate font-medium">{recordName(spot.name)}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">
+                    {fmt.money(spot.cents)}
                   </span>
                 </span>
-              )}
+                <span className="block text-meta tabular-nums text-muted">
+                  {t.rich("spotDetail", {
+                    count: spot.visits,
+                    amount: fmt.money(aboutCents(spot.perVisitCents)),
+                    date: fmt.shortDate(new Date(`${spot.lastDate}T12:00:00Z`)),
+                    // How often is what ranks a place here, so it leads the line.
+                    v: (visits) => (
+                      <span className="whitespace-nowrap text-body font-semibold text-ink">
+                        {visits}
+                      </span>
+                    ),
+                    // A line break never splits one fact in two.
+                    n: (fact) => <span className="whitespace-nowrap">{fact}</span>,
+                  })}
+                </span>
+              </span>
             </button>
           </li>
         ))}
@@ -94,34 +88,6 @@ export function FrequentSpotList({
           onClose={() => setOpen(null)}
         />
       )}
-    </>
-  );
-}
-
-/** One filled dot for the day visited, and an open one for the day still missing. */
-function OneVisit({ spot, needed }: { spot: FrequentSpot; needed: number }) {
-  const t = useTranslations("overview");
-  const fmt = useFormatters();
-  return (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-medium">{recordName(spot.name)}</span>
-        <span className="block text-meta text-muted">
-          {fmt.shortDate(new Date(`${spot.lastDate}T12:00:00Z`))}
-        </span>
-      </span>
-      <span
-        role="img"
-        aria-label={t("spotDays", { count: spot.visits, needed })}
-        className="flex shrink-0 gap-1.5"
-      >
-        {Array.from({ length: needed }, (_, day) => (
-          <span
-            key={day}
-            className={`h-3 w-3 rounded-full ${day < spot.visits ? "bg-primary" : "border-[1.5px] border-dashed border-muted"}`}
-          />
-        ))}
-      </span>
     </>
   );
 }

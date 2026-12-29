@@ -41,7 +41,7 @@ export const LEGAL_PAGES: Record<LegalPageKey, LegalPageContent> = {
         paragraphs: [
           "We use your data to operate Sprout, sync your account across devices, calculate your budget views, support imports and connected channels, and help you recover access if something goes wrong.",
           "We may also use limited diagnostics and product analytics to understand reliability and improve the app. That information is used to operate Sprout, not to build advertising profiles.",
-          "We use bank data to add transactions to your Personal ledger, spot duplicates and show your balances. Balances never count in a budget. Group members cannot see your connected accounts, balances or bank transactions. They see a purchase only if you share it with the group.",
+          "We use bank data to add transactions to your Personal ledger, spot duplicates and show your balances. Balances never count in a budget. Group members cannot see your connected accounts, balances or bank transactions. They see a purchase only if you share it with the group. We also keep the logos of stores in bank purchases, in a list used for everyone that does not record who shopped there.",
         ],
       },
       {

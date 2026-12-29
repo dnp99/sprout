@@ -446,9 +446,16 @@ erDiagram
     timestamptz last_synced_at
     text last_error_code
     timestamptz balances_accepted_at "null = store no balances"
+    timestamptz logos_read_at "null = read logos with the next sync"
     timestamptz sync_locked_until
     timestamptz created_at
     timestamptz updated_at
+  }
+  merchant_logos {
+    uuid id PK "in the image address"
+    text merchant_key "unique; no user reference"
+    text image "PNG, base64"
+    timestamptz created_at
   }
   bank_pending {
     uuid id PK

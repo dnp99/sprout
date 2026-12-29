@@ -12,6 +12,19 @@ navigation.
 Personal and group Home may show a [daily note](home-notes.md) above the budget card. It appears
 only while viewing the current month.
 
+### A month with nothing recorded
+
+One card (`QuietMonthCard`) replaces the cards that would each say there is nothing, in both
+ledgers and at every size. It offers **Add transaction** and a way to the latest month with
+records, up to today ([`quietMonth`](../src/lib/quiet-month.ts)). Its wording depends on whether
+the month is past, current or still to come.
+
+- The calendar always stays, because it is how phones change month.
+- The budget card stays when that month has a budget, and Recent transactions when there are
+  earlier records to list: neither is empty then, such as on the first of a month.
+- It never shows while loading. An archived group gets no Add button, and a ledger without any
+  records has no month to go to.
+
 ## What each card shows
 
 Phones and desktop share the same cards in both ledgers:
@@ -114,11 +127,11 @@ Existing shell error handling and authorization remain in force. There are no
 new requests, financial definitions, migrations, or combined ledger stores.
 
 Frequent spots ([`places.ts`](../src/lib/places.ts)) lists the three places visited
-most in a rolling 30-day window: today and the preceding 29 ledger dates,
-independently of the Overview month. Old data cannot anchor the window backwards,
-and future-dated records are excluded.
+most in the month being viewed, which the card names under its title (`monthWindow`).
+The current month counts up to today, so future-dated records are excluded and the
+first days of a month usually have no frequent spots yet.
 
-- A place appears from its **second visit**. A visit is a day with a purchase, so
+- A place appears from its **third visit**. A visit is a day with a purchase, so
   two receipts from one trip count once.
 - Income, refunds, excluded moves and payments linked to a recurring bill are left
   out. A regular payment that is not set up as recurring still counts.
@@ -130,9 +143,9 @@ and future-dated records are excluded.
   place; the other two facts stay muted. All are past amounts. The average is rounded to whole dollars from $10 up.
 - A row opens the exact records it counts. It does not filter Transactions by text,
   which would also catch other places and categories with the same word.
-- With none, Home lists up to three places visited once, each with one of two dots filled, because a
-  second visit puts it here (`placesVisitedOnce`). With none of those either, the card shows the two
-  dots as a picture and explains the rule. Trends says it in text, with its period's own minimum.
+- With none, Home lists no places: a picture of three different days and a short, playful
+  line explain the rule. Trends
+  says it in text, with its period's own minimum.
 - **See all** opens Trends at its [Frequent spots card](trends-reports.md#frequent-spots).
 
 `groupTrendSource` supplies the complete non-voided Group history; missing complete
@@ -225,8 +238,8 @@ including unusually large values and narrow localized layouts.
 
 ### Recent-activity and Personal period correction
 
-Frequent spots now anchors to today rather than the newest imported transaction.
-Regression tests cover stale-only ledgers, the inclusive 30-date boundary and
+Frequent spots now follows the month being viewed, never the newest imported transaction.
+Regression tests cover stale-only ledgers, the month and 30-date boundaries and
 future/invalid records. Personal's formerly read-only header period is now a
 picker. Personal now shares its remembered month across ledger views, and mobile
 uses only its calendar control, matching Group. Tests cover current/API versus

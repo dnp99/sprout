@@ -7,6 +7,7 @@ import { Popover } from "@/components/ui/Popover";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/overlays";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { MerchantMark } from "@/components/shared/MerchantMark";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { RecordSummary } from "@/components/shared/RecordSummary";
 import { RowArrow } from "@/components/web/DesktopTransactionRow";
@@ -143,9 +144,7 @@ export function GroupTransactionRow({
               selecting ? t("bulkSelectRecord", { name }) : `${t("recordDetails")}: ${name}`
             }
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-track text-[11px] font-semibold">
-              {name.slice(0, 1).toUpperCase()}
-            </span>
+            <MerchantMark name={name} />
             {merchant}
           </button>
           {linked && !selecting && <PersonalShareMark />}

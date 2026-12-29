@@ -461,7 +461,7 @@ export function GroupTransactions({
             />
           )}
           {summaryOpen && paginate && count > 50 && (
-            <div className="cozy-transaction-total flex shrink-0 justify-end border-t border-edge px-3">
+            <div className="flex min-h-12 shrink-0 items-center justify-end border-t border-edge px-3">
               <div className="desktop-transaction-pagination">{paginate}</div>
             </div>
           )}

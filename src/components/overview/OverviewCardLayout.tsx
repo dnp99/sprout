@@ -12,9 +12,11 @@ export function OverviewCardLayout({
 }: {
   columns: boolean;
   calendar: ReactNode;
+  /** Null in a quiet month with no earlier records. */
   recent: ReactNode;
   /** Null while Frequent spots sits beside the budget. */
   merchants: ReactNode;
+  /** Null in a quiet month. */
   insights: ReactNode;
 }) {
   const slots = {
@@ -23,7 +25,7 @@ export function OverviewCardLayout({
         {calendar}
       </div>
     ),
-    recent: (
+    recent: recent && (
       <div key="recent" data-dashboard-slot="recent">
         {recent}
       </div>
@@ -33,7 +35,7 @@ export function OverviewCardLayout({
         {merchants}
       </div>
     ),
-    insights: (
+    insights: insights && (
       <div key="insights" data-dashboard-slot="insights">
         {insights}
       </div>

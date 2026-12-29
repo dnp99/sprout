@@ -202,8 +202,8 @@ export function ownFacts(input: NoteInput): NoteFact[] {
       });
   }
 
-  // The same rows and 30 days as the Frequent spots card, which sits right below:
-  // two different counts for one place would make both look wrong.
+  // Counted like the Frequent spots card, but over 30 days, which the lines mention: a
+  // month that has just started has too few visits to joke about.
   const spot = frequentSpots(input.transactions, {
     ...recentWindow(new Date(`${today}T12:00:00`)),
     limit: 10,

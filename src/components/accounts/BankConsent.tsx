@@ -3,7 +3,16 @@
 import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/overlays";
 
-const POINTS = ["password", "accounts", "balances", "ai", "personal", "leave", "beta"] as const;
+const POINTS = [
+  "password",
+  "accounts",
+  "balances",
+  "ai",
+  "logos",
+  "personal",
+  "leave",
+  "beta",
+] as const;
 
 /** What people agree to before Plaid's window opens for a new bank. Keep it true:
  *  a change to what bank sync stores or shares belongs here too. */

@@ -285,14 +285,22 @@
     "import": "匯入",
     "frequentSpots": "常去商戶",
     "frequentSpot": "常去商戶",
-    "last30": "最近 30 天",
     "emptyFrequent": "這段時間沒有常去商戶",
     "emptyFrequentHow": "在同一商戶至少 {count} 個不同日子有消費後，這裡會顯示總金額、光顧次數和最近一次光顧日期。",
     "emptyFrequentSkips": "收入、退款和定期帳單不計算在內。",
-    "spotsOnce": "目前只在一天光顧過。再去一天就會成為常去商戶。",
-    "spotDays": "{needed} 天中的 {count} 天",
-    "spotsHowTitle": "同一商戶，{count} 個不同日子",
-    "spotsHowDetail": "這樣就會成為常去商戶。目前還沒有。",
+    "quietTitle": {
+      "past": "{month}安靜得有點可疑",
+      "current": "{month}還是一張白紙",
+      "future": "{month}還沒到呢"
+    },
+    "quietDetail": {
+      "past": "沒有任何記錄。是忘了記，還是特別自律？",
+      "current": "還沒有記錄。你的錢包正在享受清靜。",
+      "future": "沒有任何記錄。未來的你表示感謝。"
+    },
+    "quietGoTo": "前往{month}",
+    "spotsHowTitle": "還沒有老地方",
+    "spotsHowDetail": "一個月內有 {count} 天光顧同一家店，它就能在這裡佔個位置。",
     "spotDetail": "<v>{count} 次</v> · <n>每次約 {amount}</n> · <n>最近 {date}</n>",
     "seeAllSpots": "查看全部",
     "minVisits": "至少 {count} 次",
@@ -584,6 +592,7 @@
         "accounts": "Plaid 可能會分享你在該銀行的所有帳戶。Sprout 只保留你所選帳戶的交易。",
         "balances": "Sprout 會儲存你所選每個帳戶的餘額。只有你能看到，它不會計入任何預算，中斷連接後會被刪除。",
         "ai": "商家名稱和你的類別名稱可能會傳送給 AI 以選擇類別。",
+        "logos": "Sprout 會保存你銀行消費中商家的標誌，供所有人使用，但不會透露誰在那裡消費過。",
         "personal": "銀行交易會進入你的個人帳本，群組成員看不到。",
         "leave": "你可以隨時在「設定 → 銀行」中斷連接。Sprout 的存取權限隨即終止，已加入的交易會保留。",
         "beta": "這是測試版功能，請與銀行對帳單核對。"
