@@ -81,7 +81,9 @@ Settings → Appearance has two choices, in both ledgers and on phones and deskt
 - **Icon beside transactions:** Store logo or Category icon (`TransactionIcon`). Until someone
   chooses, desktop rows open with the [store's logo](merchant-logos.md) and phone rows with the
   category. A choice applies to both. It covers the transaction lists of Personal, groups and
-  Accounts, not Home, the calendar or search.
+  Accounts, not Home, the calendar or search. The desktop category column shows the name alone
+  (`Select` with `plain`), so with store logos a desktop row has no category icon; the menu it
+  opens still has them.
 
 ## Earlier palette decisions (historical reference)
 

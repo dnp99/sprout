@@ -17,6 +17,8 @@ type Option = {
 type Props = SelectHTMLAttributes<HTMLSelectElement> & {
   /** Shown in the closed control, before the chosen value. */
   leading?: ReactNode;
+  /** Name only while closed; the open list keeps its icons. */
+  plain?: boolean;
 };
 
 function textOf(node: ReactNode): string {
@@ -69,6 +71,7 @@ export function Select({
   style,
   onChange,
   leading,
+  plain = false,
   ...props
 }: Props) {
   const uid = useId();
@@ -240,7 +243,7 @@ export function Select({
         className={`themed-select-trigger ${className}`}
       >
         {leading}
-        {current?.icon && <EntitySymbol emoji={current.icon} size={16} />}
+        {current?.icon && !plain && <EntitySymbol emoji={current.icon} size={16} />}
         <span className="min-w-0 flex-1 truncate text-left">{current?.label}</span>
         <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
       </button>

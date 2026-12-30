@@ -6,7 +6,6 @@ import { PersonalShareMark } from "./PersonalShareMark";
 import { Popover } from "@/components/ui/Popover";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/overlays";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { TransactionIcon } from "@/components/shared/TransactionIcon";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { RecordSummary } from "@/components/shared/RecordSummary";
@@ -154,7 +153,6 @@ export function GroupTransactionRow({
         </div>
         {income || selecting || data.group.archivedAt ? (
           <span className="flex min-w-0 items-center gap-2" title={categoryName}>
-            <EntitySymbol emoji={icon} size={16} />
             <CategoryPath label={categoryName} />
           </span>
         ) : (
