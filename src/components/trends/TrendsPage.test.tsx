@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HeaderActionsSlot, PhoneHeaderActions } from "@/components/shared/HeaderActions";
 import { downloadTextFile } from "@/lib/download";
 import type { SpendingRecord } from "@/lib/overview-insights";
+import type { Category } from "@/lib/types";
 import messages from "@/messages/en-CA.json";
 import { TrendsPage } from "./TrendsPage";
 
@@ -112,6 +113,26 @@ it("opens the records behind a category and behind the net figure", () => {
   render();
   click("Net");
   expect(dialog()!.textContent).toContain("+$600");
+});
+
+it("opens a parent to its subcategories, and each to its own records", () => {
+  const category = (id: string, name: string, parentId: string | null = null) =>
+    ({ id, name, parentId, emoji: "🛒", color: "" }) as Category;
+  render({
+    categories: [category("food", "Groceries"), category("snacks", "Groceries / Snacks", "food")],
+    transactions: [
+      ...transactions,
+      row("chips", "2026-10-06", -1500, { categoryId: "snacks", merchant: "Corner Pantry" }),
+    ],
+  });
+  expect(host.textContent).not.toContain("Snacks");
+  click("Subcategories of Groceries");
+  expect(button("Groceries (general)").textContent).toContain("$200");
+  // A group's own label repeats the parent; the list doesn't.
+  expect(host.textContent).not.toContain("Groceries / Snacks");
+  click("Snacks");
+  expect(dialog()!.querySelectorAll("li")).toHaveLength(1);
+  expect(dialog()!.textContent).toContain("Corner Pantry");
 });
 
 it("lists frequent spots for the period, one per place, and leaves them off income", () => {

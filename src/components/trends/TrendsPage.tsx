@@ -17,7 +17,8 @@ import {
   activeFilterCount,
   buildTrendsPage,
   DEFAULT_TRENDS_FILTERS,
-  trendsRowKey,
+  trendsRowCategory,
+  trendsRowHas,
   trendsRows,
   type TrendsGrouping,
   type TrendsPageModel,
@@ -67,17 +68,20 @@ export function TrendsPage({
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const overview = useTranslations("overview");
+  const budget = useTranslations("budget");
   const fmt = useFormatters();
   const [filters, setFilters] = useState(DEFAULT_TRENDS_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [chosenGrouping, setGrouping] = useState<TrendsGrouping>("category");
   const [selection, setSelection] = useState<Selection | null>(null);
+  /** Kept here so stepping through months leaves the same parents open. */
+  const [openFamilies, setOpenFamilies] = useState<string[]>([]);
 
   // Fixed or flexible describes spending only; income falls back to its sources.
   const grouping = side === "income" && chosenGrouping === "type" ? "category" : chosenGrouping;
   const page = useMemo(
-    () => buildTrendsPage({ transactions, period, month, side, filters }),
-    [transactions, period, month, side, filters],
+    () => buildTrendsPage({ transactions, period, month, side, filters, categories }),
+    [transactions, period, month, side, filters, categories],
   );
   const rows = useMemo(
     () => trendsRows(page, grouping, { categories, recurring }),
@@ -90,9 +94,15 @@ export function TrendsPage({
     [page],
   );
 
+  const categoryOf = (key: string, by = grouping) =>
+    by === "category" && side === "spending"
+      ? trendsRowCategory(key, categories)
+      : { category: undefined, own: false };
   const nameOf = (key: string, by = grouping) => {
     if (by === "type") return t(key === "fixed" ? "fixed" : "flexible");
     if (by === "payer") return payers?.find((row) => row.id === key)?.name ?? key;
+    const { category, own } = categoryOf(key, by);
+    if (category) return own ? budget("generalAmount", { name: category.name }) : category.name;
     if (key) return by === "merchant" ? recordName(places.get(key) ?? key, fmt.locale) : key;
     return side === "income" ? trends("unassignedIncome") : overview("categoryUncategorized");
   };
@@ -165,6 +175,9 @@ export function TrendsPage({
               groupings={groupings}
               onGroupingChange={setGrouping}
               nameOf={nameOf}
+              emojiOf={(key) => categoryOf(key).category?.emoji}
+              openFamilies={openFamilies}
+              onOpenFamiliesChange={setOpenFamilies}
               onOpen={(key) => setSelection({ grouping, key })}
             />
           </div>
@@ -203,8 +216,8 @@ export function TrendsPage({
 
   /** The records behind a number: same window and filters as the number itself. */
   function selected(choice: Selection) {
-    const list = recordsFor(page, choice, (row, by) =>
-      trendsRowKey(row, by, { categories, recurring }),
+    const list = recordsFor(page, choice, (row, picked) =>
+      trendsRowHas(row, picked.key, picked.grouping, { categories, recurring }),
     );
     const total = list.reduce(
       (cents, row) =>
@@ -226,7 +239,7 @@ export function TrendsPage({
 function recordsFor(
   page: TrendsPageModel,
   choice: Selection,
-  keyOf: (row: SpendingRecord, grouping: TrendsGrouping) => string,
+  has: (row: SpendingRecord, picked: Exclude<Selection, string>) => boolean,
 ): SpendingRecord[] {
   const list =
     choice === "net"
@@ -235,7 +248,7 @@ function recordsFor(
         ? page.rows.filter((row) => row.isIncome === (page.side === "spending"))
         : choice === "side"
           ? page.sideRows
-          : page.sideRows.filter((row) => keyOf(row, choice.grouping) === choice.key);
+          : page.sideRows.filter((row) => has(row, choice));
   return [...list].sort((a, b) =>
     compareRecordOrder({ ...a, date: a.occurredAt }, { ...b, date: b.occurredAt }),
   );

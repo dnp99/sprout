@@ -5,6 +5,7 @@ import {
   buildTrendsPage,
   comparisonWindows,
   DEFAULT_TRENDS_FILTERS,
+  trendsRowHas,
   trendsRows,
   type TrendsPageInput,
 } from "./trends-page";
@@ -230,5 +231,50 @@ describe("trendsRows", () => {
       ["flexible", 6500, 2],
       ["fixed", 2000, 1],
     ]);
+  });
+
+  const family = [
+    { id: "food", name: "Groceries" },
+    { id: "snacks", name: "Other", parentId: "food" },
+    { id: "travel", name: "Travel" },
+    { id: "taxi", name: "Other", parentId: "travel" },
+  ] as Category[];
+  const familyRows = [
+    row("2026-12-05", -6000),
+    row("2026-12-06", -2000, { categoryId: "snacks", categoryName: "Other" }),
+    row("2026-12-07", -500, { categoryId: "taxi", categoryName: "Other" }),
+    row("2026-11-05", -1500, { categoryId: "snacks", categoryName: "Other" }),
+  ];
+
+  it("counts subcategories in their parent, whose parts add up to it", () => {
+    const tree = { ...context, categories: family };
+    const rows = trendsRows(build(familyRows), "category", tree);
+    const brief = (list: typeof rows) => list.map((r) => [r.key, r.cents, r.deltaCents]);
+    // Two subcategories called "Other" stay with their own parents.
+    expect(brief(rows)).toEqual([
+      ["food", 8000, 6500],
+      ["travel", 500, 500],
+    ]);
+    expect(brief(rows[0].parts!)).toEqual([
+      ["own:food", 6000, 6000],
+      ["snacks", 2000, 500],
+    ]);
+    const behind = (key: string) =>
+      familyRows.filter((r) => trendsRowHas(r, key, "category", tree)).map((r) => r.amountCents);
+    expect(behind("food")).toEqual([-6000, -2000, -1500]);
+    expect(behind("own:food")).toEqual([-6000]);
+    expect(behind("snacks")).toEqual([-2000, -1500]);
+    const alone = build([row("2026-12-05", -6000)]);
+    expect(trendsRows(alone, "category", tree)[0].parts).toBeUndefined();
+  });
+
+  it("filters by a parent together with its subcategories", () => {
+    const total = (category: string) =>
+      build(familyRows, {
+        categories: family,
+        filters: { ...DEFAULT_TRENDS_FILTERS, category },
+      }).totalCents;
+    expect(total("food")).toBe(8000);
+    expect(total("snacks")).toBe(2000);
   });
 });

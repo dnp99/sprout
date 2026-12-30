@@ -61,6 +61,8 @@ export interface TrendsRow {
   pct: number;
   /** Like-for-like change against the comparison; null when there is none. */
   deltaCents: number | null;
+  /** A parent category's own spending and its subcategories, which add up to it. */
+  parts?: TrendsRow[];
 }
 
 function daysInMonth(key: string): number {
@@ -111,7 +113,23 @@ export interface TrendsPageInput {
   month: string;
   side: TrendsSide;
   filters?: TrendsFilters;
+  /** Lets a filter on a parent category cover its subcategories. */
+  categories?: Category[];
   now?: Date;
+}
+
+/** Who paid and which category; a parent stands for its whole family, as in its row. */
+function matchesFilters(filters: TrendsFilters, categories: Category[]) {
+  const family = new Set([
+    filters.category,
+    ...categories.filter((c) => c.parentId === filters.category).map((c) => c.id),
+  ]);
+  return (row: SpendingRecord) =>
+    (filters.payer === ALL_CATEGORIES || (row.payerId ?? SHARED_PAYER) === filters.payer) &&
+    // Income has no spending category, so a category filter narrows spending only.
+    (filters.category === ALL_CATEGORIES ||
+      row.isIncome ||
+      family.has(row.categoryId ?? UNCATEGORIZED));
 }
 
 export function buildTrendsPage({
@@ -120,6 +138,7 @@ export function buildTrendsPage({
   month,
   side,
   filters = DEFAULT_TRENDS_FILTERS,
+  categories = [],
   now = ledgerNow(),
 }: TrendsPageInput) {
   const keys = periodMonthKeys(period, month);
@@ -128,13 +147,7 @@ export function buildTrendsPage({
   const throughDate =
     period === "month" && filters.throughDate?.startsWith(month) ? filters.throughDate : undefined;
 
-  const matches = (row: SpendingRecord) =>
-    (filters.payer === ALL_CATEGORIES || (row.payerId ?? SHARED_PAYER) === filters.payer) &&
-    // Income has no spending category, so a category filter narrows spending only.
-    (filters.category === ALL_CATEGORIES ||
-      row.isIncome ||
-      (row.categoryId ?? UNCATEGORIZED) === filters.category);
-  const scoped = transactions.filter(matches);
+  const scoped = transactions.filter(matchesFilters(filters, categories));
   const rows = reportTransactionsForMonths(scoped, keys).filter(
     (row) => !throughDate || dateOf(row) <= throughDate,
   );
@@ -237,8 +250,19 @@ export interface TrendsGroupingContext {
   recurring: RecurringItem[];
 }
 
+/** Marks the part of a parent category that was filed on the parent itself. */
+const OWN = "own:";
+
+/** The category a row stands for, and whether it is only a parent's own part. */
+export function trendsRowCategory(key: string, categories: Category[]) {
+  const own = key.startsWith(OWN);
+  const id = own ? key.slice(OWN.length) : key;
+  return { category: categories.find((c) => c.id === id), own };
+}
+
 /** Identity of a record within a grouping. An empty key means "not assigned";
- * the view supplies its translated name. */
+ * the view supplies its translated name. Spending in a subcategory belongs to its
+ * parent's row, as it does in Budget. */
 export function trendsRowKey(
   row: SpendingRecord,
   grouping: TrendsGrouping,
@@ -251,7 +275,29 @@ export function trendsRowKey(
     const category = { id: row.categoryId, name: row.categoryName, budgetGroup };
     return isFixedCategory(category, recurring) ? "fixed" : "flexible";
   }
-  return row.isIncome ? (row.incomeSourceName ?? "") : row.categoryName;
+  if (row.isIncome) return row.incomeSourceName ?? "";
+  const category = categories.find((c) => c.id === row.categoryId);
+  if (!category) return row.categoryName;
+  return categories.some((c) => c.id === category.parentId) ? category.parentId! : category.id;
+}
+
+/** Identity of a record inside its parent's row. */
+function trendsPartKey(row: SpendingRecord, context: TrendsGroupingContext): string {
+  const parent = trendsRowKey(row, "category", context);
+  return row.isIncome || row.categoryId === parent ? OWN + parent : (row.categoryId ?? parent);
+}
+
+/** Whether a record is behind a row or one of its parts. */
+export function trendsRowHas(
+  row: SpendingRecord,
+  key: string,
+  grouping: TrendsGrouping,
+  context: TrendsGroupingContext,
+): boolean {
+  return (
+    trendsRowKey(row, grouping, context) === key ||
+    (grouping === "category" && trendsPartKey(row, context) === key)
+  );
 }
 
 /** "Where it went": amounts cover the whole window and add up to the headline;
@@ -261,10 +307,31 @@ export function trendsRows(
   grouping: TrendsGrouping,
   context: TrendsGroupingContext,
 ): TrendsRow[] {
+  const rows = tallyRows(page, (row) => trendsRowKey(row, grouping, context));
+  if (grouping !== "category" || page.side === "income") return rows;
+  return rows.map((row) => {
+    const parts = tallyRows(
+      page,
+      (record) => trendsPartKey(record, context),
+      (record) => trendsRowKey(record, grouping, context) === row.key,
+    );
+    // A category without subcategories in use is one plain row.
+    return parts.some((part) => trendsRowCategory(part.key, context.categories).category?.parentId)
+      ? { ...row, parts }
+      : row;
+  });
+}
+
+function tallyRows(
+  page: TrendsPageModel,
+  keyOf: (row: SpendingRecord) => string,
+  include: (row: SpendingRecord) => boolean = () => true,
+): TrendsRow[] {
   const tally = (rows: SpendingRecord[]) => {
     const totals = new Map<string, { cents: number; count: number }>();
     for (const row of rows) {
-      const key = trendsRowKey(row, grouping, context);
+      if (!include(row)) continue;
+      const key = keyOf(row);
       const entry = totals.get(key) ?? { cents: 0, count: 0 };
       totals.set(key, { cents: entry.cents + centsOf(row), count: entry.count + 1 });
     }

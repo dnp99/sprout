@@ -25,7 +25,10 @@ went. There are no separate Cash flow and Spending modes.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
-   View all reveals the rest. The tabs sit beside the title where they fit; otherwise they fill the row below it. Places join different spellings of one merchant
+   View all reveals the rest. A parent category shows its whole family's total, as
+   in Budget, and its arrow lists the subcategories and the parent's own
+   "(general)" part, which add up to it. Rows are told apart by category, not by
+   name. The tabs sit beside the title where they fit; otherwise they fill the row below it. Places join different spellings of one merchant
    and show how many transactions they had.
 5. **Frequent spots:** up to ten places for the same period and filters, on the
    Spending side only. See [below](#frequent-spots).
@@ -45,7 +48,8 @@ the headline, chart, list and drill-downs always agree.
 - The headline covers the complete window, including records dated later than
   today. Those are named separately ("Includes $40 dated after today."), and
   the label reads "Total spending" instead of "Spent so far".
-- A category filter narrows spending only; income has no spending category.
+- A category filter narrows spending only; income has no spending category. A
+  parent category covers its subcategories.
 
 ## Comparisons
 
