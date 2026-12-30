@@ -1,10 +1,13 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useFormatters } from "@/i18n/useFormatters";
+import type { MoneyFlow } from "@/lib/money-flow";
 import type { TrendsPageModel, TrendsSide, TrendsView } from "@/lib/trends-page";
+import { MoneyFlowChart } from "./MoneyFlowChart";
 import { TrendsFlowBars } from "./TrendsFlowBars";
 import { TrendsLineChart } from "./TrendsLineChart";
 import { TrendsMonthBars } from "./TrendsMonthBars";
@@ -24,9 +27,12 @@ export function TrendsHero({
   labels,
   view,
   comparable,
+  flow,
+  categoryName,
   groupLedger,
   onSideChange,
   onOpen,
+  onOpenCategory,
   onOpenMonth,
 }: {
   page: TrendsPageModel;
@@ -34,14 +40,19 @@ export function TrendsHero({
   view: TrendsView;
   /** Whether income and spending can be set against each other here. */
   comparable: boolean;
+  /** Both only: what income became. */
+  flow: MoneyFlow | null;
+  categoryName: (key: string) => string;
   groupLedger: boolean;
   onSideChange: (side: TrendsView) => void;
   onOpen: (figure: "side" | "other" | "net") => void;
+  onOpenCategory: (key: string) => void;
   onOpenMonth: (month: string) => void;
 }) {
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const fmt = useFormatters();
+  const [bothChart, setBothChart] = useState<"months" | "flow">("months");
   const { comparison, side } = page;
   const delta = comparison.deltaCents;
   const both = view === "both";
@@ -51,8 +62,11 @@ export function TrendsHero({
     : fmt.money(page.totalCents);
   const DeltaIcon = delta && delta < 0 ? ArrowDown : ArrowUp;
   // An empty grid says nothing that "$0" hasn't already said.
+  // Without income there is nothing to flow; one month has no bars to compare.
+  const flowable = !!flow && flow.incomeCents > 0;
+  const showFlow = flowable && (!page.flow || bothChart === "flow");
   const charted = both
-    ? page.flow?.some((month) => month.incomeCents || month.spendingCents)
+    ? showFlow || page.flow?.some((month) => month.incomeCents || month.spendingCents)
     : page.days
       ? page.days.some((day) => day.currentCents || day.compareCents)
       : page.months?.some((month) => month.cents);
@@ -98,7 +112,29 @@ export function TrendsHero({
         )}
         {both ? labels.kept(groupLedger) : labels.delta}
       </p>
-      {!charted ? null : both ? (
+      {both && page.flow && flowable && (
+        <SegmentedControl
+          value={bothChart}
+          onChange={setBothChart}
+          label={t("chartKind")}
+          options={[
+            { value: "months", label: t("chartMonths") },
+            { value: "flow", label: t("chartMoneyFlow") },
+          ]}
+          shape="rounded"
+          size="slim"
+          className="mt-3 max-lg:w-full lg:w-fit"
+        />
+      )}
+      {!charted ? null : showFlow && flow ? (
+        <MoneyFlowChart
+          flow={flow}
+          nameOf={categoryName}
+          onOpenCategory={onOpenCategory}
+          onOpenIncome={() => onOpen("other")}
+          onOpenNet={() => onOpen("net")}
+        />
+      ) : both ? (
         <TrendsFlowBars
           points={page.flow ?? []}
           summary={page.summary}

@@ -16,12 +16,16 @@ went. There are no separate Cash flow and Spending modes.
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
-   The longer periods add **Both**: income rises and spending hangs from one zero
-   line, each month's net runs across them, and the headline becomes the period's
-   net with the share of income kept. It is not offered for one month, whose
-   totals are already in the figures, or while a category filter is on, since one
-   category's spending against all income is not a net. The choice is remembered
-   and returns with the next longer period.
+   **Both** sets the two sides against each other, and the headline becomes the
+   period's net with the share of income kept. Longer periods choose between two
+   charts. "By month" lets income rise and spending hang from one zero line, with
+   each month's net running across them. "Money flow" shows income becoming its
+   five largest parent categories, everything else and what was left over; on
+   desktop it also shows the three largest income sources. Percentages are of
+   income, and spending that income did not cover is marked red. Month has only
+   the flow. Without income there is no flow to draw. Both is not offered while a
+   category filter is on, since one category's spending against all income is not
+   a net; the choice is remembered and returns when the filter is cleared.
 3. **Three figures:** Personal shows income (or spending on the Income side),
    net and percent saved. When the period has no income, net and saved give way
    to "No income recorded" and an Add income action that opens the entry form on
@@ -127,7 +131,7 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 | Area | Files |
 | --- | --- |
-| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), the money flow in [`money-flow.ts`](../src/lib/money-flow.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
 | Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
 | Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
 | Wording | `trendsPage` in all four message catalogs |

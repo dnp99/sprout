@@ -204,7 +204,7 @@ it("opens a month from its bar and steps a range by its own length", () => {
   expect(onScopeChange).toHaveBeenLastCalledWith({ period: "6m", month: "2026-04" });
 });
 
-it("sets income against spending over several months, never for one", () => {
+it("sets income against spending over several months", () => {
   render({ period: "6m", side: "both" });
   expect(button("Net · ").textContent).toContain("+$300");
   expect(host.textContent).toContain("You kept 38% of your income");
@@ -212,9 +212,29 @@ it("sets income against spending over several months, never for one", () => {
   expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
   click("Income$800");
   expect(dialog()!.textContent).toContain("Work");
+});
+
+it("shows what income became, by choice for a range and alone for one month", () => {
+  const chart = () => host.querySelector("[data-money-flow]");
+  render({ period: "6m", side: "both" });
+  expect(chart()).toBeNull();
+  click("Money flow");
+  expect(chart()).not.toBeNull();
   render({ period: "month", side: "both" });
-  expect(host.textContent).not.toContain("Both");
-  expect(host.textContent).toContain("Spent · October 2026");
+  expect(host.textContent).not.toContain("By month");
+  expect(chart()!.textContent).toContain("Left over$600 · 75%");
+  const category = [...chart()!.querySelectorAll("button")].find((node) =>
+    node.textContent!.includes("Groceries"),
+  )!;
+  expect(category.textContent).toContain("$200 · 25%");
+  act(() => category.click());
+  expect(dialog()!.textContent).toContain("Store credit");
+});
+
+it("draws no flow without income", () => {
+  render({ side: "both", month: "2026-09" });
+  expect(host.querySelector("[data-money-flow]")).toBeNull();
+  expect(host.textContent).toContain("No income recorded");
 });
 
 it("leaves the chart out when there is nothing to draw", () => {

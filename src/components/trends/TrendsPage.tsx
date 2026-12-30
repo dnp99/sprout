@@ -8,6 +8,7 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { cashFlowCsv, cashFlowCsvFilename, monthlyCashFlow } from "@/lib/cash-flow";
 import { downloadTextFile } from "@/lib/download";
 import { ALL_CATEGORIES, type SpendingPayer, type SpendingRecord } from "@/lib/overview-insights";
+import { moneyFlow } from "@/lib/money-flow";
 import { placeNames } from "@/lib/places";
 import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
@@ -80,9 +81,9 @@ export function TrendsPage({
   /** Kept here so stepping through months leaves the same parents open. */
   const [openFamilies, setOpenFamilies] = useState<string[]>([]);
 
-  // A single month's two totals are already in the figures, and one category's
-  // spending against all income would not be a net. The choice itself is kept.
-  const comparable = period !== "month" && filters.category === ALL_CATEGORIES;
+  // One category's spending against all income would not be a net. The choice
+  // itself is kept for when the filter is cleared.
+  const comparable = filters.category === ALL_CATEGORIES;
   const view = chosenView === "both" && !comparable ? "spending" : chosenView;
   const side: TrendsSide = view === "income" ? "income" : "spending";
   // Fixed or flexible describes spending only; income falls back to its sources.
@@ -94,6 +95,13 @@ export function TrendsPage({
   const rows = useMemo(
     () => trendsRows(page, grouping, { categories, recurring }),
     [page, grouping, categories, recurring],
+  );
+  const flow = useMemo(
+    () =>
+      view === "both"
+        ? moneyFlow(page, trendsRows(page, "category", { categories, recurring }))
+        : null,
+    [view, page, categories, recurring],
   );
   const labels = useTrendsLabels(page);
   // Comparison records too: a place can be listed only for what it dropped.
@@ -160,6 +168,9 @@ export function TrendsPage({
               labels={labels}
               view={view}
               comparable={comparable}
+              flow={flow}
+              categoryName={(key) => nameOf(key, "category")}
+              onOpenCategory={(key) => setSelection({ grouping: "category", key })}
               groupLedger={!!payers}
               onSideChange={onSideChange}
               onOpen={setSelection}

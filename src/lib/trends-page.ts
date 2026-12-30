@@ -222,7 +222,7 @@ export function buildTrendsPage({
             key,
             cents: sum(sideRows.filter((row) => row.occurredAt.startsWith(key))),
           })),
-    /** Null for one month: its two totals and net are already in the figures. */
+    /** Null for one month, which has no other month to stand beside. */
     flow: period === "month" ? null : keys.map((key) => flowPoint(rows, key)),
   };
 }

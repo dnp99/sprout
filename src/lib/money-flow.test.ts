@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { flowColumn, moneyFlow } from "./money-flow";
+import type { SpendingRecord } from "./overview-insights";
+import { buildTrendsPage, trendsRows } from "./trends-page";
+
+const row = (name: string, amountCents: number, extra: Partial<SpendingRecord> = {}) =>
+  ({
+    id: name + amountCents,
+    merchant: "Maple Market",
+    categoryId: name,
+    categoryName: name,
+    amountCents,
+    isIncome: false,
+    occurredAt: "2026-11-05T12:00:00Z",
+    ...extra,
+  }) as SpendingRecord;
+const pay = (source: string | null, cents: number) =>
+  row("", cents, { isIncome: true, incomeSourceName: source, id: `pay${source}` });
+const flow = (transactions: SpendingRecord[]) => {
+  const page = buildTrendsPage({
+    transactions,
+    period: "month",
+    month: "2026-11",
+    side: "spending",
+    now: new Date("2026-12-19T12:00:00Z"),
+  });
+  return moneyFlow(page, trendsRows(page, "category", { categories: [], recurring: [] }));
+};
+const brief = (strands: ReturnType<typeof flow>["out"]) =>
+  strands.map((s) => [s.key ?? s.kind, s.cents]);
+
+describe("moneyFlow", () => {
+  it("splits income into the largest categories, the rest and what was left", () => {
+    const result = flow([
+      pay("Salary", 90000),
+      pay(null, 10000),
+      ...["A", "B", "C", "D", "E", "F", "G"].map((name, index) => row(name, -8000 + index * 1000)),
+    ]);
+    expect(brief(result.into)).toEqual([
+      ["Salary", 90000],
+      ["", 10000],
+    ]);
+    expect(brief(result.out)).toEqual([
+      ["left", 65000],
+      ["A", 8000],
+      ["B", 7000],
+      ["C", 6000],
+      ["D", 5000],
+      ["E", 4000],
+      ["rest", 5000],
+    ]);
+    expect(result.out.reduce((total, s) => total + s.cents, 0)).toBe(result.incomeCents);
+  });
+
+  it("names a single remaining category instead of calling it the rest", () => {
+    const names = ["A", "B", "C", "D", "E", "F"];
+    const result = flow([pay("Salary", 90000), ...names.map((name) => row(name, -1000))]);
+    expect(result.out.filter((s) => s.kind === "rest")).toEqual([]);
+    expect(result.out).toHaveLength(7);
+  });
+
+  it("reports spending beyond income, with nothing left", () => {
+    const result = flow([pay("Salary", 5000), row("A", -8000)]);
+    expect(result.overCents).toBe(3000);
+    expect(brief(result.out)).toEqual([["A", 8000]]);
+  });
+});
+
+it("gives thin strands room for a label", () => {
+  const { slots, height } = flowColumn([10000, 100], 0.01, 44);
+  expect(slots[0]).toEqual({ top: 0, height: 108, barTop: 4, barHeight: 100 });
+  expect(slots[1]).toEqual({ top: 108, height: 44, barTop: 129, barHeight: 2 });
+  expect(height).toBe(152);
+});
