@@ -14,7 +14,8 @@ desktop, so each chart has the full width.
    Export CSV. On desktop the date control sits beside the page title, as on
    Overview, Transactions and Budget, and the rest is in the row below. On phones
    the periods fill the first row, the date control and the Filters button share
-   the second, and Export CSV sits inside the Filters sheet.
+   the second, and Export CSV sits inside the Filters sheet. Active filters show as
+   removable chips below. See [Filters](#filters).
 2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
@@ -50,7 +51,7 @@ desktop, so each chart has the full width.
    income these give way to "No income recorded" and an Add income action that opens
    the entry form on Income, because a red net would only repeat the spending total.
    Groups add the signed-in member's share and what they paid. The line is hidden
-   while a filter narrows the page, because it would no longer describe the same
+   while a category, or in Groups any filter on the records, narrows the page, because it would no longer describe the same
    records.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. A light bar behind each row is its share of the total, never of the
@@ -68,6 +69,29 @@ desktop, so each chart has the full width.
    and show how many transactions they had.
 5. **Frequent spots:** up to ten places for the same period and filters, on the
    Spending side only. See [below](#frequent-spots).
+
+### Filters
+
+The dialog sets the comparison, "Count up to", category and, in Groups, who paid.
+The page then says what it is showing
+([`TrendsFilterChips`](../src/components/trends/TrendsFilterChips.tsx)):
+
+- Each active filter is a chip under the controls that removes only itself; two or
+  more add Clear filters. Chips wrap, never scroll, and the row is absent without
+  filters. A filter that changes nothing has no chip, such as last year on Year to
+  date, which compares with last year already.
+- A category names itself in the headline ("Dining out · Spent so far"), here and in
+  full screen. A month counted up to a day reads "Spent by Dec 15".
+- A category is a spending report, so the Both / Spending / Income switch is hidden
+  until it is cleared, then returns to the side that was chosen before.
+- The list's first tab becomes Subcategories: the category's subcategories and its own
+  "(general)" part, with the ring, and the monthly bars layered to match. When only
+  one of those has records it would repeat the total, so the tab is left out and the
+  list opens on Places.
+- Export CSV ([`trends-export.ts`](../src/lib/trends-export.ts)) holds only what the
+  filters show: Month and Expenses for a category, which has no income or net.
+  In the Filters dialog it uses the choices on screen, applied or not. A single month
+  still exports the six months up to it.
 
 ### Full screen
 

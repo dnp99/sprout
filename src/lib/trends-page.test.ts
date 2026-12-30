@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SpendingRecord } from "./overview-insights";
 import {
-  activeFilterCount,
+  activeFilters,
   buildTrendsPage,
   comparisonWindows,
   DEFAULT_TRENDS_FILTERS,
@@ -184,9 +184,13 @@ describe("filters", () => {
       compare: "average" as const,
       throughDate: "2026-12-06",
     };
-    expect(activeFilterCount(filters, "month", "2026-12")).toBe(2);
-    expect(activeFilterCount(filters, "month", "2026-11")).toBe(1);
-    expect(activeFilterCount(filters, "6m", "2026-12")).toBe(0);
+    expect(activeFilters(filters, "month", "2026-12")).toHaveLength(2);
+    expect(activeFilters(filters, "month", "2026-11")).toHaveLength(1);
+    expect(activeFilters(filters, "6m", "2026-12")).toEqual([]);
+    const lastYear = { ...DEFAULT_TRENDS_FILTERS, compare: "lastYear" as const };
+    expect(activeFilters(lastYear, "6m", "2026-12")).toEqual(["compare"]);
+    // Year to date is compared with last year anyway.
+    expect(activeFilters(lastYear, "ytd", "2026-12")).toEqual([]);
   });
 });
 

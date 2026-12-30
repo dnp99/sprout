@@ -5,21 +5,27 @@ import { useTranslations } from "next-intl";
 import { SpendingReportTransactions } from "@/components/shared/SpendingReportTransactions";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { useFormatters } from "@/i18n/useFormatters";
-import { cashFlowCsv, cashFlowCsvFilename, monthlyCashFlow } from "@/lib/cash-flow";
 import { downloadTextFile } from "@/lib/download";
-import { ALL_CATEGORIES, type SpendingPayer, type SpendingRecord } from "@/lib/overview-insights";
+import {
+  ALL_CATEGORIES,
+  UNCATEGORIZED,
+  type SpendingPayer,
+  type SpendingRecord,
+} from "@/lib/overview-insights";
 import { moneyFlow } from "@/lib/money-flow";
 import { averageMonthCents, spendingBars } from "@/lib/spending-bars";
 import { placeNames } from "@/lib/places";
 import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
-import { periodMonthKeys } from "@/lib/reports";
 import { expenseContributionCents } from "@/lib/transactions/reimbursement";
+import { trendsCsv } from "@/lib/trends-export";
 import { categoryHistory } from "@/lib/trends-history";
 import {
-  activeFilterCount,
+  activeFilters,
   buildTrendsPage,
   DEFAULT_TRENDS_FILTERS,
+  trendsPartKey,
+  trendsPartRows,
   trendsRowCategory,
   trendsRowHas,
   trendsRows,
@@ -33,6 +39,7 @@ import { CategoryHistory } from "./CategoryHistory";
 import { TrendsBreakdown } from "./TrendsBreakdown";
 import { TrendsChart, type TrendsChartKind, type TrendsChartProps } from "./TrendsChart";
 import { TrendsFigures, type TrendsFigure } from "./TrendsFigures";
+import { TrendsFilterChips } from "./TrendsFilterChips";
 import { TrendsFilterDialog } from "./TrendsFilterDialog";
 import { FullRing, TrendsFullScreen } from "./TrendsFullScreen";
 import { TrendsHero } from "./TrendsHero";
@@ -87,21 +94,37 @@ export function TrendsPage({
   const [openFlow, setOpenFlow] = useState<string[]>([]);
   const [fullScreen, setFullScreen] = useState<TrendsChartKind | "ring" | null>(null);
 
-  const side: TrendsSide = chosenView === "income" ? "income" : "spending";
-  // Fixed or flexible describes spending only; income falls back to its sources.
-  const grouping = side === "income" && chosenGrouping === "type" ? "category" : chosenGrouping;
+  /** One category: a spending report, whichever side was chosen before. */
+  const focused = filters.category !== ALL_CATEGORIES;
+  const side: TrendsSide = chosenView === "income" && !focused ? "income" : "spending";
   const page = useMemo(
     () => buildTrendsPage({ transactions, period, month, side, filters, categories }),
     [transactions, period, month, side, filters, categories],
   );
   // Both needs income to set spending against, and one category's spending is not
   // the other half of it. The choice itself is kept for when it applies again.
-  const comparable = filters.category === ALL_CATEGORIES && page.summary.incomeCents > 0;
-  const view = chosenView === "both" && !comparable ? "spending" : chosenView;
+  const comparable = !focused && page.summary.incomeCents > 0;
+  const view = chosenView === "both" && comparable ? "both" : side;
   const quiet = !page.sideRows.length && page.comparison.deltaCents === null;
+  const parts = useMemo(
+    () => (focused ? trendsPartRows(page, { categories, recurring }) : []),
+    [focused, page, categories, recurring],
+  );
+  // Fixed or flexible describes spending only; income falls back to its sources.
+  // A category with nothing to split it into goes straight to its places.
+  const byCategory = !focused || parts.length > 0;
+  const grouping =
+    side === "income" && chosenGrouping === "type"
+      ? "category"
+      : chosenGrouping === "category" && !byCategory
+        ? "merchant"
+        : chosenGrouping;
   const rows = useMemo(
-    () => trendsRows(page, grouping, { categories, recurring }),
-    [page, grouping, categories, recurring],
+    () =>
+      grouping === "category" && parts.length
+        ? parts
+        : trendsRows(page, grouping, { categories, recurring }),
+    [page, grouping, parts, categories, recurring],
   );
   // The card gathers small strands; full screen names them all.
   const flows = useMemo(() => {
@@ -113,16 +136,16 @@ export function TrendsPage({
   const layered = useMemo(() => {
     if (view !== "spending" || !page.months) return null;
     const context = { categories, recurring };
-    const spent = trendsRows(page, "category", context);
+    const spent = parts.length ? parts : trendsRows(page, "category", context);
+    const keyOf = parts.length ? (row: SpendingRecord) => trendsPartKey(row, context) : undefined;
     const unfinished = page.comparison.cutoffDay === null ? null : page.month;
     const averageCents = averageMonthCents(page.months, transactions, unfinished);
     const upTo = (slices: number) => ({
-      ...spendingBars(page, spent, context, slices),
+      ...spendingBars(page, spent, context, slices, keyOf),
       averageCents,
     });
     return { card: upTo(PIE_SLICES), full: upTo(FULL_PIE_SLICES) };
-  }, [view, page, transactions, categories, recurring]);
-  const labels = useTrendsLabels(page);
+  }, [view, page, parts, transactions, categories, recurring]);
   // Comparison records too: a place can be listed only for what it dropped.
   const places = useMemo(
     () => placeNames([...page.sideRows, ...page.compareToDate.flat()]),
@@ -141,15 +164,32 @@ export function TrendsPage({
     if (key) return by === "merchant" ? recordName(places.get(key) ?? key, fmt.locale) : key;
     return side === "income" ? trends("unassignedIncome") : overview("categoryUncategorized");
   };
-  const categoryName = (key: string, within = false) => {
+  const categoryName = (key: string, within = parts.length > 0) => {
     const name = nameOf(key, "category");
     const { category, own } = categoryOf(key, "category");
     const parent = categories.find((row) => row.id === category?.parentId);
     // A group's subcategory is labelled with its parent, shown just above it.
     return within && !own && parent ? name.replace(`${parent.name} / `, "") : name;
   };
+  const filteredName = focused
+    ? nameOf(filters.category === UNCATEGORIZED ? "" : filters.category, "category")
+    : "";
+  const labels = useTrendsLabels(page, filteredName);
   const groupings: { value: TrendsGrouping; label: string }[] = [
-    { value: "category", label: t(side === "income" ? "groupSources" : "groupCategories") },
+    ...(byCategory
+      ? [
+          {
+            value: "category" as const,
+            label: t(
+              side === "income"
+                ? "groupSources"
+                : focused
+                  ? "groupSubcategories"
+                  : "groupCategories",
+            ),
+          },
+        ]
+      : []),
     { value: "merchant", label: t("groupPlaces") },
     ...(payers
       ? [
@@ -161,15 +201,13 @@ export function TrendsPage({
       : []),
     ...(side === "spending" ? [{ value: "type" as const, label: t("groupTypes") }] : []),
   ];
-  const exportCsv = () => {
-    // A single month exports its six-month run-up; ranges export themselves.
-    const keys = periodMonthKeys(period === "month" ? "6m" : period, month);
-    const series = monthlyCashFlow(transactions, keys);
-    downloadTextFile(cashFlowCsvFilename(series), cashFlowCsv(series));
+  const exportCsv = (chosen = filters) => {
+    const file = trendsCsv({ transactions, filters: chosen, categories, period, month });
+    downloadTextFile(file.filename, file.csv);
   };
   // Share and payment figures describe whole months, and income has no category.
   const narrowed =
-    filters.category !== ALL_CATEGORIES ||
+    focused ||
     (!!groupFigures &&
       (filters.payer !== ALL_CATEGORIES ||
         (period === "month" && !!filters.throughDate?.startsWith(month))));
@@ -193,7 +231,7 @@ export function TrendsPage({
     side,
     rows,
     grouping,
-    nameOf: (key: string) => nameOf(key),
+    nameOf: (key: string) => (grouping === "category" ? categoryName(key) : nameOf(key)),
     partName: (key: string) => categoryName(key, true),
     emojiOf: (key: string) => categoryOf(key).category?.emoji,
     openFamilies,
@@ -217,9 +255,17 @@ export function TrendsPage({
         period={period}
         month={month}
         onScopeChange={onScopeChange}
-        activeFilters={activeFilterCount(filters, period, month)}
+        activeFilters={activeFilters(filters, period, month).length}
         onOpenFilters={() => setFiltersOpen(true)}
-        onExport={exportCsv}
+        onExport={() => exportCsv()}
+      />
+      <TrendsFilterChips
+        filters={filters}
+        period={period}
+        month={month}
+        categoryName={filteredName}
+        payers={payers}
+        onChange={setFilters}
       />
       {loading ? (
         <SkeletonRows rows={6} />
@@ -230,6 +276,7 @@ export function TrendsPage({
             chart={chart}
             view={view}
             comparable={comparable}
+            switchable={!focused}
             quiet={quiet}
             figures={
               !narrowed && (

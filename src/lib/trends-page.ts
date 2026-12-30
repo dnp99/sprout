@@ -102,19 +102,32 @@ export function comparisonWindows(
   return [back(compare === "lastYear" || period === "ytd" ? 12 : keys.length)];
 }
 
-export function activeFilterCount(
+/** "Count up to", when it applies: one month at a time, and only its own month. */
+export function throughDateOf(
+  { throughDate }: TrendsFilters,
+  period: TrendPeriod,
+  month: string,
+): string | undefined {
+  return period === "month" && throughDate?.startsWith(month) ? throughDate : undefined;
+}
+
+/** The filters that change this report, in the order they are listed. */
+export function activeFilters(
   filters: TrendsFilters,
   period: TrendPeriod,
   month: string,
-): number {
-  return (
-    Number(
-      filters.compare !== "previous" && (filters.compare !== "average" || period === "month"),
-    ) +
-    Number(filters.category !== ALL_CATEGORIES) +
-    Number(filters.payer !== ALL_CATEGORIES) +
-    Number(period === "month" && !!filters.throughDate?.startsWith(month))
-  );
+): (keyof TrendsFilters)[] {
+  const { compare } = filters;
+  return [
+    ...(filters.category !== ALL_CATEGORIES ? (["category"] as const) : []),
+    ...(filters.payer !== ALL_CATEGORIES ? (["payer"] as const) : []),
+    ...(throughDateOf(filters, period, month) ? (["throughDate"] as const) : []),
+    // Year to date is always set against last year, so choosing it changes nothing.
+    ...((compare === "average" && period === "month") ||
+    (compare === "lastYear" && period !== "ytd")
+      ? (["compare"] as const)
+      : []),
+  ];
 }
 
 export interface TrendsPageInput {
@@ -129,7 +142,7 @@ export interface TrendsPageInput {
 }
 
 /** Who paid and which category; a parent stands for its whole family, as in its row. */
-function matchesFilters(filters: TrendsFilters, categories: Category[]) {
+export function matchesFilters(filters: TrendsFilters, categories: Category[]) {
   const family = new Set([
     filters.category,
     ...categories.filter((c) => c.parentId === filters.category).map((c) => c.id),
@@ -154,8 +167,7 @@ export function buildTrendsPage({
   const keys = periodMonthKeys(period, month);
   const today = now.toISOString().slice(0, 10);
   const live = month === today.slice(0, 7);
-  const throughDate =
-    period === "month" && filters.throughDate?.startsWith(month) ? filters.throughDate : undefined;
+  const throughDate = throughDateOf(filters, period, month);
 
   const scoped = transactions.filter(matchesFilters(filters, categories));
   const rows = reportTransactionsForMonths(scoped, keys).filter(
@@ -301,7 +313,7 @@ export function trendsRowKey(
 }
 
 /** Identity of a record inside its parent's row. */
-function trendsPartKey(row: SpendingRecord, context: TrendsGroupingContext): string {
+export function trendsPartKey(row: SpendingRecord, context: TrendsGroupingContext): string {
   const parent = trendsRowKey(row, "category", context);
   return row.isIncome || row.categoryId === parent ? OWN + parent : (row.categoryId ?? parent);
 }
@@ -339,6 +351,13 @@ export function trendsRows(
       ? { ...row, parts }
       : row;
   });
+}
+
+/** What one category is made of, for a page filtered to it: its subcategories and
+ * its own part, as rows. Empty when that would only repeat the total. */
+export function trendsPartRows(page: TrendsPageModel, context: TrendsGroupingContext): TrendsRow[] {
+  const rows = tallyRows(page, (row) => trendsPartKey(row, context));
+  return rows.length > 1 ? rows : [];
 }
 
 function tallyRows(

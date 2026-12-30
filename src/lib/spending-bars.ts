@@ -42,6 +42,8 @@ export function spendingBars(
   categoryRows: TrendsRow[],
   context: TrendsGroupingContext,
   max: number,
+  /** A page filtered to one category layers its subcategories instead. */
+  keyOf = (row: SpendingRecord) => trendsRowKey(row, "category", context),
 ): { layers: (string | null)[]; bars: SpendingBar[] } {
   const named = categoryRows
     .filter((row) => row.cents > 0)
@@ -53,7 +55,7 @@ export function spendingBars(
   );
   for (const row of page.sideRows) {
     const month = totals.get(row.occurredAt.slice(0, 7));
-    const key = trendsRowKey(row, "category", context);
+    const key = keyOf(row);
     month?.set(key, (month.get(key) ?? 0) + expenseContributionCents(row));
   }
   const bars = (page.months ?? []).map((point) => {
