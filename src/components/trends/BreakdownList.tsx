@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FamilyToggle } from "@/components/shared/budget-tracking/FamilyToggle";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
@@ -51,13 +53,17 @@ export function BreakdownList({
         return (
           <li key={row.key}>
             {/* The bar lies behind the whole row, its arrow included. */}
-            <div className="relative isolate rounded-[8px] hover:bg-track">
+            <div
+              className="trends-row trends-row-filled relative isolate rounded-[8px]"
+              style={
+                {
+                  "--row-share": Math.max(0, row.pct),
+                  "--row-ink": ink ?? CHART_INK,
+                } as CSSProperties
+              }
+            >
               <span
-                className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[8px]"
-                style={{
-                  width: `${row.pct}%`,
-                  background: `color-mix(in srgb, ${ink ?? CHART_INK} 22%, transparent)`,
-                }}
+                className="trends-row-bar pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[8px]"
                 aria-hidden="true"
                 data-share-bar
               />
@@ -75,6 +81,14 @@ export function BreakdownList({
                   className="absolute -left-1.5 top-1 lg:top-0"
                 />
               )}
+              {row.parts && (
+                <span
+                  className="trends-row-light absolute -left-1.5 top-1 z-20 flex h-11 w-11 items-center justify-center [--row-inset:-6px] lg:top-0"
+                  aria-hidden="true"
+                >
+                  <ChevronRight size={15} strokeWidth={2.2} className={open ? "rotate-90" : ""} />
+                </span>
+              )}
               <BreakdownRow
                 row={row}
                 side={side}
@@ -87,7 +101,7 @@ export function BreakdownList({
                     ? group("transactionCount", { count: row.count })
                     : shareLabel(row.pct, locale)
                 }
-                className={families ? "pl-8" : "pl-2.5"}
+                className={families ? "pl-8 [--row-inset:32px]" : "pl-2.5 [--row-inset:10px]"}
                 onOpen={() => onOpen(row.key)}
               />
             </div>
@@ -101,7 +115,7 @@ export function BreakdownList({
                       side={side}
                       name={partName(part.key)}
                       note={shareLabel(part.pct, locale)}
-                      className="rounded-[8px] pl-2.5 hover:bg-track"
+                      className="trends-row pl-2.5"
                       onOpen={() => onOpen(part.key)}
                     />
                   </li>
@@ -151,36 +165,28 @@ function BreakdownRow({
       onClick={onOpen}
       className={`flex w-full items-center gap-3 rounded-[8px] pr-2.5 text-left text-body ${nested ? "min-h-11 py-1" : "min-h-[52px] py-1.5 lg:min-h-11"} ${className} ${trendsFocus}`}
     >
-      <span
-        className={`flex min-w-0 flex-1 items-center gap-1.5 text-ink ${nested ? "" : "font-medium"}`}
-      >
-        {ink && (
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            // Nothing spent means no slice, but the names still line up.
-            style={{ background: row.cents > 0 ? ink : "transparent" }}
-            aria-hidden="true"
-            data-slice-ink
-          />
-        )}
-        {emoji && (
-          <span className="flex shrink-0" aria-hidden="true">
-            <EntitySymbol emoji={emoji} size={16} />
+      <span className="relative min-w-0 flex-1 text-ink">
+        <RowName {...{ name, emoji, nested }} ink={row.cents > 0 ? ink : ink && "transparent"} />
+        {/* The same words in the fill's own text colour, shown only as far as the bar reaches. */}
+        {!nested && (
+          <span className="trends-row-light absolute inset-0" aria-hidden="true">
+            <RowName {...{ name, emoji, nested }} ink={ink && "currentColor"} copy />
           </span>
         )}
-        <span className="min-w-0 break-words [overflow-wrap:anywhere]">{name}</span>
       </span>
       {/* Phones put the amount above its share and change; desktop lines all three
           up in columns that hold from row to row. */}
       <span
-        className={`grid shrink-0 grid-cols-[1fr_auto] items-baseline text-right tabular-nums lg:gap-x-2 ${counted ? "lg:grid-cols-[76px_82px_94px]" : "lg:grid-cols-[76px_82px_42px]"}`}
+        className={`trends-row-amounts grid shrink-0 grid-cols-[1fr_auto] items-baseline text-right tabular-nums lg:gap-x-2 ${counted ? "lg:grid-cols-[76px_82px_94px]" : "lg:grid-cols-[76px_82px_42px]"}`}
       >
         <span
-          className={`col-span-2 text-ink lg:col-span-1 lg:col-start-2 lg:row-start-1 ${nested ? "font-medium" : "font-semibold"}`}
+          className={`trends-row-amount col-span-2 text-ink lg:col-span-1 lg:col-start-2 lg:row-start-1 ${nested ? "font-medium" : "font-semibold"}`}
         >
           {fmt.money(row.cents)}
         </span>
-        <span className="text-meta text-muted lg:col-start-3 lg:row-start-1">{note}</span>
+        <span className="trends-row-amount text-meta text-muted lg:col-start-3 lg:row-start-1">
+          {note}
+        </span>
         {row.deltaCents !== null && (
           <span
             className={`pl-2 text-meta font-medium lg:col-start-1 lg:row-start-1 lg:pl-0 ${changeTone(row.deltaCents, side)}`}
@@ -193,5 +199,40 @@ function BreakdownRow({
         )}
       </span>
     </button>
+  );
+}
+
+function RowName({
+  name,
+  emoji,
+  ink,
+  nested,
+  copy = false,
+}: {
+  name: string;
+  emoji?: string;
+  ink?: string;
+  nested: boolean;
+  /** Drawn over the first, so it is not counted as another colour key. */
+  copy?: boolean;
+}) {
+  return (
+    <span className={`flex h-full items-center gap-1.5 ${nested ? "" : "font-medium"}`}>
+      {ink && (
+        <span
+          className="h-2.5 w-2.5 shrink-0 rounded-full"
+          // Nothing spent means no slice, but the names still line up.
+          style={{ background: ink }}
+          aria-hidden="true"
+          data-slice-ink={copy ? undefined : ""}
+        />
+      )}
+      {emoji && (
+        <span className="flex shrink-0" aria-hidden="true">
+          <EntitySymbol emoji={emoji} size={16} />
+        </span>
+      )}
+      <span className="min-w-0 break-words [overflow-wrap:anywhere]">{name}</span>
+    </span>
   );
 }

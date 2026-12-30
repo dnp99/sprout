@@ -55,7 +55,11 @@ desktop, so each chart has the full width.
    records.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. A light bar behind each row is its share of the total, never of the
-   largest row, so it agrees with the ring. Shares under 10% keep one decimal
+   largest row, so it agrees with the ring. Pointing at a row, or
+   reaching it by keyboard, fills its bar with the theme's primary colour and enlarges its three
+   amounts; the change keeps its red or green (`.trends-row` in
+   [`group-trends.css`](../src/app/group-trends.css)). Subcategories have no bar, so only their
+   amounts grow, narrow rows grow them less so they never reach the name, and touch keeps the plain gray. Shares under 10% keep one decimal
    ([`share-label.ts`](../src/lib/share-label.ts)). Desktop sets change, amount and
    share in columns on one line; phones put share and change under the amount. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour
