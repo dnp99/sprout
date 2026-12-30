@@ -62,11 +62,10 @@ export function TrendsHero({
     : fmt.money(page.totalCents);
   const DeltaIcon = delta && delta < 0 ? ArrowDown : ArrowUp;
   // An empty grid says nothing that "$0" hasn't already said.
-  // Without income there is nothing to flow; one month has no bars to compare.
-  const flowable = !!flow && flow.incomeCents > 0;
-  const showFlow = flowable && (!page.flow || bothChart === "flow");
+  // One month has no bars to compare, so it shows the flow alone.
+  const showFlow = both && (!page.flow || bothChart === "flow");
   const charted = both
-    ? showFlow || page.flow?.some((month) => month.incomeCents || month.spendingCents)
+    ? true
     : page.days
       ? page.days.some((day) => day.currentCents || day.compareCents)
       : page.months?.some((month) => month.cents);
@@ -83,9 +82,9 @@ export function TrendsHero({
           onChange={onSideChange}
           label={t("show")}
           options={[
+            ...(comparable ? [{ value: "both" as const, label: t("both") }] : []),
             { value: "spending", label: trends("spending") },
             { value: "income", label: trends("income") },
-            ...(comparable ? [{ value: "both" as const, label: t("both") }] : []),
           ]}
           shape="rounded"
           size="slim"
@@ -112,7 +111,7 @@ export function TrendsHero({
         )}
         {both ? labels.kept(groupLedger) : labels.delta}
       </p>
-      {both && page.flow && flowable && (
+      {both && page.flow && (
         <SegmentedControl
           value={bothChart}
           onChange={setBothChart}

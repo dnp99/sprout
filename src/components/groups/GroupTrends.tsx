@@ -27,7 +27,7 @@ export function GroupTrends({
   const groups = useTranslations("groups");
   const txns = useTranslations("txns");
   const fmt = useFormatters();
-  const [side, setSide] = useState<TrendsView>("spending");
+  const [side, setSide] = useState<TrendsView>("both");
   const source = useMemo(
     () =>
       groupTrendSource(data, {

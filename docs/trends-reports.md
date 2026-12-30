@@ -12,20 +12,20 @@ went. There are no separate Cash flow and Spending modes.
    Overview, Transactions and Budget, and the rest is in the row below. On phones
    the periods fill the first row, the date control and the Filters button share
    the second, and Export CSV sits inside the Filters sheet.
-2. **Main card:** the total, its comparison, a Spending / Income switch and the
+2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
-   **Both** sets the two sides against each other, and the headline becomes the
+   **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
    period's net with the share of income kept. Longer periods choose between two
    charts. "By month" lets income rise and spending hang from one zero line, with
    each month's net running across them. "Money flow" shows income becoming its
    five largest parent categories, everything else and what was left over; on
    desktop it also shows the three largest income sources. Percentages are of
    income, and spending that income did not cover is marked red. Month has only
-   the flow. Without income there is no flow to draw. Both is not offered while a
-   category filter is on, since one category's spending against all income is not
-   a net; the choice is remembered and returns when the filter is cleared.
+   the flow. Both is not offered, and Spending shows
+   instead, when the period has no income or a category filter is on: there is
+   then no net to report. The choice is remembered and returns once it applies.
 3. **Three figures:** Personal shows income (or spending on the Income side),
    net and percent saved. When the period has no income, net and saved give way
    to "No income recorded" and an Add income action that opens the entry form on

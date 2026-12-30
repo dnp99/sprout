@@ -231,9 +231,17 @@ it("shows what income became, by choice for a range and alone for one month", ()
   expect(dialog()!.textContent).toContain("Store credit");
 });
 
-it("draws no flow without income", () => {
+it("offers Both first, and shows spending when there is no income to compare", () => {
+  const sides = () =>
+    ["Both", "Spending", "Income"].filter((name) =>
+      [...host.querySelectorAll('[aria-label="Show"] *')].some((node) => node.textContent === name),
+    );
+  render({ side: "both" });
+  expect(sides()).toContain("Both");
+  expect(host.querySelector('[aria-label="Show"]')!.textContent).toMatch(/^Both/);
   render({ side: "both", month: "2026-09" });
-  expect(host.querySelector("[data-money-flow]")).toBeNull();
+  expect(sides()).not.toContain("Both");
+  expect(host.textContent).toContain("Spent · September 2026");
   expect(host.textContent).toContain("No income recorded");
 });
 

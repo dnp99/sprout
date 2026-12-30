@@ -42,7 +42,7 @@ export function TrendsFigures({
   // be saved, so say what is missing instead.
   const noIncome = !groupFigures && incomeCents === 0;
   const figures: TrendsFigure[] = [
-    ...(both && !noIncome ? [] : [other]),
+    ...(both ? [] : [other]),
     ...(groupFigures ??
       (noIncome || both
         ? []

@@ -158,8 +158,8 @@ export function PersonalOverview({ mobile = false }: { mobile?: boolean }) {
           month={month}
           loading={s.loading}
           onSeeAll={() => {
-            // Trends remembers its side, and places belong to spending.
-            s.set({ trendSide: "spending" });
+            // Trends remembers its side, and places are not listed under income.
+            s.set({ trendSide: "both" });
             explore();
           }}
         />

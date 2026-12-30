@@ -81,17 +81,17 @@ export function TrendsPage({
   /** Kept here so stepping through months leaves the same parents open. */
   const [openFamilies, setOpenFamilies] = useState<string[]>([]);
 
-  // One category's spending against all income would not be a net. The choice
-  // itself is kept for when the filter is cleared.
-  const comparable = filters.category === ALL_CATEGORIES;
-  const view = chosenView === "both" && !comparable ? "spending" : chosenView;
-  const side: TrendsSide = view === "income" ? "income" : "spending";
+  const side: TrendsSide = chosenView === "income" ? "income" : "spending";
   // Fixed or flexible describes spending only; income falls back to its sources.
   const grouping = side === "income" && chosenGrouping === "type" ? "category" : chosenGrouping;
   const page = useMemo(
     () => buildTrendsPage({ transactions, period, month, side, filters, categories }),
     [transactions, period, month, side, filters, categories],
   );
+  // Both needs income to set spending against, and one category's spending is not
+  // the other half of it. The choice itself is kept for when it applies again.
+  const comparable = filters.category === ALL_CATEGORIES && page.summary.incomeCents > 0;
+  const view = chosenView === "both" && !comparable ? "spending" : chosenView;
   const rows = useMemo(
     () => trendsRows(page, grouping, { categories, recurring }),
     [page, grouping, categories, recurring],
