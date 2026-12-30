@@ -2037,6 +2037,8 @@
     "chartFlow": "每月收入與支出",
     "openFlowMonth": "查看 {month}：收入 {income}，支出 {spending}，淨額 {net}",
     "flowMonth": "{month} · 收入 {income} · 支出 {spending} · 淨額 {net}",
+    "historyOf": "{name}每月金額",
+    "averageMonth": "平均每月 {amount}",
     "savedShare": "結餘率",
     "yourShareFigure": "您的分攤",
     "youPaidFigure": "您已付",

@@ -108,7 +108,7 @@ it("opens the records behind a category and behind the net figure", () => {
   expect(dialog()!.textContent).toContain("Store credit");
   expect(dialog()!.textContent).toContain("$200");
   expect(dialog()!.textContent).not.toContain("September market");
-  expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
+  expect(dialog()!.querySelectorAll("ul > li")).toHaveLength(2);
   act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   render();
   click("Net");
@@ -131,8 +131,24 @@ it("opens a parent to its subcategories, and each to its own records", () => {
   // A group's own label repeats the parent; the list doesn't.
   expect(host.textContent).not.toContain("Groceries / Snacks");
   click("Snacks");
-  expect(dialog()!.querySelectorAll("li")).toHaveLength(1);
+  expect(dialog()!.querySelectorAll("ul > li")).toHaveLength(1);
   expect(dialog()!.textContent).toContain("Corner Pantry");
+});
+
+it("puts a category's last six months above its transactions, and nowhere else", () => {
+  const history = () => dialog()!.querySelector("[data-category-history]");
+  render();
+  click("Groceries");
+  expect(history()!.textContent).toContain("$100 less than in September");
+  expect(history()!.textContent).toContain("Average $250 a month");
+  expect(history()!.querySelectorAll("li")).toHaveLength(6);
+  render({ period: "ytd" });
+  expect(history()!.textContent).toContain("October 2026 · $100 less");
+  act(() => root.unmount());
+  root = createRoot(host);
+  render();
+  click("Spent ·");
+  expect(history()).toBeNull();
 });
 
 it("lists frequent spots for the period, one per place, and leaves them off income", () => {

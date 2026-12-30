@@ -44,6 +44,13 @@ The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it
 adds up to the number selected.
 
+Opening a spending category also shows its last six months above its transactions,
+whatever period the page is on: the month on screen in full colour, the others
+lighter, a dashed line for the average, and the change against the earlier month.
+A parent covers its whole family. The average leaves out a month that is still
+running and any month before the ledger's first record. Until a second month has
+money in it there is no history to show, so the bars are left out.
+
 ## One set of records
 
 [`buildTrendsPage`](../src/lib/trends-page.ts) is a pure view-model in integer
@@ -120,7 +127,7 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 | Area | Files |
 | --- | --- |
-| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
 | Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
 | Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
 | Wording | `trendsPage` in all four message catalogs |

@@ -2037,6 +2037,8 @@
     "chartFlow": "Income and spending by month",
     "openFlowMonth": "Open {month}: income {income}, spending {spending}, net {net}",
     "flowMonth": "{month} · Income {income} · Spending {spending} · Net {net}",
+    "historyOf": "{name} by month",
+    "averageMonth": "Average {amount} a month",
     "savedShare": "Saved",
     "yourShareFigure": "Your share",
     "youPaidFigure": "You paid",

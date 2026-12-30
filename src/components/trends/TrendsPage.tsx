@@ -13,6 +13,7 @@ import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
 import { periodMonthKeys } from "@/lib/reports";
 import { expenseContributionCents } from "@/lib/transactions/reimbursement";
+import { categoryHistory } from "@/lib/trends-history";
 import {
   activeFilterCount,
   buildTrendsPage,
@@ -26,6 +27,7 @@ import {
   type TrendsView,
 } from "@/lib/trends-page";
 import type { Category, RecurringItem } from "@/lib/types";
+import { CategoryHistory } from "./CategoryHistory";
 import { TrendsBreakdown } from "./TrendsBreakdown";
 import { TrendsFigures, type TrendsFigure } from "./TrendsFigures";
 import { TrendsFilterDialog } from "./TrendsFilterDialog";
@@ -219,10 +221,29 @@ export function TrendsPage({
           range={labels.range}
           onClose={() => setSelection(null)}
           groupLedger={!!payers}
-        />
+        >
+          {historyOf(selection)}
+        </SpendingReportTransactions>
       )}
     </div>
   );
+
+  /** How a category's month compares with its recent ones, once it has any. */
+  function historyOf(choice: Selection) {
+    if (typeof choice !== "object" || choice.grouping !== "category" || side === "income")
+      return null;
+    const history = categoryHistory({ transactions, month, side, filters }, choice.key, {
+      categories,
+      recurring,
+    });
+    return history.worthShowing ? (
+      <CategoryHistory
+        history={history}
+        name={nameOf(choice.key, "category")}
+        ranged={period !== "month"}
+      />
+    ) : null;
+  }
 
   /** The records behind a number: same window and filters as the number itself. */
   function selected(choice: Selection) {
