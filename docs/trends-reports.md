@@ -32,6 +32,8 @@ desktop, so each chart has the full width.
    over; on desktop it also shows the three largest income sources. Selecting a
    category with an arrow splits its strand into its subcategories and its own
    "(general)" part; one without an arrow opens its records.
+   Strands use the ring's colours, a subcategory its category's, and gathered ones
+   grey. "Left over" is outlined, because its green can match a category's.
    The five largest are drawn and any others share one "Other" strand. The split
    is animated unless the device asks for reduced motion.
    Percentages are of income, and spending that income did not cover is marked

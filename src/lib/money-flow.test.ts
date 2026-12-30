@@ -4,6 +4,8 @@ import {
   flowLayout,
   mixLayouts,
   moneyFlow,
+  strandRanks,
+  type FlowStrand,
   openStrands,
   splitFrom,
   strandCents,
@@ -152,4 +154,26 @@ it("gathers a category's smaller parts, and names every strand in full", () => {
   expect(partsOf(true)).toHaveLength(8);
   for (const full of [false, true])
     expect(partsOf(full).reduce((sum, part) => sum + part.cents, 0)).toBe(36000);
+});
+
+it("ranks categories as the ring does, with subcategories under their own", () => {
+  const strand = (kind: FlowStrand["kind"], key: string | null, parts?: FlowStrand[]) => ({
+    kind,
+    key,
+    cents: 100,
+    parts,
+  });
+  const out = [
+    strand("category", "food", [strand("part", "snacks"), strand("partRest", "food")]),
+    strand("left", null),
+    strand("category", "fun"),
+    strand("rest", null),
+  ];
+  expect(strandRanks(out)).toEqual({
+    "category:food": 0,
+    "part:snacks": 0,
+    "partRest:food": 0,
+    "category:fun": 1,
+    "rest:null": null,
+  });
 });

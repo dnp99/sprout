@@ -158,6 +158,19 @@ export interface FlowLayout {
 export const strandId = ({ kind, key }: FlowStrand) =>
   `${kind === "heading" ? "category" : kind}:${key}`;
 
+/** Each category's place in the ring, which orders them the same way, so the two can
+ * share colours. Subcategories take their category's; everything gathered has null. */
+export function strandRanks(out: FlowStrand[]): Record<string, number | null> {
+  const ranks: Record<string, number | null> = {};
+  let rank = 0;
+  for (const strand of out) {
+    if (strand.kind === "left") continue;
+    const own = strand.kind === "category" ? rank++ : null;
+    for (const each of [strand, ...(strand.parts ?? [])]) ranks[strandId(each)] = own;
+  }
+  return ranks;
+}
+
 export function flowLayout(
   out: FlowStrand[],
   sizes: { pxPerCent: number; minSlot: number; hubHeight: number; leftHeight: number },
