@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { LogoutAction } from "./LogoutAction";
-import { ChevronUp, Palette, Settings, UserRound } from "lucide-react";
+import { ChevronUp, Palette, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { AccountEmoji } from "@/components/ui/LedgerEmoji";
 import { Popover } from "@/components/ui/Popover";
 import { moveMenuFocus } from "@/lib/menu-focus";
 import type { SettingsLink } from "./MobileAccountMenu";
@@ -49,7 +50,7 @@ export function DesktopAccountMenu({
         onClick={() => setOpen(!open)}
         className={`flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-ink transition hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${compact ? "justify-center px-0" : ""}`}
       >
-        <UserRound size={17} strokeWidth={2} />
+        <AccountEmoji size={17} />
         {!compact && (
           <>
             <span className="flex-1 text-left">{t("account")}</span>

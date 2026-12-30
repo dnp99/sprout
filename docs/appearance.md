@@ -76,8 +76,10 @@ Settings → Appearance has two choices, in both ledgers and on phones and deskt
 
 - **Category icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
   exist for the emoji in `entity-symbol-catalog.ts`; any other emoji stays an emoji, because one
-  shared stand-in would make different categories look the same. The emoji picker, and the emoji of
-  groups and Personal, are always emoji.
+  shared stand-in would make different categories look the same. The icons of
+  Personal, groups and the rail's Account menu (`LedgerEmoji`) follow the choice too. Their
+  names are always beside them, so an emoji without a line icon shows a plain person or people
+  there. The emoji pickers always show emoji.
 - **Icon beside transactions:** Store logo or Category icon (`TransactionIcon`). Until someone
   chooses, desktop rows open with the [store's logo](merchant-logos.md) and phone rows with the
   category. A choice applies to both. It covers the transaction lists of Personal, groups and
