@@ -48,7 +48,8 @@ export function FrequentSpotList({
               type="button"
               aria-haspopup="dialog"
               onClick={() => setOpen(spot)}
-              className="dashboard-merchant-row flex min-h-11 w-full items-center gap-2 rounded-[8px] py-2 text-left"
+              // The hover fill reaches past the text, which stays lined up with the title.
+              className="dashboard-merchant-row -mx-2.5 flex min-h-11 w-[calc(100%+20px)] items-center gap-2 rounded-[8px] px-2.5 py-2 text-left"
             >
               <EntitySymbol emoji={spot.emoji} size={16} />
               <span className="min-w-0 flex-1">
