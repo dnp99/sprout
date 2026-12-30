@@ -37,6 +37,7 @@ export function MonthChart({
 }) {
   const fmt = useFormatters();
   const [hovered, setHovered] = useState<string | null>(null);
+  const active = columns.findIndex(({ key }) => key === hovered);
   return (
     <ChartFrame
       {...axis}
@@ -51,7 +52,7 @@ export function MonthChart({
       ))}
     >
       <div role="group" aria-label={label} className="absolute inset-0 flex">
-        {columns.map(({ key, name, tip, topPct, mark }, index) => (
+        {columns.map(({ key, name, mark }) => (
           <button
             key={key}
             type="button"
@@ -64,21 +65,21 @@ export function MonthChart({
             className={`relative h-full min-w-0 flex-1 rounded-[6px] hover:bg-track ${trendsFocus}`}
           >
             {mark}
-            {hovered === key && (
-              <span
-                className="pointer-events-none absolute inset-x-0"
-                style={{ bottom: `${Math.min(topPct, 78)}%` }}
-              >
-                <ChartTooltip
-                  label={tip}
-                  align={index < 2 ? "start" : index > columns.length - 3 ? "end" : "center"}
-                />
-              </span>
-            )}
           </button>
         ))}
       </div>
       {children}
+      {active >= 0 && (
+        <span
+          className="pointer-events-none absolute inset-x-0"
+          style={{ bottom: `${Math.min(columns[active].topPct, 78)}%` }}
+        >
+          <ChartTooltip
+            label={columns[active].tip}
+            atPct={((active + 0.5) / columns.length) * 100}
+          />
+        </span>
+      )}
     </ChartFrame>
   );
 }
