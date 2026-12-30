@@ -35,8 +35,8 @@ export interface BudgetCategoryRow {
 export interface BudgetGroup {
   id: string;
   label: string;
-  /** The parent category, when the whole section is its family (groups). */
-  familyId?: string;
+  /** The page's only list (groups): it has no heading, and every parent keeps its own row. */
+  whole?: boolean;
   /** Nothing planned or spent, so the section can start folded. */
   startCollapsed?: boolean;
   budgetCents: number;

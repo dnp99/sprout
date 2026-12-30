@@ -10,6 +10,9 @@ import { FamilyToggle, HiddenOver, type FamilyDisclosure } from "./FamilyToggle"
 
 export const METER = { over: "var(--danger)", near: "var(--warning)", ok: "var(--pos)" };
 
+/** Makes a whole line pressable while its other controls stay separate above it. */
+export const STRETCHED = "after:absolute after:inset-0 after:content-['']";
+
 /** What is left, or how far over. Shared by rows, families and sections. */
 export function BudgetLeft({ cents }: { cents: number }) {
   const t = useTranslations("budget");
@@ -23,7 +26,7 @@ export function BudgetLeft({ cents }: { cents: number }) {
   );
 }
 
-/** The link shared by rows and group section headings without an amount. */
+/** The link on rows without an amount. */
 export function SetBudgetLink({ name, onClick }: { name: string; onClick: () => void }) {
   const t = useTranslations("budget");
   return (
@@ -31,7 +34,7 @@ export function SetBudgetLink({ name, onClick }: { name: string; onClick: () => 
       type="button"
       aria-label={t("setBudgetFor", { name })}
       onClick={onClick}
-      className="min-h-11 flex-none px-1 text-[12px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-muted"
+      className="relative z-10 min-h-11 flex-none px-1 text-[12px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-muted"
     >
       {t("setBudgetShort")}
     </button>
@@ -49,6 +52,7 @@ export function BudgetRow({
   nested = false,
   general = false,
   gutter = false,
+  stacked = false,
   family,
 }: {
   row: BudgetCategoryRow;
@@ -63,6 +67,8 @@ export function BudgetRow({
   general?: boolean;
   /** Leaves room for the chevron that parents in this section have. */
   gutter?: boolean;
+  /** Groups: keeps the amount under the name when "Set budget" would leave no room for it. */
+  stacked?: boolean;
   family?: FamilyDisclosure;
 }) {
   const t = useTranslations("budget");
@@ -71,8 +77,17 @@ export function BudgetRow({
   const { status } = row;
   const planned = status === "over" || status === "near" || status === "ok";
 
+  const opensInPlace = family?.count !== undefined;
+
   // Under its parent, a subcategory without an amount of its own is one short line.
-  const inline = nested && !planned;
+  const canSet =
+    !planned &&
+    status !== "covered" &&
+    !row.coveredBy &&
+    hasBudget &&
+    !!onSetBudget &&
+    row.canBudget !== false;
+  const inline = nested && !planned && !(stacked && canSet);
 
   // A family heading can have a planned total without a verdict of its own.
   const amounts =
@@ -82,13 +97,13 @@ export function BudgetRow({
         ? row.coveredBy
           ? t("coveredBy", { name: row.coveredBy })
           : t("noBudget")
-        : hasBudget && status === "unbudgeted" && !nested
+        : hasBudget && status === "unbudgeted" && !nested && !opensInPlace
           ? `${t("spentAmount", { amount: money(row.spentCents) })} · ${t("noBudget")}`
           : t("spentAmount", { amount: money(row.spentCents) });
 
   return (
     <div
-      className={`flex items-center gap-2 border-t border-edge pr-3.5 first:border-t-0 ${family ? "" : nested ? "pl-[75px]" : gutter ? "pl-[39px]" : "pl-3.5"}`}
+      className={`relative flex items-center gap-2 border-t border-edge pr-3.5 first:border-t-0 ${family ? "" : nested ? "pl-[75px]" : gutter ? "pl-[39px]" : "pl-3.5"}`}
     >
       {/* Under the section's own chevron. Its 44px reaches past the space it takes up. */}
       {family && (
@@ -96,8 +111,9 @@ export function BudgetRow({
       )}
       <button
         type="button"
-        onClick={() => onOpen(row.categoryId, general)}
-        className="min-h-11 min-w-0 flex-1 py-3 text-left"
+        aria-expanded={opensInPlace ? family.open : undefined}
+        onClick={opensInPlace ? family.onToggle : () => onOpen(row.categoryId, general)}
+        className={`min-h-11 min-w-0 flex-1 py-3 text-left ${opensInPlace ? STRETCHED : ""}`}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -111,6 +127,7 @@ export function BudgetRow({
             </div>
             {!inline && (
               <div className="mt-1 text-[11px] font-medium text-muted">
+                {opensInPlace && `${t("categoryCount", { count: family.count ?? 0 })} · `}
                 {amounts}
                 {!!family?.overCount && !family.open && " · "}
                 <HiddenOver family={family} />
@@ -118,7 +135,11 @@ export function BudgetRow({
             )}
           </div>
           <div className="flex-none pt-1 text-right text-[12px] font-medium text-muted">
-            {inline ? amounts : planned && <BudgetLeft cents={row.remainingCents} />}
+            {inline
+              ? amounts
+              : (planned || (opensInPlace && row.budgetCents > 0)) && (
+                  <BudgetLeft cents={row.remainingCents} />
+                )}
           </div>
         </div>
         {planned && (
@@ -130,14 +151,7 @@ export function BudgetRow({
           />
         )}
       </button>
-      {!planned &&
-        status !== "covered" &&
-        !row.coveredBy &&
-        hasBudget &&
-        onSetBudget &&
-        row.canBudget !== false && (
-          <SetBudgetLink name={name} onClick={() => onSetBudget(row.categoryId)} />
-        )}
+      {canSet && <SetBudgetLink name={name} onClick={() => onSetBudget(row.categoryId)} />}
     </div>
   );
 }

@@ -26,6 +26,9 @@ collapsed section cannot hide a problem. Rows depend on their status:
 | covered    | spending its parent's budget pays for    | "$50 spent", no meter and no **Set budget**          |
 | unused     | no budget and no spending                | folded under **Show unused categories**              |
 
+The Show / Hide unused row fills its card, so its keyboard focus outline is thinner and drawn
+further inside than on other rows (`budget-unused-toggle` in `src/app/budget-editor.css`).
+
 On phones, a line above the list says categories can be added, renamed or removed in
 **Settings → Categories** and links there, because pressing a row opens its spending.
 Both ledgers show it; an archived group does not. Personal's desktop rows have a pencil
@@ -35,7 +38,8 @@ instead.
 
 Each level looks different at every size. A section is a plain heading on the page with its totals and
 its number of categories. Its categories share one card below it. A subcategory's icon is
-indented to its parent's name; on phones, one without an amount of its own is a single line.
+indented to its parent's name; on phones, one without an amount of its own is a single line,
+except in a group beside **Set budget**, where its name would be cut off.
 
 **A parent with subcategories can be closed too**, with the arrow at its left. Its row keeps the
 family's amounts, and says "1 over budget" while a subcategory that is over is hidden. The rest of
@@ -45,7 +49,8 @@ Each time the page opens, on phones and desktop:
 
 - **Personal:** Fixed is open with its parents closed, and Flexible is closed. Without a Fixed
   section, Flexible is open.
-- **Groups:** a section is a parent, so it starts closed. The section of single categories is open.
+- **Groups:** there are no sections. Every category shares one card, and parents start closed.
+  Pressing anywhere on a parent's row opens it in place, because it has no page of its own.
 
 Changing the month keeps what is open. So does coming back from a category
 ([`useOpenSections`](../src/components/shared/budget-tracking/useOpenSections.ts)); nothing is saved.
@@ -88,8 +93,8 @@ nothing about it is saved.
   family is not over.
 - In Personal, a covered subcategory sits in its parent's Fixed or Flexible section, beside the
   money that pays for it. Trends still uses each category's own setting, so the two can differ.
-- In a group the section is the family, so its header is the heading. When it is over it says so
-  there and is not counted again.
+- In a group a parent keeps its heading even when only one subcategory is in use, and shows how many
+  categories it has. If only subcategories have amounts, it still shows what is left of them.
 
 Families and single categories are ordered over, near, unbudgeted, then ok, keeping the ledger's
 order within each. A family counts as its most urgent part and gets a heading when its parent has a
@@ -231,14 +236,15 @@ Personal's on desktop and phone: the same card, the same rows, and a pencil that
   **Copy previous month**, which replaces every row in the draft and saves nothing
   until Save. Each row shows the month's spending; a parent's includes the
   subcategories its amount covers.
-- **Sections are parent categories.** Group categories have no Fixed/Flexible setting.
-  A parent's own amount is its `(general)` row; parents without children share
-  **Other categories**. Sections with nothing planned or spent fold together under
-  **Show unused categories**. There is no set-aside split.
+- **One card lists every category**, because group categories have no Fixed/Flexible setting.
+  Categories without children are rows beside the parents, with no arrow (`whole` on the
+  `BudgetGroup`). A parent keeps its unused subcategories
+  behind **Show unused categories** inside it, since two parents can use the same name. Families
+  and single categories with nothing planned or spent fold together at the end of the card. There is no set-aside split.
 - **Rows add up to the month's spending.** Uncategorized spending gets its own row, and
   an archived category stays listed while the month has money in it.
 - **No Income tab.** Group budgets do not store expected income.
-- **No budget yet** shows a **Set a budget** prompt. Only sections with
+- **No budget yet** shows a **Set a budget** prompt. Only families with
   spending are listed then, without meters or "over" amounts.
 - **Archived groups** have no edit action.
 

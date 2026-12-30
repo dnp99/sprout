@@ -42,6 +42,13 @@
 /* The card clips focus rings, so rows draw theirs inside. The arrow's 44px target overlaps its
    neighbours, so only the arrow itself is outlined. */
 :root[data-visual-theme] .budget-section-rows button:focus-visible { outline-offset: -3px; }
+/* The Show / Hide unused row spans the card, so a full-size ring reads as a box around it. The
+   inset also clears Cozy's and Elegant's 24px corners. elegant-dark.css exempts it by name. */
+:root[data-visual-theme] button.budget-unused-toggle:focus-visible {
+  outline: 1.5px solid var(--focus-ring, var(--primary-outline));
+  outline-offset: -6px;
+  border-radius: 14px;
+}
 :root[data-visual-theme] .budget-section-rows .budget-family-toggle:focus-visible { outline: none; }
 .budget-family-toggle:focus-visible > svg {
   outline: 2px solid var(--primary);

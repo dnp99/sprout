@@ -189,7 +189,6 @@
     "budgetAndSpent": "{spent} / {budget}",
     "spentAmount": "已花费 {amount}",
     "categoryCount": "{count, plural, other {# 个分类}}",
-    "otherCategories": "其他分类",
     "noBudgetYet": "{month}尚未设置预算",
     "spentSoFar": "目前已花费 {amount}。设置预算即可查看剩余金额。",
     "setBudget": "设置预算",

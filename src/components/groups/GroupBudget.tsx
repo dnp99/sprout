@@ -36,13 +36,8 @@ export function GroupBudget({
   // The id is the category to start at, when opened from a row.
   const [editing, setEditing] = useState<{ focusId?: string } | null>(null);
   const view = useMemo(
-    () =>
-      buildGroupBudgetView(data, {
-        general: (name) => t("generalAmount", { name }),
-        other: t("otherCategories"),
-        uncategorized: groups("uncategorized"),
-      }),
-    [data, t, groups],
+    () => buildGroupBudgetView(data, { uncategorized: groups("uncategorized") }),
+    [data, groups],
   );
   // A save sends the whole month, so each one waits for the figures the last one left.
   const latest = useRef(data);

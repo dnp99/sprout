@@ -32,12 +32,11 @@ export function savedAllocations(
   );
 }
 
-/** A group month in the shape the shared Budget page renders. Sections are
- *  parent categories, since group categories have no Fixed/Flexible setting;
- *  parents without children share one last section. */
+/** A group month in the shape the shared Budget page renders: one list, since group
+ *  categories have no Fixed/Flexible setting. */
 export function buildGroupBudgetView(
   data: Pick<GroupSnapshot, "budget" | "categories" | "summary">,
-  labels: { general: (name: string) => string; other: string; uncategorized: string },
+  labels: { uncategorized: string },
 ): GroupBudgetView {
   const { poolCents, allocations } = data.budget;
   const { categorySpending, spendingCents } = data.summary;
@@ -45,9 +44,9 @@ export function buildGroupBudgetView(
   const visible = data.categories.filter(
     (c) => !c.archived || allocations[c.id] || categorySpending[c.id],
   );
-  const row = (category: (typeof visible)[number], name = category.name) => ({
+  const row = (category: (typeof visible)[number]) => ({
     ...budgetRow(
-      { ...category, name },
+      category,
       allocations[category.id] ?? 0,
       categorySpending[category.id] ?? 0,
       coveringParent(category, visible, allocations)?.name,
@@ -56,23 +55,19 @@ export function buildGroupBudgetView(
     canBudget: !category.archived || !!allocations[category.id],
   });
 
-  const groups: BudgetGroup[] = [];
-  const other = emptyGroup("other", labels.other);
+  const hasBudget = poolCents > 0 || Object.values(allocations).some((cents) => cents > 0);
+  const all: BudgetGroup = { ...emptyGroup("all", ""), whole: true };
   for (const { root, children } of buildBudgetTree(visible, allocations)) {
-    if (!children.length) {
-      addBudgetRow(other, row(root));
-      continue;
-    }
-    const group: BudgetGroup = { ...emptyGroup(root.id, root.name), familyId: root.id };
-    addBudgetRow(group, row(root, labels.general(root.name)));
-    for (const child of children) addBudgetRow(group, row(child));
-    groups.push(group);
+    const rows = [root, ...children].map(row);
+    // Without a plan, a family with no spending would say nothing at all.
+    if (!hasBudget && rows.every((r) => !r.spentCents)) continue;
+    for (const item of rows) addBudgetRow(all, item);
   }
 
   // Taken as the remainder so the rows always add up to the month's spending.
   const listed = visible.reduce((sum, c) => sum + (categorySpending[c.id] ?? 0), 0);
   if (spendingCents !== listed)
-    addBudgetRow(other, {
+    addBudgetRow(all, {
       ...budgetRow(
         { id: UNCATEGORIZED_ROW, name: labels.uncategorized, emoji: "", color: "" },
         0,
@@ -80,17 +75,9 @@ export function buildGroupBudgetView(
       ),
       canBudget: false,
     });
-  if (other.rowCount) groups.push(other);
-
-  const hasBudget = poolCents > 0 || Object.values(allocations).some((cents) => cents > 0);
-  const sections = groups.map((group) => ({
-    ...group,
-    startCollapsed: group.rows.every((r) => !r.budgetCents && !r.spentCents),
-  }));
   return {
     ...budgetTotals(poolCents, allocations, spendingCents),
     hasBudget,
-    // Without a plan, a section with no spending would say nothing at all.
-    groups: hasBudget ? sections : sections.filter((group) => !group.startCollapsed),
+    groups: all.rowCount ? [all] : [],
   };
 }

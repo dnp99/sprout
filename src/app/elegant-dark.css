@@ -46,7 +46,7 @@
 :root.dark[data-visual-theme="elegant"] .record-floating-action {
   box-shadow: 0 0 0 2px var(--border);
 }
-:root.dark[data-visual-theme="elegant"] :is(button, a, input, select, textarea):not([aria-invalid="true"]):not([data-invalid="true"]):where(:not(.mobile-ledger-tab)):focus-visible {
+:root.dark[data-visual-theme="elegant"] :is(button, a, input, select, textarea):not([aria-invalid="true"]):not([data-invalid="true"]):where(:not(.mobile-ledger-tab, .budget-unused-toggle)):focus-visible {
   outline: 2px solid var(--focus-ring, var(--primary-outline));
   outline-offset: 2px;
 }

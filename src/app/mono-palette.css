@@ -28,13 +28,14 @@
   --rail-ink: #fafafa;
   --rail-soft: #333333;
   --rail-hover: #242424;
-  --group-header: #f0f0f0;
-  --group-sidebar: #e6e6e6;
-  --group-sidebar-muted: #4d4d4d;
-  --group-rail-ink: #171717;
-  --group-rail-accent: #0a0a0a;
-  --group-rail-soft: #cfcfcf;
-  --group-rail-hover: #dadada;
+  /* Groups share Personal's black rail and plain header: a pale grey one looked washed out. */
+  --group-header: #fafafa;
+  --group-sidebar: #0a0a0a;
+  --group-sidebar-muted: #c9c9c9;
+  --group-rail-ink: #fafafa;
+  --group-rail-accent: #fafafa;
+  --group-rail-soft: #333333;
+  --group-rail-hover: #242424;
   --chart-category-2: #7a7a7a;
   --chart-category-3: #4d4d4d;
   --chart-category-4: #a3a3a3;
@@ -96,6 +97,14 @@
   --chart-slice-5: #b0b0b0;
   --chart-slice-6: #505050;
   --chart-slice-rest: #363636;
+}
+
+/* A phone's group header and switcher take the rail's colours, but keep dark text. */
+:root:not(.dark)[data-visual-theme="mono"] .mobile-app-frame[data-ledger-context="group"] {
+  --group-ledger-header-tint: var(--bg);
+}
+:root:not(.dark)[data-visual-theme="mono"] .ledger-switch-badge[data-ledger-kind="group"]::before {
+  background: var(--muted-bg);
 }
 
 /* The rail and the primary fill are both black in light mode and both extremes in dark
