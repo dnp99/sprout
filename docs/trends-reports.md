@@ -59,7 +59,14 @@ desktop, so each chart has the full width.
    reaching it by keyboard, fills its bar with the theme's primary colour and enlarges its three
    amounts; the change keeps its red or green (`.trends-row` in
    [`group-trends.css`](../src/app/group-trends.css)). Subcategories have no bar, so only their
-   amounts grow, narrow rows grow them less so they never reach the name, and touch keeps the plain gray. Shares under 10% keep one decimal
+   amounts grow, narrow rows grow them less so they never reach the name, and touching a row keeps the plain gray.
+   The ring and the list mark each other: a slice pointed at or tapped highlights its row the same
+   way, and a row pointed at with a mouse picks out its slice and shows its amount in the middle
+   ([`useRingPick`](../src/components/trends/useRingPick.ts)).
+   The other slices fade; in Mono, where a pale grey could still look fainter than a faded black, the
+   picked slice also turns the primary colour (`--chart-slice-picked`).
+   "Everything else" has no single
+   row, so it marks none, nor do the rows inside it. Shares under 10% keep one decimal
    ([`share-label.ts`](../src/lib/share-label.ts)). Desktop sets change, amount and
    share in columns on one line; phones put share and change under the amount. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour

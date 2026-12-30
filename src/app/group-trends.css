@@ -71,8 +71,15 @@
   .trends-row { border-radius: 8px; }
   .trends-row:hover { background: var(--track); }
 }
+/* Picked means its slice in the ring is, by pointing or by a tap. */
+.trends-row:is(:focus-visible, :has(:focus-visible), [data-picked]) {
+  & .trends-row-bar { background: var(--primary); }
+  & .trends-row-light { opacity: 1; }
+  & .trends-row-amounts { transform: scale(var(--amount-growth)); }
+  & .trends-row-amount { color: var(--primary-ink); }
+}
 @media (hover: hover) {
-  .trends-row:is(:hover, :focus-visible, :has(:focus-visible)) {
+  .trends-row:hover {
     & .trends-row-bar { background: var(--primary); }
     & .trends-row-light { opacity: 1; }
     & .trends-row-amounts { transform: scale(var(--amount-growth)); }

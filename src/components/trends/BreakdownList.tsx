@@ -10,6 +10,7 @@ import { shareLabel } from "@/lib/share-label";
 import type { TrendsGrouping, TrendsRow, TrendsSide } from "@/lib/trends-page";
 import { changeTone } from "./TrendsHero";
 import { CHART_INK, sliceInk, trendsFocus } from "./trends-ui";
+import type { RingPick } from "./useRingPick";
 
 export interface BreakdownListProps {
   side: TrendsSide;
@@ -25,6 +26,8 @@ export interface BreakdownListProps {
   onOpen: (key: string) => void;
   /** Named slices in the ring this list explains; 0 without one. */
   slices: number;
+  /** Ties each row to its slice in that ring. */
+  linkRow?: RingPick["linkRow"];
 }
 
 /** Amounts with their share and change, each parent opening to its subcategories. */
@@ -39,6 +42,7 @@ export function BreakdownList({
   onOpenFamiliesChange,
   onOpen,
   slices,
+  linkRow,
 }: BreakdownListProps) {
   const group = useTranslations("groupTrends");
   const { locale } = useFormatters();
@@ -61,6 +65,7 @@ export function BreakdownList({
                   "--row-ink": ink ?? CHART_INK,
                 } as CSSProperties
               }
+              {...linkRow?.(row.key)}
             >
               <span
                 className="trends-row-bar pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-[8px]"

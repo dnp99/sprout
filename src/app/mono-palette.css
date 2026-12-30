@@ -49,6 +49,8 @@
   --chart-slice-5: #636363;
   --chart-slice-6: #cfcfcf;
   --chart-slice-rest: #e8e8e8;
+  /* A light grey slice cannot stand out against a faded black one, so the picked one is filled. */
+  --chart-slice-picked: var(--primary);
 }
 
 :root.dark[data-visual-theme="mono"] {
