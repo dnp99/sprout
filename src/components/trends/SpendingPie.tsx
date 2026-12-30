@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { PieSlice } from "@/lib/pie-slices";
 import { FULL_PIE_SLICES, PIE_SLICES, sliceInk } from "./trends-ui";
+import { useChartPick } from "./useChartPick";
 
 /** Half the gap between neighbouring slices, in hundredths of a turn. */
 const GAP = 0.3;
 
 /** The shape of the list below it, which is its legend: same order, same colours.
  * The list says everything the ring does, so the ring is hidden from assistive
- * technology and is only a shortcut for a pointer. */
+ * technology and is only a shortcut for a pointer. A slice says what it is in the middle:
+ * on touch with the first tap, and the second opens its records. */
 export function SpendingPie({
   slices,
   totalCents,
@@ -28,8 +29,8 @@ export function SpendingPie({
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
-  const [hovered, setHovered] = useState<number | null>(null);
-  const slice = hovered === null ? undefined : slices[hovered];
+  const { picked, pickProps } = useChartPick<number>();
+  const slice = picked === null ? undefined : slices[picked];
   return (
     <div
       className={`relative mx-auto my-3 aspect-square ${full ? "w-[min(72vw,280px)] lg:w-[min(100%,62dvh,460px)]" : "w-[180px] lg:w-[280px]"}`}
@@ -53,14 +54,12 @@ export function SpendingPie({
               strokeDasharray={`${length} ${100 - length}`}
               // Counted back from a full turn: older Safari ignores negative offsets.
               strokeDashoffset={100 - start * 100 - (turn - length) / 2}
-              className={`transition-opacity ${key === null ? "" : "cursor-pointer"} ${hovered === null || hovered === index ? "" : "opacity-40"}`}
+              className={`transition-opacity ${key === null ? "" : "cursor-pointer"} ${picked === null || picked === index ? "" : "opacity-40"}`}
               style={{
                 stroke: sliceInk(key === null ? null : index, full ? FULL_PIE_SLICES : PIE_SLICES),
                 pointerEvents: "stroke",
               }}
-              onMouseEnter={() => setHovered(index)}
-              onMouseLeave={() => setHovered(null)}
-              onClick={key === null ? undefined : () => onOpen(key)}
+              {...pickProps(index, key === null ? undefined : () => onOpen(key))}
             />
           );
         })}

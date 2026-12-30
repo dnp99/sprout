@@ -222,10 +222,6 @@ export function TrendsPage({
     onOpenKeysChange: setOpenFlow,
     onOpen: setSelection,
     onOpenCategory: (key) => setSelection({ grouping: "category", key }),
-    onOpenMonth: (key) => {
-      setFullScreen(null);
-      onScopeChange({ period: "month", month: key });
-    },
   };
   const list = {
     side,

@@ -13,13 +13,11 @@ import { CHART_INK, CHART_INK_SOFT, MIN_AXIS_CENTS, trendsFocus } from "./trends
 export function TrendsFlowBars({
   points,
   summary,
-  onOpenMonth,
   onOpenIncome,
   onOpenSpending,
 }: {
   points: TrendsFlowPoint[];
   summary: CashFlowSummary;
-  onOpenMonth: (month: string) => void;
   onOpenIncome: () => void;
   onOpenSpending: () => void;
 }) {
@@ -55,7 +53,6 @@ export function TrendsFlowBars({
       <MonthChart
         axis={axis}
         label={t("chartFlow")}
-        onOpenMonth={onOpenMonth}
         columns={points.map((point) => {
           const values = {
             month: fmt.monthKey(point.key),
@@ -65,7 +62,7 @@ export function TrendsFlowBars({
           };
           return {
             key: point.key,
-            name: t("openFlowMonth", values),
+            name: t("flowMonth", values),
             parts: [
               {
                 key: "income",

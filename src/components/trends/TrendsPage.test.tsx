@@ -204,13 +204,18 @@ it("reads both months at a chosen day from one keyboard stop", () => {
   press("ArrowRight");
   expect(slider.getAttribute("aria-valuetext")).toBe("Oct 2: $250, compared with $0");
   expect(host.querySelector("[data-chart-readout]")!.textContent).toContain("Oct 2");
+  // The same day beside the line, until the chart is left.
+  const details = () => host.querySelector('[role="tooltip"]')?.textContent;
+  expect(details()).toBe("Oct 2Oct$250Sep$0");
+  press("Escape");
+  expect(details()).toBeUndefined();
 });
 
-it("opens a month from its bar and steps a range by its own length", () => {
+it("describes a month without leaving the page, and steps a range by its own length", () => {
   render({ period: "6m" });
   expect(host.querySelector('[role="slider"]')).toBeNull();
-  click("Open September 2026");
-  expect(onScopeChange).toHaveBeenLastCalledWith({ period: "month", month: "2026-09" });
+  click("September 2026, $300");
+  expect(onScopeChange).not.toHaveBeenCalled();
   click("Previous period");
   expect(onScopeChange).toHaveBeenLastCalledWith({ period: "6m", month: "2026-04" });
 });
@@ -221,8 +226,7 @@ it("sets income against spending over several months", () => {
   expect(host.querySelector("[data-trends-figures]")!.textContent).toBe(
     "Income$800Spending$500Saved38%",
   );
-  click("Open October 2026: income $800, spending $200, net +$600");
-  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
+  expect(button("October 2026: income $800, spending $200, net +$600")).toBeDefined();
   click("Income$800");
   expect(dialog()!.textContent).toContain("Work");
 });
@@ -338,10 +342,6 @@ it("opens each chart in full screen, with its amounts and its records on top", (
   render({ period: "6m", side: "spending" });
   click("View “Spent · May–Oct 2026” full screen");
   expect(dialog()!.querySelector("tfoot")!.textContent).toBe("Total$500");
-  // A month opens on the page, so the full screen makes way for it.
-  act(() => dialog()!.querySelector<HTMLElement>('[aria-label^="Open October 2026"]')!.click());
-  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
-  expect(dialogs()).toHaveLength(0);
 });
 
 it("gives the ring twice the slices and the whole list in full screen", () => {
@@ -371,7 +371,7 @@ it("splits monthly spending into the ring's colours, with the usual month across
   expect([...inks].map((layer) => layer.style.background)).toEqual(
     slices.map((slice) => slice.style.stroke),
   );
-  const october = button("Open October 2026");
+  const october = button("October 2026,");
   act(() => october.focus());
   expect(host.querySelector('[role="tooltip"]')!.textContent).toContain("October 2026$250");
   expect(host.querySelector('[role="tooltip"]')!.textContent).toContain("Travel$50");
@@ -515,4 +515,65 @@ it("puts one month control beside the title on desktop, and above the report on 
   expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-09" });
   show(false);
   expect(months("header")).toHaveLength(0);
+});
+
+/** What a finger sends: its own pointer, then the click the browser makes of it. */
+const touch = (target: Element) =>
+  act(() => {
+    const down = new MouseEvent("pointerdown", { bubbles: true });
+    Object.defineProperty(down, "pointerType", { value: "touch" });
+    target.dispatchEvent(down);
+    if (target instanceof HTMLElement) target.focus();
+    target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+
+it("describes a month on the first tap and closes it on the second", () => {
+  render({ period: "6m", side: "both" });
+  const tooltip = () => host.querySelector('[role="tooltip"]')?.textContent;
+  touch(button("September 2026:"));
+  expect(tooltip()).toContain("September 2026");
+  touch(button("October 2026:"));
+  expect(tooltip()).toContain("October 2026");
+  touch(button("October 2026:"));
+  expect(tooltip()).toBeUndefined();
+  touch(button("September 2026:"));
+  touch(host.querySelector("h2")!);
+  expect(tooltip()).toBeUndefined();
+  expect(onScopeChange).not.toHaveBeenCalled();
+});
+
+it("closes one chart's details when another is tapped", () => {
+  render({
+    period: "6m",
+    transactions: [
+      ...transactions,
+      row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+    ],
+  });
+  // Without focus, as on an iPhone, only the tap itself can close it.
+  const bar = button("October 2026,");
+  bar.focus = () => {};
+  touch(bar);
+  expect(host.querySelector('[role="tooltip"]')).not.toBeNull();
+  touch(host.querySelector("[data-spending-pie] circle")!);
+  expect(host.querySelector('[role="tooltip"]')).toBeNull();
+});
+
+it("names a slice on the first tap and opens its records on the second", () => {
+  render({
+    transactions: [
+      ...transactions,
+      row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+    ],
+  });
+  const pie = host.querySelector("[data-spending-pie]")!;
+  const travel = pie.querySelectorAll("circle")[1];
+  touch(travel);
+  expect(pie.textContent).toBe("$50Travel");
+  expect(dialog()).toBeNull();
+  touch(pie);
+  expect(pie.textContent).toBe("$250Total");
+  touch(travel);
+  touch(travel);
+  expect(dialog()!.textContent).toContain("Travel");
 });

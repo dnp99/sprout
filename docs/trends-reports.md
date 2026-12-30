@@ -18,8 +18,8 @@ desktop, so each chart has the full width.
    removable chips below. See [Filters](#filters).
 2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
-   for the comparison. Longer periods draw one bar per month; selecting a bar
-   opens that month. Pointing at a month fades the others and lists beside it what
+   for the comparison. Longer periods draw one bar per month; a bar
+   opens nothing, because Month has its own date control. Pointing at a month, or tapping it, fades the others and lists beside it what
    the month is made of, largest first and everything else last, so nothing covers the bar. Spending bars are split by category in the ring's order and
    colours, whichever tab the list is on, with a legend and a dashed line at the
    average month. The average leaves out a month still running and any before the
@@ -59,7 +59,7 @@ desktop, so each chart has the full width.
    ([`share-label.ts`](../src/lib/share-label.ts)). Desktop sets change, amount and
    share in columns on one line; phones put share and change under the amount. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour
-   on each row; desktop puts the two side by side. Selecting a slice opens its records, like its row. One row alone
+   on each row; desktop puts the two side by side. Selecting a slice opens its records, like its row; see [Taps](#taps). One row alone
    has no ring. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
    View all reveals the rest. A parent category shows its whole family's total, as
@@ -97,8 +97,7 @@ The page then says what it is showing
 
 Every chart has an expand button (`ExpandButton`) that opens it over the page, edge
 to edge on phones. Closing it, with Back or Esc too, returns to the same place, period
-and filters. Records open on top of it; selecting a month closes it and opens that
-month on the page. The larger size shows more, not only bigger marks:
+and filters. Records open on top of it. The larger size shows more, not only bigger marks:
 
 | Chart | Added in full screen |
 | --- | --- |
@@ -109,6 +108,17 @@ month on the page. The larger size shows more, not only bigger marks:
 
 The page and full screen draw the same component
 ([`TrendsChart`](../src/components/trends/TrendsChart.tsx)), so they always agree.
+
+### Taps
+
+Pointing at a month or a ring slice with a mouse shows its details. A finger cannot point, so its
+first tap does that instead. A second tap on the same slice opens its records, as a click does on
+desktop; on the same month it closes the details. Tapping elsewhere puts the chart back. This
+follows the pointer, not the screen size
+([`useChartPick`](../src/components/trends/useChartPick.ts)). The daily line shows the day
+under the pointer or finger in the same box
+([`ChartDetails`](../src/components/trends/ChartDetails.tsx)), which on phones is only as wide as
+the room beside it.
 
 The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it

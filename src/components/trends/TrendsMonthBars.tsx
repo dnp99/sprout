@@ -23,14 +23,12 @@ export function TrendsMonthBars({
   spending,
   slices,
   nameOf,
-  onOpenMonth,
 }: {
   points: TrendsMonthPoint[];
   spending: SpendingLayers | null;
   /** Colours in use here: the ring's own count on the card or in full screen. */
   slices: number;
   nameOf: (key: string) => string;
-  onOpenMonth: (month: string) => void;
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
@@ -50,13 +48,12 @@ export function TrendsMonthBars({
       <MonthChart
         axis={axis}
         label={t("chartByMonth")}
-        onOpenMonth={onOpenMonth}
         columns={points.map(({ key, cents }, index) => {
           const month = fmt.monthKey(key);
           const heightPct = (Math.max(0, cents) / axis.maxCents) * 100;
           return {
             key,
-            name: t("openMonth", { month, amount: fmt.money(cents) }),
+            name: t("monthAmount", { month, amount: fmt.money(cents) }),
             total: fmt.money(cents),
             parts: layers
               .map((layer, slot) => ({
