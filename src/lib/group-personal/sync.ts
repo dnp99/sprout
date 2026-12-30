@@ -67,7 +67,7 @@ export async function readShareState(tx: GroupTx, group: GroupRow) {
   return { members, groupCats, entries, rules };
 }
 
-async function insertCopy(
+export async function insertCopy(
   tx: GroupTx,
   userId: string,
   group: GroupRow,
@@ -184,6 +184,19 @@ async function ownCopyResult(
     : null;
 }
 
+/** "Checked by default" becomes the member's last choice in this group. */
+export async function rememberChoice(
+  tx: GroupTx,
+  memberId: string,
+  userId: string,
+  lastChecked: boolean,
+) {
+  await tx
+    .insert(groupMemberPersonalPrefs)
+    .values({ memberId, userId, lastChecked })
+    .onConflictDoUpdate({ target: groupMemberPersonalPrefs.memberId, set: { lastChecked } });
+}
+
 async function applyAuthorChoice(
   tx: GroupTx,
   group: GroupRow,
@@ -195,14 +208,7 @@ async function applyAuthorChoice(
   if (!userId) return null;
   const entry = entries.find((e) => e.id === choice.entryId);
   if (!entry || entry.kind !== "expense" || entry.voidedAt) return null;
-  // "Checked by default" becomes the member's last choice in this group.
-  await tx
-    .insert(groupMemberPersonalPrefs)
-    .values({ memberId: actor.id, userId, lastChecked: choice.enabled })
-    .onConflictDoUpdate({
-      target: groupMemberPersonalPrefs.memberId,
-      set: { lastChecked: choice.enabled },
-    });
+  await rememberChoice(tx, actor.id, userId, choice.enabled);
   const [existing] = await tx
     .select({ link: transactionGroupLinks, txn: transactions })
     .from(transactionGroupLinks)
@@ -269,7 +275,7 @@ async function applyAuthorChoice(
   };
 }
 
-async function prefsFor(tx: GroupTx, memberIds: string[]) {
+export async function prefsFor(tx: GroupTx, memberIds: string[]) {
   if (!memberIds.length) return {};
   const rows = await tx
     .select()
@@ -278,7 +284,7 @@ async function prefsFor(tx: GroupTx, memberIds: string[]) {
   return Object.fromEntries(rows.map((r) => [r.memberId, r]));
 }
 
-async function categoryMaps(tx: GroupTx, userIds: string[]) {
+export async function categoryMaps(tx: GroupTx, userIds: string[]) {
   const result = new Map<string, Record<string, string>>();
   if (!userIds.length) return result;
   const rows = await tx

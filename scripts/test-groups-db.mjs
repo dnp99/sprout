@@ -12,6 +12,7 @@ const suites = {
   core: "src/lib/groups/integration.test.ts",
   import: "src/lib/groups/import.integration.test.ts",
   splits: "src/lib/groups/splits.integration.test.ts",
+  move: "src/lib/group-personal/move.integration.test.ts",
   bulk: "src/lib/groups/bulk.integration.test.ts",
   "category-tree": "src/lib/groups/category-tree.integration.test.ts",
 };

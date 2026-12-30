@@ -20,7 +20,7 @@ import {
   groupInviteAttempts,
   groupEntries,
 } from "@/db/schema";
-import { keepPrivateDetails, takePurchase } from "@/lib/group-personal/move";
+import { keepPrivateDetails, takePurchases } from "@/lib/group-personal/move";
 import { syncGroupPersonal } from "@/lib/group-personal/sync";
 import { groupPersonalContext } from "@/lib/group-personal/repository";
 import { buildDefaultCategories } from "@/lib/categories/default-tree";
@@ -357,10 +357,10 @@ export async function mutateGroup(
     const op = input.operation;
     const touchesEntries = ENTRY_AFFECTING.has(op.type);
     const beforeIds = touchesEntries ? await entryIds(tx, groupId) : null;
-    const moved =
+    const [moved] =
       op.type === "entry" && op.movePersonalId
-        ? await takePurchase(tx, userId, op.movePersonalId)
-        : null;
+        ? await takePurchases(tx, userId, [op.movePersonalId])
+        : [];
     const applied = await applyOperation(tx, group, actor, op);
     // Plan 036: keep members' own Personal copies in step with this write.
     const personalShare = beforeIds

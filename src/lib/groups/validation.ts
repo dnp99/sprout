@@ -1,5 +1,9 @@
 import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/categories/validation";
 import { parseFeatureOperation, type FeatureOperation } from "./feature-validation";
+import {
+  parseMovePurchases,
+  type MovePurchasesOperation,
+} from "@/lib/group-personal/move-validation";
 import { parseCategoryTree } from "./category-tree-validation";
 import type { CategoryTreeDraft } from "./category-tree";
 import type { CustomSplit } from "./dto";
@@ -79,6 +83,7 @@ export interface EntryInput {
 }
 export type GroupOperation =
   | FeatureOperation
+  | MovePurchasesOperation
   | { type: "merchantRule"; id?: string; merchant: string; categoryId: string; apply?: boolean }
   | { type: "merchantRuleDelete"; id: string }
   | { type: "categoryDelete"; id: string }
@@ -185,6 +190,9 @@ export function parseOperation(value: unknown): {
     case "recurringPaid":
     case "roundupSweep":
       operation = parseFeatureOperation(o);
+      break;
+    case "movePurchases":
+      operation = parseMovePurchases(o);
       break;
     case "categoryDelete":
       operation = { type: "categoryDelete", id: id(o.id) };
