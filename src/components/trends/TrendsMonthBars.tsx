@@ -34,7 +34,8 @@ export function TrendsMonthBars({
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
-  const averageCents = spending?.averageCents ?? null;
+  // A usual month of nothing is not worth a line or a legend.
+  const averageCents = Math.max(0, spending?.averageCents ?? 0) || null;
   // One category fills every bar, and the ring is left out then too.
   const layers = spending && spending.layers.length > 1 ? spending.layers : [];
   const inks = layers.map((key, index) => sliceInk(key === null ? null : index, slices));
@@ -69,7 +70,7 @@ export function TrendsMonthBars({
           };
         })}
       >
-        {averageCents !== null && averageCents > 0 && (
+        {averageCents !== null && (
           <span
             className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-ink opacity-70"
             style={{ bottom: `${(averageCents / axis.maxCents) * 100}%` }}
