@@ -13,6 +13,7 @@ export function GroupPeriodPlanning({
   run,
   busy,
   onOpenCategory,
+  onManageCategories,
 }: {
   data: GroupSnapshot;
   month: string;
@@ -20,6 +21,7 @@ export function GroupPeriodPlanning({
   run: (operation: GroupOperation) => Promise<unknown>;
   busy: boolean;
   onOpenCategory: (categoryId: string) => void;
+  onManageCategories: () => void;
 }) {
   if (tab === "budget")
     return (
@@ -29,6 +31,7 @@ export function GroupPeriodPlanning({
         run={run}
         busy={busy}
         onOpenCategory={onOpenCategory}
+        onManageCategories={onManageCategories}
       />
     );
   return <GroupFeatures data={data} month={month} tab={tab} run={run} />;

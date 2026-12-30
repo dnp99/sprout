@@ -26,6 +26,11 @@ collapsed section cannot hide a problem. Rows depend on their status:
 | covered    | spending its parent's budget pays for    | "$50 spent", no meter and no **Set budget**          |
 | unused     | no budget and no spending                | folded under **Show unused categories**              |
 
+On phones, a line above the list says categories can be added, renamed or removed in
+**Settings → Categories** and links there, because pressing a row opens its spending.
+Both ledgers show it; an archived group does not. Personal's desktop rows have a pencil
+instead.
+
 ### Three levels, and what starts open
 
 Each level looks different at every size. A section is a plain heading on the page with its totals and

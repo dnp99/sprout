@@ -1,11 +1,13 @@
 "use client";
 import { Tabs, TabList, TabPanel } from "@/components/ui/Tabs";
+import { openPersonalSettings } from "@/components/settings/open-settings";
 import { BudgetAddAction } from "@/components/shared/BudgetAddAction";
 import { AddCategoryForm } from "@/components/shared/AddCategoryForm";
 import { BudgetSections } from "@/components/shared/budget-tracking/BudgetSections";
 import { MonthlyBudgetCard } from "@/components/shared/budget-tracking/MonthlyBudgetCard";
 import { Modal } from "@/components/ui/overlays";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { IncomeSourcesBudgetPanel } from "@/components/shared/IncomeSourcesBudgetPanel";
 import { useMonthBudget } from "@/hooks/useMonthBudget";
@@ -22,6 +24,7 @@ import { useTranslations } from "next-intl";
 export function Categories() {
   const t = useTranslations("budget");
   const fmt = useFormatters();
+  const router = useRouter();
   const { categories, recurring, transactions, viewMonthKey, openCategory, goMobile, set } =
     useStore(
       useShallow((s) => ({
@@ -92,6 +95,7 @@ export function Categories() {
                   ledger="personal"
                   groups={view.groups}
                   onOpen={openCategory}
+                  onManageCategories={() => openPersonalSettings("categories", false, router.push)}
                   onSetBudget={(id) => {
                     set({ budgetFocusId: id });
                     goMobile("budget");

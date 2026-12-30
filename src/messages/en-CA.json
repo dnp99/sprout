@@ -115,6 +115,7 @@
     "accounts": "Accounts"
   },
   "budget": {
+    "manageCategories": "You can add, rename or remove categories any time in <link>Settings → Categories</link>.",
     "planned": "Planned",
     "spent": "Spent",
     "left": "Left",

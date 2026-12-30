@@ -115,6 +115,7 @@
     "accounts": "Comptes"
   },
   "budget": {
+    "manageCategories": "Vous pouvez ajouter, renommer ou supprimer des catégories en tout temps dans <link>Paramètres → Catégories</link>.",
     "planned": "Prévu",
     "spent": "Dépensé",
     "left": "Restant",

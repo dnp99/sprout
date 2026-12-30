@@ -17,6 +17,7 @@ export function BudgetSections({
   monthKey,
   ledger,
   onOpen,
+  onManageCategories,
   ...actions
 }: BudgetRowActions & {
   groups: BudgetGroup[];
@@ -27,6 +28,8 @@ export function BudgetSections({
   monthKey?: string;
   /** Where rows lead to another page: names the ledger whose open sections Back restores. */
   ledger?: string;
+  /** Phones: opens Settings → Categories. Omit when read-only. */
+  onManageCategories?: () => void;
 }) {
   const t = useTranslations("budget");
   const [showUnused, setShowUnused] = useState(false);
@@ -35,6 +38,25 @@ export function BudgetSections({
   const unusedCount = unused.reduce((sum, group) => sum + group.rowCount, 0);
   return (
     <div className={`flex flex-col ${compact ? "gap-4" : "gap-5"}`}>
+      {/* A row here opens its spending, so say where the category itself is changed. */}
+      {compact && onManageCategories && (
+        <p className="px-3.5 text-label text-muted">
+          {t.rich("manageCategories", {
+            link: (label) => (
+              <button
+                type="button"
+                onClick={() => {
+                  sections.leave();
+                  onManageCategories();
+                }}
+                className="font-semibold text-primary-dark underline underline-offset-2 hover:text-ink"
+              >
+                {label}
+              </button>
+            ),
+          })}
+        </p>
+      )}
       {!compact && <BudgetColumnHeadings pencil={!!actions.onEdit} />}
       {[...used, ...(showUnused ? unused : [])].map((group) => (
         <BudgetSection

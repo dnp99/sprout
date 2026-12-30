@@ -476,6 +476,7 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
+                    onManageCategories={() => settingsLink.onOpen("categories")}
                     onOpenCategory={(categoryId) =>
                       openLedger({
                         scope: "month",

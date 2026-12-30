@@ -115,6 +115,7 @@
     "accounts": "帳戶"
   },
   "budget": {
+    "manageCategories": "您可以隨時在<link>設定 → 分類</link>中新增、重新命名或刪除分類。",
     "planned": "計劃",
     "spent": "已花費",
     "left": "剩餘",

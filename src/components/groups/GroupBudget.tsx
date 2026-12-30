@@ -19,6 +19,7 @@ export function GroupBudget({
   run,
   busy,
   onOpenCategory,
+  onManageCategories,
 }: {
   data: GroupSnapshot;
   month: string;
@@ -26,6 +27,7 @@ export function GroupBudget({
   busy: boolean;
   /** Show this month's transactions for a category row. */
   onOpenCategory: (categoryId: string) => void;
+  onManageCategories: () => void;
 }) {
   const t = useTranslations("budget");
   const groups = useTranslations("groups");
@@ -80,6 +82,7 @@ export function GroupBudget({
             groups={view.groups}
             hasBudget={view.hasBudget}
             onOpen={onOpenCategory}
+            onManageCategories={data.group.archivedAt ? undefined : onManageCategories}
             onSetBudget={data.group.archivedAt ? undefined : (focusId) => setEditing({ focusId })}
             planning={
               data.group.archivedAt || !view.hasBudget

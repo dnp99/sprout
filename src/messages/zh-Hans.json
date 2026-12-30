@@ -115,6 +115,7 @@
     "accounts": "账户"
   },
   "budget": {
+    "manageCategories": "您可以随时在<link>设置 → 分类</link>中添加、重命名或删除分类。",
     "planned": "计划",
     "spent": "已花费",
     "left": "剩余",
