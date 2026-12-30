@@ -15,6 +15,7 @@ import {
   type FlowStrand,
   type MoneyFlow,
 } from "@/lib/money-flow";
+import { shareLabel } from "@/lib/share-label";
 import { CHART_INK, FULL_PIE_SLICES, PIE_SLICES, sliceInk, trendsFocus } from "./trends-ui";
 import { useFlowMotion } from "./useFlowMotion";
 
@@ -72,7 +73,7 @@ export function MoneyFlowChart({
   const { height, hubTop, leftTop, places } = drawn;
   /** The category opened last: its labels fade in while its strand splits. */
   const [splitKey, setSplitKey] = useState<string | null>(null);
-  const percent = (cents: number) => `${Math.round((cents / incomeCents) * 100)}%`;
+  const percent = (cents: number) => shareLabel((cents / incomeCents) * 100, fmt.locale);
   const label = (strand: FlowStrand) => {
     if (strand.kind === "left") return t("flowLeft");
     if (strand.kind === "rest") return t("flowRest");

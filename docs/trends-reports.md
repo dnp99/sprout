@@ -36,7 +36,7 @@ desktop, so each chart has the full width.
    grey. "Left over" is outlined, because its green can match a category's.
    The five largest are drawn and any others share one "Other" strand. The split
    is animated unless the device asks for reduced motion.
-   Percentages are of income, and spending that income did not cover is marked
+   Percentages are of income, with one decimal under 10% as in the list, and spending that income did not cover is marked
    red. Longer periods add "Month by month" under it: income rises and spending
    hangs from one zero line, with each month's net running across them. Month
    has "Spending by day" there instead, the same line as on the Spending side. Both
