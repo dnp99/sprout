@@ -4,53 +4,28 @@ import { useState } from "react";
 import { AddCategoryForm } from "@/components/shared/AddCategoryForm";
 import { CategoryDetailPanel } from "@/components/shared/CategoryDetailPanel";
 import { ScreenHeader } from "@/components/ui/headers";
-import { useMonthBudget } from "@/hooks/useMonthBudget";
-import { useFormatters } from "@/i18n/useFormatters";
-import { categoryPageRow } from "@/lib/budget-view";
-import { filterTransactions, sortTransactions } from "@/lib/search";
-import { resolveViewMonth } from "@/lib/trends";
+import { useCategoryPage } from "@/hooks/useCategoryPage";
 import { useStore } from "@/state/store";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslations } from "next-intl";
 
 export function CategoryDetail() {
   const t = useTranslations("mobile");
-  const fmt = useFormatters();
-  const {
-    categories,
-    transactions,
-    viewMonthKey,
-    selectedCategoryId,
-    own,
-    goMobile,
-    openTransaction,
-    returnTo,
-  } = useStore(
+  const { categoryId, own, goMobile, openTransaction, returnTo } = useStore(
     useShallow((s) => ({
-      categories: s.categories,
-      transactions: s.transactions,
-      viewMonthKey: s.viewMonthKey,
-      selectedCategoryId: s.selectedCategoryId,
+      categoryId: s.categories.some((c) => c.id === s.selectedCategoryId)
+        ? s.selectedCategoryId
+        : s.categories[0]?.id,
       own: s.selectedCategoryOwn,
       goMobile: s.goMobile,
       openTransaction: s.openTransaction,
       returnTo: s.categoryReturnTo,
     })),
   );
-  const category = categories.find((c) => c.id === selectedCategoryId) ?? categories[0];
-  // The month chosen on Budget, so the page agrees with the row that was pressed.
-  const monthKey = resolveViewMonth(viewMonthKey, transactions);
-  const { budgets } = useMonthBudget(monthKey);
-  // A parent lists its subcategories' transactions too, like the total above them.
-  const categoryIds = categories
-    .filter((c) => c === category || (!own && c.parentId === category?.id))
-    .map((c) => c.id);
-  const txns = category
-    ? sortTransactions(filterTransactions(transactions, { categoryIds, monthKey }), "date", "desc")
-    : [];
+  const page = useCategoryPage(categoryId, own);
   const [editing, setEditing] = useState(false);
 
-  if (!category) return null;
+  if (!page) return null;
 
   if (editing) {
     return (
@@ -59,8 +34,8 @@ export function CategoryDetail() {
         <div className="mt-4">
           {/* After a save or delete, return to the category grid. */}
           <AddCategoryForm
-            category={category}
-            month={monthKey}
+            category={page.category}
+            month={page.monthKey}
             onDone={() => goMobile("categories")}
           />
         </div>
@@ -70,11 +45,11 @@ export function CategoryDetail() {
 
   return (
     <CategoryDetailPanel
-      category={category}
-      row={categoryPageRow(category, { categories, budgets, transactions, monthKey, own })}
-      own={own}
-      monthLabel={fmt.monthKey(monthKey)}
-      transactions={txns}
+      category={page.category}
+      row={page.row}
+      own={page.own}
+      monthLabel={page.monthLabel}
+      transactions={page.transactions}
       onBack={() => goMobile(returnTo)}
       onEdit={() => setEditing(true)}
       onOpenTransaction={openTransaction}

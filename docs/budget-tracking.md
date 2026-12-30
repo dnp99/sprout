@@ -98,7 +98,7 @@ budget and a subcategory is in use, or when two or more of its rows are
 is in use, its rows are listed instead of folded. On phones **Set budget** opens the editor with
 the cursor in that category's field.
 
-On phones, selecting a Personal category opens its own page: spending against the budget, its
+Selecting a Personal category opens its own page: spending against the budget, its
 transactions, and Edit. `categoryPageRow` gives it the row's figures:
 
 - **A parent** shows its whole family's spending, budget and transactions.
@@ -107,7 +107,9 @@ transactions, and Edit. `categoryPageRow` gives it the row's figures:
   budget this spending counts against.
 
 The spending and the transactions are those of the month chosen on Budget, which the page names.
-The budget is that month's own too. On desktop, selecting a Personal category opens its edit form.
+The budget is that month's own too. `useCategoryPage` supplies both layouts. On desktop the page
+takes the list's place beside the monthly card, Back returns to the same spot with the same
+families open, and the row's pencil still opens the edit form directly.
 
 ## Amounts by month
 
