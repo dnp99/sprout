@@ -253,13 +253,18 @@ it("opens a category in the money flow to its subcategories", () => {
       `${node.getAttribute("aria-label") ?? ""} ${node.textContent}`.includes(text),
     )!;
   expect(shown()).not.toContain("Snacks");
-  act(() => find("Subcategories of Groceries").click());
+  // The whole label is one button that opens up, not a second way to the records.
+  act(() => find("Groceries$240").click());
+  expect(dialog()).toBeNull();
+  expect(find("Groceries$240").getAttribute("aria-expanded")).toBe("true");
   expect(shown()).toContain("Groceries$240 · 30%");
   expect(shown()).toContain("Groceries (general)$200 · 25%");
   expect(shown()).not.toContain("Groceries / Snacks");
   act(() => find("Snacks$40 · 5%").click());
   expect(dialog()!.textContent).toContain("Corner Pantry");
   expect(dialog()!.textContent).not.toContain("Store credit");
+  act(() => find("Groceries$240").click());
+  expect(shown()).not.toContain("Snacks");
 });
 
 it("draws spending as a pie whose colours match the list, and only spending", () => {

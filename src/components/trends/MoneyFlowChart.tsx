@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { FamilyToggle } from "@/components/shared/budget-tracking/FamilyToggle";
 import { useFormatters } from "@/i18n/useFormatters";
 import {
   flowColumn,
@@ -207,8 +206,12 @@ export function MoneyFlowChart({
             const slot = { top: place.top, height: place.height };
             const lastPart = strand.kind === "heading" && strand.parts?.at(-1);
             const end = lastPart && places[strandId(lastPart)];
-            const open =
-              strand.kind === "left"
+            // One action for the whole label: open up where there is more inside,
+            // otherwise show the records. "Where it went" lists a whole category's.
+            const splits = !!strand.parts && strand.key !== null;
+            const open = splits
+              ? () => toggle(strand)
+              : strand.kind === "left"
                 ? onOpenNet
                 : strand.kind === "rest" || strand.kind === "partRest"
                   ? undefined
@@ -234,23 +237,22 @@ export function MoneyFlowChart({
                     }}
                   />
                 )}
-                {strand.parts && strand.key !== null && (
-                  <span className="absolute left-1.5 z-10 flex items-center" style={slot}>
-                    <FamilyToggle
-                      name={label(strand)}
-                      open={strand.kind === "heading"}
-                      onToggle={() => toggle(strand)}
-                      className=""
-                    />
-                  </span>
-                )}
                 <Label
                   type={open ? "button" : undefined}
-                  aria-haspopup={open ? "dialog" : undefined}
+                  aria-haspopup={open && !splits ? "dialog" : undefined}
+                  aria-expanded={splits ? strand.kind === "heading" : undefined}
                   onClick={open}
                   className={`absolute left-3 right-0 flex min-w-0 flex-col justify-center rounded-[8px] pr-1.5 text-left ${indent(strand)} ${open ? `hover:bg-track ${trendsFocus}` : ""}`}
                   style={slot}
                 >
+                  {splits && (
+                    <ChevronRight
+                      size={15}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                      className={`absolute left-2 top-1/2 -translate-y-1/2 text-muted ${strand.kind === "heading" ? "rotate-90" : ""}`}
+                    />
+                  )}
                   <span className="block w-full min-w-0">{amount(strand)}</span>
                 </Label>
               </li>

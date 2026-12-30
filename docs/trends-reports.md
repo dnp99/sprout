@@ -19,8 +19,9 @@ went. There are no separate Cash flow and Spending modes.
    **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
    period's net, with income and spending on one line under it. "Where income went" shows income
    becoming its five largest parent categories, everything else and what was left
-   over; on desktop it also shows the three largest income sources. A category's
-   arrow splits its strand into its subcategories and its own "(general)" part.
+   over; on desktop it also shows the three largest income sources. Selecting a
+   category with an arrow splits its strand into its subcategories and its own
+   "(general)" part; one without an arrow opens its records.
    The five largest are drawn and any others share one "Other" strand. The split
    is animated unless the device asks for reduced motion.
    Percentages are of income, and spending that income did not cover is marked
