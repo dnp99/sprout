@@ -1,7 +1,6 @@
 "use client";
 import { CategorySettingsList } from "@/components/shared/CategorySettingsList";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DEFAULT_CATEGORIES } from "@/lib/auth/defaultCategories";
 import type { GroupSnapshot, GroupCategory } from "@/lib/groups/dto";
@@ -10,7 +9,7 @@ import { CategoryIdentityFields } from "@/components/shared/CategoryIdentityFiel
 import { ParentCategorySelect } from "@/components/shared/ParentCategorySelect";
 import { CategoryDeleteButton } from "@/components/shared/CategoryDeleteButton";
 import { GroupCategoryOrganizer } from "./GroupCategoryOrganizer";
-import { GroupDialog, Panel, buttonClass, primaryClass } from "./ui";
+import { GroupDialog, Panel, primaryClass } from "./ui";
 
 /** Editing opens next to its context, rather than silently filling a form far below the list. */
 export function GroupCategorySettings({
@@ -23,7 +22,6 @@ export function GroupCategorySettings({
   busy: boolean;
 }) {
   const t = useTranslations("groups");
-  const settings = useTranslations("settingsPage");
   const [organizing, setOrganizing] = useState(false);
   const [editing, setEditing] = useState<GroupCategory | null | undefined>();
   const [error, setError] = useState("");
@@ -31,32 +29,17 @@ export function GroupCategorySettings({
   return (
     <>
       <Panel tone="peach">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">{t("categories")}</h2>
-          {editable && (
-            <div className="flex flex-wrap gap-2 max-lg:w-full">
-              <button
-                className={`action-button ${buttonClass}`}
-                disabled={busy}
-                onClick={() => setOrganizing(true)}
-              >
-                {t("treeTitle")}
-              </button>
-              <button
-                className={`action-button ${buttonClass}`}
-                disabled={busy}
-                onClick={() => {
+        <CategorySettingsList
+          title={t("categories")}
+          onOrganize={editable ? () => setOrganizing(true) : undefined}
+          onAdd={
+            editable
+              ? () => {
                   setError("");
                   setEditing(null);
-                }}
-              >
-                {t("addCategory")}
-              </button>
-            </div>
-          )}
-        </div>
-        <p className="mt-2 text-sm text-muted">{settings("categoryScope")}</p>
-        <CategorySettingsList
+                }
+              : undefined
+          }
           categories={data.categories.filter((category) => !category.archived)}
           disabled={busy}
           onEdit={

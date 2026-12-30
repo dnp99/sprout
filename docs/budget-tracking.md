@@ -26,6 +26,11 @@ collapsed section cannot hide a problem. Rows depend on their status:
 | covered    | spending its parent's budget pays for    | "$50 spent", no meter and no **Set budget**          |
 | unused     | no budget and no spending                | folded under **Show unused categories**              |
 
+On phones, a line above the list says categories can be added, renamed or removed in
+**Settings → Categories** and links there, because pressing a row opens its spending.
+Both ledgers show it; an archived group does not. Personal's desktop rows have a pencil
+instead.
+
 ### Three levels, and what starts open
 
 Each level looks different at every size. A section is a plain heading on the page with its totals and
@@ -93,7 +98,7 @@ budget and a subcategory is in use, or when two or more of its rows are
 is in use, its rows are listed instead of folded. On phones **Set budget** opens the editor with
 the cursor in that category's field.
 
-On phones, selecting a Personal category opens its own page: spending against the budget, its
+Selecting a Personal category opens its own page: spending against the budget, its
 transactions, and Edit. `categoryPageRow` gives it the row's figures:
 
 - **A parent** shows its whole family's spending, budget and transactions.
@@ -102,7 +107,9 @@ transactions, and Edit. `categoryPageRow` gives it the row's figures:
   budget this spending counts against.
 
 The spending and the transactions are those of the month chosen on Budget, which the page names.
-The budget is that month's own too. On desktop, selecting a Personal category opens its edit form.
+The budget is that month's own too. `useCategoryPage` supplies both layouts. On desktop the page
+takes the list's place beside the monthly card, Back returns to the same spot with the same
+families open, and the row's pencil still opens the edit form directly.
 
 ## Amounts by month
 

@@ -12,17 +12,15 @@ const PERIODS: { value: TrendPeriod; web: string; mobile: string }[] = [
   { value: "ytd", web: "periodYtd", mobile: "periodYtdShort" },
 ];
 
-/** Segmented control for the Trends reporting period. `compact` renders the
- *  short mobile labels + tighter padding; otherwise the full desktop labels.
- *  Shared by the web view and the mobile screen. */
+/** Segmented control for the Trends reporting period, with full names on desktop and
+ *  short ones on phones. The names never say "this" or "last": the arrows beside it can
+ *  move to any earlier period. */
 export function TrendPeriodToggle({
   period,
   onChange,
-  compact = false,
 }: {
   period: TrendPeriod;
   onChange: (period: TrendPeriod) => void;
-  compact?: boolean;
 }) {
   const t = useTranslations("trends");
   const overview = useTranslations("overview");
@@ -31,10 +29,18 @@ export function TrendPeriodToggle({
       label={overview("reportPeriod")}
       value={period}
       onChange={onChange}
-      options={PERIODS.map((p) => ({ value: p.value, label: t(compact ? p.mobile : p.web) }))}
+      options={PERIODS.map((p) => ({
+        value: p.value,
+        label: (
+          <>
+            <span className="lg:hidden">{t(p.mobile)}</span>
+            <span className="max-lg:hidden">{t(p.web)}</span>
+          </>
+        ),
+      }))}
       shape="rounded"
-      size="compact"
-      className={compact ? "w-full" : ""}
+      size="slim"
+      className="w-full"
     />
   );
 }

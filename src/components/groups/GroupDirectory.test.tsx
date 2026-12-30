@@ -183,3 +183,25 @@ it("requires review of the named group before the prominent explicit acceptance"
   expect(mocks.fetch).toHaveBeenLastCalledWith("/api/groups", { type: "join", token });
   expect(mocks.push).toHaveBeenCalledWith("/groups/group-id");
 });
+it("sends the chosen starting categories, and a changed choice as a new request", async () => {
+  mocks.list = [group];
+  mocks.fetch.mockResolvedValue({ summaries: [] });
+  await renderDirectory(true);
+  const press = (button: Element) => act(async () => (button as HTMLElement).click());
+  await press([...container.querySelectorAll("button")].find((b) => b.textContent === "create")!);
+  const name = container.querySelector<HTMLInputElement>("form input[required]")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "Cabin");
+    name.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  mocks.fetch.mockRejectedValue(new Error("offline"));
+  const save = () => press(container.querySelector("form button:not([type=button])")!);
+  await save();
+  await save();
+  await press(container.querySelector('input[value="detailed"]')!);
+  await save();
+  const sent = mocks.fetch.mock.calls.filter(([url]) => url === "/api/groups").map(([, b]) => b);
+  expect(sent.map((body) => body.categorySet)).toEqual(["simple", "simple", "detailed"]);
+  expect(sent[1].mutationId).toBe(sent[0].mutationId);
+  expect(sent[2].mutationId).not.toBe(sent[0].mutationId);
+});

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { bankTransactions, transactionGroupLinks, transactions } from "@/db/schema";
 import type { GroupTx } from "@/lib/groups/context";
 import { GroupError } from "@/lib/groups/validation";
@@ -6,28 +6,42 @@ import { GroupError } from "@/lib/groups/validation";
 type Purchase = typeof transactions.$inferSelect;
 
 /**
- * Take a purchase out of the caller's own Personal ledger because it is being
+ * Take purchases out of the caller's own Personal ledger because they are being
  * recorded in a group instead. Runs inside the group write's transaction, so a
  * failed save leaves Personal as it was. A purchase that is already gone fails
- * the whole save: the same one can never be moved twice.
+ * the whole save: the same one can never be moved twice. Returned in the order asked.
  */
-export async function takePurchase(tx: GroupTx, userId: string, id: string): Promise<Purchase> {
-  const [found] = await tx
+export async function takePurchases(
+  tx: GroupTx,
+  userId: string,
+  ids: string[],
+): Promise<Purchase[]> {
+  const rows = await tx
     .select({ purchase: transactions, linked: transactionGroupLinks.transactionId })
     .from(transactions)
     .leftJoin(transactionGroupLinks, eq(transactionGroupLinks.transactionId, transactions.id))
-    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)));
-  if (!found) throw new GroupError("This purchase is no longer in Personal.", 404);
-  const { purchase, linked } = found;
-  if (linked || purchase.kind !== "expense" || purchase.amountCents >= 0)
-    throw new GroupError("Only your own expenses can move to a group.");
-  // The bank keeps reporting it. Dismissed records are never offered or added again.
+    .where(and(inArray(transactions.id, ids), eq(transactions.userId, userId)));
+  const found = new Map(rows.map((row) => [row.purchase.id, row]));
+  const purchases = ids.map((id) => {
+    const row = found.get(id);
+    if (!row)
+      throw new GroupError(
+        ids.length > 1
+          ? "Some of these purchases are no longer in Personal. Nothing was moved."
+          : "This purchase is no longer in Personal.",
+        404,
+      );
+    if (row.linked || row.purchase.kind !== "expense" || row.purchase.amountCents >= 0)
+      throw new GroupError("Only your own expenses can move to a group.");
+    return row.purchase;
+  });
+  // The bank keeps reporting them. Dismissed records are never offered or added again.
   await tx
     .update(bankTransactions)
     .set({ state: "dismissed", updatedAt: new Date() })
-    .where(and(eq(bankTransactions.transactionId, id), eq(bankTransactions.userId, userId)));
-  await tx.delete(transactions).where(eq(transactions.id, id));
-  return purchase;
+    .where(and(inArray(bankTransactions.transactionId, ids), eq(bankTransactions.userId, userId)));
+  await tx.delete(transactions).where(inArray(transactions.id, ids));
+  return purchases;
 }
 
 /** Private details never reach the group, so they carry over to the person's own

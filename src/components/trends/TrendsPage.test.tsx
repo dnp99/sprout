@@ -2,8 +2,10 @@ import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { HeaderActionsSlot, PhoneHeaderActions } from "@/components/shared/HeaderActions";
 import { downloadTextFile } from "@/lib/download";
 import type { SpendingRecord } from "@/lib/overview-insights";
+import type { Category } from "@/lib/types";
 import messages from "@/messages/en-CA.json";
 import { TrendsPage } from "./TrendsPage";
 
@@ -91,7 +93,7 @@ it("offers to add income instead of showing a loss when none is recorded", () =>
   const onAddIncome = vi.fn();
   render({ month: "2026-09", onAddIncome });
   const figures = host.querySelector("[data-trends-figures]")!;
-  expect(figures.textContent).toBe("Income$0No income recordedAdd income");
+  expect(figures.textContent).toBe("No income recordedAdd income");
   expect(figures.querySelector(".text-danger")).toBeNull();
   click("Add income");
   expect(onAddIncome).toHaveBeenCalledOnce();
@@ -100,17 +102,64 @@ it("offers to add income instead of showing a loss when none is recorded", () =>
   expect(figures.textContent).toBe("Income$0Your share$150");
 });
 
+it("says once that a period has nothing in it", () => {
+  render({ month: "2026-03", onAddIncome: vi.fn() });
+  expect(host.querySelector("[data-trends-delta]")!.textContent).toBe(
+    "No spending in this period.",
+  );
+  expect(host.querySelectorAll("section")).toHaveLength(1);
+  expect(host.querySelector("[data-trends-figures]")).toBeNull();
+  render({ month: "2026-03", side: "income" });
+  expect(host.querySelector("[data-trends-delta]")!.textContent).toBe("No income in this period.");
+});
+
 it("opens the records behind a category and behind the net figure", () => {
   render();
   click("Groceries");
   expect(dialog()!.textContent).toContain("Store credit");
   expect(dialog()!.textContent).toContain("$200");
   expect(dialog()!.textContent).not.toContain("September market");
-  expect(dialog()!.querySelectorAll("li")).toHaveLength(2);
+  expect(dialog()!.querySelectorAll("ul > li")).toHaveLength(2);
   act(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   render();
   click("Net");
   expect(dialog()!.textContent).toContain("+$600");
+});
+
+it("opens a parent to its subcategories, and each to its own records", () => {
+  const category = (id: string, name: string, parentId: string | null = null) =>
+    ({ id, name, parentId, emoji: "🛒", color: "" }) as Category;
+  render({
+    categories: [category("food", "Groceries"), category("snacks", "Groceries / Snacks", "food")],
+    transactions: [
+      ...transactions,
+      row("chips", "2026-10-06", -1500, { categoryId: "snacks", merchant: "Corner Pantry" }),
+    ],
+  });
+  expect(host.textContent).not.toContain("Snacks");
+  click("Subcategories of Groceries");
+  expect(button("Groceries (general)").textContent).toContain("$200");
+  // A group's own label repeats the parent; the list doesn't.
+  expect(host.textContent).not.toContain("Groceries / Snacks");
+  click("Snacks");
+  expect(dialog()!.querySelectorAll("ul > li")).toHaveLength(1);
+  expect(dialog()!.textContent).toContain("Corner Pantry");
+});
+
+it("puts a category's last six months above its transactions, and nowhere else", () => {
+  const history = () => dialog()!.querySelector("[data-category-history]");
+  render();
+  click("Groceries");
+  expect(history()!.textContent).toContain("$100 less than in September");
+  expect(history()!.textContent).toContain("Average $250 a month");
+  expect(history()!.querySelectorAll("li")).toHaveLength(6);
+  render({ period: "ytd" });
+  expect(history()!.textContent).toContain("October 2026 · $100 less");
+  act(() => root.unmount());
+  root = createRoot(host);
+  render();
+  click("Spent ·");
+  expect(history()).toBeNull();
 });
 
 it("lists frequent spots for the period, one per place, and leaves them off income", () => {
@@ -164,6 +213,182 @@ it("opens a month from its bar and steps a range by its own length", () => {
   expect(onScopeChange).toHaveBeenLastCalledWith({ period: "month", month: "2026-09" });
   click("Previous period");
   expect(onScopeChange).toHaveBeenLastCalledWith({ period: "6m", month: "2026-04" });
+});
+
+it("sets income against spending over several months", () => {
+  render({ period: "6m", side: "both" });
+  expect(button("Net · ").textContent).toContain("+$300");
+  expect(host.querySelector("[data-trends-figures]")!.textContent).toBe(
+    "Income$800Spending$500Saved38%",
+  );
+  click("Open October 2026: income $800, spending $200, net +$600");
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
+  click("Income$800");
+  expect(dialog()!.textContent).toContain("Work");
+});
+
+it("shows what income became, above the monthly bars for a range and the daily line for a month", () => {
+  const chart = () => host.querySelector("[data-money-flow]");
+  render({ period: "6m", side: "both" });
+  const bars = host.querySelector('[aria-label="Income and spending by month"]')!;
+  expect(chart()!.compareDocumentPosition(bars) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  render({ period: "month", side: "both" });
+  expect(host.textContent).not.toContain("Month by month");
+  const line = host.querySelector('[role="slider"]')!;
+  expect(chart()!.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(line.getAttribute("aria-valuetext")).toBe("Oct 31: $200, compared with $300");
+  expect(button("View “Spending by day” full screen")).toBeTruthy();
+  expect(chart()!.textContent).toContain("Left over$600 · 75%");
+  const category = [...chart()!.querySelectorAll("button")].find((node) =>
+    node.textContent!.includes("Groceries"),
+  )!;
+  expect(category.textContent).toContain("$200 · 25%");
+  act(() => category.click());
+  expect(dialog()!.textContent).toContain("Store credit");
+});
+
+it("opens a category in the money flow to its subcategories", () => {
+  const category = (id: string, name: string, parentId: string | null = null) =>
+    ({ id, name, parentId, emoji: "🛒", color: "" }) as Category;
+  render({
+    side: "both",
+    categories: [category("food", "Groceries"), category("snacks", "Groceries / Snacks", "food")],
+    transactions: [
+      ...transactions,
+      row("chips", "2026-10-06", -4000, { categoryId: "snacks", merchant: "Corner Pantry" }),
+    ],
+  });
+  const chart = host.querySelector("[data-money-flow]")!;
+  // Without the unseen copy that sizes the label column.
+  const shown = () => {
+    const copy = chart.cloneNode(true) as Element;
+    copy.querySelectorAll(".invisible").forEach((node) => node.remove());
+    return copy.textContent;
+  };
+  const find = (text: string) =>
+    [...chart.querySelectorAll("button")].find((node) =>
+      `${node.getAttribute("aria-label") ?? ""} ${node.textContent}`.includes(text),
+    )!;
+  expect(shown()).not.toContain("Snacks");
+  // The whole label is one button that opens up, not a second way to the records.
+  act(() => find("Groceries$240").click());
+  expect(dialog()).toBeNull();
+  expect(find("Groceries$240").getAttribute("aria-expanded")).toBe("true");
+  expect(shown()).toContain("Groceries$240 · 30%");
+  expect(shown()).toContain("Groceries (general)$200 · 25%");
+  expect(shown()).not.toContain("Groceries / Snacks");
+  act(() => find("Snacks$40 · 5%").click());
+  expect(dialog()!.textContent).toContain("Corner Pantry");
+  expect(dialog()!.textContent).not.toContain("Store credit");
+  act(() => find("Groceries$240").click());
+  expect(shown()).not.toContain("Snacks");
+});
+
+it("draws spending as a pie whose colours match the list, and only spending", () => {
+  const pie = () => host.querySelector("[data-spending-pie]");
+  render();
+  // One category alone is a full circle, which says nothing.
+  expect(pie()).toBeNull();
+  const more = [
+    ...transactions,
+    row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+  ];
+  render({ transactions: more });
+  expect(pie()!.textContent).toBe("$250Total");
+  const slices = [...pie()!.querySelectorAll("circle")].map((slice) => slice.style.stroke);
+  const dots = [...host.querySelectorAll<HTMLElement>("[data-slice-ink]")].map(
+    (dot) => dot.style.background,
+  );
+  expect(slices).toHaveLength(2);
+  expect(dots).toEqual(slices);
+  act(() =>
+    pie()!
+      .querySelectorAll("circle")[1]
+      .dispatchEvent(new MouseEvent("click", { bubbles: true })),
+  );
+  expect(dialog()!.textContent).toContain("Travel");
+  render({ transactions: more, side: "income" });
+  expect(pie()).toBeNull();
+});
+
+it("opens each chart in full screen, with its amounts and its records on top", () => {
+  const dialogs = () => host.querySelectorAll('[role="dialog"]');
+  const escape = () =>
+    act(() =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+    );
+  render({ period: "6m", side: "both" });
+  click("View “Month by month” full screen");
+  expect(dialog()!.querySelector("tfoot")!.textContent).toBe("Total$800$500+$300");
+  expect(dialog()!.querySelectorAll("tbody tr")).toHaveLength(6);
+  escape();
+  click("View “Where income went” full screen");
+  const category = [...dialog()!.querySelectorAll("button")].find((node) =>
+    node.textContent!.includes("Groceries"),
+  )!;
+  act(() => category.click());
+  expect(dialogs()).toHaveLength(2);
+  expect(dialogs()[1].textContent).toContain("September market");
+  escape();
+  // Closing the records returns to the chart, not to the page.
+  expect(dialogs()).toHaveLength(1);
+  expect(dialog()!.querySelector("[data-money-flow]")).not.toBeNull();
+  escape();
+  expect(dialogs()).toHaveLength(0);
+  render({ period: "6m", side: "spending" });
+  click("View “Spent · May–Oct 2026” full screen");
+  expect(dialog()!.querySelector("tfoot")!.textContent).toBe("Total$500");
+  // A month opens on the page, so the full screen makes way for it.
+  act(() => dialog()!.querySelector<HTMLElement>('[aria-label^="Open October 2026"]')!.click());
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
+  expect(dialogs()).toHaveLength(0);
+});
+
+it("gives the ring twice the slices and the whole list in full screen", () => {
+  const many = Array.from({ length: 14 }, (_, index) =>
+    row(`c${index}`, "2026-10-06", -1000 * (20 - index), {
+      categoryId: `c${index}`,
+      categoryName: `Category ${index}`,
+    }),
+  );
+  render({ transactions: many });
+  expect(host.querySelectorAll("[data-spending-pie] circle")).toHaveLength(7);
+  click("View “Where it went” full screen");
+  expect(dialog()!.querySelectorAll("[data-spending-pie] circle")).toHaveLength(13);
+  expect(dialog()!.querySelectorAll("[data-slice-ink]")).toHaveLength(14);
+});
+
+it("splits monthly spending into the ring's colours, with the usual month across it", () => {
+  const more = [
+    ...transactions,
+    row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+  ];
+  render({ period: "6m", transactions: more });
+  const inks = [...host.querySelectorAll<HTMLElement>("[data-month-layers]")]
+    .at(-1)!
+    .querySelectorAll("span");
+  const slices = [...host.querySelectorAll("[data-spending-pie] circle")] as SVGElement[];
+  expect([...inks].map((layer) => layer.style.background)).toEqual(
+    slices.map((slice) => slice.style.stroke),
+  );
+  // September and October only: nothing was recorded before them.
+  expect(host.textContent).toContain("Average $275 a month");
+  render({ period: "6m", transactions: more, side: "income" });
+  expect(host.querySelector("[data-month-layers],[data-month-average]")).toBeNull();
+});
+
+it("offers Both first, and shows spending when there is no income to compare", () => {
+  const sides = () =>
+    ["Both", "Spending", "Income"].filter((name) =>
+      [...host.querySelectorAll('[aria-label="Show"] *')].some((node) => node.textContent === name),
+    );
+  render({ side: "both" });
+  expect(sides()).toContain("Both");
+  expect(host.querySelector('[aria-label="Show"]')!.textContent).toMatch(/^Both/);
+  render({ side: "both", month: "2026-09" });
+  expect(sides()).not.toContain("Both");
+  expect(host.textContent).toContain("Spent · September 2026");
+  expect(host.textContent).toContain("No income recorded");
 });
 
 it("leaves the chart out when there is nothing to draw", () => {
@@ -229,4 +454,56 @@ it("exports the six months up to the month on screen", () => {
   expect(name).toContain("2026-05-to-2026-10");
   expect(csv.split("\n")).toHaveLength(7);
   expect(csv).toContain("October 2026,800.00,200.00,600.00");
+});
+
+it("puts one month control beside the title on desktop, and above the report on phones", () => {
+  const wide = vi.fn();
+  vi.stubGlobal("matchMedia", () => ({
+    matches: wide(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const page = (
+    <TrendsPage
+      transactions={transactions}
+      categories={[]}
+      recurring={[]}
+      period="month"
+      month="2026-10"
+      side="spending"
+      onScopeChange={onScopeChange}
+      onSideChange={onSideChange}
+    />
+  );
+  // Personal keeps both layouts mounted and hides one with CSS.
+  const show = (desktop: boolean) => {
+    wide.mockReturnValue(desktop);
+    act(() =>
+      root.render(
+        <NextIntlClientProvider
+          key={`${desktop}`}
+          locale="en-CA"
+          messages={messages}
+          timeZone="UTC"
+        >
+          <div data-phone>
+            <PhoneHeaderActions>{page}</PhoneHeaderActions>
+          </div>
+          <header>
+            <HeaderActionsSlot />
+          </header>
+          {page}
+        </NextIntlClientProvider>,
+      ),
+    );
+  };
+  const months = (within: string) => host.querySelectorAll(`${within} .month-selector`);
+  show(true);
+  expect(months("header")).toHaveLength(1);
+  expect(months("[data-phone] .trends-toolbar")).toHaveLength(1);
+  // It still drives the report from up there.
+  act(() => host.querySelector<HTMLElement>('header [aria-label="Previous month"]')!.click());
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-09" });
+  show(false);
+  expect(months("header")).toHaveLength(0);
 });

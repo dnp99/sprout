@@ -6,29 +6,90 @@ went. There are no separate Cash flow and Spending modes.
 
 ## What is on the page
 
-1. **Toolbar:** Month / 6 mo / 12 mo / YTD, one date control, Filters and
-   Export CSV. On phones Export CSV sits inside the Filters sheet.
-2. **Main card:** the total, its comparison, a Spending / Income switch and the
+The cards stack in one column in this order on every screen, up to 1200px wide on
+desktop, so each chart has the full width.
+
+1. **Controls:** Month / 6 months / 12 months / Year to date (short names on
+   phones), one date control, Filters and
+   Export CSV. On desktop the date control sits beside the page title, as on
+   Overview, Transactions and Budget, and the rest is in the row below. On phones
+   the periods fill the first row, the date control and the Filters button share
+   the second, and Export CSV sits inside the Filters sheet.
+2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
-   opens that month. With nothing recorded on either line the chart is left out.
-3. **Three figures:** Personal shows income (or spending on the Income side),
-   net and percent saved. When the period has no income, net and saved give way
-   to "No income recorded" and an Add income action that opens the entry form on
-   Income; a red net would only repeat the spending total. Groups show income, the signed-in member's share and
-   what they paid. They are hidden while a filter narrows the page, because
-   they would no longer describe the same records.
+   opens that month. Spending bars are split by category in the ring's order and
+   colours, whichever tab the list is on, with a legend and a dashed line at the
+   average month. The average leaves out a month still running and any before the
+   ledger's first record, and needs two finished months. With nothing recorded on
+   either line the chart is left out. When neither the period nor the one it is
+   compared with has records on this side, the card says so and the cards below it
+   are left out.
+   **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
+   period's net, with income and spending on one line under it. "Where income went" shows income
+   becoming its five largest parent categories, everything else and what was left
+   over; on desktop it also shows the three largest income sources. Selecting a
+   category with an arrow splits its strand into its subcategories and its own
+   "(general)" part; one without an arrow opens its records.
+   The five largest are drawn and any others share one "Other" strand. The split
+   is animated unless the device asks for reduced motion.
+   Percentages are of income, and spending that income did not cover is marked
+   red. Longer periods add "Month by month" under it: income rises and spending
+   hangs from one zero line, with each month's net running across them. Month
+   has "Spending by day" there instead, the same line as on the Spending side. Both
+   charts are always shown rather than switched between. Both is not offered, and Spending shows
+   instead, when the period has no income or a category filter is on: there is
+   then no net to report. The choice is remembered and returns once it applies.
+3. **Figures under the total:** one line inside the main card, in the same place on
+   every side. Both shows income and spending, and in Personal the
+   percent saved. Otherwise Personal shows income (or
+   spending on the Income side), net and percent saved; when the period has no
+   income these give way to "No income recorded" and an Add income action that opens
+   the entry form on Income, because a red net would only repeat the spending total.
+   Groups add the signed-in member's share and what they paid. The line is hidden
+   while a filter narrows the page, because it would no longer describe the same
+   records.
 4. **Where it went / Where it came from:** one list with amount, share and
-   change. It can be grouped by category, place, Fixed / Flexible and,
+   change. Spending has a ring above the list: the six largest rows each get a
+   slice, the rest share one, and the list is the legend, with the slice's colour
+   on each row; desktop puts the two side by side. Selecting a slice opens its records, like its row. One row alone
+   has no ring. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
-   View all reveals the rest. Places join different spellings of one merchant
+   View all reveals the rest. A parent category shows its whole family's total, as
+   in Budget, and its arrow lists the subcategories and the parent's own
+   "(general)" part, which add up to it. Rows are told apart by category, not by
+   name. The tabs sit beside the title where they fit; otherwise they fill the row below it. Places join different spellings of one merchant
    and show how many transactions they had.
 5. **Frequent spots:** up to ten places for the same period and filters, on the
    Spending side only. See [below](#frequent-spots).
 
+### Full screen
+
+Every chart has an expand button (`ExpandButton`) that opens it over the page, edge
+to edge on phones. Closing it, with Back or Esc too, returns to the same place, period
+and filters. Records open on top of it; selecting a month closes it and opens that
+month on the page. The larger size shows more, not only bigger marks:
+
+| Chart | Added in full screen |
+| --- | --- |
+| Where income went | Every category, subcategory and income source by name; phones list the sources above the chart |
+| Month by month, and Spending or Income by month | A table of each month's amounts and the total |
+| Spending or Income by day | Size only |
+| Where it went ring | Twelve slices instead of six, and every row of the list |
+
+The page and full screen draw the same component
+([`TrendsChart`](../src/components/trends/TrendsChart.tsx)), so they always agree.
+
 The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it
 adds up to the number selected.
+
+Opening a spending category also shows its last six months above its transactions,
+whatever period the page is on: the month on screen in full colour, the others
+lighter, a dashed line for the average, and the change against the earlier month.
+A parent covers its whole family. The average leaves out a month that is still
+running and any month before the ledger's first record. Until a second month has
+money in it there is no history to show, so the bars are left out.
 
 ## One set of records
 
@@ -41,7 +102,8 @@ the headline, chart, list and drill-downs always agree.
 - The headline covers the complete window, including records dated later than
   today. Those are named separately ("Includes $40 dated after today."), and
   the label reads "Total spending" instead of "Spent so far".
-- A category filter narrows spending only; income has no spending category.
+- A category filter narrows spending only; income has no spending category. A
+  parent category covers its subcategories.
 
 ## Comparisons
 
@@ -82,8 +144,8 @@ below three (`minVisitsFor`), and the card states it:
 
 Home always needs three visits. It counts the month being viewed while Trends counts the chosen period, so their
 figures can differ. Home's **See all** opens Trends on Spending and scrolls to this
-card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). On desktop
-the card sits under the main card; on phones it follows Where it went.
+card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). It
+follows Where it went.
 
 ## Dates
 
@@ -105,12 +167,16 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 | Area | Files |
 | --- | --- |
-| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), the layered bars and the average in [`spending-bars.ts`](../src/lib/spending-bars.ts), the money flow in [`money-flow.ts`](../src/lib/money-flow.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
 | Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
 | Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
 | Wording | `trendsPage` in all four message catalogs |
 
 The line chart is a single keyboard slider (arrow keys, Home, End) whose legend
 is the readout. Monthly bars are buttons named with their month and amount.
+Pie slices use `--chart-slice-1` … `-6` from `globals.css`: one set for light and
+one for dark, shared by all appearances because the appearances' own chart
+colours are too alike to match a slice to its row. Their order keeps neighbours
+apart for colour-blind readers. Full screen repeats the six, lighter, for the next six rows.
 Chart ink uses the theme's own tokens, and both ledgers and all three
 appearances share the same layout.

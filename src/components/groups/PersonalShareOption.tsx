@@ -15,9 +15,9 @@ export function PersonalShareOption({
   basis,
   enabled,
   onEnabledChange,
-  categoryId,
+  categoryId = "",
   onCategoryChange,
-  categories,
+  categories = [],
   disabled,
   incomplete = false,
   splitIssue = false,
@@ -25,9 +25,10 @@ export function PersonalShareOption({
   basis: ShareBasis | null;
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
-  categoryId: string;
-  onCategoryChange: (id: string) => void;
-  categories: Pick<Category, "id" | "name" | "emoji">[];
+  categoryId?: string;
+  /** Left out when several purchases move: each keeps its own category. */
+  onCategoryChange?: (id: string) => void;
+  categories?: Pick<Category, "id" | "name" | "emoji">[];
   disabled?: boolean;
   /** No amount yet: prompt for one instead of blaming the split rules. */
   incomplete?: boolean;
@@ -80,7 +81,7 @@ export function PersonalShareOption({
           </span>
         </label>
       </div>
-      {enabled && !unavailable && (
+      {onCategoryChange && enabled && !unavailable && (
         <label className="mt-2 grid gap-1.5 text-[12px] font-semibold text-muted">
           {t("personalCategory")}
           <Select

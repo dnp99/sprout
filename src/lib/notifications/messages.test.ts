@@ -46,6 +46,9 @@ it("summarizes imports and copies with correct singular/plural counts", () => {
   expect(notificationCopy("en-CA", { ...batch, count: 12 }).body).toBe(
     "Taylor imported 12 transactions.",
   );
+  expect(notificationCopy("en-CA", { ...batch, action: "added", count: 2 }).body).toBe(
+    "Taylor added 2 expenses.",
+  );
   expect(notificationCopy("en-CA", { ...batch, action: "copied", count: 2 }).body).toBe(
     "Taylor copied 2 transactions into this group.",
   );

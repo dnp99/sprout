@@ -3,7 +3,6 @@
 import { Select } from "@/components/ui/Select";
 
 import { useState } from "react";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { usePersonalCategoryMenu } from "@/hooks/useCategoryMenu";
 import { CategoryMenuButton } from "./CategoryMenuButton";
 import { useToast } from "@/components/ui/Toast";
@@ -112,7 +111,6 @@ export function InlineCategoryPicker({
         disabled={busy || disabled}
         suggest={() => categoryMenu.suggest(txn.merchant, txn.categoryId ?? "")}
         onCreate={categoryMenu.create}
-        leading={category && <EntitySymbol emoji={category.emoji} size={16} />}
         className={rowPickerClass(!category)}
       />
     </span>
@@ -151,6 +149,7 @@ function InlineSelect({
         disabled={disabled}
         onChange={(event) => void onChange(event.target.value)}
         aria-label={ariaLabel}
+        plain
         className={rowPickerClass(false)}
       >
         {children}

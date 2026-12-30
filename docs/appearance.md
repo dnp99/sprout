@@ -31,13 +31,29 @@ older implicit Vibrant preferences, resolves to Vibrant. Existing `sprout-theme`
 The root `data-visual-theme` attribute selects CSS tokens, while `.dark` selects
 color mode. Unknown palette values fall back to Vibrant. Storage failures allow
 session-only changes; the bootstrap still resolves system mode when storage is
-blocked. Preferences apply to this browser, across personal and future group
-spaces; they do not change other members' settings or persist to the server.
+blocked.
+
+### Saved with the account
+
+Both controls and the two [icon choices](#icons) are saved with the account, so every device shows the same:
+`users.visual_theme`, `color_mode`, `category_icons` and `transaction_icon`. They belong to the
+person: other group members keep their own. `src/lib/user/preferences.ts` lists the values,
+`PATCH /api/auth/me` checks them, and `src/state/preferences.ts` does the rest:
+
+- `savePreferences` shows a choice at once, then saves it. If that fails it goes back and Settings
+  says so. A slow save never undoes a newer choice.
+- `followAccountTheme` draws the account's theme whenever the account loads. The copy in
+  `localStorage` stays, because the page is painted before the account is known. So another device
+  shows its old theme for a moment the first time it opens after a change.
+- Null means never chosen. A device keeps the theme it had until a theme is picked on some
+  device; nothing is copied up from a device by itself, since two devices may differ.
+- Signing out leaves the device's theme as it is. Language, the edited-record highlight and the
+  daily note have their own storage and are not part of this.
 
 ## Symbols and tokens
 
 `EntitySymbol` shows the emoji stored for a category, income source, goal or business, in
-every palette. `LineSymbol` draws Sprout's own fixed marks (wordmark, loading, empty and
+every palette, or its line icon (below). `LineSymbol` draws Sprout's own fixed marks (wordmark, loading, empty and
 help screens) as Lucide icons that inherit the surrounding text colour. Native HTML
 select options use readable names only.
 Transaction filters share `TransactionTypeIcon`; message catalogs contain text
@@ -53,6 +69,21 @@ Cozy's primary fill uses contrasting `text-onprimary` (ivory on forest; dark on 
 and `border-primary` classes have separate ink/outline variables so links and
 control boundaries remain readable on cream surfaces. Components must continue
 using semantic classes rather than branching on the selected palette.
+
+### Icons
+
+Settings → Appearance has two choices, in both ledgers and on phones and desktop:
+
+- **Category icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
+  exist for the emoji in `entity-symbol-catalog.ts`; any other emoji stays an emoji, because one
+  shared stand-in would make different categories look the same. The emoji picker, and the emoji of
+  groups and Personal, are always emoji.
+- **Icon beside transactions:** Store logo or Category icon (`TransactionIcon`). Until someone
+  chooses, desktop rows open with the [store's logo](merchant-logos.md) and phone rows with the
+  category. A choice applies to both. It covers the transaction lists of Personal, groups and
+  Accounts, not Home, the calendar or search. The desktop category column shows the name alone
+  (`Select` with `plain`), so with store logos a desktop row has no category icon; the menu it
+  opens still has them.
 
 ## Earlier palette decisions (historical reference)
 

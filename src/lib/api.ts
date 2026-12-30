@@ -1,4 +1,5 @@
 import type { EarlierAnswer, MerchantRule } from "@/lib/rules/history";
+import type { Preferences } from "@/lib/user/preferences";
 import { localCalendarDate } from "@/lib/calendar";
 import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
@@ -57,6 +58,8 @@ export interface SummaryData {
   incomeSources: IncomeSource[];
   budgetChanges: BudgetChange[];
   businesses: Business[];
+  /** First run: ask how detailed the categories should be before showing the ledger. */
+  askCategorySet: boolean;
 }
 
 /** Phase 1 of the two-phase load: the fast summary payload. Time-boxed so a
@@ -74,6 +77,7 @@ export async function fetchSummary(signal?: AbortSignal): Promise<SummaryData> {
     incomeSources: body.incomeSources ?? [],
     budgetChanges: body.budgetChanges ?? [],
     businesses: body.businesses ?? [],
+    askCategorySet: body.askCategorySet ?? false,
   };
 }
 
@@ -252,6 +256,9 @@ async function patchMe(body: Record<string, unknown>): Promise<User> {
 
 /** Update the signed-in user's profile. */
 export const updateProfile = (input: ProfileInput) => patchMe({ ...input });
+
+/** Save appearance choices for the signed-in account. */
+export const savePreferencesApi = (choice: Preferences) => patchMe({ ...choice });
 
 /** Acknowledge a curated release for the signed-in account, without editing profile fields. */
 export const acknowledgeReleaseApi = (version: number) => patchMe({ whatsNewSeenVersion: version });

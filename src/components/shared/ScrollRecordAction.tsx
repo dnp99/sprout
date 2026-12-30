@@ -22,8 +22,8 @@ export function ScrollRecordAction({
   return (
     <>
       <div ref={marker} hidden />
-      {/* Phone Transactions: rows fade out beneath the button instead of leaving
-          a half-covered menu that can't be tapped (mobile-transactions.css). */}
+      {/* Phone Transactions: the row menu beneath the button fades out instead of
+          showing half covered (mobile-transactions.css). */}
       <div aria-hidden="true" className="record-action-fade" data-scroll-hidden={hidden} />
       <div
         ref={dockRef}

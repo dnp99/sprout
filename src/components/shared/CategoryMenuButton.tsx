@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { useDesktop } from "@/hooks/useDesktop";
@@ -14,8 +14,6 @@ export type CategoryMenuButtonProps = CategoryMenuChoices & {
   invalid?: boolean;
   describedBy?: string;
   className: string;
-  /** Shown before the name, e.g. the category's icon in a transaction row. */
-  leading?: ReactNode;
 };
 
 /** Shows the chosen category and opens the category menu. Every place that sets
@@ -25,7 +23,6 @@ export function CategoryMenuButton({
   invalid = false,
   describedBy,
   className,
-  leading,
   ...choices
 }: CategoryMenuButtonProps) {
   const { categories, value, label, placeholder, required } = choices;
@@ -66,7 +63,6 @@ export function CategoryMenuButton({
         }}
         className={`${className} transaction-category-trigger flex items-center justify-between gap-2 text-left`}
       >
-        {leading}
         <CategoryPath label={text} />
         <ChevronDown
           size={16}

@@ -41,20 +41,15 @@ import {
 import { initAnalytics, identifyUser, trackEvent, resetAnalytics } from "@/lib/analytics";
 import { toRecurringInput } from "@/lib/recurring/input";
 import { reconcileTransactionPatch } from "@/lib/transactions/reconcile";
-import {
-  applyTheme,
-  resolveTheme,
-  persistPref,
-  applyVisualTheme,
-  persistVisualTheme,
-} from "@/lib/appearance";
 import { createPersonalLoader } from "./personal-loader";
 import { createTransactionRemover } from "./remove-transactions";
 import { businessLedgerSlice } from "./business-ledger";
 import { groupSlice } from "./groups";
 import { budgetPlanActions } from "./budget-plan";
+import { groupFetch } from "./groups";
 import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
+import { followAccountTheme, preferenceActions } from "./preferences";
 import type { AppState, AppStore } from "./types";
 
 type AppStoreApi = StoreApi<AppStore>;
@@ -65,7 +60,7 @@ type AppStoreApi = StoreApi<AppStore>;
  *  which is why no `stateRef` mirror is needed anymore. `seed` lets the localized
  *  layout inject the request-resolved locale so SSR + hydration agree (plan 013). */
 export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
-  return createStore<AppStore>()((set, get) => {
+  const store = createStore<AppStore>()((set, get) => {
     const deleted = new Set<string>();
     const personal = createPersonalLoader(set, get, deleted);
     const load = personal.load;
@@ -91,17 +86,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         set({ balancesHidden: hidden });
         persistBalancesHidden(hidden);
       },
-      setThemePref: (pref) => {
-        const resolved = resolveTheme(pref);
-        set({ themePref: pref, theme: resolved });
-        applyTheme(resolved);
-        persistPref(pref);
-      },
-      setVisualTheme: (visualTheme) => {
-        set({ visualTheme });
-        applyVisualTheme(visualTheme);
-        persistVisualTheme(visualTheme);
-      },
+      ...preferenceActions(set, get),
       goMobile: (screen) =>
         set((prev) =>
           // Remember where the Add flow was launched from so it returns there.
@@ -345,18 +330,22 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         await removeTransactions([id], () => apiDeleteTransaction(id));
       },
 
-      // The server swaps the purchase for the group expense in one save, so the row
-      // leaves like a deletion and comes back if that save fails.
-      moveToGroup: async (id, operation, group) => {
-        const result = await removeTransactions([id], () => get().saveGroup(operation, group));
-        // Opening the group next shows the month the purchase was in.
-        if (operation.type === "entry")
-          set((prev) => ({
-            groupMonths: {
-              ...prev.groupMonths,
-              [group.id]: operation.entry.occurredOn.slice(0, 7),
-            },
-          }));
+      // The server swaps the purchases for group expenses in one save, so the rows
+      // leave like a deletion and come back if that save fails.
+      moveToGroup: async (ids, operation, group) => {
+        const moving = new Set(ids);
+        // Opening the group next shows the month the (latest) purchase was in.
+        const month =
+          operation.type === "entry"
+            ? operation.entry.occurredOn.slice(0, 7)
+            : get()
+                .transactions.filter((row) => moving.has(row.id))
+                .reduce((latest, { occurredAt }) => {
+                  const own = occurredAt.slice(0, 7);
+                  return own > latest ? own : latest;
+                }, "");
+        const result = await removeTransactions(ids, () => get().saveGroup(operation, group));
+        if (month) set((prev) => ({ groupMonths: { ...prev.groupMonths, [group.id]: month } }));
         return result;
       },
 
@@ -381,6 +370,11 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       removeGoal: async (id) => {
         await deleteGoalApi(id);
         await load();
+      },
+
+      chooseCategorySet: async (set) => {
+        await groupFetch("/api/categories/setup", { set });
+        if ((await load()) === "failed") throw new Error("Couldn't reload your categories.");
       },
 
       sweepRoundups: async () => {
@@ -487,4 +481,6 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       },
     };
   });
+  followAccountTheme(store);
+  return store;
 }

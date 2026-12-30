@@ -1,3 +1,5 @@
+import type { CategorySet } from "@/lib/categories/category-set";
+import type { Preferences } from "@/lib/user/preferences";
 import type { IncomeSourceInput } from "@/lib/api";
 import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
@@ -18,7 +20,7 @@ import type {
 } from "@/lib/api";
 import type { AppLocale, LocalePref } from "@/lib/locale";
 import type { TrendPeriod } from "@/lib/reports";
-import type { TrendsSide } from "@/lib/trends-page";
+import type { TrendsView } from "@/lib/trends-page";
 import type { SortDir, SortKey } from "@/lib/search";
 import type {
   AddMode,
@@ -57,6 +59,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   /** Amounts of the Personal budget that changed, by month. */
   budgetChanges: BudgetChange[];
   businesses: Business[];
+  /** The first-run category question is waiting for an answer (see CategorySetup). */
+  askCategorySet: boolean;
 
   // Mobile navigation
   mobileScreen: MobileScreen;
@@ -148,7 +152,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
   // Selected reporting period on the Trends view (this month / 6m / 12m / YTD).
   trendPeriod: TrendPeriod;
   // Which half of Trends leads the page: spending (default) or income.
-  trendSide: TrendsSide;
+  trendSide: TrendsView;
   // Shared Personal month for Overview, Transactions, Budget and Bills.
   // New sessions start in the current month; an explicit empty key retains
   // the existing latest-data fallback used by legacy callers.
@@ -191,10 +195,6 @@ export interface AppActions {
   setHomeNotes: (enabled: boolean) => void;
   setBalancesHidden: (hidden: boolean) => void;
   set: (patch: Partial<AppState>) => void;
-  /** Set the theme preference, persist it, and update the `.dark` class on
-   *  <html>. "system" resumes following the device setting. */
-  setVisualTheme: (theme: VisualTheme) => void;
-  setThemePref: (pref: "system" | "light" | "dark") => void;
   goMobile: (screen: MobileScreen) => void;
   openCategory: (id: string, own?: boolean) => void;
   openTransaction: (id: string) => void;
@@ -217,16 +217,21 @@ export interface AppActions {
   bulkInclude: (ids: string[]) => Promise<number>;
   bulkDelete: (ids: string[]) => Promise<number>;
   deleteTransaction: (id: string) => Promise<void>;
-  /** Save a new group expense that replaces one Personal purchase. */
+  /** Save the group expenses that replace these Personal purchases. */
   moveToGroup: (
-    id: string,
+    ids: string[],
     operation: GroupOperation,
     group: GroupWriteTarget,
   ) => Promise<GroupSaveResult>;
   updateProfile: (input: ProfileInput) => Promise<void>;
+  /** Show appearance choices at once and save them to the account; a failed save goes back
+   *  and rejects. */
+  savePreferences: (choice: Preferences) => Promise<void>;
   acknowledgeRelease: (version: number) => Promise<void>;
   saveGoal: (input: GoalInput, id?: string) => Promise<void>;
   removeGoal: (id: string) => Promise<void>;
+  /** Answer the first-run question; rejects until the ledger shows the new categories. */
+  chooseCategorySet: (set: CategorySet) => Promise<void>;
   sweepRoundups: () => Promise<RoundupSweepResult>;
   saveRecurring: (input: RecurringInput, id?: string) => Promise<void>;
   removeRecurring: (id: string) => Promise<void>;

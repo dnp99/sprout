@@ -115,6 +115,7 @@
     "accounts": "账户"
   },
   "budget": {
+    "manageCategories": "您可以随时在<link>设置 → 分类</link>中添加、重命名或删除分类。",
     "planned": "计划",
     "spent": "已花费",
     "left": "剩余",
@@ -228,6 +229,24 @@
     "yesterday": "昨天",
     "recordedAt": "记录于 {time}"
   },
+  "categorySet": {
+    "title": "您希望分类有多详细？",
+    "intro": "每笔消费都会归入一个分类，方便您了解钱花在哪里。",
+    "simple": {
+      "name": "简单",
+      "body": "{count} 个日常分类。选择快捷，便于做预算，适合刚开始使用。"
+    },
+    "detailed": {
+      "name": "详细",
+      "body": "{count} 个分类，含 {children} 个子分类。能准确显示钱花在哪里，但每次可选项更多。"
+    },
+    "example": "例如：",
+    "later": "您可以随时在“设置 → 分类”中添加、重命名或删除分类。",
+    "failed": "未能保存您的选择。请检查网络连接后重试。",
+    "saving": "正在保存…",
+    "group": "初始分类",
+    "continue": "继续"
+  },
   "checklist": {
     "captureTools": "记账工具",
     "voiceText": "语音与文字",
@@ -335,20 +354,19 @@
     "unassignedIncome": "未分配来源的收入",
     "merchant": "商户",
     "group": "群组",
-    "periodMonth": "本月",
+    "periodMonth": "单月",
     "periodMonthShort": "月",
-    "period6m": "最近 6 个月",
+    "period6m": "6 个月",
     "period6mShort": "6 个月",
-    "period12m": "最近 12 个月",
+    "period12m": "12 个月",
     "period12mShort": "12 个月",
     "periodYtd": "年初至今",
     "periodYtdShort": "年初至今",
     "noSpendingPeriod": "此期间暂无支出。",
-    "emptyBody": "记录一两个月的收支后，这里会显示趋势。"
+    "emptyBody": "添加第一笔交易后，这里会显示趋势。"
   },
   "settingsPage": {
     "categoryManagement": "分类管理",
-    "categoryScope": "个人与群组账本使用相同的初始默认分类。自行添加的分类及后续修改仅用于各自账本，不会互相同步。",
     "title": "设置",
     "editProfileModal": "编辑个人资料",
     "editProfile": "编辑个人资料",
@@ -364,6 +382,16 @@
     "currency": "货币",
     "budgetCycle": "预算周期",
     "appearance": "外观",
+    "icons": {
+      "category": "分类图标",
+      "categoryHint": "没有对应线条图标的表情符号会保持不变。",
+      "emoji": "表情符号",
+      "line": "线条图标",
+      "transaction": "交易旁的图标",
+      "transactionHint": "没有徽标的商家显示首字。",
+      "store": "商家徽标",
+      "categoryIcon": "分类图标"
+    },
     "visualTheme": {
       "label": "视觉主题",
       "vibrant": "明快",
@@ -415,6 +443,7 @@
       "refundBodyNoMerchant": "{actor}记录了一笔{amount}的退款。",
       "importedBody": "{actor}导入了{count}笔账单。",
       "copiedBody": "{actor}向此群组复制了{count}笔账单。",
+      "addedBody": "{actor}添加了{count}笔支出。",
       "expenseDeletedBody": "{actor}删除了一笔在{merchant}的支出，金额为{amount}。",
       "expenseDeletedBodyNoMerchant": "{actor}删除了一笔{amount}的支出。",
       "incomeDeletedBody": "{actor}删除了一笔{merchant}的收入，金额为{amount}。",
@@ -1438,6 +1467,7 @@
       "joined": "加入了群组",
       "imported": "导入了交易",
       "entryAdded": "添加了记录",
+      "entriesAdded": "添加了多条记录",
       "entryEdited": "编辑了记录",
       "entryVoided": "删除了记录",
       "repaymentAdded": "记录了还款",
@@ -1835,6 +1865,8 @@
     "details": "群组信息",
     "members": "成员与邀请",
     "activity": "活动记录",
+    "organizeShort": "整理",
+    "addShort": "添加",
     "searchCategories": "搜索分类",
     "noCategories": "没有匹配的分类。",
     "ruleHelp": "规则如何运作",
@@ -1998,6 +2030,22 @@
     "noComparisonAverage": "过去 6 个月没有记录，无法对比。",
     "sixMonthAverage": "6 个月平均",
     "show": "显示",
+    "both": "对比",
+    "netIn": "净额 · {period}",
+    "chartFlow": "每月收入与支出",
+    "openFlowMonth": "查看 {month}：收入 {income}，支出 {spending}，净额 {net}",
+    "flowMonth": "{month} · 收入 {income} · 支出 {spending} · 净额 {net}",
+    "historyOf": "{name}每月金额",
+    "averageMonth": "平均每月 {amount}",
+    "chartDays": "每日支出",
+    "chartMonths": "逐月对比",
+    "chartMoneyFlow": "收入去向",
+    "flowLeft": "结余",
+    "flowRest": "其他全部",
+    "flowPartRest": "其他",
+    "fullScreen": "全屏查看“{chart}”",
+    "month": "月份",
+    "pieTotal": "合计",
     "savedShare": "结余率",
     "yourShareFigure": "您的分摊",
     "youPaidFigure": "您已付",
@@ -2207,7 +2255,19 @@
     "confirmTitle": "移到 {name}？",
     "confirmWarning": "群组中的所有人都会看到这笔支出。此操作无法撤销。",
     "cancel": "取消",
-    "confirm": "移动"
+    "confirm": "移动",
+    "bulkSummary": "{count} 笔消费 · {total}",
+    "bulkSkipped": "所选记录中有 {count} 条会留在个人账本。只有你自己的支出可以移动。",
+    "bulkTooMany": "一次最多可移动 {max} 笔消费。请减少选择后重试。",
+    "bulkMatched": "每笔消费会按此群组已有的用法自动选择分类，之后可以在群组中修改。",
+    "bulkCategory": "{count} 笔未匹配消费的分类",
+    "bulkSubmit": "将 {count} 笔移到 {name}",
+    "bulkDone": "已将 {count} 笔消费移到 {name}",
+    "bulkReplaced": "个人账本中的 {total} 将替换为你的份额，共 {share}。",
+    "bulkLeaves": "这些消费共 {total}，将完全移出个人账本。",
+    "bulkNotes": "有 {count} 笔消费不会保留份额，其私人备注会被删除。",
+    "bulkConfirmTitle": "将 {count} 笔消费移到 {name}？",
+    "bulkWarning": "群组中的所有人都会看到这些支出。此操作无法撤销。"
   },
   "accounts": {
     "cash": "现金账户",

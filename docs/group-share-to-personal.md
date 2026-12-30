@@ -162,7 +162,8 @@ to Personal" on that record again does.
 ## Move to group
 
 A purchase already in Personal can become a group expense, so nobody has to sync or
-share their own accounts. It covers typed, imported and bank purchases, one at a time.
+share their own accounts. It covers typed, imported and bank purchases, one at a time or
+[several at once](#move-several-at-once).
 
 - **Where:** **Move to group** in the row's … menu and in the transaction editor, on
   phones and desktop (`useMoveToGroup`). Only expenses have it, and only when the person
@@ -177,7 +178,7 @@ share their own accounts. It covers typed, imported and bank purchases, one at a
   whole group will see the expense. It is asked only once the form can be saved, and Cancel
   returns to the form unchanged.
 - **The save** is the group's `entry` operation plus `movePersonalId`. `mutateGroup` deletes
-  the purchase (`takePurchase`), records the expense and adds the share in one database
+  the purchase (`takePurchases`), records the expense and adds the share in one database
   transaction, so a failure changes nothing. A purchase that is already gone fails the
   save, and a retried request returns the first result, so it can never move twice.
 - **Private details:** the note, business, budget exclusion, schedule link and round-up
@@ -189,6 +190,28 @@ share their own accounts. It covers typed, imported and bank purchases, one at a
   person's own [Accounts page](bank-sync.md#accounts-page) keeps listing it, with the group's name.
 - **No undo.** Delete the group expense and add the purchase to Personal again by hand.
   Importing an old statement that contains the purchase can also add it again.
+
+### Move several at once
+
+- **Where:** **Move to group** for a selection in Personal Transactions: the phone's
+  **Actions** menu and the desktop **Edit multiple** bar (`useBulkMove`). It shows when the
+  person has an active group and at least one selected record can move. Other selected
+  records, such as income, stay in Personal, and the dialog says how many.
+- **The dialog** (`BulkMoveDialog`) shares the group picker with the single move
+  (`useMoveTarget`). The person is the payer, and each expense follows the group's split
+  rules. Amounts, dates and merchants can't be edited there.
+- **Categories:** each purchase is matched as in the single move. Purchases without a match
+  all get one group category, which must be chosen before saving.
+- **Share:** one "Add my share to Personal" choice covers all of them, showing the total.
+  Each share keeps its purchase's own Personal category; without one, the usual rules
+  pick it. Unlike the single form, this doesn't change the remembered category pairs,
+  because nobody chose them.
+- **The save** is one `movePurchases` operation of up to 200 purchases
+  ([`move-many.ts`](../src/lib/group-personal/move-many.ts)). It sends only ids and
+  categories; the server reads the rest from the purchases. Everything is in one database
+  transaction, so if one can't move, none do, and a retried request can't move them twice.
+- **What the group sees:** one "Added records" activity (`entriesAdded`) and one alert with
+  the number of expenses, not that they were moved.
 
 ## API
 
@@ -205,7 +228,7 @@ Prefs and removals never bump the group revision — they are personal data.
 - Group APIs return only the requester's own Personal context; Personal APIs
   never expose other members' shares or settings.
 - No group row is created, changed or deleted by syncing shares. Move to group creates
-  one expense, which the person fills in and saves themselves.
+  only the expenses that the person chooses and saves themselves.
 - Account deletion cascades the member's copies, links, maps, prefs and
   notices; group history is untouched.
 - Personal CSV export includes the copies; group CSV is unchanged.
@@ -221,7 +244,7 @@ Prefs and removals never bump the group revision — they are personal data.
 
 ## Tests
 
-`share.test.ts`, `preview.test.ts` and `validation.test.ts` cover the pure
+`share.test.ts`, `preview.test.ts`, `move-plan.test.ts` and `validation.test.ts` cover the pure
 rules. `locked.test.ts` covers which edits the lock rejects.
 `sync.integration.test.ts` covers settings gating, refunds, void, the
 read-only share and the one-time re-sync, rollback, group/account deletion and removal; like the other

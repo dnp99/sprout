@@ -5,6 +5,7 @@ import {
   buildTrendsPage,
   comparisonWindows,
   DEFAULT_TRENDS_FILTERS,
+  trendsRowHas,
   trendsRows,
   type TrendsPageInput,
 } from "./trends-page";
@@ -189,6 +190,28 @@ describe("filters", () => {
   });
 });
 
+describe("income against spending", () => {
+  it("nets each month, and the months add up to the summary", () => {
+    const page = build(
+      [
+        row("2026-11-02", 50000, { isIncome: true }),
+        row("2026-11-05", -60000),
+        row("2026-11-06", 5000, { kind: "reimbursement" }),
+        row("2026-12-02", 40000, { isIncome: true }),
+      ],
+      { period: "6m" },
+    );
+    expect(page.flow!.slice(-2)).toEqual([
+      { key: "2026-11", incomeCents: 50000, spendingCents: 55000, netCents: -5000 },
+      { key: "2026-12", incomeCents: 40000, spendingCents: 0, netCents: 40000 },
+    ]);
+    expect(page.flow!.reduce((total, month) => total + month.netCents, 0)).toBe(
+      page.summary.netCents,
+    );
+    expect(build([]).flow).toBeNull();
+  });
+});
+
 describe("trendsRows", () => {
   it("adds up to the headline and its change, including categories that stopped", () => {
     const page = build([
@@ -230,5 +253,50 @@ describe("trendsRows", () => {
       ["flexible", 6500, 2],
       ["fixed", 2000, 1],
     ]);
+  });
+
+  const family = [
+    { id: "food", name: "Groceries" },
+    { id: "snacks", name: "Other", parentId: "food" },
+    { id: "travel", name: "Travel" },
+    { id: "taxi", name: "Other", parentId: "travel" },
+  ] as Category[];
+  const familyRows = [
+    row("2026-12-05", -6000),
+    row("2026-12-06", -2000, { categoryId: "snacks", categoryName: "Other" }),
+    row("2026-12-07", -500, { categoryId: "taxi", categoryName: "Other" }),
+    row("2026-11-05", -1500, { categoryId: "snacks", categoryName: "Other" }),
+  ];
+
+  it("counts subcategories in their parent, whose parts add up to it", () => {
+    const tree = { ...context, categories: family };
+    const rows = trendsRows(build(familyRows), "category", tree);
+    const brief = (list: typeof rows) => list.map((r) => [r.key, r.cents, r.deltaCents]);
+    // Two subcategories called "Other" stay with their own parents.
+    expect(brief(rows)).toEqual([
+      ["food", 8000, 6500],
+      ["travel", 500, 500],
+    ]);
+    expect(brief(rows[0].parts!)).toEqual([
+      ["own:food", 6000, 6000],
+      ["snacks", 2000, 500],
+    ]);
+    const behind = (key: string) =>
+      familyRows.filter((r) => trendsRowHas(r, key, "category", tree)).map((r) => r.amountCents);
+    expect(behind("food")).toEqual([-6000, -2000, -1500]);
+    expect(behind("own:food")).toEqual([-6000]);
+    expect(behind("snacks")).toEqual([-2000, -1500]);
+    const alone = build([row("2026-12-05", -6000)]);
+    expect(trendsRows(alone, "category", tree)[0].parts).toBeUndefined();
+  });
+
+  it("filters by a parent together with its subcategories", () => {
+    const total = (category: string) =>
+      build(familyRows, {
+        categories: family,
+        filters: { ...DEFAULT_TRENDS_FILTERS, category },
+      }).totalCents;
+    expect(total("food")).toBe(8000);
+    expect(total("snacks")).toBe(2000);
   });
 });

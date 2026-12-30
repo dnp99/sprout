@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/overlays";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -16,6 +17,7 @@ export function SpendingReportTransactions({
   rows,
   onClose,
   groupLedger = false,
+  children,
 }: {
   title: string;
   range: string;
@@ -23,6 +25,8 @@ export function SpendingReportTransactions({
   rows: Transaction[];
   onClose: () => void;
   groupLedger?: boolean;
+  /** Context for the total, between it and its records. */
+  children?: ReactNode;
 }) {
   const fmt = useFormatters();
   const group = useTranslations("groups");
@@ -31,6 +35,7 @@ export function SpendingReportTransactions({
   return (
     <Modal title={title} subtitle={range} onClose={onClose} width={520}>
       <p className="mb-2 text-2xl font-bold tabular-nums text-ink">{total}</p>
+      {children}
       {rows.length ? (
         <ul className="divide-y divide-edge">
           {rows.map((row) => (

@@ -82,7 +82,6 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
   const View = VIEWS[webView];
   const viewportRef = usePageScrollReset(webView);
 
-  // Trends keeps its own report controls together below the page title.
   const monthScoped = webView === "transactions" || webView === "categories" || webView === "bills";
   const periodLabel = formatMonthYear(new Date(), locale);
 
@@ -139,10 +138,10 @@ export function WebApp({ loading = false }: { loading?: boolean }) {
                   disabledLabel={searchingAllDates ? tTxns("searchingAllDates") : undefined}
                 />
               </>
-            ) : webView === "import" ? (
-              // Import/Export portals its toggle here; a month doesn't apply.
+            ) : webView === "import" || webView === "trends" ? (
+              // Import/Export portals its toggle here, and Trends its own dates.
               <HeaderActionsSlot />
-            ) : ["accounts", "trends", "settings", "goals"].includes(webView) ? null : (
+            ) : ["accounts", "settings", "goals"].includes(webView) ? null : (
               <MonthSelector label={periodLabel} />
             )}
           </div>

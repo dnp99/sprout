@@ -78,8 +78,8 @@ surfaces, hairline borders, a terracotta accent, and full **light + dark** mode.
    theme; just use the tokens.
 2. **Dark mode** is class-based (`darkMode: "class"`). The store holds a
    `themePref` (`"system"` default, or `"light"`/`"dark"`) and the resolved
-   `theme`; `setThemePref` persists the choice to `localStorage` (`sprout-theme`;
-   "system" removes the key). **System is the default and follows the device's
+   `theme`; `savePreferences` saves the choice to the account and keeps a copy in
+   `localStorage` (`sprout-theme`; "system" removes the key). **System is the default and follows the device's
    `prefers-color-scheme` live** until the user overrides it. A no-FOUC script in
    [`root-document.tsx`](src/app/root-document.tsx) applies the `.dark` class before hydration.
    The System/Light/Dark toggle lives in Settings → Appearance.
@@ -177,8 +177,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   including dropdowns and dialogs. Preserve existing corner radii and border
   treatments. Keep ledger-specific functions in logical secondary areas for
   later review, without changing their permissions or accounting behavior.
-- Settings is one page per ledger, headed by the open ledger's name, then Your
-  account, then Help & app; there is no separate account dialog. The phone avatar
+- Settings is one page per ledger: Your account first, then the open ledger under
+  its name, then Help & app; there is no separate account dialog. The phone avatar
   and the desktop rail's bottom Account menu (no avatar, name or greeting in the
   rail) hold the same three entries: Settings, Appearance and a separated Sign
   out. The mobile tabs are Home, Transactions (labelled "Records" in the bar
@@ -197,7 +197,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   only responsive layout and interaction sizing differ. Do not introduce a
   separate mobile dark palette.
 - Outside single-record detail/edit views, use compact accessible pencil/trash
-  actions for Edit/Delete. Keep explicit labels in individual editors and
+  actions for Edit/Delete; in Settings → Categories the row itself edits, without a
+  pencil. Keep explicit labels in individual editors and
   destructive confirmations. UI text is non-selectable; editable form text
   retains selection/copy/paste. Both ledgers share the two-level category
   organizer for multiple children, drag ordering and attaching/detaching.

@@ -18,6 +18,7 @@ export function withSummary(prev: AppState, data: SummaryData): Partial<AppState
     incomeSources: data.incomeSources,
     budgetChanges: data.budgetChanges,
     businesses: data.businesses,
+    askCategorySet: data.askCategorySet,
     loaded: true,
     loadError: false,
     transactionsLoading: prev.transactionsLoading || !prev.loaded,

@@ -1,84 +1,107 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChartTooltip } from "@/components/ui/ChartTooltip";
 import { useFormatters } from "@/i18n/useFormatters";
 import { buildMoneyAxis } from "@/lib/chart-axis";
-import { showsPhoneMonthLabel } from "@/lib/chart-labels";
+import type { SpendingBar } from "@/lib/spending-bars";
 import type { TrendsMonthPoint } from "@/lib/trends-page";
-import { ChartFrame } from "./ChartFrame";
-import { CHART_INK, MIN_AXIS_CENTS, trendsFocus } from "./trends-ui";
+import { LayeredMonthBar, MonthBar, MonthChart } from "./MonthChart";
+import { CHART_INK, MIN_AXIS_CENTS, sliceInk } from "./trends-ui";
 
-/** One bar per month. Each whole column opens its month, so a small month is
- * as easy to tap as a large one. */
+/** Spending only: what each bar is made of, and what a usual month comes to. */
+export interface SpendingLayers {
+  /** Category keys in the ring's order; null for everything else. */
+  layers: (string | null)[];
+  bars: SpendingBar[];
+  averageCents: number | null;
+}
+
+/** One bar per month for the side on screen. Spending is split into the ring's
+ * colours, so a tall month shows what made it tall. */
 export function TrendsMonthBars({
   points,
+  spending,
+  slices,
+  nameOf,
   onOpenMonth,
 }: {
   points: TrendsMonthPoint[];
+  spending: SpendingLayers | null;
+  /** Colours in use here: the ring's own count on the card or in full screen. */
+  slices: number;
+  nameOf: (key: string) => string;
   onOpenMonth: (month: string) => void;
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
-  const [hovered, setHovered] = useState<string | null>(null);
+  // A usual month of nothing is not worth a line or a legend.
+  const averageCents = Math.max(0, spending?.averageCents ?? 0) || null;
+  // One category fills every bar, and the ring is left out then too.
+  const layers = spending && spending.layers.length > 1 ? spending.layers : [];
+  const inks = layers.map((key, index) => sliceInk(key === null ? null : index, slices));
   const axis = buildMoneyAxis(
     Math.max(MIN_AXIS_CENTS, ...points.map((point) => point.cents)),
     2,
     fmt.locale,
   );
   return (
-    <ChartFrame
-      ticks={axis.ticks}
-      maxCents={axis.maxCents}
-      labels={points.map((point, index) => (
-        <span
-          key={point.key}
-          className={`absolute -translate-x-1/2 whitespace-nowrap ${showsPhoneMonthLabel(index, points.length) ? "" : "max-lg:invisible"}`}
-          style={{ left: `${((index + 0.5) / points.length) * 100}%` }}
-        >
-          {fmt.shortMonthKey(point.key)}
-        </span>
-      ))}
-    >
-      <div role="group" aria-label={t("chartByMonth")} className="absolute inset-0 flex items-end">
-        {points.map((point, index) => {
-          const height = `${(Math.max(0, point.cents) / axis.maxCents) * 100}%`;
-          return (
-            <button
-              key={point.key}
-              type="button"
-              aria-label={t("openMonth", {
-                month: fmt.monthKey(point.key),
-                amount: fmt.money(point.cents),
-              })}
-              onClick={() => onOpenMonth(point.key)}
-              onMouseEnter={() => setHovered(point.key)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(point.key)}
-              onBlur={() => setHovered(null)}
-              className={`relative flex h-full min-w-0 flex-1 items-end justify-center rounded-[6px] hover:bg-track ${trendsFocus}`}
-            >
-              <span
-                className="block w-[72%] max-w-12 rounded-t-[4px]"
-                // A month with any spending always leaves a visible mark.
-                style={{ height, minHeight: point.cents > 0 ? 3 : 0, background: CHART_INK }}
+    <>
+      <MonthChart
+        axis={axis}
+        label={t("chartByMonth")}
+        onOpenMonth={onOpenMonth}
+        columns={points.map(({ key, cents }, index) => {
+          const month = fmt.monthKey(key);
+          const heightPct = (Math.max(0, cents) / axis.maxCents) * 100;
+          return {
+            key,
+            name: t("openMonth", { month, amount: fmt.money(cents) }),
+            tip: `${month} · ${fmt.money(cents)}`,
+            topPct: heightPct,
+            mark: layers.length ? (
+              <LayeredMonthBar
+                heightPct={heightPct}
+                shares={spending!.bars[index].shares}
+                inks={inks}
               />
-              {hovered === point.key && (
-                <span
-                  className="pointer-events-none absolute inset-x-0"
-                  style={{ bottom: `min(${height}, 78%)` }}
-                >
-                  <ChartTooltip
-                    label={`${fmt.monthKey(point.key)} · ${fmt.money(point.cents)}`}
-                    align={index < 2 ? "start" : index > points.length - 3 ? "end" : "center"}
-                  />
-                </span>
-              )}
-            </button>
-          );
+            ) : (
+              <MonthBar heightPct={heightPct} background={CHART_INK} />
+            ),
+          };
         })}
-      </div>
-    </ChartFrame>
+      >
+        {averageCents !== null && (
+          <span
+            className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-ink opacity-70"
+            style={{ bottom: `${(averageCents / axis.maxCents) * 100}%` }}
+            aria-hidden="true"
+            data-month-average
+          />
+        )}
+      </MonthChart>
+      {(layers.length > 0 || averageCents !== null) && (
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-label text-muted">
+          {layers.map((key, index) => (
+            <li key={key ?? "rest"} className="flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ background: inks[index] }}
+                aria-hidden="true"
+              />
+              {key === null ? t("flowRest") : nameOf(key)}
+            </li>
+          ))}
+          {averageCents !== null && (
+            <li className="flex items-center gap-1.5">
+              <span
+                className="w-3.5 border-t-2 border-dashed border-ink opacity-70"
+                aria-hidden="true"
+              />
+              {t("averageMonth", { amount: fmt.money(averageCents) })}
+            </li>
+          )}
+        </ul>
+      )}
+    </>
   );
 }

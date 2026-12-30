@@ -44,6 +44,7 @@ export const initialState = (): Omit<
   incomeSources: [],
   budgetChanges: [],
   businesses: [],
+  askCategorySet: false,
   mobileScreen: "home",
   txnReturnTo: "history",
   categoryReturnTo: "categories",
@@ -96,7 +97,7 @@ export const initialState = (): Omit<
   groupMoveTxn: null,
   trendMonthKey: "",
   trendPeriod: "month",
-  trendSide: "spending",
+  trendSide: "both",
   viewMonthKey: localCalendarDate().slice(0, 7),
   // SSR defaults; reconciled to localStorage/OS by StoreProvider on mount.
   visualTheme: DEFAULT_VISUAL_THEME,

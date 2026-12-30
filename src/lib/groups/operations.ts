@@ -1,5 +1,6 @@
 import { nextOwner } from "./succession";
 import { applyGroupRule } from "./merchant-rules";
+import { movePurchases } from "@/lib/group-personal/move-many";
 import { applyFeatureOperation } from "./features";
 import { applySplitOperation } from "./split-operations";
 import { deleteGroupCategory } from "./category-delete";
@@ -45,6 +46,8 @@ export async function applyOperation(
   if (op.type === "merchantRule" || op.type === "merchantRuleDelete")
     return applyGroupRule(tx, groupId, actor.id, op);
   if (op.type === "entry") return saveEntry(tx, groupId, actor, op.entry, true);
+  // Keeps Personal shares in step itself, like the group's bulk actions.
+  if (op.type === "movePurchases") return movePurchases(tx, group, actor, op);
   if (op.type === "incomeSource") return addGroupIncomeSource(tx, groupId, op.name);
   if (op.type === "void") return voidEntry(tx, groupId, actor, op.id, op.version, op.reason);
   const members = await tx.select().from(groupMembers).where(eq(groupMembers.groupId, groupId));

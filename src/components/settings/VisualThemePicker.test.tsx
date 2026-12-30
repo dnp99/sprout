@@ -3,11 +3,10 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { VisualThemePicker } from "./VisualThemePicker";
 
-const setVisualTheme = vi.fn();
+const onChange = vi.fn();
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/state/store", () => ({
-  useStore: (selector: (state: unknown) => unknown) =>
-    selector({ visualTheme: "cozy", setVisualTheme }),
+  useStore: (selector: (state: unknown) => unknown) => selector({ visualTheme: "cozy" }),
 }));
 
 it("offers all three palettes and dispatches Elegant without changing color mode", () => {
@@ -16,12 +15,12 @@ it("offers all three palettes and dispatches Elegant without changing color mode
   document.body.append(container);
   const root = createRoot(container);
   try {
-    act(() => root.render(<VisualThemePicker />));
+    act(() => root.render(<VisualThemePicker onChange={onChange} />));
     const buttons = [...container.querySelectorAll("button")];
     expect(buttons.map((button) => button.textContent)).toEqual(["vibrant", "cozy", "elegant"]);
     expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
     act(() => buttons[2].click());
-    expect(setVisualTheme).toHaveBeenCalledWith("elegant");
+    expect(onChange).toHaveBeenCalledWith("elegant");
   } finally {
     act(() => root.unmount());
     container.remove();

@@ -23,6 +23,7 @@ it("does not re-enter transaction loading for an already loaded empty ledger", (
     incomeSources: [],
     budgetChanges: [],
     businesses: [],
+    askCategorySet: false,
   } as SummaryData;
   expect(withSummary(state, summary).transactionsLoading).toBe(false);
   expect(withSummary({ ...state, loaded: false }, summary).transactionsLoading).toBe(true);

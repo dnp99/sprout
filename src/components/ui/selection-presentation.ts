@@ -2,7 +2,8 @@
  * wrappers may choose a preset, but never own selected/focus/radius classes. */
 export interface SelectionPresentation {
   shape?: "pill" | "rounded";
-  size?: "compact" | "regular";
+  /** `slim` is compact with a thinner look on phones; taps still get 44px. */
+  size?: "slim" | "compact" | "regular";
   appearance?: "standard" | "calendar" | "surface" | "choices";
 }
 

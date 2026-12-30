@@ -3,7 +3,14 @@
 import { readEditedHighlight } from "@/lib/edited-highlight";
 import { readBalancesHidden } from "@/lib/hidden-balances";
 import { readHomeNotes } from "@/lib/home-notes/storage";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useStore as useZustandStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import type { AppLocale, LocalePref } from "@/lib/locale";
@@ -14,6 +21,7 @@ import {
   applyVisualTheme,
   readVisualTheme,
 } from "@/lib/appearance";
+import type { CategoryIcons } from "@/lib/user/preferences";
 import type { AppStore } from "./types";
 import { createAppStore } from "./create-store";
 
@@ -85,4 +93,13 @@ export function useStore<T>(selector?: (state: AppStore) => T) {
   const store = useContext(StoreContext);
   if (!store) throw new Error("useStore must be used within a StoreProvider");
   return useZustandStore(store, selector as (state: AppStore) => T);
+}
+
+const unsubscribe = () => {};
+
+/** How to draw categories. Public pages have no store, and always show emoji. */
+export function useCategoryIcons(): CategoryIcons {
+  const store = useContext(StoreContext);
+  const icons = () => store?.getState().user.categoryIcons ?? "emoji";
+  return useSyncExternalStore(store?.subscribe ?? (() => unsubscribe), icons, icons);
 }

@@ -3,6 +3,7 @@ import { Tabs, TabList, TabPanel } from "@/components/ui/Tabs";
 import { BudgetAddAction } from "@/components/shared/BudgetAddAction";
 
 import { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AddCategoryForm } from "@/components/shared/AddCategoryForm";
 import { BudgetSections } from "@/components/shared/budget-tracking/BudgetSections";
 import { MonthlyBudgetCard } from "@/components/shared/budget-tracking/MonthlyBudgetCard";
@@ -13,9 +14,9 @@ import {
 } from "@/components/shared/IncomeSourcesBudgetPanel";
 import { Modal } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/Toast";
+import { useCategoryPage } from "@/hooks/useCategoryPage";
 import { useMonthBudget } from "@/hooks/useMonthBudget";
 import { buildBudgetTrackingView } from "@/lib/budget-view";
-import { filterTransactions, sortTransactions } from "@/lib/search";
 import { budgetSaveMonth, resolveViewMonth } from "@/lib/trends";
 import type { Category } from "@/lib/types";
 import { useStore } from "@/state/store";
@@ -38,7 +39,8 @@ export function Categories() {
   );
   const { showToast } = useToast();
   const [editing, setEditing] = useState<Category | null>(null);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  /** The category whose spending is open in place of the list. */
+  const [selected, setSelected] = useState<{ id: string; own: boolean } | null>(null);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<"expenses" | "income">("expenses");
   const incomePanelRef = useRef<IncomeSourcesBudgetPanelHandle>(null);
@@ -58,21 +60,24 @@ export function Categories() {
       }),
     [poolCents, budgets, categories, recurring, transactions, monthKey, t],
   );
-  const selectedCategory = selectedCategoryId
-    ? categories.find((category) => category.id === selectedCategoryId)
-    : null;
-  const selectedRow = selectedCategoryId
-    ? view.groups
-        .flatMap((group) => group.rows)
-        .find((row) => row.categoryId === selectedCategoryId)
-    : null;
-  const selectedTransactions = selectedCategoryId
-    ? sortTransactions(
-        filterTransactions(transactions, { categoryId: selectedCategoryId, monthKey }),
-        "date",
-        "desc",
-      )
-    : [];
+  const page = useCategoryPage(selected?.id, selected?.own ?? false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const listScroll = useRef(0);
+  // The workspace scrolls inside <main>, below the header, rather than the window.
+  const viewRef = useRef<HTMLDivElement>(null);
+  const scroller = () => viewRef.current?.closest("main");
+  const openCategory = (id: string, own = false) => {
+    if (!categories.some((category) => category.id === id)) return;
+    listScroll.current = scroller()?.scrollTop ?? 0;
+    // Before paint, or a page opened from far down the list would start at its end.
+    flushSync(() => setSelected({ id, own }));
+    scroller()?.scrollTo({ top: 0, behavior: "instant" });
+    pageRef.current?.focus({ preventScroll: true });
+  };
+  const closeCategory = () => {
+    flushSync(() => setSelected(null));
+    scroller()?.scrollTo({ top: listScroll.current, behavior: "instant" });
+  };
 
   const saveMonth = budgetSaveMonth(monthKey);
   const saveAmount = async (id: string, cents: number) => {
@@ -91,7 +96,7 @@ export function Categories() {
 
   return (
     <Tabs value={tab} onChange={setTab} stabilize>
-      <div className="mt-4">
+      <div ref={viewRef} className="mt-4">
         {editing && (
           <Modal title="Edit category" onClose={() => setEditing(null)}>
             <div className="mt-4">
@@ -143,21 +148,25 @@ export function Categories() {
                   monthKey={monthKey}
                   showAddButton={false}
                 />
-              ) : selectedCategory && selectedRow ? (
-                <CategoryDetailPanel
-                  category={selectedCategory}
-                  row={selectedRow}
-                  monthLabel={fmt.monthKey(monthKey)}
-                  transactions={selectedTransactions}
-                  onBack={() => setSelectedCategoryId(null)}
-                  onEdit={() => setEditing(selectedCategory)}
-                  onOpenTransaction={(id) => set({ webEditTxnId: id })}
-                />
+              ) : page ? (
+                <div ref={pageRef} tabIndex={-1} className="outline-none">
+                  <CategoryDetailPanel
+                    category={page.category}
+                    row={page.row}
+                    own={page.own}
+                    monthLabel={page.monthLabel}
+                    transactions={page.transactions}
+                    onBack={closeCategory}
+                    onEdit={() => setEditing(page.category)}
+                    onOpenTransaction={(id) => set({ webEditTxnId: id })}
+                  />
+                </div>
               ) : (
                 <BudgetSections
                   monthKey={monthKey}
+                  ledger="personal"
                   groups={view.groups}
-                  onOpen={editCategory}
+                  onOpen={openCategory}
                   onEdit={editCategory}
                   planning={{
                     fromMonth: saveMonth,

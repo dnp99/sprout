@@ -109,8 +109,8 @@ but a category's real color is per-row data passed via `style`.
   `<html>`. `color-scheme` is set per theme (`:root` light, `.dark` dark) so
   native controls (select popups, scrollbars) follow it too.
 - The store holds `themePref` (`"system"` | `"light"` | `"dark"`) and the
-  resolved `theme`; `setThemePref` (in
-  [`../src/state/store.tsx`](../src/state/store.tsx)) persists the choice to
+  resolved `theme`; `savePreferences` (in
+  [`../src/state/preferences.ts`](../src/state/preferences.ts)) saves the choice to the account and to
   `localStorage` under `sprout-theme` — **"system" is the default and removes the
   key**, so the app keeps following the device's `prefers-color-scheme` live
   (a `matchMedia` listener re-resolves on OS change while on "system").
@@ -298,8 +298,8 @@ border-edge bg-card` (mobile). The border defines the edge; `bg-card` gives the
   sort glyphs, empty-state tiles, etc.
 - The selected page's navigation icon is **solid**, in both desktop sidebars and the
   phone bar. `navIcon` in `src/components/shared/nav-icons.ts` picks the version.
-- Icons people choose (categories, income sources, goals, businesses) are real emoji.
-  Render them through `EntitySymbol`. Sprout's own fixed marks stay line icons, through
+- Icons people choose (categories, income sources, goals, businesses) are stored as emoji.
+  Render them through `EntitySymbol`, which draws a line icon for people who prefer those. Sprout's own fixed marks stay line icons, through
   `LineSymbol`. See [Emoji and line icons](#emoji-and-line-icons).
 - Choose any emoji with `EmojiPickerButton`. See [emoji-picker.md](emoji-picker.md).
 
@@ -542,7 +542,9 @@ same semantic classes and retain their existing shapes and behavior.
 ## Emoji and line icons
 
 In every palette and layout, `EntitySymbol` shows the stored `emoji` of a category,
-income source, goal or business as the device's own emoji, or 🏷️ when there is none.
+income source, goal or business as the device's own emoji, or 🏷️ when there is none. People can
+choose line icons instead ([appearance.md](appearance.md#icons)). Where someone picks an emoji, and
+on public pages, `EmojiSymbol` always shows the emoji.
 Navigation, buttons and Sprout's own marks (wordmark, loading, empty and help screens)
 are Lucide line icons; `LineSymbol` draws the ones keyed by an emoji. Native selects show
 text names; translated UI copy contains no decorative emoji. See
@@ -764,10 +766,12 @@ Content tabs, segmented filters and page/context navigation share the internal
 `selection-presentation` attributes and `selection-controls.css` visual foundation.
 Use `ui/Tabs`, `ui/SegmentedControl` or `ui/Navigation` according to behavior; do
 not implement a fourth selected-item style. Shared `shape` (`pill`/`rounded`),
-`size` (`compact`/`regular`) and semantic appearance presets own the track, item
+`size` (`slim`/`compact`/`regular`) and semantic appearance presets own the track, item
 and indicator together. Use the icon slot and translated label, and reserve
 `className` for surrounding placement/width. All sizes keep 44px targets and
-semantic focus/disabled/selected states. See [shared navigation](shared-navigation.md)
+semantic focus/disabled/selected states. `slim` matches `compact` on desktop; on phones
+the track is 46px tall, the height of the month picker, because the gap around the fill
+is part of each button. Trends uses it. See [shared navigation](shared-navigation.md)
 for exact APIs, palette-specific preset roles, routing and keyboard contracts.
 
 ### Typography consistency follow-up

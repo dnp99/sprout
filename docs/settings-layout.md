@@ -19,7 +19,9 @@ archive" (`#settings-management`) contains archive/reopen, leave, create and joi
 controls. See [Group sections](#group-sections).
 
 Your account (`#settings-profile`, `-security`, `-appearance`, `-notifications`)
-sits between the ledger's sections and Help & app on both ledgers' pages. The
+comes first on both ledgers' pages, then the ledger's sections, then Help & app
+(`AREAS` in `SettingsWorkspace`), so desktop opens on Profile. `ProfileCard` shows what Edit can
+change, the Personal emoji, name and budget cycle, with the email. The
 avatar and desktop Account menus open this page, or its Appearance section. See
 [account access](account-and-ledger-navigation.md#account-access).
 Appearance also contains the existing on-device edited-record highlight

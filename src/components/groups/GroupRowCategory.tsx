@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CategoryMenuButton } from "@/components/shared/CategoryMenuButton";
 import { rowPickerClass } from "@/components/shared/InlineCategoryPicker";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { useToast } from "@/components/ui/Toast";
 import { groupCategorySuggestions, newGroupCategory } from "@/hooks/useCategoryMenu";
 import { orderGroupCategories } from "@/lib/groups/category-tree";
@@ -73,7 +72,6 @@ export function GroupRowCategory({
           if (!id) throw new Error(g("failed"));
           return id;
         }}
-        leading={category && <EntitySymbol emoji={category.emoji} size={16} />}
         className={rowPickerClass(!category)}
       />
     </span>

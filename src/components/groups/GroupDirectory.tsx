@@ -11,6 +11,8 @@ import {
 } from "@/lib/groups/context-navigation";
 import { useSearchParams, useRouter } from "next/navigation";
 import { DEFAULT_GROUP_EMOJI, splitGroupName } from "@/lib/groups/group-name";
+import { CategorySetPicker } from "@/components/shared/CategorySetPicker";
+import type { CategorySet } from "@/lib/categories/category-set";
 import { GroupCards } from "./GroupCards";
 import { GroupNameField } from "./GroupNameField";
 import { primaryClass, buttonClass, inputClass, Field, Panel } from "./ui";
@@ -20,6 +22,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
   const list = useStore((s) => s.groupList),
     load = useStore((s) => s.loadGroupList),
     t = useTranslations("groups"),
+    categoryText = useTranslations("categorySet"),
     router = useRouter();
   const search = useSearchParams();
   const section = contextSection("/groups", search.get("section"));
@@ -28,7 +31,10 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
   const pendingInvite = useRef(false);
   const invitationAction = useRef<HTMLButtonElement>(null);
   const focusedInvite = useRef(false);
-  const pendingCreate = useRef<{ name: string; key: string } | null>(null);
+  const pendingCreate = useRef<{ name: string; categorySet: CategorySet; key: string } | null>(
+    null,
+  );
+  const [categorySet, setCategorySet] = useState<CategorySet>("simple");
   const [name, setName] = useState(""),
     [token, setToken] = useState(""),
     [preview, setPreview] = useState<{ id: string; name: string } | null>(null),
@@ -112,8 +118,9 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
     setBusy(true);
     setError("");
     try {
-      if (type === "create" && pendingCreate.current?.name !== name)
-        pendingCreate.current = { name, key: crypto.randomUUID() };
+      const pending = pendingCreate.current;
+      if (type === "create" && (pending?.name !== name || pending.categorySet !== categorySet))
+        pendingCreate.current = { name, categorySet, key: crypto.randomUUID() };
       let code = token.trim();
       if (code.includes("?")) {
         try {
@@ -123,7 +130,7 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
       const data = await groupFetch<{ id: string; name: string }>(
         "/api/groups",
         type === "create"
-          ? { type, name, mutationId: pendingCreate.current?.key }
+          ? { type, name, categorySet, mutationId: pendingCreate.current?.key }
           : { type, token: code },
       );
       if (type === "create") pendingCreate.current = null;
@@ -189,6 +196,12 @@ export function GroupDirectory({ embedded = false }: { embedded?: boolean }) {
               >
                 <h2 className="font-bold">{t("create")}</h2>
                 <GroupNameField value={name} onChange={setName} />
+                <CategorySetPicker
+                  value={categorySet}
+                  onChange={setCategorySet}
+                  label={categoryText("group")}
+                  disabled={busy}
+                />
                 <p className="text-xs text-muted">{t("cadOnly")}</p>
                 <button
                   disabled={busy || !splitGroupName(name).label}

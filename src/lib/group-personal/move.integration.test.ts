@@ -129,6 +129,61 @@ describe.skipIf(!url)("Move to group on isolated PostgreSQL", () => {
     expect(await rows(f.a)).toHaveLength(1);
   });
 
+  const batch = async (ids: string[], enabled: boolean, categoryId = f.category) =>
+    parseOperation({
+      type: "movePurchases",
+      purchases: ids.map((id) => ({ id, categoryId })),
+      personalShare: { enabled },
+      mutationId: randomUUID(),
+      revision: (await snapshot(f.a, f.g)).group.revision,
+    });
+
+  it("moves several purchases in one save, each with its own details", async () => {
+    const first = await purchase({ excludeFromBudget: true });
+    const second = await purchase({
+      merchant: "Maple Market",
+      amountCents: -5000,
+      note: null,
+      occurredAt: new Date("2026-10-20T12:00:00Z"),
+    });
+    const sent = await batch([first, second], true);
+    const result = await mutateGroup(f.a, f.g, sent);
+    // A retried request must not move or record anything again.
+    expect(await mutateGroup(f.a, f.g, sent)).toEqual(result);
+    const mine = (await rows(f.a)).sort((x, y) => x.amountCents - y.amountCents);
+    expect(mine).toMatchObject([
+      { merchant: "Maple Market", amountCents: -2500, source: "group", note: null },
+      { merchant: "Maple Cafe", amountCents: -1000, note: "Private note", excludeFromBudget: true },
+    ]);
+    const saved = (await entries()).sort((x, y) => x.amountCents - y.amountCents);
+    expect(saved).toMatchObject([
+      { merchant: "Maple Market", amountCents: -5000, payerId: f.am, occurredOn: "2026-10-20" },
+      { merchant: "Maple Cafe", amountCents: -2000, note: "", occurredOn: "2026-10-25" },
+    ]);
+    const log = await getDb().select().from(groupActivity).where(eq(groupActivity.groupId, f.g));
+    expect(log.filter((event) => event.action === "entriesAdded")).toHaveLength(1);
+    expect(JSON.stringify(log)).not.toMatch(new RegExp(`Private note|${first}|${second}`));
+  });
+
+  it("leaves nothing in Personal when the share is off", async () => {
+    await mutateGroup(f.a, f.g, await batch([await purchase(), await purchase()], false));
+    expect(await rows(f.a)).toEqual([]);
+    expect(await entries()).toHaveLength(2);
+  });
+
+  it("moves none of them when one can't move", async () => {
+    const mine = await purchase();
+    const theirs = await purchase({ userId: f.b });
+    const income = await purchase({ amountCents: 2000, kind: "income" });
+    for (const other of [theirs, income, randomUUID()])
+      await expect(mutateGroup(f.a, f.g, await batch([mine, other], true))).rejects.toThrow();
+    await expect(mutateGroup(f.a, f.g, await batch([mine], true, randomUUID()))).rejects.toThrow(
+      "Choose an active group category.",
+    );
+    expect((await rows(f.a)).map((row) => row.id).sort()).toEqual([mine, income].sort());
+    expect(await entries()).toEqual([]);
+  });
+
   it("leaves Personal untouched when the group save fails", async () => {
     const id = await purchase();
     const bad = await request(id, true, { categoryId: randomUUID() });

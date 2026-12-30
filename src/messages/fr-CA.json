@@ -115,6 +115,7 @@
     "accounts": "Comptes"
   },
   "budget": {
+    "manageCategories": "Vous pouvez ajouter, renommer ou supprimer des catégories en tout temps dans <link>Paramètres → Catégories</link>.",
     "planned": "Prévu",
     "spent": "Dépensé",
     "left": "Restant",
@@ -228,6 +229,24 @@
     "yesterday": "Hier",
     "recordedAt": "Saisi le {time}"
   },
+  "categorySet": {
+    "title": "Quel niveau de détail pour vos catégories?",
+    "intro": "Chaque achat va dans une catégorie, pour que vous voyiez où va votre argent.",
+    "simple": {
+      "name": "Simple",
+      "body": "{count} catégories courantes. Rapides à choisir et faciles à budgéter. Idéal pour commencer."
+    },
+    "detailed": {
+      "name": "Détaillé",
+      "body": "{count} catégories et {children} sous-catégories. Montre précisément où va l’argent, mais il y a plus de choix chaque fois."
+    },
+    "example": "Par exemple :",
+    "later": "Vous pouvez ajouter, renommer ou supprimer des catégories en tout temps dans Paramètres → Catégories.",
+    "failed": "Votre choix n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
+    "saving": "Enregistrement…",
+    "group": "Catégories de départ",
+    "continue": "Continuer"
+  },
   "checklist": {
     "captureTools": "Outils de saisie",
     "voiceText": "Voix et texte",
@@ -335,20 +354,19 @@
     "unassignedIncome": "Revenu non attribué",
     "merchant": "Commerçant",
     "group": "Groupe",
-    "periodMonth": "Ce mois-ci",
+    "periodMonth": "Mois",
     "periodMonthShort": "Mois",
-    "period6m": "6 derniers mois",
+    "period6m": "6 mois",
     "period6mShort": "6 mois",
-    "period12m": "12 derniers mois",
+    "period12m": "12 mois",
     "period12mShort": "12 mois",
     "periodYtd": "Année à ce jour",
     "periodYtdShort": "Année",
     "noSpendingPeriod": "Aucune dépense sur cette période.",
-    "emptyBody": "Suivez vos dépenses un mois ou deux et vos tendances apparaîtront ici."
+    "emptyBody": "Ajoutez votre première transaction et vos tendances apparaîtront ici."
   },
   "settingsPage": {
     "categoryManagement": "Catégories",
-    "categoryScope": "Les registres personnels et de groupe commencent avec les mêmes catégories par défaut. Les ajouts et modifications restent propres à chaque registre.",
     "title": "Réglages",
     "editProfileModal": "Modifier le profil",
     "editProfile": "Modifier le profil",
@@ -364,6 +382,16 @@
     "currency": "Devise",
     "budgetCycle": "Cycle budgétaire",
     "appearance": "Apparence",
+    "icons": {
+      "category": "Icônes des catégories",
+      "categoryHint": "Un emoji sans icône correspondante reste un emoji.",
+      "emoji": "Emoji",
+      "line": "Icônes au trait",
+      "transaction": "Icône des transactions",
+      "transactionHint": "Un commerce sans logo affiche sa première lettre.",
+      "store": "Logo du commerce",
+      "categoryIcon": "Icône de catégorie"
+    },
     "visualTheme": {
       "label": "Thème visuel",
       "vibrant": "Vibrant",
@@ -415,6 +443,7 @@
       "refundBodyNoMerchant": "{actor} a enregistré un remboursement de {amount}.",
       "importedBody": "{actor} a importé {count, plural, one {# opération} other {# opérations}}.",
       "copiedBody": "{actor} a copié {count, plural, one {# opération} other {# opérations}} dans ce groupe.",
+      "addedBody": "{actor} a ajouté {count, plural, one {# dépense} other {# dépenses}}.",
       "expenseDeletedBody": "{actor} a supprimé une dépense de {amount} chez {merchant}.",
       "expenseDeletedBodyNoMerchant": "{actor} a supprimé une dépense de {amount}.",
       "incomeDeletedBody": "{actor} a supprimé un revenu de {amount} · {merchant}.",
@@ -1438,6 +1467,7 @@
       "joined": "Groupe rejoint",
       "imported": "Transactions importées",
       "entryAdded": "Transaction ajoutée",
+      "entriesAdded": "Transactions ajoutées",
       "entryEdited": "Transaction modifiée",
       "entryVoided": "Transaction supprimée",
       "repaymentAdded": "Remboursement enregistré",
@@ -1835,6 +1865,8 @@
     "details": "Détails du groupe",
     "members": "Membres et invitations",
     "activity": "Activité",
+    "organizeShort": "Organiser",
+    "addShort": "Ajouter",
     "searchCategories": "Rechercher des catégories",
     "noCategories": "Aucune catégorie correspondante.",
     "ruleHelp": "Fonctionnement des règles",
@@ -1998,6 +2030,22 @@
     "noComparisonAverage": "Rien à comparer : aucune donnée pour les 6 derniers mois.",
     "sixMonthAverage": "Moyenne sur 6 mois",
     "show": "Afficher",
+    "both": "Les deux",
+    "netIn": "Net · {period}",
+    "chartFlow": "Revenus et dépenses par mois",
+    "openFlowMonth": "Ouvrir {month} : revenus {income}, dépenses {spending}, net {net}",
+    "flowMonth": "{month} · Revenus {income} · Dépenses {spending} · Net {net}",
+    "historyOf": "{name} par mois",
+    "averageMonth": "Moyenne de {amount} par mois",
+    "chartDays": "Dépenses par jour",
+    "chartMonths": "Mois par mois",
+    "chartMoneyFlow": "Où sont allés les revenus",
+    "flowLeft": "Restant",
+    "flowRest": "Tout le reste",
+    "flowPartRest": "Autres",
+    "fullScreen": "Voir « {chart} » en plein écran",
+    "month": "Mois",
+    "pieTotal": "Total",
     "savedShare": "Épargné",
     "yourShareFigure": "Votre part",
     "youPaidFigure": "Vous avez payé",
@@ -2207,7 +2255,19 @@
     "confirmTitle": "Déplacer vers {name} ?",
     "confirmWarning": "Tous les membres du groupe verront cette dépense. Cette action est irréversible.",
     "cancel": "Annuler",
-    "confirm": "Déplacer"
+    "confirm": "Déplacer",
+    "bulkSummary": "{count, plural, one {# achat} other {# achats}} · {total}",
+    "bulkSkipped": "{count, plural, one {# transaction sélectionnée reste} other {# transactions sélectionnées restent}} dans Personnel. Seules vos propres dépenses peuvent être déplacées.",
+    "bulkTooMany": "Vous pouvez déplacer jusqu’à {max} achats à la fois. Réduisez la sélection et réessayez.",
+    "bulkMatched": "Chaque achat reçoit une catégorie selon ce que ce groupe utilise déjà. Vous pourrez la modifier plus tard dans le groupe.",
+    "bulkCategory": "{count, plural, one {Catégorie pour # achat sans correspondance} other {Catégorie pour # achats sans correspondance}}",
+    "bulkSubmit": "Déplacer {count} vers {name}",
+    "bulkDone": "{count, plural, one {# achat déplacé} other {# achats déplacés}} vers {name}",
+    "bulkReplaced": "Les {total} dans Personnel sont remplacés par vos parts, soit {share} au total.",
+    "bulkLeaves": "Ces achats, {total} au total, quittent complètement Personnel.",
+    "bulkNotes": "Les notes privées sont supprimées pour {count, plural, one {# achat qui ne garde} other {# achats qui ne gardent}} aucune part.",
+    "bulkConfirmTitle": "Déplacer {count, plural, one {# achat} other {# achats}} vers {name} ?",
+    "bulkWarning": "Tous les membres du groupe verront ces dépenses. Cette action est irréversible."
   },
   "accounts": {
     "cash": "Comptes bancaires",

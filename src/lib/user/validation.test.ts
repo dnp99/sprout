@@ -34,6 +34,26 @@ it("accepts published release acknowledgements and rejects unknown or malformed 
   }
 });
 
+it("accepts the offered appearance choices and nothing else", () => {
+  for (const icons of [
+    { visualTheme: "cozy", colorMode: "system" },
+    { categoryIcons: "line" },
+    { categoryIcons: "emoji" },
+    { transactionIcon: "store" },
+    { transactionIcon: "category" },
+  ])
+    expect(validateProfileUpdate(icons)).toEqual({ ok: true, value: icons });
+  for (const icons of [
+    { visualTheme: "retired" },
+    { colorMode: "auto" },
+    { categoryIcons: "photo" },
+    { categoryIcons: null },
+    { transactionIcon: "" },
+    { transactionIcon: null },
+  ])
+    expect(validateProfileUpdate(icons).ok).toBe(false);
+});
+
 it("accepts any offered Personal emoji, or null for the default, and nothing else", () => {
   expect(new Set(PERSONAL_EMOJIS).size).toBe(PERSONAL_EMOJIS.length);
   for (const personalEmoji of [...PERSONAL_EMOJIS, null])

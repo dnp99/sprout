@@ -36,6 +36,7 @@ let root: Root;
 let host: HTMLElement;
 const run = vi.fn(async () => {});
 const onOpenCategory = vi.fn<(id: string, general?: boolean) => void>();
+const onManageCategories = vi.fn();
 const render = (snapshot: GroupSnapshot) =>
   act(() =>
     root.render(
@@ -48,6 +49,7 @@ const render = (snapshot: GroupSnapshot) =>
           run,
           busy: false,
           onOpenCategory,
+          onManageCategories,
         }),
       ),
     ),
@@ -248,4 +250,12 @@ it("counts over-budget rows in a closed section and folds unused ones", () => {
   expect(host.textContent).not.toContain("Food (general)");
   act(() => button("Show 1 unused category")!.click());
   expect(host.textContent).toContain("Food (general)");
+});
+
+it("points to Settings for changing categories, unless the group is archived", () => {
+  render(data());
+  act(() => button("Settings → Categories")!.click());
+  expect(onManageCategories).toHaveBeenCalledOnce();
+  render(data("2026-12-01"));
+  expect(button("Settings → Categories")).toBeUndefined();
 });

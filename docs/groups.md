@@ -9,7 +9,8 @@ calendar months. Vibrant/Cozy and System/Light/Dark apply to both contexts.
 
 The [ledger switcher](account-and-ledger-navigation.md#ledger-switcher) lists
 Personal and existing groups by name. Its **Create / join group** link opens the
-directory at `/groups`. `/groups/[id]` is Overview; `/transactions`,
+directory at `/groups`. Its create form asks for a
+name and [Simple or Detailed starting categories](category-management.md#shared-default-tree). `/groups/[id]` is Overview; `/transactions`,
 `/budget`, `/settlements`, and `/settings` are group child paths. One
 responsive Group shell uses sidebar navigation on desktop and bottom tabs on
 mobile. Group routes bypass personal section synchronization and never

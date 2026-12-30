@@ -8,28 +8,37 @@ import { useFormatters } from "@/i18n/useFormatters";
 import { cashFlowCsv, cashFlowCsvFilename, monthlyCashFlow } from "@/lib/cash-flow";
 import { downloadTextFile } from "@/lib/download";
 import { ALL_CATEGORIES, type SpendingPayer, type SpendingRecord } from "@/lib/overview-insights";
+import { moneyFlow } from "@/lib/money-flow";
+import { averageMonthCents, spendingBars } from "@/lib/spending-bars";
 import { placeNames } from "@/lib/places";
 import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
 import { periodMonthKeys } from "@/lib/reports";
 import { expenseContributionCents } from "@/lib/transactions/reimbursement";
+import { categoryHistory } from "@/lib/trends-history";
 import {
   activeFilterCount,
   buildTrendsPage,
   DEFAULT_TRENDS_FILTERS,
-  trendsRowKey,
+  trendsRowCategory,
+  trendsRowHas,
   trendsRows,
   type TrendsGrouping,
   type TrendsPageModel,
   type TrendsSide,
+  type TrendsView,
 } from "@/lib/trends-page";
 import type { Category, RecurringItem } from "@/lib/types";
+import { CategoryHistory } from "./CategoryHistory";
 import { TrendsBreakdown } from "./TrendsBreakdown";
+import { TrendsChart, type TrendsChartKind, type TrendsChartProps } from "./TrendsChart";
 import { TrendsFigures, type TrendsFigure } from "./TrendsFigures";
 import { TrendsFilterDialog } from "./TrendsFilterDialog";
+import { FullRing, TrendsFullScreen } from "./TrendsFullScreen";
 import { TrendsHero } from "./TrendsHero";
 import { TrendsSpots } from "./TrendsSpots";
 import { TrendsToolbar, type TrendsScope } from "./TrendsToolbar";
+import { FULL_PIE_SLICES, PIE_SLICES } from "./trends-ui";
 import { useTrendsLabels } from "./useTrendsLabels";
 
 type Selection = "side" | "other" | "net" | { grouping: TrendsGrouping; key: string };
@@ -43,7 +52,7 @@ export function TrendsPage({
   payers,
   period,
   month,
-  side,
+  side: chosenView,
   onScopeChange,
   onSideChange,
   loading = false,
@@ -55,9 +64,9 @@ export function TrendsPage({
   recurring: RecurringItem[];
   /** Groups only: enables the "Paid by" filter and list. */
   payers?: SpendingPayer[];
-  side: TrendsSide;
+  side: TrendsView;
   onScopeChange: (scope: TrendsScope) => void;
-  onSideChange: (side: TrendsSide) => void;
+  onSideChange: (side: TrendsView) => void;
   loading?: boolean;
   /** Groups show the viewer's own share and payments in place of net and saved. */
   groupFigures?: TrendsFigure[];
@@ -67,22 +76,52 @@ export function TrendsPage({
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const overview = useTranslations("overview");
+  const budget = useTranslations("budget");
   const fmt = useFormatters();
   const [filters, setFilters] = useState(DEFAULT_TRENDS_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [chosenGrouping, setGrouping] = useState<TrendsGrouping>("category");
   const [selection, setSelection] = useState<Selection | null>(null);
+  /** Kept here so stepping through months leaves the same parents open. */
+  const [openFamilies, setOpenFamilies] = useState<string[]>([]);
+  const [openFlow, setOpenFlow] = useState<string[]>([]);
+  const [fullScreen, setFullScreen] = useState<TrendsChartKind | "ring" | null>(null);
 
+  const side: TrendsSide = chosenView === "income" ? "income" : "spending";
   // Fixed or flexible describes spending only; income falls back to its sources.
   const grouping = side === "income" && chosenGrouping === "type" ? "category" : chosenGrouping;
   const page = useMemo(
-    () => buildTrendsPage({ transactions, period, month, side, filters }),
-    [transactions, period, month, side, filters],
+    () => buildTrendsPage({ transactions, period, month, side, filters, categories }),
+    [transactions, period, month, side, filters, categories],
   );
+  // Both needs income to set spending against, and one category's spending is not
+  // the other half of it. The choice itself is kept for when it applies again.
+  const comparable = filters.category === ALL_CATEGORIES && page.summary.incomeCents > 0;
+  const view = chosenView === "both" && !comparable ? "spending" : chosenView;
+  const quiet = !page.sideRows.length && page.comparison.deltaCents === null;
   const rows = useMemo(
     () => trendsRows(page, grouping, { categories, recurring }),
     [page, grouping, categories, recurring],
   );
+  // The card gathers small strands; full screen names them all.
+  const flows = useMemo(() => {
+    if (view !== "both") return null;
+    const spent = trendsRows(page, "category", { categories, recurring });
+    return { card: moneyFlow(page, spent), full: moneyFlow(page, spent, true) };
+  }, [view, page, categories, recurring]);
+  // As with the flow, full screen has room to name more of them.
+  const layered = useMemo(() => {
+    if (view !== "spending" || !page.months) return null;
+    const context = { categories, recurring };
+    const spent = trendsRows(page, "category", context);
+    const unfinished = page.comparison.cutoffDay === null ? null : page.month;
+    const averageCents = averageMonthCents(page.months, transactions, unfinished);
+    const upTo = (slices: number) => ({
+      ...spendingBars(page, spent, context, slices),
+      averageCents,
+    });
+    return { card: upTo(PIE_SLICES), full: upTo(FULL_PIE_SLICES) };
+  }, [view, page, transactions, categories, recurring]);
   const labels = useTrendsLabels(page);
   // Comparison records too: a place can be listed only for what it dropped.
   const places = useMemo(
@@ -90,11 +129,24 @@ export function TrendsPage({
     [page],
   );
 
+  const categoryOf = (key: string, by = grouping) =>
+    by === "category" && side === "spending"
+      ? trendsRowCategory(key, categories)
+      : { category: undefined, own: false };
   const nameOf = (key: string, by = grouping) => {
     if (by === "type") return t(key === "fixed" ? "fixed" : "flexible");
     if (by === "payer") return payers?.find((row) => row.id === key)?.name ?? key;
+    const { category, own } = categoryOf(key, by);
+    if (category) return own ? budget("generalAmount", { name: category.name }) : category.name;
     if (key) return by === "merchant" ? recordName(places.get(key) ?? key, fmt.locale) : key;
     return side === "income" ? trends("unassignedIncome") : overview("categoryUncategorized");
+  };
+  const categoryName = (key: string, within = false) => {
+    const name = nameOf(key, "category");
+    const { category, own } = categoryOf(key, "category");
+    const parent = categories.find((row) => row.id === category?.parentId);
+    // A group's subcategory is labelled with its parent, shown just above it.
+    return within && !own && parent ? name.replace(`${parent.name} / `, "") : name;
   };
   const groupings: { value: TrendsGrouping; label: string }[] = [
     { value: "category", label: t(side === "income" ? "groupSources" : "groupCategories") },
@@ -122,8 +174,45 @@ export function TrendsPage({
       (filters.payer !== ALL_CATEGORIES ||
         (period === "month" && !!filters.throughDate?.startsWith(month))));
 
+  const chart: TrendsChartProps = {
+    page,
+    labels,
+    flow: flows?.card ?? null,
+    spending: layered?.card ?? null,
+    categoryName,
+    openKeys: openFlow,
+    onOpenKeysChange: setOpenFlow,
+    onOpen: setSelection,
+    onOpenCategory: (key) => setSelection({ grouping: "category", key }),
+    onOpenMonth: (key) => {
+      setFullScreen(null);
+      onScopeChange({ period: "month", month: key });
+    },
+  };
+  const list = {
+    side,
+    rows,
+    grouping,
+    nameOf: (key: string) => nameOf(key),
+    partName: (key: string) => categoryName(key, true),
+    emojiOf: (key: string) => categoryOf(key).category?.emoji,
+    openFamilies,
+    onOpenFamiliesChange: setOpenFamilies,
+    onOpen: (key: string) => setSelection({ grouping, key }),
+  };
+  const groupingName = groupings.find(({ value }) => value === grouping)?.label;
+  const fullScreenTitle = {
+    flow: t("chartMoneyFlow"),
+    months: t("chartMonths"),
+    side: view === "both" ? t("chartDays") : labels.headline,
+    ring: t("whereItWent"),
+  };
+
   return (
-    <div className="trends-page grid gap-3 lg:gap-4" data-workspace="trends">
+    <div
+      className="trends-page mx-auto grid w-full max-w-[1200px] gap-3 lg:gap-4"
+      data-workspace="trends"
+    >
       <TrendsToolbar
         period={period}
         month={month}
@@ -135,40 +224,40 @@ export function TrendsPage({
       {loading ? (
         <SkeletonRows rows={6} />
       ) : (
-        <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-4">
-          <div className="grid min-w-0 gap-3 lg:gap-4">
-            <TrendsHero
-              page={page}
-              labels={labels}
-              onSideChange={onSideChange}
-              onOpenTotal={() => setSelection("side")}
-              onOpenMonth={(key) => onScopeChange({ period: "month", month: key })}
-            />
-            {!narrowed && (
-              <TrendsFigures
-                page={page}
-                groupFigures={groupFigures}
-                onAddIncome={onAddIncome}
-                onOpenOther={() => setSelection("other")}
-                onOpenNet={() => setSelection("net")}
-              />
-            )}
-          </div>
-          {/* Phones list it before Frequent spots; desktop gives it the second column. */}
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        // One column everywhere, so every chart has the full width.
+        <>
+          <TrendsHero
+            chart={chart}
+            view={view}
+            comparable={comparable}
+            quiet={quiet}
+            figures={
+              !narrowed && (
+                <TrendsFigures
+                  page={page}
+                  both={view === "both"}
+                  groupFigures={groupFigures}
+                  onAddIncome={onAddIncome}
+                  onOpen={setSelection}
+                />
+              )
+            }
+            onSideChange={onSideChange}
+            onExpand={setFullScreen}
+          />
+          {/* The main card says when there is nothing; empty cards would repeat it. */}
+          {!quiet && (
             <TrendsBreakdown
               // A long list folds again when the report underneath it changes.
               key={`${period}:${month}:${side}:${grouping}`}
-              side={side}
-              rows={rows}
-              grouping={grouping}
+              list={list}
+              totalCents={page.totalCents}
               groupings={groupings}
               onGroupingChange={setGrouping}
-              nameOf={nameOf}
-              onOpen={(key) => setSelection({ grouping, key })}
+              onExpand={() => setFullScreen("ring")}
             />
-          </div>
-          {side === "spending" && (
+          )}
+          {!quiet && side === "spending" && (
             <TrendsSpots
               rows={page.sideRows}
               range={labels.range}
@@ -176,7 +265,7 @@ export function TrendsPage({
               groupLedger={!!payers}
             />
           )}
-        </div>
+        </>
       )}
       {filtersOpen && (
         <TrendsFilterDialog
@@ -190,21 +279,66 @@ export function TrendsPage({
           onClose={() => setFiltersOpen(false)}
         />
       )}
+      {/* Before the records, which open on top of it. */}
+      {fullScreen && (
+        <TrendsFullScreen
+          title={fullScreenTitle[fullScreen]}
+          subtitle={
+            fullScreen === "ring"
+              ? `${groupingName} · ${labels.range}`
+              : fullScreen === "side"
+                ? `${labels.range} · ${fmt.money(page.totalCents)}`
+                : labels.range
+          }
+          onClose={() => setFullScreen(null)}
+        >
+          {fullScreen === "ring" ? (
+            <FullRing {...list} totalCents={page.totalCents} />
+          ) : (
+            <TrendsChart
+              full
+              kind={fullScreen}
+              {...chart}
+              flow={flows?.full ?? null}
+              spending={layered?.full ?? null}
+            />
+          )}
+        </TrendsFullScreen>
+      )}
       {selection && (
         <SpendingReportTransactions
           {...selected(selection)}
           range={labels.range}
           onClose={() => setSelection(null)}
           groupLedger={!!payers}
-        />
+        >
+          {historyOf(selection)}
+        </SpendingReportTransactions>
       )}
     </div>
   );
 
+  /** How a category's month compares with its recent ones, once it has any. */
+  function historyOf(choice: Selection) {
+    if (typeof choice !== "object" || choice.grouping !== "category" || side === "income")
+      return null;
+    const history = categoryHistory({ transactions, month, side, filters }, choice.key, {
+      categories,
+      recurring,
+    });
+    return history.worthShowing ? (
+      <CategoryHistory
+        history={history}
+        name={nameOf(choice.key, "category")}
+        ranged={period !== "month"}
+      />
+    ) : null;
+  }
+
   /** The records behind a number: same window and filters as the number itself. */
   function selected(choice: Selection) {
-    const list = recordsFor(page, choice, (row, by) =>
-      trendsRowKey(row, by, { categories, recurring }),
+    const list = recordsFor(page, choice, (row, picked) =>
+      trendsRowHas(row, picked.key, picked.grouping, { categories, recurring }),
     );
     const total = list.reduce(
       (cents, row) =>
@@ -226,7 +360,7 @@ export function TrendsPage({
 function recordsFor(
   page: TrendsPageModel,
   choice: Selection,
-  keyOf: (row: SpendingRecord, grouping: TrendsGrouping) => string,
+  has: (row: SpendingRecord, picked: Exclude<Selection, string>) => boolean,
 ): SpendingRecord[] {
   const list =
     choice === "net"
@@ -235,7 +369,7 @@ function recordsFor(
         ? page.rows.filter((row) => row.isIncome === (page.side === "spending"))
         : choice === "side"
           ? page.sideRows
-          : page.sideRows.filter((row) => keyOf(row, choice.grouping) === choice.key);
+          : page.sideRows.filter((row) => has(row, choice));
   return [...list].sort((a, b) =>
     compareRecordOrder({ ...a, date: a.occurredAt }, { ...b, date: b.occurredAt }),
   );

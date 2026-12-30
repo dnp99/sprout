@@ -14,6 +14,8 @@ import { GroupApp } from "@/components/groups/GroupApp";
 import { MoveToGroupDialog } from "@/components/groups/MoveToGroupDialog";
 import { groupReturnPath, isGroupPath } from "@/lib/groups/navigation";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { CategorySetup } from "@/components/auth/CategorySetup";
+import { PhoneHeaderActions } from "@/components/shared/HeaderActions";
 import { MobileApp } from "@/components/mobile/MobileApp";
 import { WebApp } from "@/components/web/WebApp";
 import { useRouteSync } from "@/components/useRouteSync";
@@ -32,11 +34,12 @@ import { useShallow } from "zustand/react/shallow";
  * in step with whichever surface is visible.
  */
 export function AppShell() {
-  const { flowStep, loaded, loadError, refresh } = useStore(
+  const { flowStep, loaded, loadError, askCategorySet, refresh } = useStore(
     useShallow((s) => ({
       flowStep: s.flowStep,
       loaded: s.loaded,
       loadError: s.loadError,
+      askCategorySet: s.askCategorySet,
       refresh: s.refresh,
     })),
   );
@@ -107,13 +110,19 @@ export function AppShell() {
     return <ErrorScreen onRetry={refresh} />;
   }
 
+  // Personal only: someone who arrived by a group invitation joins first and is asked when
+  // they open their own ledger.
+  if (askCategorySet) return <CategorySetup />;
+
   return (
     <>
       <div
         data-ledger-context="personal"
         className="flex min-h-[100svh] justify-center bg-bg text-ink lg:hidden"
       >
-        <MobileApp loading={!loaded} />
+        <PhoneHeaderActions>
+          <MobileApp loading={!loaded} />
+        </PhoneHeaderActions>
       </div>
       <div className="hidden lg:block">
         <WebApp loading={!loaded} />

@@ -309,6 +309,20 @@
       "when": 1798578977085,
       "tag": "0043_glorious_spacker_dave",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798597277263,
+      "tag": "0044_salty_overlord",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798598157557,
+      "tag": "0045_cold_zombie",
+      "breakpoints": true
     }
   ]
 }

@@ -354,7 +354,7 @@ export function GroupApp() {
               {desktop && tab === "overview" && (
                 <QuickAddButton disabled={addDisabled} onClick={openAdd} />
               )}
-              {tab === "import" && <HeaderActionsSlot />}
+              {(tab === "import" || tab === "trends") && <HeaderActionsSlot />}
             </header>
           )}
           {id && !desktop && (tab === "overview" || tab === "transactions") && (
@@ -476,6 +476,7 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
+                    onManageCategories={() => settingsLink.onOpen("categories")}
                     onOpenCategory={(categoryId) =>
                       openLedger({
                         scope: "month",

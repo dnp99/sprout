@@ -102,7 +102,7 @@ import {
 // Legacy keys stay in the catalog so existing records keep their symbols. The
 // first key is the picker choice when several keys share one illustration.
 const catalog: [LucideIcon, string[], string, string][] = [
-  [Tag, ["🏷️", "📎"], "Tag", "label category étiquette catégorie 標籤 标签 分類 分类"],
+  [Tag, ["🏷️"], "Tag", "label category étiquette catégorie 標籤 标签 分類 分类"],
   [Cloud, ["☁️"], "Cloud", "weather cloud nuage météo 雲 云 天氣 天气"],
   [TriangleAlert, ["⚠️"], "Alert", "warning emergency caution alerte urgence 警告 緊急 紧急"],
   [Ticket, ["🎟️"], "Ticket", "event admission concert billet événement 門票 门票 表演"],
@@ -267,10 +267,10 @@ const catalog: [LucideIcon, string[], string, string][] = [
     "wifi internet broadband router réseau internet 網路 网络 寬頻 宽带",
   ],
   [Flower2, ["🌼", "🌸"], "Flower", "garden floral bouquet florist fleur bouquet 花 鮮花 鲜花"],
-  [Sun, ["☀️", "❄️"], "Sun", "summer sunshine vacation été soleil 太陽 太阳 夏天"],
+  [Sun, ["☀️"], "Sun", "summer sunshine vacation été soleil 太陽 太阳 夏天"],
   [
     Paperclip,
-    ["🔗"],
+    ["🔗", "📎"],
     "Paperclip",
     "attachment link document trombone pièce jointe 迴紋針 回形针 附件",
   ],
@@ -300,7 +300,7 @@ const catalog: [LucideIcon, string[], string, string][] = [
     "Paint roller",
     "paint renovation home makeover rouleau peinture 油漆 裝潢 装潢",
   ],
-  [Snowflake, ["🧊"], "Snowflake", "winter heating cooling snow flocon hiver 雪花 冬天"],
+  [Snowflake, ["🧊", "❄️"], "Snowflake", "winter heating cooling snow flocon hiver 雪花 冬天"],
   [Droplets, ["💧"], "Water", "water utilities bills plumbing eau plomberie 水費 水费 水"],
   [Flame, ["🔥"], "Flame", "gas heating energy fire gaz chauffage 火 天然氣 天然气"],
   [Plug, ["🔌"], "Power plug", "electric charger utility prise chargeur 插頭 插头 充電 充电"],

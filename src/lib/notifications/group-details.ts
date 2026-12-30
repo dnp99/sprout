@@ -8,8 +8,15 @@ export type GroupNotificationDetails = {
   group: string;
 } & (
   | { action: EntryKind; deleted?: boolean; amountCents: number; merchant: string }
-  | { action: "imported" | "copied" | "deleted"; count: number }
+  | { action: "imported" | "copied" | "added" | "deleted"; count: number }
 );
+
+/** One event that covers several new records, and how its alert describes them. */
+const BATCH_ACTIONS: Record<string, "imported" | "copied" | "added"> = {
+  imported: "imported",
+  bulkCopied: "copied",
+  entriesAdded: "added",
+};
 
 const isEntryKind = (kind: unknown): kind is EntryKind =>
   kind === "expense" || kind === "income" || kind === "refund";
@@ -88,11 +95,12 @@ export async function readGroupNotificationDetails(
     const deleted = deletedDetails((event.detail as { before?: unknown } | null)?.before);
     return deleted && { actor, group, ...deleted };
   }
-  if (event.action === "imported" || event.action === "bulkCopied") {
+  const batch = BATCH_ACTIONS[event.action];
+  if (batch) {
     const detail = event.detail as { imported?: number; count?: number } | null;
     const count = event.action === "imported" ? detail?.imported : detail?.count;
     if (typeof count !== "number" || !Number.isInteger(count) || count < 1) return null;
-    return { actor, group, action: event.action === "imported" ? "imported" : "copied", count };
+    return { actor, group, action: batch, count };
   }
   return null;
 }
