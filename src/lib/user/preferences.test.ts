@@ -15,11 +15,13 @@ it("reads stored choices, treating unknown ones as never chosen", () => {
       colorMode: "system",
       categoryIcons: "line",
       transactionIcon: null,
+      language: "de-DE",
     }),
   ).toEqual({
     visualTheme: null,
     colorMode: "system",
     categoryIcons: "line",
     transactionIcon: null,
+    language: null,
   });
 });

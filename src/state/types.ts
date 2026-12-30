@@ -174,8 +174,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
    *  <html> as the `.dark` class. */
   theme: "light" | "dark";
 
-  /** Language preference (plan 013). Persisted only in the `sprout-locale-pref`
-   *  cookie; the localized layout seeds both values per request so hydration
+  /** Language preference (plan 013). This device's copy is the `sprout-locale-pref`
+   *  cookie, which follows the account's (`user.language`); the localized layout seeds both values per request so hydration
    *  matches what the server rendered. "system" follows Accept-Language. */
   localePref: LocalePref;
   /** The request-resolved locale the UI is currently rendered in. */

@@ -49,7 +49,7 @@ import { budgetPlanActions } from "./budget-plan";
 import { groupFetch } from "./groups";
 import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
-import { followAccountTheme, preferenceActions } from "./preferences";
+import { followAccount, preferenceActions } from "./preferences";
 import type { AppState, AppStore } from "./types";
 
 type AppStoreApi = StoreApi<AppStore>;
@@ -481,6 +481,6 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       },
     };
   });
-  followAccountTheme(store);
+  followAccount(store);
   return store;
 }

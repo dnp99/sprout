@@ -35,20 +35,20 @@ blocked.
 
 ### Saved with the account
 
-Both controls and the two [icon choices](#icons) are saved with the account, so every device shows the same:
-`users.visual_theme`, `color_mode`, `category_icons` and `transaction_icon`. They belong to the
+Both controls, the two [icon choices](#icons) and the [language](i18n.md#changing-language) are saved with the account, so every device shows the same:
+`users.visual_theme`, `color_mode`, `category_icons`, `transaction_icon` and `language`. They belong to the
 person: other group members keep their own. `src/lib/user/preferences.ts` lists the values,
 `PATCH /api/auth/me` checks them, and `src/state/preferences.ts` does the rest:
 
 - `savePreferences` shows a choice at once, then saves it. If that fails it goes back and Settings
   says so. A slow save never undoes a newer choice.
-- `followAccountTheme` draws the account's theme whenever the account loads. The copy in
+- `followAccount` uses the account's theme and language whenever the account loads. The copy in
   `localStorage` stays, because the page is painted before the account is known. So another device
   shows its old theme for a moment the first time it opens after a change.
-- Null means never chosen. A device keeps the theme it had until a theme is picked on some
+- Null means never chosen. A device keeps the theme or language it had until one is picked on some
   device; nothing is copied up from a device by itself, since two devices may differ.
-- Signing out leaves the device's theme as it is. Language, the edited-record highlight and the
-  daily note have their own storage and are not part of this.
+- Signing out leaves the device's theme and language as they are. The edited-record highlight and the
+  daily note stay on each device and are not part of this.
 
 ## Symbols and tokens
 
