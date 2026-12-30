@@ -23,6 +23,7 @@ import {
   type TrendsGrouping,
   type TrendsPageModel,
   type TrendsSide,
+  type TrendsView,
 } from "@/lib/trends-page";
 import type { Category, RecurringItem } from "@/lib/types";
 import { TrendsBreakdown } from "./TrendsBreakdown";
@@ -44,7 +45,7 @@ export function TrendsPage({
   payers,
   period,
   month,
-  side,
+  side: chosenView,
   onScopeChange,
   onSideChange,
   loading = false,
@@ -56,9 +57,9 @@ export function TrendsPage({
   recurring: RecurringItem[];
   /** Groups only: enables the "Paid by" filter and list. */
   payers?: SpendingPayer[];
-  side: TrendsSide;
+  side: TrendsView;
   onScopeChange: (scope: TrendsScope) => void;
-  onSideChange: (side: TrendsSide) => void;
+  onSideChange: (side: TrendsView) => void;
   loading?: boolean;
   /** Groups show the viewer's own share and payments in place of net and saved. */
   groupFigures?: TrendsFigure[];
@@ -77,6 +78,11 @@ export function TrendsPage({
   /** Kept here so stepping through months leaves the same parents open. */
   const [openFamilies, setOpenFamilies] = useState<string[]>([]);
 
+  // A single month's two totals are already in the figures, and one category's
+  // spending against all income would not be a net. The choice itself is kept.
+  const comparable = period !== "month" && filters.category === ALL_CATEGORIES;
+  const view = chosenView === "both" && !comparable ? "spending" : chosenView;
+  const side: TrendsSide = view === "income" ? "income" : "spending";
   // Fixed or flexible describes spending only; income falls back to its sources.
   const grouping = side === "income" && chosenGrouping === "type" ? "category" : chosenGrouping;
   const page = useMemo(
@@ -150,13 +156,17 @@ export function TrendsPage({
             <TrendsHero
               page={page}
               labels={labels}
+              view={view}
+              comparable={comparable}
+              groupLedger={!!payers}
               onSideChange={onSideChange}
-              onOpenTotal={() => setSelection("side")}
+              onOpen={setSelection}
               onOpenMonth={(key) => onScopeChange({ period: "month", month: key })}
             />
             {!narrowed && (
               <TrendsFigures
                 page={page}
+                both={view === "both"}
                 groupFigures={groupFigures}
                 onAddIncome={onAddIncome}
                 onOpenOther={() => setSelection("other")}

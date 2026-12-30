@@ -8,3 +8,5 @@ export const trendsButton = `inline-flex min-h-11 items-center justify-center ga
 export const MIN_AXIS_CENTS = 1000;
 /** Primary fills can be pale; marks use the established chart role instead. */
 export const CHART_INK = "var(--chart-brand, var(--primary-ink))";
+/** The second series, or the months around the one in question. */
+export const CHART_INK_SOFT = `color-mix(in srgb, ${CHART_INK} 45%, var(--card))`;

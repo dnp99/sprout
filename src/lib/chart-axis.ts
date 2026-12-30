@@ -37,3 +37,16 @@ export function buildMoneyAxis(
   );
   return { maxCents: ceiling, ticks };
 }
+
+/** A currency axis on both sides of zero. Both sides share one step, so equal
+ * amounts are equally tall, and each side is only as deep as it needs. */
+export function buildFlowAxis(upCents: number, downCents: number, locale?: AppLocale) {
+  const step = buildMoneyAxis(Math.max(upCents, downCents), 2, locale).ticks[1].value;
+  const down = Math.ceil(downCents / step);
+  const count = Math.ceil(upCents / step) + down + 1;
+  const ticks = Array.from({ length: count }, (_, index) => {
+    const value = (index - down) * step;
+    return { value, label: formatMoney(value, { compact: true, locale }) };
+  });
+  return { minCents: ticks[0].value, maxCents: ticks[count - 1].value, ticks };
+}

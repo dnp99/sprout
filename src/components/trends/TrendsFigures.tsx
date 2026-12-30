@@ -15,12 +15,15 @@ export interface TrendsFigure {
 /** Three supporting numbers in one quiet card, so the headline stays the headline. */
 export function TrendsFigures({
   page,
+  both,
   groupFigures,
   onAddIncome,
   onOpenOther,
   onOpenNet,
 }: {
   page: TrendsPageModel;
+  /** The main card already shows income, spending and net. */
+  both: boolean;
   groupFigures?: TrendsFigure[];
   onAddIncome?: () => void;
   onOpenOther: () => void;
@@ -39,9 +42,9 @@ export function TrendsFigures({
   // be saved, so say what is missing instead.
   const noIncome = !groupFigures && incomeCents === 0;
   const figures: TrendsFigure[] = [
-    other,
+    ...(both && !noIncome ? [] : [other]),
     ...(groupFigures ??
-      (noIncome
+      (noIncome || both
         ? []
         : [
             {
@@ -53,6 +56,7 @@ export function TrendsFigures({
             { label: t("savedShare"), value: savingsRatePct === null ? "—" : `${savingsRatePct}%` },
           ])),
   ];
+  if (!figures.length) return null;
   return (
     <div
       className={`${trendsCard} grid grid-cols-[repeat(3,auto)] gap-1 !p-1.5 lg:!p-2.5`}

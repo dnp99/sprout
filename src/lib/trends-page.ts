@@ -20,6 +20,8 @@ import type { Category, RecurringItem } from "./types";
  */
 
 export type TrendsSide = "spending" | "income";
+/** What the main card shows; "both" sets the two sides against each other. */
+export type TrendsView = TrendsSide | "both";
 export type TrendsGrouping = "category" | "merchant" | "payer" | "type";
 export type TrendsCompare = "previous" | "average" | "lastYear";
 
@@ -50,6 +52,14 @@ export interface TrendsDayPoint {
 export interface TrendsMonthPoint {
   key: string;
   cents: number;
+}
+
+/** One month's income against its spending. */
+export interface TrendsFlowPoint {
+  key: string;
+  incomeCents: number;
+  spendingCents: number;
+  netCents: number;
 }
 
 export interface TrendsRow {
@@ -212,7 +222,16 @@ export function buildTrendsPage({
             key,
             cents: sum(sideRows.filter((row) => row.occurredAt.startsWith(key))),
           })),
+    /** Null for one month: its two totals and net are already in the figures. */
+    flow: period === "month" ? null : keys.map((key) => flowPoint(rows, key)),
   };
+}
+
+function flowPoint(rows: SpendingRecord[], key: string): TrendsFlowPoint {
+  const month = rows.filter((row) => row.occurredAt.startsWith(key));
+  const incomeCents = sum(month.filter((row) => row.isIncome));
+  const spendingCents = sum(month.filter((row) => !row.isIncome));
+  return { key, incomeCents, spendingCents, netCents: incomeCents - spendingCents };
 }
 
 export type TrendsPageModel = ReturnType<typeof buildTrendsPage>;

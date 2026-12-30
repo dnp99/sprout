@@ -10,7 +10,7 @@ import type { GroupSnapshot } from "@/lib/groups/dto";
 import { memberWindowShareCents } from "@/lib/groups/split-breakdown";
 import { groupTrendSource } from "@/lib/groups/trend-source";
 import { periodMonthKeys } from "@/lib/reports";
-import type { TrendsSide } from "@/lib/trends-page";
+import type { TrendsView } from "@/lib/trends-page";
 
 /** Group Trends reads the complete authorized history and the actual payer of
  * each record; shares and authors never stand in for who paid. */
@@ -27,7 +27,7 @@ export function GroupTrends({
   const groups = useTranslations("groups");
   const txns = useTranslations("txns");
   const fmt = useFormatters();
-  const [side, setSide] = useState<TrendsSide>("spending");
+  const [side, setSide] = useState<TrendsView>("spending");
   const source = useMemo(
     () =>
       groupTrendSource(data, {

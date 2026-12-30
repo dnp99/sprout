@@ -188,6 +188,19 @@ it("opens a month from its bar and steps a range by its own length", () => {
   expect(onScopeChange).toHaveBeenLastCalledWith({ period: "6m", month: "2026-04" });
 });
 
+it("sets income against spending over several months, never for one", () => {
+  render({ period: "6m", side: "both" });
+  expect(button("Net · ").textContent).toContain("+$300");
+  expect(host.textContent).toContain("You kept 38% of your income");
+  click("Open October 2026: income $800, spending $200, net +$600");
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
+  click("Income$800");
+  expect(dialog()!.textContent).toContain("Work");
+  render({ period: "month", side: "both" });
+  expect(host.textContent).not.toContain("Both");
+  expect(host.textContent).toContain("Spent · October 2026");
+});
+
 it("leaves the chart out when there is nothing to draw", () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   for (const period of ["month", "6m"] as const) {

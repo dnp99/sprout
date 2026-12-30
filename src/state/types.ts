@@ -20,7 +20,7 @@ import type {
 } from "@/lib/api";
 import type { AppLocale, LocalePref } from "@/lib/locale";
 import type { TrendPeriod } from "@/lib/reports";
-import type { TrendsSide } from "@/lib/trends-page";
+import type { TrendsView } from "@/lib/trends-page";
 import type { SortDir, SortKey } from "@/lib/search";
 import type {
   AddMode,
@@ -152,7 +152,7 @@ export interface AppState extends GroupState, BusinessLedgerState {
   // Selected reporting period on the Trends view (this month / 6m / 12m / YTD).
   trendPeriod: TrendPeriod;
   // Which half of Trends leads the page: spending (default) or income.
-  trendSide: TrendsSide;
+  trendSide: TrendsView;
   // Shared Personal month for Overview, Transactions, Budget and Bills.
   // New sessions start in the current month; an explicit empty key retains
   // the existing latest-data fallback used by legacy callers.

@@ -16,12 +16,19 @@ went. There are no separate Cash flow and Spending modes.
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
+   The longer periods add **Both**: income rises and spending hangs from one zero
+   line, each month's net runs across them, and the headline becomes the period's
+   net with the share of income kept. It is not offered for one month, whose
+   totals are already in the figures, or while a category filter is on, since one
+   category's spending against all income is not a net. The choice is remembered
+   and returns with the next longer period.
 3. **Three figures:** Personal shows income (or spending on the Income side),
    net and percent saved. When the period has no income, net and saved give way
    to "No income recorded" and an Add income action that opens the entry form on
    Income; a red net would only repeat the spending total. Groups show income, the signed-in member's share and
    what they paid. They are hidden while a filter narrows the page, because
-   they would no longer describe the same records.
+   they would no longer describe the same records. Both leaves out the figures its
+   card already shows.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;

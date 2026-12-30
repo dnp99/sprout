@@ -190,6 +190,28 @@ describe("filters", () => {
   });
 });
 
+describe("income against spending", () => {
+  it("nets each month, and the months add up to the summary", () => {
+    const page = build(
+      [
+        row("2026-11-02", 50000, { isIncome: true }),
+        row("2026-11-05", -60000),
+        row("2026-11-06", 5000, { kind: "reimbursement" }),
+        row("2026-12-02", 40000, { isIncome: true }),
+      ],
+      { period: "6m" },
+    );
+    expect(page.flow!.slice(-2)).toEqual([
+      { key: "2026-11", incomeCents: 50000, spendingCents: 55000, netCents: -5000 },
+      { key: "2026-12", incomeCents: 40000, spendingCents: 0, netCents: 40000 },
+    ]);
+    expect(page.flow!.reduce((total, month) => total + month.netCents, 0)).toBe(
+      page.summary.netCents,
+    );
+    expect(build([]).flow).toBeNull();
+  });
+});
+
 describe("trendsRows", () => {
   it("adds up to the headline and its change, including categories that stopped", () => {
     const page = build([
