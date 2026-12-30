@@ -105,11 +105,11 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   return createPortal(
     <div data-ledger-context={context}>
       <Modal title={t("title")} subtitle={date} width={480} onClose={() => void finish()}>
-        <div className="mt-3 space-y-3">
+        <div className="space-y-2">
           {highlights.map(({ key, icon: Icon, open }) => (
             <section
               key={key}
-              className="flex items-start gap-3 rounded-[14px] border border-edge bg-track p-4"
+              className="flex items-start gap-3 rounded-[14px] border border-edge bg-track px-4 py-3"
             >
               <Icon
                 size={17}
@@ -119,13 +119,14 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
               />
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-ink">{t(`${key}.title`)}</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{t(`${key}.body`)}</p>
+                <p className="mt-0.5 text-[13px] leading-normal text-muted">{t(`${key}.body`)}</p>
+                {/* The 44px tap area reaches into the spacing around the link. */}
                 {open && (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void finish(open)}
-                    className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
+                    className="-mb-3 -mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
                   >
                     {t(`${key}.action`)}
                     <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
@@ -144,7 +145,7 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
           type="button"
           onClick={() => void finish()}
           disabled={busy}
-          className="action-button mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-onprimary disabled:opacity-50"
+          className="action-button mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-onprimary disabled:opacity-50"
         >
           {busy && <LoadingIndicator size={16} />}
           {t(busy ? "saving" : "gotIt")}
