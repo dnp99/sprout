@@ -25,7 +25,7 @@ went. There are no separate Cash flow and Spending modes.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
-   View all reveals the rest. The tabs sit beside the title where they fit, else below it. Places join different spellings of one merchant
+   View all reveals the rest. The tabs sit beside the title where they fit; otherwise they fill the row below it. Places join different spellings of one merchant
    and show how many transactions they had.
 5. **Frequent spots:** up to ten places for the same period and filters, on the
    Spending side only. See [below](#frequent-spots).

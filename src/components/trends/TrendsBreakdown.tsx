@@ -39,9 +39,10 @@ export function TrendsBreakdown({
   return (
     <section className={trendsCard} data-cozy-surface="peach" aria-label={title}>
       {/* The tabs sit beside the title and drop below it only where they don't fit, as on
-          phones or with a group's extra "Paid by". */}
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="text-body font-semibold text-ink">{title}</h2>
+          phones or with a group's extra "Paid by". On one line the title's far larger grow
+          factor takes the spare room; alone on a second line the tabs fill the card. */}
+      <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="grow-[9999] text-body font-semibold text-ink">{title}</h2>
         <SegmentedControl
           value={grouping}
           onChange={onGroupingChange}
@@ -49,7 +50,7 @@ export function TrendsBreakdown({
           options={groupings}
           shape="rounded"
           size="slim"
-          className="max-w-full"
+          className="max-w-full grow"
         />
       </div>
       {!rows.length && (
