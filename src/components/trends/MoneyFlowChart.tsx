@@ -7,13 +7,16 @@ import { FamilyToggle } from "@/components/shared/budget-tracking/FamilyToggle";
 import { useFormatters } from "@/i18n/useFormatters";
 import {
   flowColumn,
+  flowLayout,
   openStrands,
+  splitFrom,
   strandCents,
-  type FlowSlot,
+  strandId,
   type FlowStrand,
   type MoneyFlow,
 } from "@/lib/money-flow";
 import { CHART_INK, CHART_INK_SOFT, trendsFocus } from "./trends-ui";
+import { useFlowMotion } from "./useFlowMotion";
 
 /** Height of all the money, before labels ask for more room. */
 const PLOT_PX = 200;
@@ -44,15 +47,21 @@ export function MoneyFlowChart({
   const { incomeCents, overCents, into } = flow;
   const out = openStrands(flow.out, openKeys);
   // Names line up only when at least one category has something to open.
-  const families = out.some((strand) => strand.parts);
+  const families = flow.out.some((strand) => strand.parts);
   const scale = PLOT_PX / Math.max(1, ...[into, out].map(total), incomeCents + overCents);
-  const right = flowColumn(out.map(strandCents), scale, MIN_SLOT_PX);
   const left = flowColumn(into.map(strandCents), scale, MIN_SLOT_PX);
-  const height = Math.max(right.height, left.height);
-  const leftTop = (height - left.height) / 2;
-  const rightTop = (height - right.height) / 2;
   const hubHeight = Math.max(total(out), incomeCents + overCents) * scale;
-  const hubTop = (height - hubHeight) / 2;
+  const { drawn, progress, start } = useFlowMotion(
+    flowLayout(out, {
+      pxPerCent: scale,
+      minSlot: MIN_SLOT_PX,
+      hubHeight,
+      leftHeight: left.height,
+    }),
+  );
+  const { height, hubTop, leftTop, places } = drawn;
+  /** The category opened last: its labels fade in while its strand splits. */
+  const [splitKey, setSplitKey] = useState<string | null>(null);
   const percent = (cents: number) => `${Math.round((cents / incomeCents) * 100)}%`;
   const label = (strand: FlowStrand) => {
     if (strand.kind === "left") return t("flowLeft");
@@ -60,10 +69,18 @@ export function MoneyFlowChart({
     if (strand.kind === "source") return strand.key || trends("unassignedIncome");
     return nameOf(strand.key ?? "", strand.kind === "part");
   };
-  const toggle = (key: string) =>
-    setOpenKeys((keys) =>
-      keys.includes(key) ? keys.filter((open) => open !== key) : [...keys, key],
-    );
+  const toggle = (strand: FlowStrand) => {
+    const key = strand.key ?? "";
+    const opening = !openKeys.includes(key);
+    start(splitFrom(drawn, strand, opening));
+    setSplitKey(opening ? key : null);
+    setOpenKeys(opening ? [...openKeys, key] : openKeys.filter((open) => open !== key));
+  };
+  const entering = new Set(
+    out
+      .find((strand) => strand.key === splitKey && strand.kind === "heading")
+      ?.parts?.map(strandId),
+  );
   const ink = (kind: FlowStrand["kind"]) =>
     kind === "left" ? "var(--pos)" : kind === "source" ? CHART_INK : CHART_INK_SOFT;
   const indent = (strand: FlowStrand) =>
@@ -99,18 +116,25 @@ export function MoneyFlowChart({
           <Bands
             height={height}
             strands={into.map((strand, index) => ({
-              from: leftTop + left.slots[index].barTop,
-              to: hubTop + total(into.slice(0, index)) * scale,
-              size: left.slots[index].barHeight,
+              id: strandId(strand),
+              from: [leftTop + left.slots[index].barTop, left.slots[index].barHeight],
+              to: [hubTop + total(into.slice(0, index)) * scale, strand.cents * scale],
               color: ink("source"),
             }))}
           />
           {into.map((strand, index) => (
             <li key={strand.key ?? strand.kind}>
-              <Bar slot={left.slots[index]} top={leftTop} color={ink("source")} />
+              <Bar
+                top={leftTop + left.slots[index].barTop}
+                height={left.slots[index].barHeight}
+                color={ink("source")}
+              />
               <div
                 className="absolute left-0 right-2 flex flex-col justify-center pl-4"
-                style={slotStyle(left.slots[index], leftTop)}
+                style={{
+                  top: leftTop + left.slots[index].top,
+                  height: left.slots[index].height,
+                }}
               >
                 {amount(strand)}
               </div>
@@ -132,27 +156,36 @@ export function MoneyFlowChart({
         <span className="relative min-w-0 flex-1">
           <Bands
             height={height}
-            strands={out.map((strand, index) => ({
-              hidden: strandCents(strand) === 0,
-              from: hubTop + total(out.slice(0, index)) * scale,
-              to: rightTop + right.slots[index].barTop,
-              size: right.slots[index].barHeight,
-              color: ink(strand.kind),
-            }))}
+            strands={out
+              .filter((strand) => strandCents(strand) > 0)
+              .map((strand) => {
+                const place = places[strandId(strand)];
+                return {
+                  id: strandId(strand),
+                  from: [place.hubTop, place.hubHeight],
+                  to: [place.barTop, place.barHeight],
+                  color: ink(strand.kind),
+                };
+              })}
           />
         </span>
         <ul className="relative w-max max-w-[63%] flex-none lg:max-w-[45%]">
           {/* The labels are placed by hand, so this unseen copy gives the column the width
-              of the longest one and leaves the rest of the card to the strands. */}
+              of the longest one, opened or not, and leaves the rest of the card to the strands. */}
           <li className="invisible h-0 overflow-hidden" aria-hidden="true">
-            {out.map((strand) => (
-              <div key={`${strand.kind}:${strand.key}`} className={`ml-3 pr-1.5 ${indent(strand)}`}>
-                {amount(strand)}
-              </div>
-            ))}
+            {flow.out
+              .flatMap((strand) => [strand, ...(strand.parts ?? [])])
+              .map((strand) => (
+                <div key={strandId(strand)} className={`ml-3 pr-1.5 ${indent(strand)}`}>
+                  {amount(strand)}
+                </div>
+              ))}
           </li>
-          {out.map((strand, index) => {
-            const slot = right.slots[index];
+          {out.map((strand) => {
+            const place = places[strandId(strand)];
+            const slot = { top: place.top, height: place.height };
+            const lastPart = strand.kind === "heading" && strand.parts?.at(-1);
+            const end = lastPart && places[strandId(lastPart)];
             const open =
               strand.kind === "left"
                 ? onOpenNet
@@ -161,19 +194,31 @@ export function MoneyFlowChart({
                   : () => onOpenCategory(strand.key ?? "");
             const Label = open ? "button" : "div";
             return (
-              <li key={`${strand.kind}:${strand.key}`}>
+              <li
+                key={strandId(strand)}
+                style={entering.has(strandId(strand)) ? { opacity: progress } : undefined}
+              >
                 {strandCents(strand) > 0 && (
-                  <Bar slot={slot} top={rightTop} color={ink(strand.kind)} />
+                  <Bar top={place.barTop} height={place.barHeight} color={ink(strand.kind)} />
+                )}
+                {/* Runs from the arrow down its subcategories, so they read as one family. */}
+                {end && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-7 border-l border-edge"
+                    style={{
+                      top: place.top + place.height - 8,
+                      height: Math.max(0, end.top + end.height / 2 + 8 - place.top - place.height),
+                      opacity: strand.key === splitKey ? progress : 1,
+                    }}
+                  />
                 )}
                 {strand.parts && strand.key !== null && (
-                  <span
-                    className="absolute left-1.5 z-10 flex items-center"
-                    style={slotStyle(slot, rightTop)}
-                  >
+                  <span className="absolute left-1.5 z-10 flex items-center" style={slot}>
                     <FamilyToggle
                       name={label(strand)}
                       open={strand.kind === "heading"}
-                      onToggle={() => toggle(strand.key ?? "")}
+                      onToggle={() => toggle(strand)}
                       className=""
                     />
                   </span>
@@ -183,7 +228,7 @@ export function MoneyFlowChart({
                   aria-haspopup={open ? "dialog" : undefined}
                   onClick={open}
                   className={`absolute left-3 right-0 flex min-w-0 flex-col justify-center rounded-[8px] pr-1.5 text-left ${indent(strand)} ${open ? `hover:bg-track ${trendsFocus}` : ""}`}
-                  style={slotStyle(slot, rightTop)}
+                  style={slot}
                 >
                   <span className="block w-full min-w-0">{amount(strand)}</span>
                 </Label>
@@ -198,14 +243,13 @@ export function MoneyFlowChart({
 
 const total = (strands: FlowStrand[]) =>
   strands.reduce((sum, strand) => sum + strandCents(strand), 0);
-const slotStyle = (slot: FlowSlot, top: number) => ({ top: top + slot.top, height: slot.height });
 
-function Bar({ slot, top, color }: { slot: FlowSlot; top: number; color: string }) {
+function Bar({ top, height, color }: { top: number; height: number; color: string }) {
   return (
     <span
       aria-hidden="true"
       className="absolute left-0 w-2.5 rounded-[2px]"
-      style={{ top: top + slot.barTop, height: slot.barHeight, background: color }}
+      style={{ top, height, background: color }}
     />
   );
 }
@@ -216,7 +260,8 @@ function Bands({
   strands,
 }: {
   height: number;
-  strands: { from: number; to: number; size: number; color: string; hidden?: boolean }[];
+  /** Each end as its top and its height. */
+  strands: { id: string; from: [number, number]; to: [number, number]; color: string }[];
 }) {
   return (
     <svg
@@ -225,16 +270,14 @@ function Bands({
       viewBox={`0 0 100 ${height}`}
       preserveAspectRatio="none"
     >
-      {strands.map(({ from, to, size, color, hidden }, index) =>
-        hidden ? null : (
-          <path
-            key={index}
-            d={`M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + size}C50 ${to + size} 50 ${from + size} 0 ${from + size}Z`}
-            style={{ fill: color }}
-            fillOpacity={0.3}
-          />
-        ),
-      )}
+      {strands.map(({ id, from: [a, aSize], to: [b, bSize], color }) => (
+        <path
+          key={id}
+          d={`M0 ${a}C50 ${a} 50 ${b} 100 ${b}V${b + bSize}C50 ${b + bSize} 50 ${a + aSize} 0 ${a + aSize}Z`}
+          style={{ fill: color }}
+          fillOpacity={0.3}
+        />
+      ))}
     </svg>
   );
 }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { flowColumn, moneyFlow, openStrands, strandCents } from "./money-flow";
+import {
+  flowColumn,
+  flowLayout,
+  mixLayouts,
+  moneyFlow,
+  openStrands,
+  splitFrom,
+  strandCents,
+} from "./money-flow";
 import type { SpendingRecord } from "./overview-insights";
 import { buildTrendsPage, trendsRows } from "./trends-page";
 
@@ -92,4 +100,32 @@ it("gives thin strands room for a label", () => {
   expect(slots[0]).toEqual({ top: 0, height: 108, barTop: 4, barHeight: 100 });
   expect(slots[1]).toEqual({ top: 108, height: 44, barTop: 129, barHeight: 2 });
   expect(height).toBe(152);
+});
+
+it("splits and rejoins a category without its money leaving the bar", () => {
+  const part = (key: string, cents: number) => ({ key, kind: "part" as const, cents });
+  const food = {
+    key: "food",
+    kind: "category" as const,
+    cents: 8000,
+    parts: [part("own:food", 6000), part("snacks", 2000)],
+  };
+  const sizes = { pxPerCent: 0.01, minSlot: 44, hubHeight: 80, leftHeight: 0 };
+  const closed = flowLayout([food], sizes);
+  const open = flowLayout(openStrands([food], ["food"]), sizes);
+  const whole = closed.places["category:food"];
+
+  const opening = mixLayouts(splitFrom(closed, food, true), open, 0);
+  expect(opening.places["part:own:food"]).toMatchObject({ barTop: whole.barTop, barHeight: 60 });
+  expect(opening.places["part:snacks"]).toMatchObject({
+    barTop: whole.barTop + 60,
+    barHeight: 20,
+    hubTop: whole.hubTop + 60,
+  });
+  expect(mixLayouts(splitFrom(closed, food, true), open, 1)).toEqual(open);
+
+  const closing = mixLayouts(splitFrom(open, food, false), closed, 0).places["category:food"];
+  expect(closing.barTop).toBe(open.places["part:own:food"].barTop);
+  const last = open.places["part:snacks"];
+  expect(closing.barTop + closing.barHeight).toBe(last.barTop + last.barHeight);
 });

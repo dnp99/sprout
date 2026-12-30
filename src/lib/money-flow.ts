@@ -110,3 +110,115 @@ export function flowColumn(amounts: number[], pxPerCent: number, minSlot: number
   });
   return { slots, height: top };
 }
+
+/** Where one strand is drawn: its label's room, its bar, and its end at the income bar. */
+export interface FlowPlace {
+  top: number;
+  height: number;
+  barTop: number;
+  barHeight: number;
+  hubTop: number;
+  hubHeight: number;
+}
+
+export interface FlowLayout {
+  height: number;
+  /** Tops of the income bar and of the sources, both centred in the height. */
+  hubTop: number;
+  leftTop: number;
+  places: Record<string, FlowPlace>;
+}
+
+/** The same for a category whether it is open or closed, so it moves, not blinks. */
+export const strandId = ({ kind, key }: FlowStrand) =>
+  `${kind === "heading" ? "category" : kind}:${key}`;
+
+export function flowLayout(
+  out: FlowStrand[],
+  sizes: { pxPerCent: number; minSlot: number; hubHeight: number; leftHeight: number },
+): FlowLayout {
+  const { pxPerCent, minSlot, hubHeight, leftHeight } = sizes;
+  const column = flowColumn(out.map(strandCents), pxPerCent, minSlot);
+  const height = Math.max(column.height, leftHeight, hubHeight);
+  const top = (height - column.height) / 2;
+  const hubTop = (height - hubHeight) / 2;
+  let used = 0;
+  const places: Record<string, FlowPlace> = {};
+  out.forEach((strand, index) => {
+    const slot = column.slots[index];
+    const px = strandCents(strand) * pxPerCent;
+    places[strandId(strand)] = {
+      top: top + slot.top,
+      height: slot.height,
+      barTop: top + slot.barTop,
+      barHeight: slot.barHeight,
+      hubTop: hubTop + used,
+      hubHeight: px,
+    };
+    used += px;
+  });
+  return { height, hubTop, leftTop: (height - leftHeight) / 2, places };
+}
+
+/** The layout to start moving from when a category opens or closes: its parts begin
+ * inside its bar, or its bar begins where its parts were, so the money never leaves. */
+export function splitFrom(drawn: FlowLayout, strand: FlowStrand, opening: boolean): FlowLayout {
+  const id = strandId(strand);
+  const own = drawn.places[id];
+  const parts = strand.parts ?? [];
+  if (!own || !parts.length) return drawn;
+  const places = { ...drawn.places };
+  if (opening) {
+    const total = Math.max(
+      1,
+      parts.reduce((sum, part) => sum + strandCents(part), 0),
+    );
+    let before = 0;
+    for (const part of parts) {
+      const share = strandCents(part) / total;
+      places[strandId(part)] = {
+        ...own,
+        barTop: own.barTop + own.barHeight * before,
+        barHeight: own.barHeight * share,
+        hubTop: own.hubTop + own.hubHeight * before,
+        hubHeight: own.hubHeight * share,
+      };
+      before += share;
+    }
+  } else {
+    const were = parts.map((part) => drawn.places[strandId(part)]).filter(Boolean);
+    if (!were.length) return drawn;
+    const last = were[were.length - 1];
+    places[id] = {
+      ...own,
+      barTop: were[0].barTop,
+      barHeight: last.barTop + last.barHeight - were[0].barTop,
+      hubTop: were[0].hubTop,
+      hubHeight: last.hubTop + last.hubHeight - were[0].hubTop,
+    };
+  }
+  return { ...drawn, places };
+}
+
+/** Part of the way from one layout to another; a strand new to it is already in place. */
+export function mixLayouts(from: FlowLayout, to: FlowLayout, at: number): FlowLayout {
+  const mix = (a: number, b: number) => a + (b - a) * at;
+  const places: Record<string, FlowPlace> = {};
+  for (const [id, end] of Object.entries(to.places)) {
+    const start = from.places[id] ?? end;
+    places[id] = {
+      top: mix(start.top, end.top),
+      height: mix(start.height, end.height),
+      barTop: mix(start.barTop, end.barTop),
+      barHeight: mix(start.barHeight, end.barHeight),
+      hubTop: mix(start.hubTop, end.hubTop),
+      hubHeight: mix(start.hubHeight, end.hubHeight),
+    };
+  }
+  return {
+    height: mix(from.height, to.height),
+    hubTop: mix(from.hubTop, to.hubTop),
+    leftTop: mix(from.leftTop, to.leftTop),
+    places,
+  };
+}

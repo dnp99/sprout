@@ -242,15 +242,21 @@ it("opens a category in the money flow to its subcategories", () => {
     ],
   });
   const chart = host.querySelector("[data-money-flow]")!;
+  // Without the unseen copy that sizes the label column.
+  const shown = () => {
+    const copy = chart.cloneNode(true) as Element;
+    copy.querySelectorAll(".invisible").forEach((node) => node.remove());
+    return copy.textContent;
+  };
   const find = (text: string) =>
     [...chart.querySelectorAll("button")].find((node) =>
       `${node.getAttribute("aria-label") ?? ""} ${node.textContent}`.includes(text),
     )!;
-  expect(chart.textContent).not.toContain("Snacks");
+  expect(shown()).not.toContain("Snacks");
   act(() => find("Subcategories of Groceries").click());
-  expect(chart.textContent).toContain("Groceries$240 · 30%");
-  expect(chart.textContent).toContain("Groceries (general)$200 · 25%");
-  expect(chart.textContent).not.toContain("Groceries / Snacks");
+  expect(shown()).toContain("Groceries$240 · 30%");
+  expect(shown()).toContain("Groceries (general)$200 · 25%");
+  expect(shown()).not.toContain("Groceries / Snacks");
   act(() => find("Snacks$40 · 5%").click());
   expect(dialog()!.textContent).toContain("Corner Pantry");
   expect(dialog()!.textContent).not.toContain("Store credit");
