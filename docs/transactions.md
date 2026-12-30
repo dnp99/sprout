@@ -32,6 +32,9 @@ dates.
   always asks for confirmation before permanently removing the transaction. The row
   disappears on confirmation and returns if the delete fails
   ([details](state-management.md#deletes)).
+- With several records selected, **Move to group** moves the purchases among them to a
+  group in one save, on phones and desktop
+  ([details](group-share-to-personal.md#move-several-at-once)).
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It
   supports All income sources, each saved source, and Unassigned income.

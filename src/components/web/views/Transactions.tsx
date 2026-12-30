@@ -38,6 +38,7 @@ import { TransactionFilterRail } from "@/components/web/TransactionFilterRail";
 import { useFormatters } from "@/i18n/useFormatters";
 import { personalAdvancedReset } from "@/state/transaction-filters";
 import { TransactionFilters, amountBoundToCents } from "@/components/web/TransactionFilters";
+import { useBulkMove } from "@/components/groups/useBulkMove";
 import { DesktopBulkActions } from "@/components/web/DesktopBulkActions";
 import {
   TXN_TYPE_CHIPS,
@@ -192,6 +193,7 @@ export function Transactions() {
   const clearSelection = () => setSelected(new Set());
 
   const selectedTransactions = transactions.filter((transaction) => selected.has(transaction.id));
+  const bulkMove = useBulkMove(selectedTransactions, clearSelection);
 
   const t = useTranslations("txns");
   const fmt = useFormatters();
@@ -410,6 +412,7 @@ export function Transactions() {
                     onExclude={bulkExclude}
                     onInclude={bulkInclude}
                     onDelete={bulkDelete}
+                    onMove={bulkMove.open}
                     selectAll={selectAll}
                     onClear={clearSelection}
                   />
@@ -457,6 +460,7 @@ export function Transactions() {
           </div>
         )}
       </section>
+      {bulkMove.dialog}
       {openId && <EditTransactionPanel ids={rows.map((row) => row.id)} />}
       {summaryOpen && (
         <TransactionSummary

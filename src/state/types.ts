@@ -217,9 +217,9 @@ export interface AppActions {
   bulkInclude: (ids: string[]) => Promise<number>;
   bulkDelete: (ids: string[]) => Promise<number>;
   deleteTransaction: (id: string) => Promise<void>;
-  /** Save a new group expense that replaces one Personal purchase. */
+  /** Save the group expenses that replace these Personal purchases. */
   moveToGroup: (
-    id: string,
+    ids: string[],
     operation: GroupOperation,
     group: GroupWriteTarget,
   ) => Promise<GroupSaveResult>;
