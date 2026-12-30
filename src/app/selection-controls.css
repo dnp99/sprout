@@ -11,7 +11,7 @@
   --choice-idle: var(--muted);
   border-radius: var(--choice-shape-track, var(--choice-track-radius));
 }
-.choice-track[data-size="compact"],
+.choice-track:is([data-size="compact"], [data-size="slim"]),
 .choice-item[data-size="compact"] {
   --choice-padding: 8px;
   --choice-font: var(--font-size-label);
@@ -320,6 +320,26 @@
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
+}
+
+/* Slim tracks on phones: the gap around the fill belongs to the 44px button
+   instead of the track, so the control loses height but the tap area doesn't.
+   !important because the hover and active fills reset background-clip. */
+@media (max-width: 1023px) {
+  .choice-track[data-layout="segments"][data-size="slim"] {
+    gap: 0;
+    padding: 0;
+  }
+  .choice-track[data-layout="segments"][data-size="slim"] > .choice-item {
+    padding: 0 6px;
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background-clip: padding-box !important;
+  }
+  /* The track clips, so the keyboard ring sits inside the button. */
+  .choice-track[data-layout="segments"][data-size="slim"] > .choice-item:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 /* Calendar selection follows the same filled-state contract. A keyboard ring

@@ -45,7 +45,7 @@ export function TrendsBreakdown({
         label={title}
         options={groupings}
         shape="rounded"
-        size="compact"
+        size="slim"
         className="mb-1 mt-2 max-w-full"
       />
       {!rows.length && (

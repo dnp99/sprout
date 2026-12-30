@@ -354,7 +354,7 @@ export function GroupApp() {
               {desktop && tab === "overview" && (
                 <QuickAddButton disabled={addDisabled} onClick={openAdd} />
               )}
-              {tab === "import" && <HeaderActionsSlot />}
+              {(tab === "import" || tab === "trends") && <HeaderActionsSlot />}
             </header>
           )}
           {id && !desktop && (tab === "overview" || tab === "transactions") && (

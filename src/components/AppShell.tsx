@@ -15,6 +15,7 @@ import { MoveToGroupDialog } from "@/components/groups/MoveToGroupDialog";
 import { groupReturnPath, isGroupPath } from "@/lib/groups/navigation";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { CategorySetup } from "@/components/auth/CategorySetup";
+import { PhoneHeaderActions } from "@/components/shared/HeaderActions";
 import { MobileApp } from "@/components/mobile/MobileApp";
 import { WebApp } from "@/components/web/WebApp";
 import { useRouteSync } from "@/components/useRouteSync";
@@ -119,7 +120,9 @@ export function AppShell() {
         data-ledger-context="personal"
         className="flex min-h-[100svh] justify-center bg-bg text-ink lg:hidden"
       >
-        <MobileApp loading={!loaded} />
+        <PhoneHeaderActions>
+          <MobileApp loading={!loaded} />
+        </PhoneHeaderActions>
       </div>
       <div className="hidden lg:block">
         <WebApp loading={!loaded} />

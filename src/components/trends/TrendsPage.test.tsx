@@ -2,6 +2,7 @@ import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { HeaderActionsSlot, PhoneHeaderActions } from "@/components/shared/HeaderActions";
 import { downloadTextFile } from "@/lib/download";
 import type { SpendingRecord } from "@/lib/overview-insights";
 import messages from "@/messages/en-CA.json";
@@ -229,4 +230,56 @@ it("exports the six months up to the month on screen", () => {
   expect(name).toContain("2026-05-to-2026-10");
   expect(csv.split("\n")).toHaveLength(7);
   expect(csv).toContain("October 2026,800.00,200.00,600.00");
+});
+
+it("puts one month control beside the title on desktop, and above the report on phones", () => {
+  const wide = vi.fn();
+  vi.stubGlobal("matchMedia", () => ({
+    matches: wide(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const page = (
+    <TrendsPage
+      transactions={transactions}
+      categories={[]}
+      recurring={[]}
+      period="month"
+      month="2026-10"
+      side="spending"
+      onScopeChange={onScopeChange}
+      onSideChange={onSideChange}
+    />
+  );
+  // Personal keeps both layouts mounted and hides one with CSS.
+  const show = (desktop: boolean) => {
+    wide.mockReturnValue(desktop);
+    act(() =>
+      root.render(
+        <NextIntlClientProvider
+          key={`${desktop}`}
+          locale="en-CA"
+          messages={messages}
+          timeZone="UTC"
+        >
+          <div data-phone>
+            <PhoneHeaderActions>{page}</PhoneHeaderActions>
+          </div>
+          <header>
+            <HeaderActionsSlot />
+          </header>
+          {page}
+        </NextIntlClientProvider>,
+      ),
+    );
+  };
+  const months = (within: string) => host.querySelectorAll(`${within} .month-selector`);
+  show(true);
+  expect(months("header")).toHaveLength(1);
+  expect(months("[data-phone] .trends-toolbar")).toHaveLength(1);
+  // It still drives the report from up there.
+  act(() => host.querySelector<HTMLElement>('header [aria-label="Previous month"]')!.click());
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-09" });
+  show(false);
+  expect(months("header")).toHaveLength(0);
 });

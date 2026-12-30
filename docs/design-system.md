@@ -766,10 +766,12 @@ Content tabs, segmented filters and page/context navigation share the internal
 `selection-presentation` attributes and `selection-controls.css` visual foundation.
 Use `ui/Tabs`, `ui/SegmentedControl` or `ui/Navigation` according to behavior; do
 not implement a fourth selected-item style. Shared `shape` (`pill`/`rounded`),
-`size` (`compact`/`regular`) and semantic appearance presets own the track, item
+`size` (`slim`/`compact`/`regular`) and semantic appearance presets own the track, item
 and indicator together. Use the icon slot and translated label, and reserve
 `className` for surrounding placement/width. All sizes keep 44px targets and
-semantic focus/disabled/selected states. See [shared navigation](shared-navigation.md)
+semantic focus/disabled/selected states. `slim` matches `compact` on desktop; on phones
+the track is 46px tall, the height of the month picker, because the gap around the fill
+is part of each button. Trends uses it. See [shared navigation](shared-navigation.md)
 for exact APIs, palette-specific preset roles, routing and keyboard contracts.
 
 ### Typography consistency follow-up

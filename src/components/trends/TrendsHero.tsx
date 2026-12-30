@@ -58,7 +58,7 @@ export function TrendsHero({
             { value: "income", label: trends("income") },
           ]}
           shape="rounded"
-          size="compact"
+          size="slim"
           className="lg:row-span-2"
         />
         <button

@@ -2,7 +2,7 @@
 
 import { ReportDateControl } from "@/components/shared/ReportDateControl";
 
-/** Trends owns one mode-aware toolbar in its report on both surfaces.
+/** Trends owns its dates and places them in the header itself on desktop.
  * Mobile Budget owns its month picker beside the workspace navigation. */
 export function GroupHeaderReportControls({
   tab,

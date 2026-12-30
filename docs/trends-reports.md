@@ -6,8 +6,11 @@ went. There are no separate Cash flow and Spending modes.
 
 ## What is on the page
 
-1. **Toolbar:** Month / 6 mo / 12 mo / YTD, one date control, Filters and
-   Export CSV. On phones Export CSV sits inside the Filters sheet.
+1. **Controls:** Month / 6 mo / 12 mo / YTD, one date control, Filters and
+   Export CSV. On desktop the date control sits beside the page title, as on
+   Overview, Transactions and Budget, and the rest is in the row below. On phones
+   the periods fill the first row, the date control and the Filters button share
+   the second, and Export CSV sits inside the Filters sheet.
 2. **Main card:** the total, its comparison, a Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar

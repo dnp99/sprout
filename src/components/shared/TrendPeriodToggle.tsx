@@ -33,7 +33,7 @@ export function TrendPeriodToggle({
       onChange={onChange}
       options={PERIODS.map((p) => ({ value: p.value, label: t(compact ? p.mobile : p.web) }))}
       shape="rounded"
-      size="compact"
+      size="slim"
       className={compact ? "w-full" : ""}
     />
   );
