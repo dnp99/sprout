@@ -8,11 +8,15 @@ import { ReturnButton, returnClass } from "@/components/shared/ReturnButton";
 import { useDesktop } from "@/hooks/useDesktop";
 import { RETURNS, readReturn } from "@/lib/return-link";
 
+/** The person's own settings come first: they are the same on every ledger. */
+const AREAS = ["account", "ledger", "management", "app"] as const;
+const areaOf = (section: SettingsSection) => section.area ?? "ledger";
+
 export type SettingsSection = {
   id: string;
   label: string;
   icon: LucideIcon;
-  area?: "ledger" | "management" | "account" | "app";
+  area?: (typeof AREAS)[number];
   content: ReactNode;
 };
 
@@ -42,7 +46,7 @@ export function showSettingsSection(section: string | null, returns = !!section)
  * Mobile shows an index; desktop selects the first section beside its rail. */
 export function SettingsWorkspace({
   ledger,
-  sections,
+  sections: unordered,
   busy = false,
 }: {
   /** Names the open ledger, above the sections that belong to it. */
@@ -51,6 +55,8 @@ export function SettingsWorkspace({
   busy?: boolean;
 }) {
   const t = useTranslations("settingsNavigation");
+  // Listed order is also what decides the section desktop opens on.
+  const sections = AREAS.flatMap((area) => unordered.filter((item) => areaOf(item) === area));
   const desktop = useDesktop();
   const id = useId();
   const [selected, setSelected] = useState<string | null>(null);
@@ -129,8 +135,8 @@ export function SettingsWorkspace({
           layout="rail"
           className="rounded-[14px] border border-edge bg-card p-2"
         >
-          {(["ledger", "management", "account", "app"] as const).map((area) => {
-            const items = sections.filter((section) => (section.area ?? "ledger") === area);
+          {AREAS.map((area) => {
+            const items = sections.filter((section) => areaOf(section) === area);
             if (!items.length) return null;
             return (
               <div key={area} className="mb-3 last:mb-0">

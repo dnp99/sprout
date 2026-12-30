@@ -177,8 +177,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   including dropdowns and dialogs. Preserve existing corner radii and border
   treatments. Keep ledger-specific functions in logical secondary areas for
   later review, without changing their permissions or accounting behavior.
-- Settings is one page per ledger, headed by the open ledger's name, then Your
-  account, then Help & app; there is no separate account dialog. The phone avatar
+- Settings is one page per ledger: Your account first, then the open ledger under
+  its name, then Help & app; there is no separate account dialog. The phone avatar
   and the desktop rail's bottom Account menu (no avatar, name or greeting in the
   rail) hold the same three entries: Settings, Appearance and a separated Sign
   out. The mobile tabs are Home, Transactions (labelled "Records" in the bar

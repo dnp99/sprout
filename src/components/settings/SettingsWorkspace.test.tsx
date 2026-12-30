@@ -119,6 +119,16 @@ it("heads the open ledger's own sections with its name", () => {
   render();
   expect(container.querySelector("nav p")?.textContent).toBe("Personal");
 });
+it("puts the person's own settings first and opens desktop on them", () => {
+  desktop = true;
+  const profile = { ...sections[1], id: "profile", label: "Profile", area: "account" as const };
+  act(() => root.render(<SettingsWorkspace ledger="Personal" sections={[...sections, profile]} />));
+  expect([...container.querySelectorAll("nav p")].map((node) => node.textContent)).toEqual([
+    "account",
+    "Personal",
+  ]);
+  expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("Profile");
+});
 it.each([false, true])(
   "returns to the page a menu opened a section from (desktop=%s)",
   async (wide) => {

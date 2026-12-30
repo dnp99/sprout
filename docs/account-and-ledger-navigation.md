@@ -75,9 +75,9 @@ The former `GroupSecondaryNavigation` is replaced by these scoped entry points.
 Everything a person can set is on one Settings page per ledger, on phones and
 desktop. It is headed in this order, because the parts affect different people:
 
-1. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
-2. **Your account**: Profile, Security, Appearance and Notifications. These are the
+1. **Your account**: Profile, Security, Appearance and Notifications. These are the
    same on every ledger's Settings page and affect only the signed-in person.
+2. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
 3. **Help & app**.
 
 Two menus lead there with the same three entries, **Settings**, **Appearance** and

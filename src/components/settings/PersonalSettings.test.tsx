@@ -84,10 +84,10 @@ it("keeps banks apart from Siri and WhatsApp, for people who have bank sync", as
   expect(labels()).toContain("capture");
 });
 
-it("lists the account after the ledger, live only in the visible layout", async () => {
+it("lists the account before the ledger, live only in the visible layout", async () => {
   accounts.length = 0;
   await render();
   expect(accounts).toEqual([false, true]);
   const headings = [...container.querySelector("nav")!.querySelectorAll("p")];
-  expect(headings.map((p) => p.textContent)).toEqual(["personal", "account", "app"]);
+  expect(headings.map((p) => p.textContent)).toEqual(["account", "personal", "app"]);
 });

@@ -6,7 +6,15 @@ import { useAccountSections } from "./AccountSettings";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/state/store", () => ({
   useStore: (select: (state: unknown) => unknown) =>
-    select({ user: { name: "Alex", email: "alex@example.test" }, themePref: "system" }),
+    select({
+      user: {
+        name: "Alex",
+        email: "alex@example.test",
+        personalEmoji: "🦊",
+        budgetCycle: "weekly",
+      },
+      themePref: "system",
+    }),
 }));
 vi.mock("./VisualThemePicker", () => ({ VisualThemePicker: () => <div>themes</div> }));
 vi.mock("./NotificationSettings", () => ({ NotificationSettings: () => <div>push</div> }));
@@ -46,6 +54,9 @@ it("lists the person's own sections, loading nothing in the hidden layout", () =
   expect(fetch).not.toHaveBeenCalled();
   act(() => root.render(<Sections shown />));
   expect(sections()[0].textContent).toContain("alex@example.test");
+  // Everything Edit can change is shown before pressing it.
+  for (const shown of ["🦊", "Alex", "cycle.weekly"])
+    expect(sections()[0].textContent).toContain(shown);
   expect(sections()[1].querySelector("details")?.open).toBe(false);
   expect(sections()[2].textContent).toContain("themes");
   expect(sections()[3].textContent).toBe("push");
