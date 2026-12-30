@@ -35,7 +35,10 @@ went. There are no separate Cash flow and Spending modes.
    they would no longer describe the same records. Both leaves out the figures its
    card already shows.
 4. **Where it went / Where it came from:** one list with amount, share and
-   change. It can be grouped by category, place, Fixed / Flexible and,
+   change. Spending has a ring above the list: the six largest rows each get a
+   slice, the rest share one, and the list is the legend, with the slice's colour
+   on each row. Selecting a slice opens its records, like its row. One row alone
+   has no ring. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
    View all reveals the rest. A parent category shows its whole family's total, as
    in Budget, and its arrow lists the subcategories and the parent's own
@@ -139,5 +142,9 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 The line chart is a single keyboard slider (arrow keys, Home, End) whose legend
 is the readout. Monthly bars are buttons named with their month and amount.
+Pie slices use `--chart-slice-1` … `-6` from `globals.css`: one set for light and
+one for dark, shared by all appearances because the appearances' own chart
+colours are too alike to match a slice to its row. Their order keeps neighbours
+apart for colour-blind readers.
 Chart ink uses the theme's own tokens, and both ledgers and all three
 appearances share the same layout.

@@ -63,6 +63,16 @@
   --chart-category-4: var(--warning);
   --chart-category-5: color-mix(in srgb, var(--primary) 60%, var(--muted));
   --chart-category-6: var(--muted);
+  /* Pie slices sit side by side and are matched to a list by colour, so they need
+     six separate hues in every appearance. Neighbours also differ in lightness,
+     which keeps them apart for colour-blind readers: keep this order. */
+  --chart-slice-1: #0e3f6a;
+  --chart-slice-2: #ba5f76;
+  --chart-slice-3: #004a27;
+  --chart-slice-4: #c06325;
+  --chart-slice-5: #7f5ba6;
+  --chart-slice-6: #755914;
+  --chart-slice-rest: color-mix(in srgb, var(--muted) 45%, var(--card));
   /* One app-surface scrim for every modal: enough separation to make dialog
      content legible without losing the page context behind it. */
   --modal-backdrop-opacity: 70%;
@@ -70,6 +80,12 @@
 }
 
 .dark {
+  --chart-slice-1: #5497d9;
+  --chart-slice-2: #e9884d;
+  --chart-slice-3: #d8bcfa;
+  --chart-slice-4: #f4c352;
+  --chart-slice-5: #d76a87;
+  --chart-slice-6: #87e2a8;
   color-scheme: dark; /* native controls follow dark mode */
   --bg: #0f0f11; /* neutral canvas and header, with context-tinted navigation */
   --panel-sage: #24392d;

@@ -257,6 +257,33 @@ it("opens a category in the money flow to its subcategories", () => {
   expect(dialog()!.textContent).not.toContain("Store credit");
 });
 
+it("draws spending as a pie whose colours match the list, and only spending", () => {
+  const pie = () => host.querySelector("[data-spending-pie]");
+  render();
+  // One category alone is a full circle, which says nothing.
+  expect(pie()).toBeNull();
+  const more = [
+    ...transactions,
+    row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+  ];
+  render({ transactions: more });
+  expect(pie()!.textContent).toBe("$250Total");
+  const slices = [...pie()!.querySelectorAll("circle")].map((slice) => slice.style.stroke);
+  const dots = [...host.querySelectorAll<HTMLElement>("[data-slice-ink]")].map(
+    (dot) => dot.style.background,
+  );
+  expect(slices).toHaveLength(2);
+  expect(dots).toEqual(slices);
+  act(() =>
+    pie()!
+      .querySelectorAll("circle")[1]
+      .dispatchEvent(new MouseEvent("click", { bubbles: true })),
+  );
+  expect(dialog()!.textContent).toContain("Travel");
+  render({ transactions: more, side: "income" });
+  expect(pie()).toBeNull();
+});
+
 it("offers Both first, and shows spending when there is no income to compare", () => {
   const sides = () =>
     ["Both", "Spending", "Income"].filter((name) =>

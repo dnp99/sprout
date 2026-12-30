@@ -8,16 +8,20 @@ import { EntitySymbol } from "@/components/ui/EntitySymbol";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { TrendsGrouping, TrendsRow, TrendsSide } from "@/lib/trends-page";
+import { pieSlices } from "@/lib/pie-slices";
+import { SpendingPie } from "./SpendingPie";
 import { changeTone } from "./TrendsHero";
-import { CHART_INK, trendsCard, trendsFocus } from "./trends-ui";
+import { CHART_INK, PIE_SLICES, sliceInk, trendsCard, trendsFocus } from "./trends-ui";
 
-const INITIAL_ROWS = 6;
+/** The rows shown first are the ones with a slice of their own. */
+const INITIAL_ROWS = PIE_SLICES;
 
 /** One list answers both "where did it go" and "what changed", replacing
  * separate category, frequent-place and top-mover cards. */
 export function TrendsBreakdown({
   side,
   rows,
+  totalCents,
   grouping,
   groupings,
   onGroupingChange,
@@ -30,6 +34,7 @@ export function TrendsBreakdown({
 }: {
   side: TrendsSide;
   rows: TrendsRow[];
+  totalCents: number;
   grouping: TrendsGrouping;
   groupings: { value: TrendsGrouping; label: string }[];
   onGroupingChange: (grouping: TrendsGrouping) => void;
@@ -48,6 +53,9 @@ export function TrendsBreakdown({
   const [expanded, setExpanded] = useState(false);
   // Names line up only when at least one row has something to open.
   const families = rows.some((row) => row.parts);
+  const slices = side === "spending" ? pieSlices(rows, PIE_SLICES) : [];
+  // One full circle would say nothing.
+  const pie = slices.length > 1;
   const title = t(side === "income" ? "whereItCameFrom" : "whereItWent");
   return (
     <section className={trendsCard} data-cozy-surface="peach" aria-label={title}>
@@ -71,8 +79,11 @@ export function TrendsBreakdown({
           {side === "income" ? t("noIncomePeriod") : trends("noSpendingPeriod")}
         </p>
       )}
+      {pie && (
+        <SpendingPie slices={slices} totalCents={totalCents} nameOf={nameOf} onOpen={onOpen} />
+      )}
       <ul className="divide-y divide-edge">
-        {(expanded ? rows : rows.slice(0, INITIAL_ROWS)).map((row) => {
+        {(expanded ? rows : rows.slice(0, INITIAL_ROWS)).map((row, index) => {
           const open = !!row.parts && openFamilies.includes(row.key);
           return (
             <li key={row.key} className="relative">
@@ -95,6 +106,7 @@ export function TrendsBreakdown({
                 side={side}
                 name={nameOf(row.key)}
                 emoji={emojiOf(row.key)}
+                ink={pie ? sliceInk(index) : undefined}
                 note={
                   grouping === "merchant"
                     ? group("transactionCount", { count: row.count })
@@ -143,6 +155,7 @@ function BreakdownRow({
   side,
   name,
   emoji,
+  ink,
   note,
   nested = false,
   className = "",
@@ -152,6 +165,8 @@ function BreakdownRow({
   side: TrendsSide;
   name: string;
   emoji?: string;
+  /** The colour of this row's slice, when there is a pie to match. */
+  ink?: string;
   note: string;
   /** A subcategory: lighter, and without a bar of its own. */
   nested?: boolean;
@@ -171,6 +186,15 @@ function BreakdownRow({
         <span
           className={`flex min-w-0 items-center gap-1.5 text-ink ${nested ? "" : "font-medium"}`}
         >
+          {ink && (
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              // Nothing spent means no slice, but the names still line up.
+              style={{ background: row.cents > 0 ? ink : "transparent" }}
+              aria-hidden="true"
+              data-slice-ink
+            />
+          )}
           {emoji && (
             <span className="flex shrink-0" aria-hidden="true">
               <EntitySymbol emoji={emoji} size={16} />
@@ -200,7 +224,7 @@ function BreakdownRow({
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-track">
           <span
             className="block h-full rounded-full"
-            style={{ width: `${row.pct}%`, background: CHART_INK }}
+            style={{ width: `${row.pct}%`, background: ink ?? CHART_INK }}
           />
         </span>
       )}

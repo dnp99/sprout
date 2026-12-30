@@ -201,6 +201,7 @@ export function TrendsPage({
               key={`${period}:${month}:${side}:${grouping}`}
               side={side}
               rows={rows}
+              totalCents={page.totalCents}
               grouping={grouping}
               groupings={groupings}
               onGroupingChange={setGrouping}
