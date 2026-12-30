@@ -20,20 +20,29 @@ import { useFlowMotion } from "./useFlowMotion";
 
 /** Height of all the money, before labels ask for more room. */
 const PLOT_PX = 200;
+const FULL_PLOT_PX = 380;
 /** Two lines of label, and a full touch target. */
 const MIN_SLOT_PX = 44;
 
 /** Income on the left becoming categories and what was left on the right. Phones
- * leave out the sources, so every label keeps its full size. A category's arrow
+ * leave out the sources, so every label keeps its full size, and full screen lists
+ * them above instead. A category's arrow
  * splits its strand into subcategories. */
 export function MoneyFlowChart({
   flow,
+  full = false,
   nameOf,
+  openKeys,
+  onOpenKeysChange,
   onOpenCategory,
   onOpenIncome,
   onOpenNet,
 }: {
   flow: MoneyFlow;
+  full?: boolean;
+  /** Categories split into their subcategories. */
+  openKeys: string[];
+  onOpenKeysChange: (keys: string[]) => void;
   /** `within` leaves out a parent's name that the heading already shows. */
   nameOf: (key: string, within?: boolean) => string;
   onOpenCategory: (key: string) => void;
@@ -43,12 +52,13 @@ export function MoneyFlowChart({
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const fmt = useFormatters();
-  const [openKeys, setOpenKeys] = useState<string[]>([]);
   const { incomeCents, overCents, into } = flow;
   const out = openStrands(flow.out, openKeys);
   // Names line up only when at least one category has something to open.
   const families = flow.out.some((strand) => strand.parts);
-  const scale = PLOT_PX / Math.max(1, ...[into, out].map(total), incomeCents + overCents);
+  const scale =
+    (full ? FULL_PLOT_PX : PLOT_PX) /
+    Math.max(1, ...[into, out].map(total), incomeCents + overCents);
   const left = flowColumn(into.map(strandCents), scale, MIN_SLOT_PX);
   const hubHeight = Math.max(total(out), incomeCents + overCents) * scale;
   const { drawn, progress, start } = useFlowMotion(
@@ -66,6 +76,7 @@ export function MoneyFlowChart({
   const label = (strand: FlowStrand) => {
     if (strand.kind === "left") return t("flowLeft");
     if (strand.kind === "rest") return t("flowRest");
+    if (strand.kind === "partRest") return t("flowPartRest");
     if (strand.kind === "source") return strand.key || trends("unassignedIncome");
     return nameOf(strand.key ?? "", strand.kind === "part");
   };
@@ -74,7 +85,7 @@ export function MoneyFlowChart({
     const opening = !openKeys.includes(key);
     start(splitFrom(drawn, strand, opening));
     setSplitKey(opening ? key : null);
-    setOpenKeys(opening ? [...openKeys, key] : openKeys.filter((open) => open !== key));
+    onOpenKeysChange(opening ? [...openKeys, key] : openKeys.filter((open) => open !== key));
   };
   const entering = new Set(
     out
@@ -84,7 +95,7 @@ export function MoneyFlowChart({
   const ink = (kind: FlowStrand["kind"]) =>
     kind === "left" ? "var(--pos)" : kind === "source" ? CHART_INK : CHART_INK_SOFT;
   const indent = (strand: FlowStrand) =>
-    strand.kind === "part" ? "pl-11" : families ? "pl-9" : "pl-1.5";
+    strand.kind === "part" || strand.kind === "partRest" ? "pl-11" : families ? "pl-9" : "pl-1.5";
   const amount = (strand: FlowStrand) => (
     <>
       <span className="line-clamp-2 break-words text-meta leading-tight text-muted">
@@ -98,19 +109,29 @@ export function MoneyFlowChart({
   );
   return (
     <div className="mt-2" role="group" aria-label={t("chartMoneyFlow")} data-money-flow>
-      <div className="flex">
-        <span className="hidden w-[32%] lg:block" />
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={onOpenIncome}
-          className={`-ml-1.5 flex min-h-11 items-center gap-1.5 rounded-[8px] px-1.5 text-label text-muted hover:bg-track ${trendsFocus}`}
-        >
-          {trends("income")}
-          <span className="font-semibold tabular-nums text-ink">{fmt.money(incomeCents)}</span>
-          <ChevronRight size={14} aria-hidden="true" />
-        </button>
-      </div>
+      {/* The page already shows it above the chart. */}
+      {full && (
+        <div className="flex">
+          <span className="hidden w-[32%] lg:block" />
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={onOpenIncome}
+            className={`-ml-1.5 flex min-h-11 items-center gap-1.5 rounded-[8px] px-1.5 text-label text-muted hover:bg-track ${trendsFocus}`}
+          >
+            {trends("income")}
+            <span className="font-semibold tabular-nums text-ink">{fmt.money(incomeCents)}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {full && (
+        <ul className="mb-3 grid grid-cols-2 gap-3 lg:hidden">
+          {into.map((strand) => (
+            <li key={strandId(strand)}>{amount(strand)}</li>
+          ))}
+        </ul>
+      )}
       <div className="flex" style={{ height }}>
         <ul className="relative hidden w-[32%] lg:block">
           <Bands
@@ -146,7 +167,7 @@ export function MoneyFlowChart({
             className="absolute inset-x-0 overflow-hidden rounded-[2px]"
             style={{ top: hubTop, height: hubHeight, background: CHART_INK }}
           >
-            {/* What income did not cover; the sentence above says it in words. */}
+            {/* What income did not cover; the net above says it in figures. */}
             <span
               className="absolute inset-x-0 bottom-0 bg-danger"
               style={{ height: overCents * scale }}
@@ -189,7 +210,7 @@ export function MoneyFlowChart({
             const open =
               strand.kind === "left"
                 ? onOpenNet
-                : strand.kind === "rest"
+                : strand.kind === "rest" || strand.kind === "partRest"
                   ? undefined
                   : () => onOpenCategory(strand.key ?? "");
             const Label = open ? "button" : "div";

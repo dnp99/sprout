@@ -22,7 +22,10 @@ export function ChartFrame({
   const top = (value: number) => `${((maxCents - value) / (maxCents - minCents)) * 100}%`;
   return (
     <div className="soft-chart mt-4 grid grid-cols-[42px_minmax(0,1fr)] gap-x-2 lg:gap-x-3">
-      <div className="relative h-[140px] lg:h-[200px]" aria-hidden="true">
+      <div
+        className="relative h-[var(--plot-height,140px)] lg:h-[var(--plot-height,200px)]"
+        aria-hidden="true"
+      >
         {ticks.map((tick) => (
           <span
             key={tick.value}
@@ -33,7 +36,7 @@ export function ChartFrame({
           </span>
         ))}
       </div>
-      <div className="relative h-[140px] min-w-0 lg:h-[200px]">
+      <div className="relative h-[var(--plot-height,140px)] min-w-0 lg:h-[var(--plot-height,200px)]">
         {ticks.map((tick) => (
           <span
             key={tick.value}

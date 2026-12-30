@@ -40,17 +40,7 @@ export function useTrendsLabels(page: TrendsPageModel) {
     compare: comparison.averaged ? compareName : short(compareWindow[0]),
   };
 
-  return { range, dayLabel, headline, legend, delta: deltaText(), kept };
-
-  /** What the net means against income, for the Both view. */
-  function kept(groupLedger: boolean): string {
-    const { incomeCents, netCents, savingsRatePct } = page.summary;
-    const ledger = groupLedger ? "group" : "personal";
-    if (incomeCents === 0 || savingsRatePct === null) return t("noIncomeRecorded");
-    return netCents < 0
-      ? t("overIncome", { ledger, amount: fmt.money(-netCents) })
-      : t("keptShare", { ledger, percent: savingsRatePct });
-  }
+  return { range, dayLabel, headline, legend, delta: deltaText() };
 
   function deltaText(): string {
     if (comparison.deltaCents === null)

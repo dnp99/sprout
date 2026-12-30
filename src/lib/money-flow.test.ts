@@ -10,6 +10,7 @@ import {
 } from "./money-flow";
 import type { SpendingRecord } from "./overview-insights";
 import { buildTrendsPage, trendsRows } from "./trends-page";
+import type { Category } from "./types";
 
 const row = (name: string, amountCents: number, extra: Partial<SpendingRecord> = {}) =>
   ({
@@ -128,4 +129,27 @@ it("splits and rejoins a category without its money leaving the bar", () => {
   expect(closing.barTop).toBe(open.places["part:own:food"].barTop);
   const last = open.places["part:snacks"];
   expect(closing.barTop + closing.barHeight).toBe(last.barTop + last.barHeight);
+});
+
+it("gathers a category's smaller parts, and names every strand in full", () => {
+  const ids = ["food", ...Array.from({ length: 7 }, (_, index) => `part${index}`)];
+  const categories = ids.map(
+    (id, index) =>
+      ({ id, name: id, parentId: index ? "food" : null, emoji: "", color: "" }) as Category,
+  );
+  const page = buildTrendsPage({
+    transactions: [pay("Salary", 90000), ...ids.map((id, index) => row(id, -8000 + index * 1000))],
+    period: "month",
+    month: "2026-11",
+    side: "spending",
+    now: new Date("2026-12-19T12:00:00Z"),
+  });
+  const rows = trendsRows(page, "category", { categories, recurring: [] });
+  const partsOf = (full: boolean) =>
+    moneyFlow(page, rows, full).out.find((strand) => strand.kind === "category")!.parts!;
+  expect(partsOf(false)).toHaveLength(6);
+  expect(partsOf(false).at(-1)).toEqual({ key: "food", kind: "partRest", cents: 6000 });
+  expect(partsOf(true)).toHaveLength(8);
+  for (const full of [false, true])
+    expect(partsOf(full).reduce((sum, part) => sum + part.cents, 0)).toBe(36000);
 });

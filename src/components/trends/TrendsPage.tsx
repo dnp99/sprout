@@ -30,8 +30,10 @@ import {
 import type { Category, RecurringItem } from "@/lib/types";
 import { CategoryHistory } from "./CategoryHistory";
 import { TrendsBreakdown } from "./TrendsBreakdown";
+import { TrendsChart, type TrendsChartKind, type TrendsChartProps } from "./TrendsChart";
 import { TrendsFigures, type TrendsFigure } from "./TrendsFigures";
 import { TrendsFilterDialog } from "./TrendsFilterDialog";
+import { FullRing, TrendsFullScreen } from "./TrendsFullScreen";
 import { TrendsHero } from "./TrendsHero";
 import { TrendsSpots } from "./TrendsSpots";
 import { TrendsToolbar, type TrendsScope } from "./TrendsToolbar";
@@ -80,6 +82,8 @@ export function TrendsPage({
   const [selection, setSelection] = useState<Selection | null>(null);
   /** Kept here so stepping through months leaves the same parents open. */
   const [openFamilies, setOpenFamilies] = useState<string[]>([]);
+  const [openFlow, setOpenFlow] = useState<string[]>([]);
+  const [fullScreen, setFullScreen] = useState<TrendsChartKind | "ring" | null>(null);
 
   const side: TrendsSide = chosenView === "income" ? "income" : "spending";
   // Fixed or flexible describes spending only; income falls back to its sources.
@@ -96,13 +100,12 @@ export function TrendsPage({
     () => trendsRows(page, grouping, { categories, recurring }),
     [page, grouping, categories, recurring],
   );
-  const flow = useMemo(
-    () =>
-      view === "both"
-        ? moneyFlow(page, trendsRows(page, "category", { categories, recurring }))
-        : null,
-    [view, page, categories, recurring],
-  );
+  // The card gathers small strands; full screen names them all.
+  const flows = useMemo(() => {
+    if (view !== "both") return null;
+    const spent = trendsRows(page, "category", { categories, recurring });
+    return { card: moneyFlow(page, spent), full: moneyFlow(page, spent, true) };
+  }, [view, page, categories, recurring]);
   const labels = useTrendsLabels(page);
   // Comparison records too: a place can be listed only for what it dropped.
   const places = useMemo(
@@ -155,6 +158,39 @@ export function TrendsPage({
       (filters.payer !== ALL_CATEGORIES ||
         (period === "month" && !!filters.throughDate?.startsWith(month))));
 
+  const chart: TrendsChartProps = {
+    page,
+    labels,
+    flow: flows?.card ?? null,
+    categoryName,
+    openKeys: openFlow,
+    onOpenKeysChange: setOpenFlow,
+    onOpen: setSelection,
+    onOpenCategory: (key) => setSelection({ grouping: "category", key }),
+    onOpenMonth: (key) => {
+      setFullScreen(null);
+      onScopeChange({ period: "month", month: key });
+    },
+  };
+  const list = {
+    side,
+    rows,
+    grouping,
+    nameOf: (key: string) => nameOf(key),
+    partName: (key: string) => categoryName(key, true),
+    emojiOf: (key: string) => categoryOf(key).category?.emoji,
+    openFamilies,
+    onOpenFamiliesChange: setOpenFamilies,
+    onOpen: (key: string) => setSelection({ grouping, key }),
+  };
+  const groupingName = groupings.find(({ value }) => value === grouping)?.label;
+  const fullScreenTitle = {
+    flow: t("chartMoneyFlow"),
+    months: t("chartMonths"),
+    side: labels.headline,
+    ring: t("whereItWent"),
+  };
+
   return (
     <div className="trends-page grid gap-3 lg:gap-4" data-workspace="trends">
       <TrendsToolbar
@@ -171,17 +207,11 @@ export function TrendsPage({
         <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-4">
           <div className="grid min-w-0 gap-3 lg:gap-4">
             <TrendsHero
-              page={page}
-              labels={labels}
+              chart={chart}
               view={view}
               comparable={comparable}
-              flow={flow}
-              categoryName={categoryName}
-              onOpenCategory={(key) => setSelection({ grouping: "category", key })}
-              groupLedger={!!payers}
               onSideChange={onSideChange}
-              onOpen={setSelection}
-              onOpenMonth={(key) => onScopeChange({ period: "month", month: key })}
+              onExpand={setFullScreen}
             />
             {!narrowed && (
               <TrendsFigures
@@ -199,18 +229,11 @@ export function TrendsPage({
             <TrendsBreakdown
               // A long list folds again when the report underneath it changes.
               key={`${period}:${month}:${side}:${grouping}`}
-              side={side}
-              rows={rows}
+              list={list}
               totalCents={page.totalCents}
-              grouping={grouping}
               groupings={groupings}
               onGroupingChange={setGrouping}
-              nameOf={nameOf}
-              partName={(key) => categoryName(key, true)}
-              emojiOf={(key) => categoryOf(key).category?.emoji}
-              openFamilies={openFamilies}
-              onOpenFamiliesChange={setOpenFamilies}
-              onOpen={(key) => setSelection({ grouping, key })}
+              onExpand={() => setFullScreen("ring")}
             />
           </div>
           {side === "spending" && (
@@ -234,6 +257,26 @@ export function TrendsPage({
           onExport={exportCsv}
           onClose={() => setFiltersOpen(false)}
         />
+      )}
+      {/* Before the records, which open on top of it. */}
+      {fullScreen && (
+        <TrendsFullScreen
+          title={fullScreenTitle[fullScreen]}
+          subtitle={
+            fullScreen === "ring"
+              ? `${groupingName} · ${labels.range}`
+              : fullScreen === "side"
+                ? `${labels.range} · ${fmt.money(page.totalCents)}`
+                : labels.range
+          }
+          onClose={() => setFullScreen(null)}
+        >
+          {fullScreen === "ring" ? (
+            <FullRing {...list} totalCents={page.totalCents} />
+          ) : (
+            <TrendsChart full kind={fullScreen} {...chart} flow={flows?.full ?? null} />
+          )}
+        </TrendsFullScreen>
       )}
       {selection && (
         <SpendingReportTransactions

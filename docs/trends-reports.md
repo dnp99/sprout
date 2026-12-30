@@ -17,11 +17,12 @@ went. There are no separate Cash flow and Spending modes.
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
    **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
-   period's net with the share of income kept. "Where income went" shows income
+   period's net, with income and spending on one line under it. "Where income went" shows income
    becoming its five largest parent categories, everything else and what was left
    over; on desktop it also shows the three largest income sources. A category's
    arrow splits its strand into its subcategories and its own "(general)" part.
-   The split is animated unless the device asks for reduced motion.
+   The five largest are drawn and any others share one "Other" strand. The split
+   is animated unless the device asks for reduced motion.
    Percentages are of income, and spending that income did not cover is marked
    red. Longer periods add "Month by month" under it: income rises and spending
    hangs from one zero line, with each month's net running across them. Both
@@ -49,6 +50,23 @@ went. There are no separate Cash flow and Spending modes.
    and show how many transactions they had.
 5. **Frequent spots:** up to ten places for the same period and filters, on the
    Spending side only. See [below](#frequent-spots).
+
+### Full screen
+
+Every chart has an expand button (`ExpandButton`) that opens it over the page, edge
+to edge on phones. Closing it, with Back or Esc too, returns to the same place, period
+and filters. Records open on top of it; selecting a month closes it and opens that
+month on the page. The larger size shows more, not only bigger marks:
+
+| Chart | Added in full screen |
+| --- | --- |
+| Where income went | Every category, subcategory and income source by name; phones list the sources above the chart |
+| Month by month, and Spending or Income by month | A table of each month's amounts and the total |
+| Spending or Income by day | Size only |
+| Where it went ring | Twelve slices instead of six, and every row of the list |
+
+The page and full screen draw the same component
+([`TrendsChart`](../src/components/trends/TrendsChart.tsx)), so they always agree.
 
 The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it
@@ -147,6 +165,6 @@ is the readout. Monthly bars are buttons named with their month and amount.
 Pie slices use `--chart-slice-1` … `-6` from `globals.css`: one set for light and
 one for dark, shared by all appearances because the appearances' own chart
 colours are too alike to match a slice to its row. Their order keeps neighbours
-apart for colour-blind readers.
+apart for colour-blind readers. Full screen repeats the six, lighter, for the next six rows.
 Chart ink uses the theme's own tokens, and both ledgers and all three
 appearances share the same layout.

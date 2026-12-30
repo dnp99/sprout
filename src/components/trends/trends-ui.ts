@@ -12,8 +12,11 @@ export const CHART_INK = "var(--chart-brand, var(--primary-ink))";
 export const CHART_INK_SOFT = `color-mix(in srgb, ${CHART_INK} 45%, var(--card))`;
 /** Pie slices with a colour of their own; further rows share the last one. */
 export const PIE_SLICES = 6;
+/** Full screen has room for twice as many: the same hues again, lighter. */
+export const FULL_PIE_SLICES = PIE_SLICES * 2;
 /** Ink for a slice and its row in the list, by position; null for the rest. */
-export const sliceInk = (index: number | null) =>
-  index === null || index >= PIE_SLICES
-    ? "var(--chart-slice-rest)"
-    : `var(--chart-slice-${index + 1})`;
+export const sliceInk = (index: number | null, slices = PIE_SLICES) => {
+  if (index === null || index >= slices) return "var(--chart-slice-rest)";
+  const hue = `var(--chart-slice-${(index % PIE_SLICES) + 1})`;
+  return index < PIE_SLICES ? hue : `color-mix(in srgb, ${hue} 60%, var(--card))`;
+};

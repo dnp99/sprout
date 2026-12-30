@@ -9,12 +9,15 @@ import type { TrendsPageModel, TrendsRow } from "./trends-page";
 /** Categories drawn before the rest are gathered into one strand. */
 const MAX_CATEGORIES = 5;
 const MAX_SOURCES = 3;
+/** Subcategories drawn when a category is opened, before the same is done to them. */
+const MAX_PARTS = 5;
 
 export interface FlowStrand {
-  /** A category or source key; the gathered rest and what was left have none. */
+  /** A category or source key; the gathered rest and what was left have none. The
+   * rest of a category's parts keeps that category's key, so two stay apart. */
   key: string | null;
   /** An opened category becomes a heading over its parts, which carry its money. */
-  kind: "source" | "category" | "heading" | "part" | "rest" | "left";
+  kind: "source" | "category" | "heading" | "part" | "partRest" | "rest" | "left";
   cents: number;
   /** A parent's subcategories and its own spending, when it has both. */
   parts?: FlowStrand[];
@@ -33,10 +36,16 @@ export function openStrands(strands: FlowStrand[], open: string[]): FlowStrand[]
 export const strandCents = (strand: FlowStrand) =>
   strand.kind === "heading" ? 0 : Math.max(0, strand.cents);
 
-export function moneyFlow(page: TrendsPageModel, categoryRows: TrendsRow[]) {
+/** `full` names every strand, for full screen. */
+export function moneyFlow(page: TrendsPageModel, categoryRows: TrendsRow[], full = false) {
   const { incomeCents, expenseCents, netCents } = page.summary;
-  const into = gather(sourceTotals(page.rows), MAX_SOURCES, "source");
-  const out = gather(categoryRows, MAX_CATEGORIES, "category");
+  const into = gather(sourceTotals(page.rows), full ? Infinity : MAX_SOURCES, "source");
+  const out = gather(
+    categoryRows,
+    full ? Infinity : MAX_CATEGORIES,
+    "category",
+    full ? Infinity : MAX_PARTS,
+  );
   if (netCents > 0) out.push({ key: null, kind: "left", cents: netCents });
   return {
     incomeCents,
@@ -67,6 +76,7 @@ function gather(
   rows: Pick<TrendsRow, "key" | "cents" | "parts">[],
   max: number,
   kind: "source" | "category",
+  maxParts = Infinity,
 ): FlowStrand[] {
   const sorted = [...rows].filter((row) => row.cents !== 0).sort((a, b) => b.cents - a.cents);
   const positive = sorted.filter((row) => row.cents > 0);
@@ -79,14 +89,29 @@ function gather(
     key,
     kind,
     cents,
-    ...(parts && {
-      parts: parts
-        .filter((part) => part.cents !== 0)
-        .map((part) => ({ key: part.key, kind: "part" as const, cents: part.cents })),
-    }),
+    ...(parts && { parts: gatherParts(key, parts, maxParts) }),
   }));
   if (restCents > 0) strands.push({ key: null, kind: "rest", cents: restCents });
   return strands;
+}
+
+/** A category's largest parts, then the others as one that still adds up. */
+function gatherParts(key: string, parts: TrendsRow[], max: number): FlowStrand[] {
+  const sorted = parts.filter((part) => part.cents !== 0).sort((a, b) => b.cents - a.cents);
+  const named = sorted.length > max + 1 ? sorted.slice(0, max) : sorted;
+  const rest = sorted.slice(named.length);
+  return [
+    ...named.map((part) => ({ key: part.key, kind: "part" as const, cents: part.cents })),
+    ...(rest.length
+      ? [
+          {
+            key,
+            kind: "partRest" as const,
+            cents: rest.reduce((total, part) => total + part.cents, 0),
+          },
+        ]
+      : []),
+  ];
 }
 
 export interface FlowSlot {

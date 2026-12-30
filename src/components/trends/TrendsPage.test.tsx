@@ -207,7 +207,7 @@ it("opens a month from its bar and steps a range by its own length", () => {
 it("sets income against spending over several months", () => {
   render({ period: "6m", side: "both" });
   expect(button("Net · ").textContent).toContain("+$300");
-  expect(host.textContent).toContain("You kept 38% of your income");
+  expect(host.querySelector("[data-side-totals]")!.textContent).toBe("Income$800Spending$500");
   click("Open October 2026: income $800, spending $200, net +$600");
   expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
   click("Income$800");
@@ -287,6 +287,53 @@ it("draws spending as a pie whose colours match the list, and only spending", ()
   expect(dialog()!.textContent).toContain("Travel");
   render({ transactions: more, side: "income" });
   expect(pie()).toBeNull();
+});
+
+it("opens each chart in full screen, with its amounts and its records on top", () => {
+  const dialogs = () => host.querySelectorAll('[role="dialog"]');
+  const escape = () =>
+    act(() =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+    );
+  render({ period: "6m", side: "both" });
+  click("View “Month by month” full screen");
+  expect(dialog()!.querySelector("tfoot")!.textContent).toBe("Total$800$500+$300");
+  expect(dialog()!.querySelectorAll("tbody tr")).toHaveLength(6);
+  escape();
+  click("View “Where income went” full screen");
+  const category = [...dialog()!.querySelectorAll("button")].find((node) =>
+    node.textContent!.includes("Groceries"),
+  )!;
+  act(() => category.click());
+  expect(dialogs()).toHaveLength(2);
+  expect(dialogs()[1].textContent).toContain("September market");
+  escape();
+  // Closing the records returns to the chart, not to the page.
+  expect(dialogs()).toHaveLength(1);
+  expect(dialog()!.querySelector("[data-money-flow]")).not.toBeNull();
+  escape();
+  expect(dialogs()).toHaveLength(0);
+  render({ period: "6m", side: "spending" });
+  click("View “Spent · May–Oct 2026” full screen");
+  expect(dialog()!.querySelector("tfoot")!.textContent).toBe("Total$500");
+  // A month opens on the page, so the full screen makes way for it.
+  act(() => dialog()!.querySelector<HTMLElement>('[aria-label^="Open October 2026"]')!.click());
+  expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
+  expect(dialogs()).toHaveLength(0);
+});
+
+it("gives the ring twice the slices and the whole list in full screen", () => {
+  const many = Array.from({ length: 14 }, (_, index) =>
+    row(`c${index}`, "2026-10-06", -1000 * (20 - index), {
+      categoryId: `c${index}`,
+      categoryName: `Category ${index}`,
+    }),
+  );
+  render({ transactions: many });
+  expect(host.querySelectorAll("[data-spending-pie] circle")).toHaveLength(7);
+  click("View “Where it went” full screen");
+  expect(dialog()!.querySelectorAll("[data-spending-pie] circle")).toHaveLength(13);
+  expect(dialog()!.querySelectorAll("[data-slice-ink]")).toHaveLength(14);
 });
 
 it("offers Both first, and shows spending when there is no income to compare", () => {
