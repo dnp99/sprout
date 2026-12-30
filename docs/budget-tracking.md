@@ -26,6 +26,9 @@ collapsed section cannot hide a problem. Rows depend on their status:
 | covered    | spending its parent's budget pays for    | "$50 spent", no meter and no **Set budget**          |
 | unused     | no budget and no spending                | folded under **Show unused categories**              |
 
+The Show / Hide unused row fills its card, so its keyboard focus outline is thinner and drawn
+further inside than on other rows (`budget-unused-toggle` in `src/app/budget-editor.css`).
+
 On phones, a line above the list says categories can be added, renamed or removed in
 **Settings → Categories** and links there, because pressing a row opens its spending.
 Both ledgers show it; an archived group does not. Personal's desktop rows have a pencil

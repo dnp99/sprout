@@ -43,7 +43,7 @@ export function UnusedToggle({
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex min-h-11 w-full items-center justify-center gap-1.5 px-4 text-[12px] font-semibold text-muted hover:text-ink"
+      className="budget-unused-toggle flex min-h-11 w-full items-center justify-center gap-1.5 px-4 text-[12px] font-semibold text-muted hover:text-ink"
     >
       <ChevronRight
         size={14}
