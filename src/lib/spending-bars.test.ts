@@ -55,7 +55,7 @@ it("keeps a bar at its month's total when a refund outweighs a category", () => 
   expect(bars.at(-1)).toMatchObject({ cents: 4000, shares: [1, 0, 0] });
 });
 
-it("averages finished months since the first record", () => {
+it("averages two or more finished months since the first record", () => {
   const months = [
     { key: "2026-09", cents: 0 },
     { key: "2026-10", cents: 3000 },
@@ -65,5 +65,5 @@ it("averages finished months since the first record", () => {
   const records = [row("Food", "2026-10-05", -3000)];
   expect(averageMonthCents(months, records, "2026-12")).toBe(4000);
   expect(averageMonthCents(months, records, null)).toBe(2700);
-  expect(averageMonthCents(months.slice(3), records, "2026-12")).toBeNull();
+  expect(averageMonthCents(months.slice(2), records, "2026-12")).toBeNull();
 });

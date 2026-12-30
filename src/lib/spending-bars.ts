@@ -8,7 +8,7 @@ import {
   type TrendsRow,
 } from "./trends-page";
 
-/** What a usual month comes to. An unfinished month would drag it down, and so
+/** What a usual month comes to; one month alone is not yet usual. An unfinished month would drag it down, and so
  * would months from before the person kept records at all. */
 export function averageMonthCents(
   months: TrendsMonthPoint[],
@@ -19,7 +19,7 @@ export function averageMonthCents(
     .reduce((date, row) => (row.occurredAt < date ? row.occurredAt : date), "9999")
     .slice(0, 7);
   const counted = months.filter(({ key }) => key >= first && key !== unfinishedMonth);
-  return counted.length
+  return counted.length > 1
     ? Math.round(counted.reduce((total, { cents }) => total + cents, 0) / counted.length)
     : null;
 }

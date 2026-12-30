@@ -98,6 +98,7 @@ export function TrendsPage({
   // the other half of it. The choice itself is kept for when it applies again.
   const comparable = filters.category === ALL_CATEGORIES && page.summary.incomeCents > 0;
   const view = chosenView === "both" && !comparable ? "spending" : chosenView;
+  const quiet = !page.sideRows.length && page.comparison.deltaCents === null;
   const rows = useMemo(
     () => trendsRows(page, grouping, { categories, recurring }),
     [page, grouping, categories, recurring],
@@ -229,29 +230,34 @@ export function TrendsPage({
             chart={chart}
             view={view}
             comparable={comparable}
+            quiet={quiet}
+            figures={
+              !narrowed && (
+                <TrendsFigures
+                  page={page}
+                  both={view === "both"}
+                  groupFigures={groupFigures}
+                  onAddIncome={onAddIncome}
+                  onOpen={setSelection}
+                />
+              )
+            }
             onSideChange={onSideChange}
             onExpand={setFullScreen}
           />
-          {!narrowed && (
-            <TrendsFigures
-              page={page}
-              both={view === "both"}
-              groupFigures={groupFigures}
-              onAddIncome={onAddIncome}
-              onOpenOther={() => setSelection("other")}
-              onOpenNet={() => setSelection("net")}
+          {/* The main card says when there is nothing; empty cards would repeat it. */}
+          {!quiet && (
+            <TrendsBreakdown
+              // A long list folds again when the report underneath it changes.
+              key={`${period}:${month}:${side}:${grouping}`}
+              list={list}
+              totalCents={page.totalCents}
+              groupings={groupings}
+              onGroupingChange={setGrouping}
+              onExpand={() => setFullScreen("ring")}
             />
           )}
-          <TrendsBreakdown
-            // A long list folds again when the report underneath it changes.
-            key={`${period}:${month}:${side}:${grouping}`}
-            list={list}
-            totalCents={page.totalCents}
-            groupings={groupings}
-            onGroupingChange={setGrouping}
-            onExpand={() => setFullScreen("ring")}
-          />
-          {side === "spending" && (
+          {!quiet && side === "spending" && (
             <TrendsSpots
               rows={page.sideRows}
               range={labels.range}

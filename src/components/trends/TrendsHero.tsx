@@ -1,10 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useFormatters } from "@/i18n/useFormatters";
-import type { CashFlowSummary } from "@/lib/cash-flow";
 import type { TrendsSide, TrendsView } from "@/lib/trends-page";
 import { ExpandButton } from "./ExpandButton";
 import { TrendsChart, type TrendsChartKind, type TrendsChartProps } from "./TrendsChart";
@@ -38,44 +38,13 @@ function ChartTitle({
   );
 }
 
-/** What the net is made of, on one line. */
-function SideTotals({
-  summary,
-  onOpen,
-}: {
-  summary: CashFlowSummary;
-  onOpen: TrendsChartProps["onOpen"];
-}) {
-  const trends = useTranslations("trends");
-  const fmt = useFormatters();
-  return (
-    <div className="-mx-1.5 flex flex-wrap gap-x-3 text-label text-muted" data-side-totals>
-      {(
-        [
-          ["income", summary.incomeCents, "other"],
-          ["spending", summary.expenseCents, "side"],
-        ] as const
-      ).map(([side, cents, figure]) => (
-        <button
-          key={side}
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => onOpen(figure)}
-          className={`flex min-h-11 items-center gap-1.5 rounded-[8px] px-1.5 hover:bg-track ${trendsFocus}`}
-        >
-          {trends(side)}
-          <span className="font-semibold tabular-nums text-ink">{fmt.money(cents)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** The page's answer first: how much, and how that compares. */
 export function TrendsHero({
   chart,
   view,
   comparable,
+  quiet,
+  figures,
   onSideChange,
   onExpand,
 }: {
@@ -84,6 +53,10 @@ export function TrendsHero({
   view: TrendsView;
   /** Whether income and spending can be set against each other here. */
   comparable: boolean;
+  /** Nothing on this side, here or in the period it would be compared with. */
+  quiet: boolean;
+  /** The numbers behind the headline, unless a filter makes them misleading. */
+  figures: ReactNode;
   onSideChange: (side: TrendsView) => void;
   onExpand: (chart: TrendsChartKind) => void;
 }) {
@@ -136,9 +109,8 @@ export function TrendsHero({
           <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
         </button>
       </div>
-      {both ? (
-        <SideTotals summary={page.summary} onOpen={onOpen} />
-      ) : (
+      {figures}
+      {!both && (
         <div className="flex items-center gap-2">
           <p
             className={`flex min-w-0 flex-1 items-start gap-1 text-body font-medium ${delta === null ? "text-muted" : changeTone(delta, side)}`}
@@ -152,7 +124,11 @@ export function TrendsHero({
                 aria-hidden="true"
               />
             )}
-            {labels.delta}
+            {quiet
+              ? side === "income"
+                ? t("noIncomePeriod")
+                : trends("noSpendingPeriod")
+              : labels.delta}
           </p>
           {charted && (
             <ExpandButton chart={headline} onClick={() => onExpand("side")} className="-mr-2.5" />

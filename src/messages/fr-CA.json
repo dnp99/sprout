@@ -363,7 +363,7 @@
     "periodYtd": "Année à ce jour",
     "periodYtdShort": "Année",
     "noSpendingPeriod": "Aucune dépense sur cette période.",
-    "emptyBody": "Suivez vos dépenses un mois ou deux et vos tendances apparaîtront ici."
+    "emptyBody": "Ajoutez votre première transaction et vos tendances apparaîtront ici."
   },
   "settingsPage": {
     "categoryManagement": "Catégories",

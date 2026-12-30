@@ -363,7 +363,7 @@
     "periodYtd": "年初至今",
     "periodYtdShort": "年初至今",
     "noSpendingPeriod": "此期间暂无支出。",
-    "emptyBody": "记录一两个月的收支后，这里会显示趋势。"
+    "emptyBody": "添加第一笔交易后，这里会显示趋势。"
   },
   "settingsPage": {
     "categoryManagement": "分类管理",

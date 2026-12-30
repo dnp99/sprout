@@ -363,7 +363,7 @@
     "periodYtd": "Year to date",
     "periodYtdShort": "YTD",
     "noSpendingPeriod": "No spending in this period.",
-    "emptyBody": "Track spending for a month or two and your trends will appear here."
+    "emptyBody": "Add your first transaction and your trends will appear here."
   },
   "settingsPage": {
     "categoryManagement": "Categories",

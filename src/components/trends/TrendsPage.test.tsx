@@ -93,13 +93,24 @@ it("offers to add income instead of showing a loss when none is recorded", () =>
   const onAddIncome = vi.fn();
   render({ month: "2026-09", onAddIncome });
   const figures = host.querySelector("[data-trends-figures]")!;
-  expect(figures.textContent).toBe("Income$0No income recordedAdd income");
+  expect(figures.textContent).toBe("No income recordedAdd income");
   expect(figures.querySelector(".text-danger")).toBeNull();
   click("Add income");
   expect(onAddIncome).toHaveBeenCalledOnce();
   // Groups keep their own figures.
   render({ month: "2026-09", groupFigures: [{ label: "Your share", value: "$150" }] });
   expect(figures.textContent).toBe("Income$0Your share$150");
+});
+
+it("says once that a period has nothing in it", () => {
+  render({ month: "2026-03", onAddIncome: vi.fn() });
+  expect(host.querySelector("[data-trends-delta]")!.textContent).toBe(
+    "No spending in this period.",
+  );
+  expect(host.querySelectorAll("section")).toHaveLength(1);
+  expect(host.querySelector("[data-trends-figures]")).toBeNull();
+  render({ month: "2026-03", side: "income" });
+  expect(host.querySelector("[data-trends-delta]")!.textContent).toBe("No income in this period.");
 });
 
 it("opens the records behind a category and behind the net figure", () => {
@@ -207,7 +218,9 @@ it("opens a month from its bar and steps a range by its own length", () => {
 it("sets income against spending over several months", () => {
   render({ period: "6m", side: "both" });
   expect(button("Net · ").textContent).toContain("+$300");
-  expect(host.querySelector("[data-side-totals]")!.textContent).toBe("Income$800Spending$500");
+  expect(host.querySelector("[data-trends-figures]")!.textContent).toBe(
+    "Income$800Spending$500Saved38%",
+  );
   click("Open October 2026: income $800, spending $200, net +$600");
   expect(onScopeChange).toHaveBeenCalledWith({ period: "month", month: "2026-10" });
   click("Income$800");

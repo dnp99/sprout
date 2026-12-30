@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { TrendsPageModel } from "@/lib/trends-page";
-import { trendsCard, trendsFocus } from "./trends-ui";
+import { trendsFocus } from "./trends-ui";
 
 export interface TrendsFigure {
   label: string;
@@ -12,70 +12,82 @@ export interface TrendsFigure {
   onOpen?: () => void;
 }
 
-/** Three supporting numbers in one quiet card, so the headline stays the headline. */
+/** What stands behind the headline, on one line under it: the same place whichever
+ * side is showing, so switching never moves the switch. */
 export function TrendsFigures({
   page,
   both,
   groupFigures,
   onAddIncome,
-  onOpenOther,
-  onOpenNet,
+  onOpen,
 }: {
   page: TrendsPageModel;
-  /** The main card already shows income, spending and net. */
   both: boolean;
+  /** Groups only: shown in place of net and saved. */
   groupFigures?: TrendsFigure[];
+  /** Offered when a Personal period has no income. */
   onAddIncome?: () => void;
-  onOpenOther: () => void;
-  onOpenNet: () => void;
+  onOpen: (figure: "side" | "other" | "net") => void;
 }) {
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const fmt = useFormatters();
   const { incomeCents, expenseCents, netCents, savingsRatePct } = page.summary;
-  // The headline already shows one side; the first figure is always the other.
-  const other: TrendsFigure =
-    page.side === "spending"
-      ? { label: trends("income"), value: fmt.money(incomeCents), onOpen: onOpenOther }
-      : { label: trends("spending"), value: fmt.money(expenseCents), onOpen: onOpenOther };
+  const spendingSide = page.side === "spending";
+  const income: TrendsFigure = {
+    label: trends("income"),
+    value: fmt.money(incomeCents),
+    onOpen: () => onOpen(spendingSide ? "other" : "side"),
+  };
+  const spending: TrendsFigure = {
+    label: trends("spending"),
+    value: fmt.money(expenseCents),
+    onOpen: () => onOpen(spendingSide ? "side" : "other"),
+  };
+  const net: TrendsFigure = {
+    label: trends("net"),
+    value: fmt.money(netCents, { signed: true }),
+    tone: netCents < 0 ? "negative" : "positive",
+    onOpen: () => onOpen("net"),
+  };
+  const saved: TrendsFigure = {
+    label: t("savedShare"),
+    value: savingsRatePct === null ? "—" : `${savingsRatePct}%`,
+  };
   // Without income, net would only repeat spending as a loss and nothing could
   // be saved, so say what is missing instead.
   const noIncome = !groupFigures && incomeCents === 0;
-  const figures: TrendsFigure[] = [
-    ...(both ? [] : [other]),
-    ...(groupFigures ??
-      (noIncome || both
+  // The headline already shows one side; the first figure is always the other.
+  const other = spendingSide ? income : spending;
+  const own: TrendsFigure[] = both
+    ? [income, spending, ...(groupFigures ? [] : [saved])]
+    : noIncome
+      ? spendingSide
         ? []
-        : [
-            {
-              label: trends("net"),
-              value: fmt.money(netCents, { signed: true }),
-              tone: netCents < 0 ? ("negative" as const) : ("positive" as const),
-              onOpen: onOpenNet,
-            },
-            { label: t("savedShare"), value: savingsRatePct === null ? "—" : `${savingsRatePct}%` },
-          ])),
-  ];
-  if (!figures.length) return null;
+        : [spending]
+      : groupFigures
+        ? [other]
+        : [other, net, saved];
+  // The headline has already said that nothing was recorded at all.
+  if (!groupFigures && !incomeCents && !expenseCents) return null;
   return (
     <div
-      className={`${trendsCard} grid grid-cols-[repeat(3,auto)] gap-1 !p-1.5 lg:!p-2.5`}
-      data-cozy-surface="butter"
+      className="-mx-1.5 flex flex-wrap items-center gap-x-3 text-label text-muted"
       data-trends-figures
     >
-      {figures.map(({ label, value, tone, onOpen }) => {
-        const Figure = onOpen ? "button" : "div";
+      {[...own, ...(groupFigures ?? [])].map(({ label, value, tone, onOpen: open }) => {
+        const Figure = open ? "button" : "div";
         return (
           <Figure
             key={label}
-            type={onOpen ? "button" : undefined}
-            aria-haspopup={onOpen ? "dialog" : undefined}
-            onClick={onOpen}
-            className={`flex min-h-11 min-w-0 flex-col items-start rounded-[8px] p-2 text-left ${onOpen ? `hover:bg-track ${trendsFocus}` : ""}`}
+            type={open ? "button" : undefined}
+            aria-haspopup={open ? "dialog" : undefined}
+            onClick={open}
+            className={`flex min-h-11 items-center gap-1.5 rounded-[8px] px-1.5 ${open ? `hover:bg-track ${trendsFocus}` : ""}`}
           >
-            <span className="block text-meta font-medium text-muted">{label}</span>
+            {label}
             <span
-              className={`mt-0.5 block text-[15px] font-bold tracking-[-.02em] tabular-nums [overflow-wrap:anywhere] lg:text-[18px] ${tone === "positive" ? "text-green" : tone === "negative" ? "text-danger" : "text-ink"}`}
+              className={`font-semibold tabular-nums ${tone === "positive" ? "text-green" : tone === "negative" ? "text-danger" : "text-ink"}`}
             >
               {value}
             </span>
@@ -83,18 +95,18 @@ export function TrendsFigures({
         );
       })}
       {noIncome && (
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 pl-2">
-          <span className="py-1 text-meta font-medium text-muted">{t("noIncomeRecorded")}</span>
+        <>
+          {spendingSide && <span className="px-1.5">{t("noIncomeRecorded")}</span>}
           {onAddIncome && (
             <button
               type="button"
               onClick={onAddIncome}
-              className={`min-h-11 rounded-[8px] px-2 text-label font-semibold text-primary hover:bg-track ${trendsFocus}`}
+              className={`min-h-11 rounded-[8px] px-1.5 font-semibold text-primary hover:bg-track ${trendsFocus}`}
             >
               {t("addIncome")}
             </button>
           )}
-        </div>
+        </>
       )}
     </div>
   );

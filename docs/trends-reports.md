@@ -21,7 +21,10 @@ desktop, so each chart has the full width.
    opens that month. Spending bars are split by category in the ring's order and
    colours, whichever tab the list is on, with a legend and a dashed line at the
    average month. The average leaves out a month still running and any before the
-   ledger's first record. With nothing recorded on either line the chart is left out.
+   ledger's first record, and needs two finished months. With nothing recorded on
+   either line the chart is left out. When neither the period nor the one it is
+   compared with has records on this side, the card says so and the cards below it
+   are left out.
    **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
    period's net, with income and spending on one line under it. "Where income went" shows income
    becoming its five largest parent categories, everything else and what was left
@@ -37,13 +40,15 @@ desktop, so each chart has the full width.
    charts are always shown rather than switched between. Both is not offered, and Spending shows
    instead, when the period has no income or a category filter is on: there is
    then no net to report. The choice is remembered and returns once it applies.
-3. **Three figures:** Personal shows income (or spending on the Income side),
-   net and percent saved. When the period has no income, net and saved give way
-   to "No income recorded" and an Add income action that opens the entry form on
-   Income; a red net would only repeat the spending total. Groups show income, the signed-in member's share and
-   what they paid. They are hidden while a filter narrows the page, because
-   they would no longer describe the same records. Both leaves out the figures its
-   card already shows.
+3. **Figures under the total:** one line inside the main card, in the same place on
+   every side. Both shows income and spending, and in Personal the
+   percent saved. Otherwise Personal shows income (or
+   spending on the Income side), net and percent saved; when the period has no
+   income these give way to "No income recorded" and an Add income action that opens
+   the entry form on Income, because a red net would only repeat the spending total.
+   Groups add the signed-in member's share and what they paid. The line is hidden
+   while a filter narrows the page, because it would no longer describe the same
+   records.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour
