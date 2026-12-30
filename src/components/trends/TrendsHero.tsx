@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useFormatters } from "@/i18n/useFormatters";
@@ -20,6 +19,8 @@ export function changeTone(deltaCents: number, side: TrendsSide): string {
   if (deltaCents === 0) return "text-muted";
   return deltaCents < 0 === (side === "spending") ? "text-green" : "text-danger";
 }
+
+const chartTitle = "mt-4 text-label font-semibold text-ink";
 
 /** The page's answer first: how much, and how that compares. */
 export function TrendsHero({
@@ -52,7 +53,6 @@ export function TrendsHero({
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const fmt = useFormatters();
-  const [bothChart, setBothChart] = useState<"months" | "flow">("months");
   const { comparison, side } = page;
   const delta = comparison.deltaCents;
   const both = view === "both";
@@ -62,8 +62,6 @@ export function TrendsHero({
     : fmt.money(page.totalCents);
   const DeltaIcon = delta && delta < 0 ? ArrowDown : ArrowUp;
   // An empty grid says nothing that "$0" hasn't already said.
-  // One month has no bars to compare, so it shows the flow alone.
-  const showFlow = both && (!page.flow || bothChart === "flow");
   const charted = both
     ? true
     : page.days
@@ -111,36 +109,32 @@ export function TrendsHero({
         )}
         {both ? labels.kept(groupLedger) : labels.delta}
       </p>
-      {both && page.flow && (
-        <SegmentedControl
-          value={bothChart}
-          onChange={setBothChart}
-          label={t("chartKind")}
-          options={[
-            { value: "months", label: t("chartMonths") },
-            { value: "flow", label: t("chartMoneyFlow") },
-          ]}
-          shape="rounded"
-          size="slim"
-          className="mt-3 max-lg:w-full lg:w-fit"
-        />
-      )}
-      {!charted ? null : showFlow && flow ? (
-        <MoneyFlowChart
-          flow={flow}
-          nameOf={categoryName}
-          onOpenCategory={onOpenCategory}
-          onOpenIncome={() => onOpen("other")}
-          onOpenNet={() => onOpen("net")}
-        />
-      ) : both ? (
-        <TrendsFlowBars
-          points={page.flow ?? []}
-          summary={page.summary}
-          onOpenMonth={onOpenMonth}
-          onOpenIncome={() => onOpen("other")}
-          onOpenSpending={() => onOpen("side")}
-        />
+      {!charted ? null : both ? (
+        <>
+          {/* One month is the flow alone, so only a pair of charts needs titles. */}
+          {page.flow && <h3 className={chartTitle}>{t("chartMoneyFlow")}</h3>}
+          {flow && (
+            <MoneyFlowChart
+              flow={flow}
+              nameOf={categoryName}
+              onOpenCategory={onOpenCategory}
+              onOpenIncome={() => onOpen("other")}
+              onOpenNet={() => onOpen("net")}
+            />
+          )}
+          {page.flow && (
+            <>
+              <h3 className={`${chartTitle} border-t border-edge pt-4`}>{t("chartMonths")}</h3>
+              <TrendsFlowBars
+                points={page.flow}
+                summary={page.summary}
+                onOpenMonth={onOpenMonth}
+                onOpenIncome={() => onOpen("other")}
+                onOpenSpending={() => onOpen("side")}
+              />
+            </>
+          )}
+        </>
       ) : page.days ? (
         <TrendsLineChart
           // A new month or side starts at its own latest day.

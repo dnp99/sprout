@@ -17,13 +17,14 @@ went. There are no separate Cash flow and Spending modes.
    for the comparison. Longer periods draw one bar per month; selecting a bar
    opens that month. With nothing recorded on either line the chart is left out.
    **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
-   period's net with the share of income kept. Longer periods choose between two
-   charts. "By month" lets income rise and spending hang from one zero line, with
-   each month's net running across them. "Money flow" shows income becoming its
-   five largest parent categories, everything else and what was left over; on
-   desktop it also shows the three largest income sources. A category's arrow
-   splits its strand into its subcategories and its own "(general)" part. Percentages are of
-   income, and spending that income did not cover is marked red. Month has only
+   period's net with the share of income kept. "Where income went" shows income
+   becoming its five largest parent categories, everything else and what was left
+   over; on desktop it also shows the three largest income sources. A category's
+   arrow splits its strand into its subcategories and its own "(general)" part.
+   Percentages are of income, and spending that income did not cover is marked
+   red. Longer periods add "Month by month" under it: income rises and spending
+   hangs from one zero line, with each month's net running across them. Both
+   charts are always shown rather than switched between. Month has only
    the flow. Both is not offered, and Spending shows
    instead, when the period has no income or a category filter is on: there is
    then no net to report. The choice is remembered and returns once it applies.

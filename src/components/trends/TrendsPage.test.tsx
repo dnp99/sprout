@@ -214,14 +214,13 @@ it("sets income against spending over several months", () => {
   expect(dialog()!.textContent).toContain("Work");
 });
 
-it("shows what income became, by choice for a range and alone for one month", () => {
+it("shows what income became, above the monthly bars for a range and alone for one month", () => {
   const chart = () => host.querySelector("[data-money-flow]");
   render({ period: "6m", side: "both" });
-  expect(chart()).toBeNull();
-  click("Money flow");
-  expect(chart()).not.toBeNull();
+  const bars = host.querySelector('[aria-label="Income and spending by month"]')!;
+  expect(chart()!.compareDocumentPosition(bars) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   render({ period: "month", side: "both" });
-  expect(host.textContent).not.toContain("By month");
+  expect(host.textContent).not.toContain("Month by month");
   expect(chart()!.textContent).toContain("Left over$600 · 75%");
   const category = [...chart()!.querySelectorAll("button")].find((node) =>
     node.textContent!.includes("Groceries"),
