@@ -122,7 +122,7 @@ but a category's real color is per-row data passed via `style`.
 
 ### Visual themes
 
-Settings also offers **Vibrant / Cozy**, independently of System / Light / Dark.
+Settings also offers **Vibrant / Cozy / Elegant / [Mono](mono-palette.md)**, independently of System / Light / Dark.
 Vibrant preserves the palette above; Cozy overrides the same semantic variables
 with cream surfaces, sage navigation, and soft green accents. `text-primary` uses
 `--primary-ink` and `border-primary` uses `--primary-outline`; both match primary

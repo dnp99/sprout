@@ -396,7 +396,8 @@
       "label": "Visual theme",
       "vibrant": "Vibrant",
       "cozy": "Cozy",
-      "elegant": "Elegant"
+      "elegant": "Elegant",
+      "mono": "Mono"
     },
     "language": "Language",
     "cycle": {

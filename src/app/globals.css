@@ -64,7 +64,7 @@
   --chart-category-5: color-mix(in srgb, var(--primary) 60%, var(--muted));
   --chart-category-6: var(--muted);
   /* Each appearance sets its own --chart-slice-1 to -6 (in elegant-palette.css,
-     cozy-palette.css and vibrant-theme.css), led by its main colour. Slices are
+     cozy-palette.css, vibrant-theme.css and mono-palette.css), led by its main colour. Slices are
      matched to a list by colour, so neighbours also differ enough in lightness for
      colour-blind readers: keep each set's order. */
   --chart-slice-rest: color-mix(in srgb, var(--muted) 45%, var(--card));

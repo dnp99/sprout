@@ -67,7 +67,7 @@ surfaces, hairline borders, a terracotta accent, and full **light + dark** mode.
 1. **Tokens are CSS variables, surfaced as Tailwind classes.** The palette lives
    as CSS variables in [`src/app/globals.css`](src/app/globals.css) (`:root` =
    light, `.dark` = dark; each appearance overrides them in its own
-   `elegant-palette.css`, `cozy-palette.css` or `vibrant-theme.css`) and is mapped to semantic classes in
+   `elegant-palette.css`, `cozy-palette.css`, `vibrant-theme.css` or `mono-palette.css`) and is mapped to semantic classes in
    [`tailwind.config.ts`](tailwind.config.ts). Never hard-code hex in components
    — use the tokens: `bg-bg`, `bg-card`, `bg-sidebar`, `bg-track` (muted fills /
    progress track), `border-edge` (hairline borders), `border-soft-border`,
@@ -109,7 +109,7 @@ All colour and CSS changes must respect the active theme and light/dark mode.
    text, borders, icons, overlays, loading states and interaction states. Define
    new shared colour roles centrally when needed; never hard-code theme colours
    in components. User-defined category accent colours remain the exception.
-2. Shared components must work in Cozy, Elegant and Vibrant, in light and dark
+2. Shared components must work in Cozy, Elegant, Vibrant and Mono, in light and dark
    modes, on desktop, mobile and PWA, in both Personal and Groups. Portaled UI
    must retain the correct theme/context tokens. Scope intentional theme-specific
    changes explicitly so other themes remain unchanged.

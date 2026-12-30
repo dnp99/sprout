@@ -18,9 +18,11 @@ it("gives every appearance its own six slice colours in light and dark", () => {
     slices("elegant-palette.css", ':root.dark[data-visual-theme="elegant"]'),
     slices("cozy-palette.css", ':root[data-visual-theme="cozy"]'),
     slices("cozy-palette.css", ':root.dark[data-visual-theme="cozy"]'),
+    slices("mono-palette.css", ':root[data-visual-theme="mono"]'),
+    slices("mono-palette.css", ':root.dark[data-visual-theme="mono"]'),
     slices("vibrant-theme.css", `:root${vibrant}`),
     slices("vibrant-theme.css", `:root.dark${vibrant}`),
   ];
   for (const set of sets) expect(new Set(set).size).toBe(6);
-  expect(new Set(sets.map((set) => set.join())).size).toBe(6);
+  expect(new Set(sets.map((set) => set.join())).size).toBe(sets.length);
 });

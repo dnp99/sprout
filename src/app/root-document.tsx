@@ -25,6 +25,7 @@ import "./selection-controls.css";
 import "./mobile-app.css";
 import "./context-switch.css";
 import "./group-tint.css";
+import "./mono-palette.css";
 import "./split-settle.css";
 import "./mobile-transactions.css";
 import "./transaction-filters.css";
