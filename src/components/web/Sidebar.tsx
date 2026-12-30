@@ -1,6 +1,8 @@
 "use client";
 
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
+import type { SettingsLink } from "@/components/settings/MobileAccountMenu";
 import { openPersonalSettings } from "@/components/settings/open-settings";
 import { Navigation, NavigationItem } from "@/components/ui/Navigation";
 import { ContextSwitch } from "@/components/groups/ContextSwitch";
@@ -29,13 +31,17 @@ export function Sidebar() {
   const { collapsed, toggle } = useSidebarCollapsed();
   // Accounts is only for people with bank sync, or with a bank left to disconnect.
   const banks = hasBankAccess(useBankSync(useDesktop()).status);
+  const settings: SettingsLink = {
+    context: "personal",
+    onOpen: (section) => openPersonalSettings(section ?? null, webView === "settings", router.push),
+  };
   return (
     <div
       className={`relative z-30 flex flex-none flex-col border-r border-edge bg-sidebar py-5 transition-[width] duration-200 ${
         collapsed ? "w-[68px] px-2" : "w-[232px] px-[14px]"
       }`}
     >
-      <div className={`flex items-center pb-1 ${collapsed ? "justify-center" : "gap-2 px-2"}`}>
+      <div className={`flex items-center ${collapsed ? "flex-col gap-1" : "justify-between pl-2"}`}>
         <Link
           href="/home"
           onClick={() => set({ webView: "overview" })}
@@ -47,6 +53,7 @@ export function Sidebar() {
             <span className="text-lg font-bold tracking-[-0.01em] text-primary">Sprout</span>
           )}
         </Link>
+        <NotificationBell layout="rail" settings={settings} />
       </div>
 
       <button
@@ -84,13 +91,7 @@ export function Sidebar() {
         })}
       </Navigation>
       <div className="mt-auto border-t border-edge pt-3">
-        <DesktopAccountMenu
-          compact={collapsed}
-          settings={{
-            context: "personal",
-            onOpen: () => openPersonalSettings(null, webView === "settings", router.push),
-          }}
-        />
+        <DesktopAccountMenu compact={collapsed} settings={settings} />
       </div>
     </div>
   );

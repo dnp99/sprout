@@ -1,5 +1,8 @@
 # Installed-app notifications
 
+These are alerts on the device. The [notification bell](notification-bell.md) inside Sprout shows
+group changes and bank imports to everyone, whether or not they turned these on.
+
 Sprout offers three separate opt-ins in Personal and Group Settings:
 
 - Transactions added or deleted by **other** active group members. Imports, copies

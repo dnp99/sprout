@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import messages from "@/messages/en-CA.json";
+import { CURRENT_RELEASE } from "@/lib/whats-new";
 import { WhatsNewPrompt, WhatsNewCard } from "./WhatsNew";
 
 const state = vi.hoisted(() => ({
@@ -9,13 +10,19 @@ const state = vi.hoisted(() => ({
   acknowledgeRelease: vi.fn(),
   push: vi.fn(),
   canConnect: true,
+  path: "/home",
 }));
 vi.mock("@/lib/bank-sync/client", () => ({
   fetchBankSync: async () => ({ enabled: state.canConnect, connections: [] }),
 }));
+vi.mock("./AppearanceDialog", () => ({
+  AppearanceDialog: ({ onClose }: { onClose: () => void }) => (
+    <button onClick={onClose}>Close themes</button>
+  ),
+}));
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => true }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/home",
+  usePathname: () => state.path,
   useRouter: () => ({ push: state.push }),
 }));
 vi.mock("@/state/store", () => ({
@@ -37,10 +44,11 @@ beforeEach(() => {
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
   state.user = { id: "alex", whatsNewSeenVersion: 0 };
   state.acknowledgeRelease.mockReset().mockImplementation(async () => {
-    state.user = { ...state.user, whatsNewSeenVersion: 3 };
+    state.user = { ...state.user, whatsNewSeenVersion: CURRENT_RELEASE.version };
   });
   state.push.mockReset();
   state.canConnect = true;
+  state.path = "/home";
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -71,14 +79,14 @@ it("offers after sign-in, waits for other dialogs, and acknowledges only on dism
   expect(document.body.textContent).toContain("Automatic bank sync");
   expect(state.acknowledgeRelease).not.toHaveBeenCalled();
   await click("Got it");
-  expect(state.acknowledgeRelease).toHaveBeenCalledWith(3);
+  expect(state.acknowledgeRelease).toHaveBeenCalledWith(CURRENT_RELEASE.version);
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   render();
   await wait();
   expect(document.body.textContent).toBe("");
 });
 it("hides automatic updates for already acknowledged accounts", async () => {
-  state.user.whatsNewSeenVersion = 3;
+  state.user.whatsNewSeenVersion = CURRENT_RELEASE.version;
   render();
   await wait();
   expect(document.body.textContent).toBe("");
@@ -106,7 +114,7 @@ it("retains the popup on acknowledgement failure and retries before following a 
   expect(document.querySelector('[role="dialog"]')).toBeNull();
 });
 it("allows replay from Settings without resetting or resaving an acknowledgement", async () => {
-  state.user.whatsNewSeenVersion = 3;
+  state.user.whatsNewSeenVersion = CURRENT_RELEASE.version;
   render(<WhatsNewCard />);
   await click("View updates");
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
@@ -121,5 +129,33 @@ it("tells people without access that bank sync is coming, with nothing to press"
   expect(document.body.textContent).toContain("Bank sync is coming");
   expect(document.body.textContent).not.toContain("Connect a bank");
   await click("Got it");
-  expect(state.acknowledgeRelease).toHaveBeenCalledWith(3);
+  expect(state.acknowledgeRelease).toHaveBeenCalledWith(CURRENT_RELEASE.version);
+});
+
+it.each(["Choose a theme", "Choose icons"])(
+  "%s opens Appearance after acknowledging",
+  async (action) => {
+    render();
+    await wait();
+    await click(action);
+    render();
+    expect(state.acknowledgeRelease).toHaveBeenCalledWith(CURRENT_RELEASE.version);
+    expect(document.body.textContent).toBe("Close themes");
+    await click("Close themes");
+    expect(document.body.textContent).toBe("");
+    expect(state.push).not.toHaveBeenCalled();
+  },
+);
+
+it.each([
+  ["/home", "See your trends", "/trends"],
+  ["/groups/maple/budget", "See your trends", "/groups/maple/trends"],
+  ["/groups", "See your trends", "/trends"],
+  ["/groups/maple", "Go to Transactions", "/transactions"],
+])("from %s, %s opens %s", async (path, action, href) => {
+  state.path = path;
+  render();
+  await wait();
+  await click(action);
+  expect(state.push).toHaveBeenCalledWith(href);
 });

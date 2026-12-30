@@ -1,3 +1,4 @@
+import { NOTIFIED_ACTIONS } from "@/lib/notifications/group-details";
 import { queueGroupActivity } from "@/lib/notifications/outbox";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -45,14 +46,6 @@ export async function groupContext(tx: GroupTx, userId: string, groupId: string,
   if (!group || !actor) throw new GroupError("Group unavailable or access removed.", 404);
   return { group, actor };
 }
-/** Records appearing in or leaving the ledger alert other members; edits don't. */
-const NOTIFIED_ACTIONS = new Set([
-  "entryAdded",
-  "entriesAdded",
-  "bulkCopied",
-  "entryVoided",
-  "bulkVoided",
-]);
 export function owner(actor: MemberRow) {
   if (actor.role !== "owner") throw new GroupError("Only the group owner can do this.", 403);
 }

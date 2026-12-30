@@ -9,7 +9,7 @@ vi.mock("@/state/store", () => ({
   useStore: (selector: (state: unknown) => unknown) => selector({ visualTheme: "cozy" }),
 }));
 
-it("offers all three palettes and dispatches Elegant without changing color mode", () => {
+it("offers every palette and dispatches Elegant without changing color mode", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);
@@ -17,7 +17,12 @@ it("offers all three palettes and dispatches Elegant without changing color mode
   try {
     act(() => root.render(<VisualThemePicker onChange={onChange} />));
     const buttons = [...container.querySelectorAll("button")];
-    expect(buttons.map((button) => button.textContent)).toEqual(["vibrant", "cozy", "elegant"]);
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "vibrant",
+      "cozy",
+      "elegant",
+      "mono",
+    ]);
     expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
     act(() => buttons[2].click());
     expect(onChange).toHaveBeenCalledWith("elegant");

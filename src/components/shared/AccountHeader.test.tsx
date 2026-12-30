@@ -14,6 +14,16 @@ vi.mock("@/components/settings/AppearanceDialog", () => ({
     </div>
   ),
 }));
+vi.mock("@/components/notifications/NotificationBell", () => ({
+  NotificationBell: () => <button aria-label="inbox.title" />,
+}));
+vi.mock("@/components/settings/WhatsNew", () => ({
+  WhatsNewDialog: ({ onDone }: { onDone: () => void }) => (
+    <div role="dialog" data-news>
+      <button onClick={onDone}>close</button>
+    </div>
+  ),
+}));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 const onOpen = vi.fn();
@@ -65,7 +75,7 @@ it.each([undefined, "nav.trends"])(
     expect(onOpen).not.toHaveBeenCalled();
   },
 );
-it("offers Settings, Appearance and Sign out, holding the first two while saving", () => {
+it("offers What’s new, Settings, Appearance and Sign out, holding all but the last while saving", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
@@ -75,6 +85,7 @@ it("offers Settings, Appearance and Sign out, holding the first two while saving
   render(false);
   openMenu();
   expect(menuItems().map((item) => item.textContent)).toEqual([
+    "whatsNew.menu",
     "nav.settings",
     "settingsPage.appearance",
     "logout",
@@ -91,7 +102,9 @@ it("offers Settings, Appearance and Sign out, holding the first two while saving
   expect(onOpen).toHaveBeenCalledOnce();
   render(true);
   openMenu();
+  choose("whatsNew.menu");
   choose("nav.settings");
   choose("settingsPage.appearance");
   expect(onOpen).toHaveBeenCalledOnce();
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
 });

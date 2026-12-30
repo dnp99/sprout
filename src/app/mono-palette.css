@@ -1,0 +1,111 @@
+/* Mono only: black, white and greys (docs/mono-palette.md). It has Vibrant's rules, which
+   apply to every appearance but Cozy and Elegant, and replaces their colours. Load after
+   vibrant-theme.css and group-tint.css, whose selectors are as specific as these. */
+:root[data-visual-theme="mono"] {
+  --vibrant-accent: #111111;
+  --vibrant-secondary: #f0f0f0;
+  --vibrant-link: #111111;
+  --vibrant-ink: #171717;
+  --vibrant-muted: #636363;
+  --secondary-muted: #575757;
+  --selection-fill: #e2e2e2;
+  --row-hover: #f5f5f5;
+  --cta: #333333;
+  --cta-hover: #1f1f1f;
+  --cta-active: #0a0a0a;
+  --oncta: #ffffff;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --header-bg: rgba(250, 250, 250, 0.92);
+  --primary-dark: #404040;
+  --add-fg: #ffffff;
+  --muted-bg: #f0f0f0;
+  --border: #e2e2e2;
+  --soft-border: #e2e2e2;
+  --surface: #171717;
+  --sidebar: #0a0a0a;
+  --sidebar-muted: #c9c9c9;
+  --rail-ink: #fafafa;
+  --rail-soft: #333333;
+  --rail-hover: #242424;
+  --group-header: #f0f0f0;
+  --group-sidebar: #e6e6e6;
+  --group-sidebar-muted: #4d4d4d;
+  --group-rail-ink: #171717;
+  --group-rail-accent: #0a0a0a;
+  --group-rail-soft: #cfcfcf;
+  --group-rail-hover: #dadada;
+  --chart-category-2: #7a7a7a;
+  --chart-category-3: #4d4d4d;
+  --chart-category-4: #a3a3a3;
+  --chart-category-5: #636363;
+  --chart-category-6: #b8b8b8;
+  /* Greys differ by lightness alone, so neighbours are kept far apart. */
+  --chart-slice-1: #111111;
+  --chart-slice-2: #8a8a8a;
+  --chart-slice-3: #3d3d3d;
+  --chart-slice-4: #b0b0b0;
+  --chart-slice-5: #636363;
+  --chart-slice-6: #cfcfcf;
+  --chart-slice-rest: #e8e8e8;
+}
+
+:root.dark[data-visual-theme="mono"] {
+  --vibrant-accent: #f5f5f5;
+  --vibrant-secondary: #292929;
+  --vibrant-link: #f5f5f5;
+  --vibrant-ink: #f5f5f5;
+  --vibrant-muted: #adadad;
+  --secondary-muted: #bdbdbd;
+  --selection-fill: #383838;
+  --row-hover: #212121;
+  --cta: #d4d4d4;
+  --cta-hover: #e5e5e5;
+  --cta-active: #bdbdbd;
+  --oncta: #111111;
+  --bg: #0a0a0a;
+  --card: #171717;
+  --header-bg: rgba(10, 10, 10, 0.92);
+  --primary-outline: #f5f5f5;
+  --primary-dark: #d4d4d4;
+  --add-fg: #111111;
+  --muted-bg: #292929;
+  --border: #333333;
+  --soft-border: #333333;
+  --sidebar: #000000;
+  --rail-soft: #2e2e2e;
+  --rail-hover: #1f1f1f;
+  --group-header: #171717;
+  --group-sidebar: #262626;
+  --group-sidebar-muted: #d1d1d1;
+  --group-rail-ink: #fafafa;
+  --group-rail-accent: #fafafa;
+  --group-rail-soft: #424242;
+  --group-rail-hover: #333333;
+  --chart-category-1: #d4d4d4;
+  --chart-brand: #d4d4d4;
+  --chart-category-2: #999999;
+  --chart-category-3: #7a7a7a;
+  --chart-category-4: #bdbdbd;
+  --chart-category-5: #8a8a8a;
+  --chart-category-6: #ededed;
+  --chart-slice-1: #fafafa;
+  --chart-slice-2: #8f8f8f;
+  --chart-slice-3: #d1d1d1;
+  --chart-slice-4: #6b6b6b;
+  --chart-slice-5: #b0b0b0;
+  --chart-slice-6: #505050;
+  --chart-slice-rest: #363636;
+}
+
+/* The rail and the primary fill are both black in light mode and both extremes in dark
+   mode, so filled controls on the rail swap the two. Cards on it go back to page colours. */
+@media (min-width: 1024px) {
+  :root[data-visual-theme="mono"] :is(.bg-sidebar, .group-sidebar) {
+    --primary: var(--rail-ink);
+    --add-fg: var(--sidebar);
+  }
+  :root[data-visual-theme="mono"] :is(.bg-sidebar, .group-sidebar) .bg-card {
+    --add-fg: var(--oncta);
+  }
+}

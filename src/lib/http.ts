@@ -39,3 +39,10 @@ export function serverError(message = "Something went wrong.") {
 export function serviceUnavailable(message = "This feature isn't available.") {
   return privateResponse({ error: message }, { status: 503 });
 }
+
+/** A browser sends `Origin` with every write, so another site cannot make one for the person. */
+export function sameOrigin(request: Request): boolean {
+  const url = new URL(request.url);
+  const host = request.headers.get("host") ?? url.host;
+  return request.headers.get("origin") === `${url.protocol}//${host}`;
+}

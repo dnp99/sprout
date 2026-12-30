@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Palette, Settings } from "lucide-react";
+import { Palette, Settings, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/Avatar";
 import { HeaderMenu, HeaderMenuItem } from "@/components/ui/HeaderMenu";
 import { useStore } from "@/state/store";
 import { AppearanceDialog } from "./AppearanceDialog";
 import { LogoutAction } from "./LogoutAction";
+import { WhatsNewDialog } from "./WhatsNew";
 
 /** How a menu reaches the open ledger's Settings page. */
 export interface SettingsLink {
   context: "personal" | "group";
   disabled?: boolean;
-  onOpen: () => void;
+  /** Optionally at one of its sections. */
+  onOpen: (section?: string) => void;
 }
 
 /** Phones reach Settings from the avatar. Everything is on that one page; Appearance is
@@ -22,6 +24,7 @@ export function MobileAccountMenu({ settings }: { settings: SettingsLink }) {
   const t = useTranslations();
   const user = useStore((s) => s.user);
   const [appearance, setAppearance] = useState(false);
+  const [news, setNews] = useState(false);
   return (
     <>
       <HeaderMenu
@@ -36,7 +39,14 @@ export function MobileAccountMenu({ settings }: { settings: SettingsLink }) {
           />
         }
       >
-        <HeaderMenuItem icon={Settings} disabled={settings.disabled} onSelect={settings.onOpen}>
+        <HeaderMenuItem icon={Sparkles} disabled={settings.disabled} onSelect={() => setNews(true)}>
+          {t("whatsNew.menu")}
+        </HeaderMenuItem>
+        <HeaderMenuItem
+          icon={Settings}
+          disabled={settings.disabled}
+          onSelect={() => settings.onOpen()}
+        >
           {t("nav.settings")}
         </HeaderMenuItem>
         <HeaderMenuItem
@@ -50,6 +60,7 @@ export function MobileAccountMenu({ settings }: { settings: SettingsLink }) {
           <LogoutAction className="flex min-h-11 w-full items-center gap-2 rounded-[8px] px-2 text-label font-medium hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
         </div>
       </HeaderMenu>
+      {news && <WhatsNewDialog onDone={() => setNews(false)} />}
       {appearance && (
         <AppearanceDialog context={settings.context} onClose={() => setAppearance(false)} />
       )}

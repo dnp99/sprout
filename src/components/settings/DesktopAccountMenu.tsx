@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AppearanceDialog } from "./AppearanceDialog";
 import { LogoutAction } from "./LogoutAction";
-import { ChevronUp, Palette, Settings } from "lucide-react";
+import { ChevronUp, Palette, Settings, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AccountEmoji } from "@/components/ui/LedgerEmoji";
 import { Popover } from "@/components/ui/Popover";
 import { moveMenuFocus } from "@/lib/menu-focus";
 import type { SettingsLink } from "./MobileAccountMenu";
+import { WhatsNewDialog } from "./WhatsNew";
 
 const menuItemClassName =
   "flex min-h-11 w-full items-center gap-3 rounded-[8px] px-3 text-left text-[13px] font-medium hover:bg-track focus-visible:bg-track focus-visible:outline-none disabled:opacity-50";
@@ -23,8 +24,10 @@ export function DesktopAccountMenu({
 }) {
   const t = useTranslations("settingsPage");
   const nav = useTranslations("nav");
+  const whatsNew = useTranslations("whatsNew");
   const [open, setOpen] = useState(false);
   const [appearance, setAppearance] = useState(false);
+  const [news, setNews] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -36,7 +39,8 @@ export function DesktopAccountMenu({
     if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open]);
   const items = [
-    { label: nav("settings"), icon: Settings, onSelect: settings.onOpen },
+    { label: whatsNew("menu"), icon: Sparkles, onSelect: () => setNews(true) },
+    { label: nav("settings"), icon: Settings, onSelect: () => settings.onOpen() },
     { label: t("appearance"), icon: Palette, onSelect: () => setAppearance(true) },
   ];
   return (
@@ -90,6 +94,7 @@ export function DesktopAccountMenu({
           </div>
         </div>
       )}
+      {news && <WhatsNewDialog onDone={() => setNews(false)} />}
       {appearance && (
         <AppearanceDialog context={settings.context} onClose={() => setAppearance(false)} />
       )}

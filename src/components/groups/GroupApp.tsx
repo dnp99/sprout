@@ -8,6 +8,7 @@ import { LoadingRegion } from "@/components/ui/LoadingIndicator";
 import { GroupMobileNavigation } from "./GroupMobileNavigation";
 import { QuickAddButton } from "@/components/shared/QuickAddButton";
 import { ScrollRecordAction } from "@/components/shared/ScrollRecordAction";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { DesktopAccountMenu } from "@/components/settings/DesktopAccountMenu";
 import type { SettingsLink } from "@/components/settings/MobileAccountMenu";
 import { goToSettings } from "@/components/settings/open-settings";
@@ -191,7 +192,7 @@ export function GroupApp() {
   const settingsLink: SettingsLink = {
     context: id ? "group" : "personal",
     disabled: busy,
-    onOpen: () => void openSettings(null),
+    onOpen: (section) => void openSettings(section ?? null),
   };
   /** Transactions narrowed to these filters, in place of whatever it showed before. */
   const openLedger = (filters: GroupLedgerFilters) => {
@@ -272,13 +273,22 @@ export function GroupApp() {
           >
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
-          <Link
-            href="/groups"
-            onClick={openDirectory}
-            className={`mb-4 hidden items-center pb-1 text-lg font-bold tracking-[-0.01em] text-primary lg:flex ${collapsed ? "justify-center" : "gap-2 px-2"}`}
+          <div
+            className={`mb-4 hidden items-center lg:flex ${collapsed ? "flex-col gap-1" : "justify-between pl-2"}`}
           >
-            <Sprout size={22} strokeWidth={2} /> {!collapsed && "Sprout"}
-          </Link>
+            <Link
+              href="/groups"
+              onClick={openDirectory}
+              className="flex items-center gap-2 text-lg font-bold tracking-[-0.01em] text-primary"
+            >
+              <Sprout size={22} strokeWidth={2} /> {!collapsed && "Sprout"}
+            </Link>
+            <NotificationBell
+              layout="rail"
+              settings={settingsLink}
+              onNavigate={(href) => void navigate(href)}
+            />
+          </div>
           <div className="lg:hidden">
             <GroupAccountHeader
               id={id}
@@ -287,6 +297,7 @@ export function GroupApp() {
               members={snapshot?.members}
               disabled={busy}
               settings={settingsLink}
+              onNavigate={(href) => void navigate(href)}
               beforeNavigate={prepareNavigation}
             />
           </div>

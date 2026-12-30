@@ -1,5 +1,12 @@
 import { readSessionToken } from "@/lib/auth/cookies";
-import { badRequest, ok, unauthorized, serviceUnavailable, serverError } from "@/lib/http";
+import {
+  badRequest,
+  ok,
+  sameOrigin,
+  unauthorized,
+  serviceUnavailable,
+  serverError,
+} from "@/lib/http";
 import {
   notificationSession,
   settings,
@@ -15,14 +22,7 @@ async function handle(request: Request) {
   try {
     const session = await notificationSession(await readSessionToken());
     if (!session) return unauthorized();
-    if (request.method !== "GET") {
-      const url = new URL(request.url);
-      if (
-        request.headers.get("origin") !==
-        `${url.protocol}//${request.headers.get("host") ?? url.host}`
-      )
-        return unauthorized("Invalid origin.");
-    }
+    if (request.method !== "GET" && !sameOrigin(request)) return unauthorized("Invalid origin.");
     if (request.method === "DELETE") await unsubscribe(session.id);
     if (request.method === "POST") {
       const body = await request.text();

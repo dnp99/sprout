@@ -15,6 +15,7 @@ export function GroupAccountHeader({
   disabled,
   beforeNavigate,
   settings,
+  onNavigate,
   section = "overview",
 }: {
   /** Absent in the group directory. */
@@ -24,6 +25,7 @@ export function GroupAccountHeader({
   disabled: boolean;
   beforeNavigate: () => boolean | Promise<boolean>;
   settings: SettingsLink;
+  onNavigate?: (href: string) => void;
   section?: string;
 }) {
   const t = useTranslations("nav");
@@ -36,6 +38,7 @@ export function GroupAccountHeader({
   return (
     <AccountHeader
       settings={settings}
+      onNavigate={onNavigate}
       identityTitle={title}
       identityDetail={id ? <GroupMembersLine members={members} canOpen /> : undefined}
       transactionContext={

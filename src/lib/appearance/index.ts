@@ -1,4 +1,4 @@
-export const VISUAL_THEMES = ["vibrant", "cozy", "elegant"] as const;
+export const VISUAL_THEMES = ["vibrant", "cozy", "elegant", "mono"] as const;
 export type VisualTheme = (typeof VISUAL_THEMES)[number];
 export const DEFAULT_VISUAL_THEME: VisualTheme = "vibrant";
 export type ThemePref = "system" | "light" | "dark";
@@ -70,4 +70,4 @@ export function persistVisualTheme(theme: VisualTheme) {
 
 // Both root layouts run this before paint. Independent guards let system mode
 // work even when localStorage is blocked by the browser.
-export const appearanceScript = `(function(){var t,v;try{t=localStorage.getItem('sprout-theme');v=localStorage.getItem('sprout-visual-theme')}catch(e){}document.documentElement.dataset.visualTheme=v==='vibrant'||v==='cozy'||v==='elegant'?v:'${DEFAULT_VISUAL_THEME}';try{document.documentElement.classList.toggle('dark',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}})()`;
+export const appearanceScript = `(function(){var t,v;try{t=localStorage.getItem('sprout-theme');v=localStorage.getItem('sprout-visual-theme')}catch(e){}document.documentElement.dataset.visualTheme=${JSON.stringify(VISUAL_THEMES)}.indexOf(v)>-1?v:'${DEFAULT_VISUAL_THEME}';try{document.documentElement.classList.toggle('dark',t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}})()`;

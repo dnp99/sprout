@@ -80,7 +80,7 @@ desktop. It is headed in this order, because the parts affect different people:
 2. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
 3. **Help & app**.
 
-Two menus hold the same three entries, **Settings**, **Appearance** and
+Two menus hold the same four entries, **What’s new**, **Settings**, **Appearance** and
 **Sign out**: the avatar on phones (`MobileAccountMenu`) and the rail's bottom
 Account menu on desktop (`DesktopAccountMenu`), which has no avatar, name or greeting
 and keeps a user icon when collapsed. Settings leads to that page. Appearance opens the
@@ -92,13 +92,16 @@ returns to the page the person was on rather than to Settings. See
 
 `SettingsLink` says how a menu reaches the page. Personal uses
 `openPersonalSettings`. Groups use the same leave guard as the tabs and disable
-both entries while a group change is saving; Sign out stays available. The group
+every entry but Sign out while a group change is saving. The group
 directory has no open group, so its menu opens Personal's Settings.
 `showSettingsSection` moves a Settings page that is already open, because a router
 link to the current page would change nothing. For the same reason the address must follow
 every navigation: `useRouteSync` skips its own push only in the commit where it has just
 read the address, never on the next click. Arrow keys, Home and End come from
 `moveMenuFocus`, shared with the ledger switcher.
+
+The [notification bell](notification-bell.md) sits beside the avatar on phones and beside the
+Sprout name in the desktop rail, in both ledgers.
 
 ## Ledger settings and planning navigation
 

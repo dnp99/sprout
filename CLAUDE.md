@@ -67,7 +67,7 @@ surfaces, hairline borders, a terracotta accent, and full **light + dark** mode.
 1. **Tokens are CSS variables, surfaced as Tailwind classes.** The palette lives
    as CSS variables in [`src/app/globals.css`](src/app/globals.css) (`:root` =
    light, `.dark` = dark; each appearance overrides them in its own
-   `elegant-palette.css`, `cozy-palette.css` or `vibrant-theme.css`) and is mapped to semantic classes in
+   `elegant-palette.css`, `cozy-palette.css`, `vibrant-theme.css` or `mono-palette.css`) and is mapped to semantic classes in
    [`tailwind.config.ts`](tailwind.config.ts). Never hard-code hex in components
    — use the tokens: `bg-bg`, `bg-card`, `bg-sidebar`, `bg-track` (muted fills /
    progress track), `border-edge` (hairline borders), `border-soft-border`,
@@ -109,7 +109,7 @@ All colour and CSS changes must respect the active theme and light/dark mode.
    text, borders, icons, overlays, loading states and interaction states. Define
    new shared colour roles centrally when needed; never hard-code theme colours
    in components. User-defined category accent colours remain the exception.
-2. Shared components must work in Cozy, Elegant and Vibrant, in light and dark
+2. Shared components must work in Cozy, Elegant, Vibrant and Mono, in light and dark
    modes, on desktop, mobile and PWA, in both Personal and Groups. Portaled UI
    must retain the correct theme/context tokens. Scope intentional theme-specific
    changes explicitly so other themes remain unchanged.
@@ -181,8 +181,9 @@ All colour and CSS changes must respect the active theme and light/dark mode.
 - Settings is one page per ledger: Your account first, then the open ledger under
   its name, then Help & app; there is no separate account dialog, except that Appearance in the account menus opens over the current page (`AppearanceDialog`). The phone avatar
   and the desktop rail's bottom Account menu (no avatar, name or greeting in the
-  rail) hold the same three entries: Settings, Appearance and a separated Sign
-  out. The mobile tabs are Home, Transactions (labelled "Records" in the bar
+  rail) hold the same four entries: What’s new, Settings, Appearance and a separated Sign
+  out. The notification bell sits beside that avatar, and beside the Sprout name in the
+  desktop rail ([`docs/notification-bell.md`](docs/notification-bell.md)). The mobile tabs are Home, Transactions (labelled "Records" in the bar
   only), Trends, Budget; Settings is not a tab there, and stays in the desktop
   rail.
   Accounts (bank sync) is a Personal-only page for people with that feature: in the
@@ -334,6 +335,21 @@ npm run build   # Next.js production build (also type-checks)
 ```
 
 Never push with failing lint, tests, or build.
+
+## What’s new review before `main` (mandatory)
+
+**Every time `develop` is about to be merged into `main`, review What’s new first**
+and update its list if needed.
+
+1. Read what the merge would ship (`git log origin/main..develop`) next to the
+   current entries in `src/lib/whats-new.ts` and the `whatsNew` message catalogs.
+2. If people would notice something that is not listed, or an entry is out of date,
+   show the user the proposed list and wording and wait for their approval. Then
+   update it as described in [`docs/whats-new.md`](docs/whats-new.md).
+3. If nothing needs to change, say so and why. Fixes, refactors and small polish
+   need no entry, and not every merge needs a new version.
+4. Record the result in the release pull request: “What’s new: updated” or
+   “What’s new: no change needed”, with the reason.
 
 ## Stack
 

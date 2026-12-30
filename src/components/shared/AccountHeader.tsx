@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useStore } from "@/state/store";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { LedgerContextLabel } from "./LedgerContextLabel";
 import { MobileAccountMenu, type SettingsLink } from "@/components/settings/MobileAccountMenu";
 
@@ -15,6 +16,7 @@ export function AccountHeader({
   identityTitle,
   identityDetail,
   settings,
+  onNavigate,
 }: {
   compact?: boolean;
   responsiveCompact?: boolean;
@@ -25,6 +27,8 @@ export function AccountHeader({
   /** A quiet line under the page title, such as who shares a group. */
   identityDetail?: ReactNode;
   settings: SettingsLink;
+  /** How the bell opens a page, where leaving this one needs a check first. */
+  onNavigate?: (href: string) => void;
 }) {
   const user = useStore((s) => s.user);
   const t = useTranslations();
@@ -58,7 +62,10 @@ export function AccountHeader({
           </div>
         )
       )}
-      <MobileAccountMenu settings={settings} />
+      <div className="flex shrink-0 items-center">
+        <NotificationBell layout="phone" settings={settings} onNavigate={onNavigate} />
+        <MobileAccountMenu settings={settings} />
+      </div>
     </div>
   );
 }

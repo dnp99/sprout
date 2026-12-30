@@ -80,7 +80,7 @@ describe("independent palette and color mode preferences", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it.each(["vibrant", "cozy", "elegant"] as const)(
+  it.each(["vibrant", "cozy", "elegant", "mono"] as const)(
     "persists and bootstraps %s independently of light/dark mode",
     (palette) => {
       expect(parseVisualTheme(palette)).toBe(palette);

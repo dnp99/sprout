@@ -396,7 +396,8 @@
       "label": "Visual theme",
       "vibrant": "Vibrant",
       "cozy": "Cozy",
-      "elegant": "Elegant"
+      "elegant": "Elegant",
+      "mono": "Mono"
     },
     "language": "Language",
     "cycle": {
@@ -1804,7 +1805,20 @@
     "scanCancel": "Cancel",
     "scanReading": "Reading receipt… The photo isn't saved."
   },
+  "inbox": {
+    "title": "Notifications",
+    "titleUnread": "{count, plural, one {Notifications, # new} other {Notifications, # new}}",
+    "new": "New",
+    "read": "Read",
+    "clearAll": "Clear all",
+    "settings": "Notification settings",
+    "empty": "Nothing new. Announcements, group changes and bank imports appear here.",
+    "loadFailed": "Could not load notifications.",
+    "clearFailed": "Could not clear notifications. Try again.",
+    "retry": "Try again"
+  },
   "whatsNew": {
+    "menu": "What’s new",
     "title": "What’s new in Sprout",
     "gotIt": "Got it",
     "saving": "Saving…",
@@ -1813,12 +1827,40 @@
     "viewUpdates": "View updates",
     "banks": {
       "title": "Automatic bank sync",
-      "body": "Connect a bank and your purchases are added for you once the bank posts them.",
+      "body": "Connect a bank and your purchases are added for you once the bank posts them. Your balances and activity are on the Accounts page.",
       "action": "Connect a bank"
     },
     "banksSoon": {
       "title": "Bank sync is coming",
       "body": "Soon you’ll be able to connect a bank and have your purchases added for you. We’re testing it with a small group first."
+    },
+    "themes": {
+      "title": "New themes",
+      "body": "Try Mono, a black and white look, or Elegant. Both have light and dark modes, and your choice follows you to your other devices.",
+      "action": "Choose a theme"
+    },
+    "move": {
+      "title": "Move purchases to a group",
+      "body": "Paid for something shared? Move one purchase from Personal, or select several and move them together. Personal can keep just your share.",
+      "action": "Go to Transactions"
+    },
+    "trends": {
+      "title": "A new Trends page",
+      "body": "See where your income went, and your spending by day, month and category. Open a category for its details, or any chart in full screen.",
+      "action": "See your trends"
+    },
+    "bell": {
+      "title": "Notification bell",
+      "body": "Announcements, changes in your groups and bank imports, all in one place. Look for the bell at the top of the app."
+    },
+    "icons": {
+      "title": "Your choice of icons",
+      "body": "Use emoji or simple line icons for your categories and transactions.",
+      "action": "Choose icons"
+    },
+    "split": {
+      "title": "Split one expense differently",
+      "body": "Change how a single group expense is shared without changing the group’s usual split."
     }
   },
   "mobileReports": {

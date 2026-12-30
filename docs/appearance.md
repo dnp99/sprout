@@ -2,14 +2,15 @@
 
 Settings offers two independent controls on mobile and desktop:
 
-- **Visual theme:** Vibrant ([Ink Navy](vibrant-palette.md)), Cozy (restored cream/sage/apricot), or Elegant
-  (ivory/forest/olive/ochre, formerly the artwork-based Cozy palette).
+- **Visual theme:** Vibrant ([Ink Navy](vibrant-palette.md)), Cozy (restored cream/sage/apricot), Elegant
+  (ivory/forest/olive/ochre, formerly the artwork-based Cozy palette), or [Mono](mono-palette.md)
+  (black, white and greys).
 - **Appearance:** System, Light, or Dark. System follows device changes live.
 
 Cozy follows the [restored palette](cozy-palette.md); Elegant preserves the
 [artwork palette](elegant-palette.md). Both use
 Sprout's existing layouts, Geist typography, CSS variables, Tailwind classes,
-and Lucide library. All three palettes support light and dark mode. Vibrant is the default for existing and new visitors without a valid saved
+and Lucide library. All four palettes support light and dark mode. Vibrant is the default for existing and new visitors without a valid saved
 palette choice. Saved explicit choices are respected.
 
 ## Financial-space identity
@@ -26,7 +27,7 @@ and the pre-paint script used by both root layouts. The Zustand store holds
 `visualTheme` independently from `themePref` and resolved `theme`.
 
 Every explicit palette choice is stored in `localStorage` as
-`sprout-visual-theme=vibrant`, `cozy`, or `elegant`. Missing storage, including
+`sprout-visual-theme=vibrant`, `cozy`, `elegant`, or `mono`. Missing storage, including
 older implicit Vibrant preferences, resolves to Vibrant. Existing `sprout-theme` light/dark storage is unchanged.
 The root `data-visual-theme` attribute selects CSS tokens, while `.dark` selects
 color mode. Unknown palette values fall back to Vibrant. Storage failures allow

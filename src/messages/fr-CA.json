@@ -396,7 +396,8 @@
       "label": "Thème visuel",
       "vibrant": "Vibrant",
       "cozy": "Cozy",
-      "elegant": "Elegant"
+      "elegant": "Elegant",
+      "mono": "Mono"
     },
     "language": "Langue",
     "cycle": {
@@ -1804,7 +1805,20 @@
     "scanCancel": "Annuler",
     "scanReading": "Lecture du reçu… La photo n’est pas conservée."
   },
+  "inbox": {
+    "title": "Notifications",
+    "titleUnread": "{count, plural, one {Notifications, # nouvelle} other {Notifications, # nouvelles}}",
+    "new": "Nouvelles",
+    "read": "Lues",
+    "clearAll": "Tout effacer",
+    "settings": "Paramètres de notification",
+    "empty": "Rien de nouveau. Les annonces, les changements dans vos groupes et les importations bancaires s’affichent ici.",
+    "loadFailed": "Impossible de charger les notifications.",
+    "clearFailed": "Impossible d’effacer les notifications. Réessayez.",
+    "retry": "Réessayer"
+  },
   "whatsNew": {
+    "menu": "Nouveautés",
     "title": "Du nouveau dans Sprout",
     "gotIt": "Compris",
     "saving": "Enregistrement…",
@@ -1813,12 +1827,40 @@
     "viewUpdates": "Voir les nouveautés",
     "banks": {
       "title": "Synchronisation bancaire automatique",
-      "body": "Connectez une banque et vos achats sont ajoutés pour vous dès que la banque les inscrit.",
+      "body": "Connectez une banque et vos achats sont ajoutés pour vous dès que la banque les inscrit. Vos soldes et votre activité se trouvent dans la page Comptes.",
       "action": "Connecter une banque"
     },
     "banksSoon": {
       "title": "La synchronisation bancaire arrive",
       "body": "Vous pourrez bientôt connecter une banque pour que vos achats soient ajoutés automatiquement. Nous la testons d’abord avec un petit groupe."
+    },
+    "themes": {
+      "title": "Nouveaux thèmes",
+      "body": "Essayez Mono, en noir et blanc, ou Elegant. Les deux offrent un mode clair et un mode sombre, et votre choix vous suit sur vos autres appareils.",
+      "action": "Choisir un thème"
+    },
+    "move": {
+      "title": "Déplacez des achats vers un groupe",
+      "body": "Vous avez payé une dépense commune? Déplacez un achat depuis Personnel, ou sélectionnez-en plusieurs et déplacez-les ensemble. Personnel peut garder seulement votre part.",
+      "action": "Aller aux transactions"
+    },
+    "trends": {
+      "title": "Une nouvelle page Tendances",
+      "body": "Voyez où sont allés vos revenus, et vos dépenses par jour, par mois et par catégorie. Ouvrez une catégorie pour voir ses détails, ou un graphique en plein écran.",
+      "action": "Voir vos tendances"
+    },
+    "bell": {
+      "title": "Cloche de notifications",
+      "body": "Les annonces, les changements dans vos groupes et les importations bancaires, au même endroit. Cherchez la cloche en haut de l’application."
+    },
+    "icons": {
+      "title": "Des icônes à votre goût",
+      "body": "Utilisez des emojis ou de simples icônes au trait pour vos catégories et vos transactions.",
+      "action": "Choisir les icônes"
+    },
+    "split": {
+      "title": "Partagez une dépense autrement",
+      "body": "Changez le partage d’une seule dépense de groupe sans modifier le partage habituel du groupe."
     }
   },
   "mobileReports": {
