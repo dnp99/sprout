@@ -226,7 +226,10 @@ and ink `#faefe4`. The selected blue/orange accents keep darker foregrounds on
 filled actions; links and selections use the lighter family ink. All surfaces,
 including contextual panels, borders, muted fills and text, adapt together.
 
-`globals.css` owns the token palettes. Context palettes resolve on every
+`globals.css` owns the shared tokens and their defaults. Each appearance keeps its own
+values, light and dark, in one file: `elegant-palette.css`, `cozy-palette.css` or
+`vibrant-theme.css`. Components use only the shared names, so changing one appearance
+means editing only its file. Context palettes resolve on every
 `data-ledger-context` shell, including mobile Personal, both outer canvases,
 and portaled select/confirmation/announcement wrappers. Components use semantic
 classes; none needs per-theme inline colors. The unchanged Cozy layout rules

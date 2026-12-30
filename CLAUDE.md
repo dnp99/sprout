@@ -66,7 +66,8 @@ surfaces, hairline borders, a terracotta accent, and full **light + dark** mode.
 
 1. **Tokens are CSS variables, surfaced as Tailwind classes.** The palette lives
    as CSS variables in [`src/app/globals.css`](src/app/globals.css) (`:root` =
-   light, `.dark` = dark) and is mapped to semantic classes in
+   light, `.dark` = dark; each appearance overrides them in its own
+   `elegant-palette.css`, `cozy-palette.css` or `vibrant-theme.css`) and is mapped to semantic classes in
    [`tailwind.config.ts`](tailwind.config.ts). Never hard-code hex in components
    — use the tokens: `bg-bg`, `bg-card`, `bg-sidebar`, `bg-track` (muted fills /
    progress track), `border-edge` (hairline borders), `border-soft-border`,

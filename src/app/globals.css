@@ -63,15 +63,10 @@
   --chart-category-4: var(--warning);
   --chart-category-5: color-mix(in srgb, var(--primary) 60%, var(--muted));
   --chart-category-6: var(--muted);
-  /* Pie slices sit side by side and are matched to a list by colour, so they need
-     six separate hues in every appearance. Neighbours also differ in lightness,
-     which keeps them apart for colour-blind readers: keep this order. */
-  --chart-slice-1: #0e3f6a;
-  --chart-slice-2: #ba5f76;
-  --chart-slice-3: #004a27;
-  --chart-slice-4: #c06325;
-  --chart-slice-5: #7f5ba6;
-  --chart-slice-6: #755914;
+  /* Each appearance sets its own --chart-slice-1 to -6 (in elegant-palette.css,
+     cozy-palette.css and vibrant-theme.css), led by its main colour. Slices are
+     matched to a list by colour, so neighbours also differ enough in lightness for
+     colour-blind readers: keep each set's order. */
   --chart-slice-rest: color-mix(in srgb, var(--muted) 45%, var(--card));
   /* One app-surface scrim for every modal: enough separation to make dialog
      content legible without losing the page context behind it. */
@@ -80,12 +75,6 @@
 }
 
 .dark {
-  --chart-slice-1: #5497d9;
-  --chart-slice-2: #e9884d;
-  --chart-slice-3: #d8bcfa;
-  --chart-slice-4: #f4c352;
-  --chart-slice-5: #d76a87;
-  --chart-slice-6: #87e2a8;
   color-scheme: dark; /* native controls follow dark mode */
   --bg: #0f0f11; /* neutral canvas and header, with context-tinted navigation */
   --panel-sage: #24392d;
@@ -169,104 +158,6 @@ body {
 
 /* Elegant interprets the artwork's ivory, forest, olive and ochre as semantic
  * roles. Pale panel tints preserve readable data without copying photo shadows. */
-:root[data-visual-theme="elegant"] {
-  --card-radius: 24px;
-  --bg: #f4f0e4;
-  --card: #fcf9ef;
-  --panel-sage: #ccd5c2;
-  --panel-peach: #ded6b4;
-  --panel-butter: #ece1bf;
-  --panel-mint: #dde4d6;
-  --panel-sky: #d5dfd5;
-  --panel-lemon: #eed9a6;
-  --calendar-accent: #c99a45;
-  --calendar-accent-ink: #263f35;
-  --chart-category-1: var(--primary);
-  --chart-category-2: #8c915c;
-  --chart-category-3: #739077;
-  --chart-category-4: var(--calendar-accent);
-  --chart-category-5: #b6aa79;
-  --chart-category-6: #61735b;
-  --panel-rose: #e7dec6;
-  --panel-muted: #4d5948;
-  --sidebar: #345448;
-  --sidebar-muted: #e5e6d4;
-  --rail-ink: #f8f3e5;
-  --rail-accent: #f0d49a;
-  --rail-soft: #49675a;
-  --rail-hover: #3e5f51;
-  --header-bg: rgba(244, 240, 228, 0.92);
-  --muted-bg: #e7e5d7;
-  --border: transparent;
-  /* Chart lines stay visible where cards need no outline. */
-  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
-  --soft-border: transparent;
-  --fg: #2e4236;
-  --muted: #52604f;
-  --subtle: #586450;
-  --primary-ink: #345448;
-  --primary-outline: #58715b;
-  --primary: #345448;
-  --primary-dark: #263f35;
-  --primary-soft: #e1e6d5;
-  --pos: #3e6546;
-  --warning: #805b16;
-  --danger: #a64435;
-  --add-fg: #fcf9ef;
-  --surface: #2e4236;
-}
-
-:root.dark[data-visual-theme="elegant"] {
-  --bg: #191f1c;
-  --card: #252d28;
-  --sidebar: #203a30;
-  --header-bg: rgba(25, 31, 28, 0.92);
-  --elegant-secondary: #303b33;
-  --muted-bg: var(--elegant-secondary);
-  --border: #3a453e;
-  --chart-grid: var(--border);
-  --soft-border: #3a453e;
-  --control-border: #87988a;
-  --fg: #f2f0e8;
-  --muted: #b4bdb3;
-  --subtle: #b4bdb3;
-  --primary: #b8cba9;
-  --primary-ink: #b8cba9;
-  --primary-outline: #d8b875;
-  --primary-dark: #cad8be;
-  --primary-soft: var(--elegant-secondary);
-  --add-fg: #1c2921;
-  --cta: #b8cba9;
-  --cta-hover: #cad8be;
-  --cta-active: #a6bb94;
-  --oncta: #1c2921;
-  --surface: #252d28;
-  --panel-sage: var(--card);
-  --panel-peach: var(--card);
-  --panel-butter: var(--card);
-  --panel-mint: var(--card);
-  --panel-sky: var(--card);
-  --panel-rose: var(--card);
-  --panel-lemon: #393427;
-  --panel-muted: var(--muted);
-  --sidebar-muted: #b4bdb3;
-  --rail-ink: #f2f0e8;
-  --rail-accent: #d8b875;
-  --rail-soft: #334b3e;
-  --rail-hover: #2b4337;
-  --calendar-accent: #d8b875;
-  --calendar-accent-ink: #1c2921;
-  --chart-category-2: #b5b982;
-  --chart-category-3: #93b199;
-  --chart-category-5: #d1c59a;
-  --chart-category-6: #a1b294;
-  --pos: #b5d0a8;
-  --warning: #d8b875;
-  --danger: #efa897;
-  --record-stripe-odd: 0%;
-  --record-stripe-even: 0%;
-}
-
 .entity-symbol {
   display: inline-flex;
   align-items: center;

@@ -178,9 +178,13 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 The line chart is a single keyboard slider (arrow keys, Home, End) whose legend
 is the readout. Monthly bars are buttons named with their month and amount.
-Pie slices use `--chart-slice-1` … `-6` from `globals.css`: one set for light and
-one for dark, shared by all appearances because the appearances' own chart
-colours are too alike to match a slice to its row. Their order keeps neighbours
-apart for colour-blind readers. Full screen repeats the six, lighter, for the next six rows.
+Category colours in the ring, list rows and monthly bars use `--chart-slice-1` …
+`-6`. Each appearance has its own calm set for light and dark, led by its main
+colour: Elegant in [`elegant-palette.css`](../src/app/elegant-palette.css), Cozy in
+[`cozy-palette.css`](../src/app/cozy-palette.css) and Vibrant in
+[`vibrant-theme.css`](../src/app/vibrant-theme.css). Each colour has 3:1 contrast
+with its theme's ordinary card, and the order keeps neighbours apart, also for
+colour-blind readers, so check both again before changing one.
+Full screen repeats the six, lighter, for the next six rows.
 Chart ink uses the theme's own tokens, and both ledgers and all three
 appearances share the same layout.

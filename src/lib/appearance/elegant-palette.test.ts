@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = readFileSync("src/app/elegant-palette.css", "utf8");
 const body = css.match(/:root\.dark\[data-visual-theme="elegant"\] \{([^}]+)\}/)![1];
 const palette = Object.fromEntries(
   [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
