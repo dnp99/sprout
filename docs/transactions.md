@@ -33,7 +33,7 @@ dates.
   disappears on confirmation and returns if the delete fails
   ([details](state-management.md#deletes)).
 - With several records selected, **Move to group** moves the purchases among them to a
-  group in one save, on phones and desktop
+  group in one save, on phones and desktop. If none can move, it is disabled and says why
   ([details](group-share-to-personal.md#move-several-at-once)).
 - When the **Income** type is active, that same desktop rail switches to
   **Income sources** instead of showing inapplicable expense categories. It

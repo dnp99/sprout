@@ -2242,6 +2242,10 @@
   },
   "moveToGroup": {
     "title": "Déplacer vers un groupe",
+    "blocked": {
+      "inGroup": "Déjà dans un groupe",
+      "onlyExpenses": "Seules vos propres dépenses peuvent être déplacées"
+    },
     "group": "Groupe",
     "chooseGroup": "Choisir un groupe",
     "submit": "Déplacer vers {name}",

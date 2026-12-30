@@ -2242,6 +2242,10 @@
   },
   "moveToGroup": {
     "title": "移到群組",
+    "blocked": {
+      "inGroup": "已在群組中",
+      "onlyExpenses": "只有你自己的支出可以移動"
+    },
     "group": "群組",
     "chooseGroup": "選擇群組",
     "submit": "移到 {name}",

@@ -2242,6 +2242,10 @@
   },
   "moveToGroup": {
     "title": "Move to group",
+    "blocked": {
+      "inGroup": "Already in a group",
+      "onlyExpenses": "Only your own expenses can move"
+    },
     "group": "Group",
     "chooseGroup": "Choose a group",
     "submit": "Move to {name}",

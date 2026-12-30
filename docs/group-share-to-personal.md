@@ -195,8 +195,12 @@ share their own accounts. It covers typed, imported and bank purchases, one at a
 
 - **Where:** **Move to group** for a selection in Personal Transactions: the phone's
   **Actions** menu and the desktop **Edit multiple** bar (`useBulkMove`). It shows when the
-  person has an active group and at least one selected record can move. Other selected
-  records, such as income, stay in Personal, and the dialog says how many.
+  person has an active group. When some of the selection can't move, such as income or
+  group shares, those records stay in Personal and the dialog says how many.
+- **When nothing selected can move**, the button stays but is disabled, with the reason
+  beside it (`BulkMoveButton`, `moveBlock()`): "Already in a group" when every record is a
+  group share, otherwise "Only your own expenses can move". It is visible text because
+  phones have no hover, and a missing button looked like a missing feature.
 - **The dialog** (`BulkMoveDialog`) shares the group picker with the single move
   (`useMoveTarget`). The person is the payer, and each expense follows the group's split
   rules. Amounts, dates and merchants can't be edited there.

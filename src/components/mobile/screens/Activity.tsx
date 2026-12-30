@@ -24,7 +24,7 @@ import { TransactionFilters, amountBoundToCents } from "@/components/web/Transac
 
 import { Select } from "@/components/ui/Select";
 
-import { ArrowLeftRight, CircleMinus, Trash2, Users } from "lucide-react";
+import { ArrowLeftRight, CircleMinus, Trash2 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { personalLedgerViewIdentity } from "@/lib/pwa/ledger-view";
 import { useOriginMatch } from "@/hooks/useOriginMatch";
@@ -32,6 +32,7 @@ import { useBankPending } from "@/hooks/useBankPending";
 import { useLedgerDays } from "@/hooks/useLedgerDays";
 import { dayRowTotals, personalDayRow } from "@/lib/transactions/day-groups";
 import { MobileTransactionList } from "../MobileTransactionList";
+import { BulkMoveButton } from "@/components/groups/BulkMoveButton";
 import { useBulkMove } from "@/components/groups/useBulkMove";
 import { CategorizeBacklogButton } from "@/components/shared/CategorizeBacklogButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -381,16 +382,12 @@ export function Activity() {
                 )}
 
                 <div className="mt-2 grid grid-cols-2 gap-2 border-t border-edge pt-3">
-                  {bulkMove.open && (
-                    <button
-                      type="button"
-                      onClick={bulkMove.open}
-                      className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-semibold text-muted"
-                    >
-                      <Users size={14} strokeWidth={2.2} aria-hidden="true" />
-                      {t("moveToGroup")}
-                    </button>
-                  )}
+                  <BulkMoveButton
+                    move={bulkMove}
+                    className="col-span-2"
+                    buttonClassName="flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border border-edge bg-card px-3 text-[12px] font-semibold text-muted disabled:opacity-40"
+                    reasonClassName="mt-1.5 text-center"
+                  />
                   <button
                     type="button"
                     onClick={() => void excludeSelected()}
