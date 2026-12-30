@@ -124,7 +124,8 @@ The page and full screen draw the same component
 
 Pointing at a month or a ring slice with a mouse shows its details. A finger cannot point, so its
 first tap does that instead. A second tap on the same slice opens its records, as a click does on
-desktop; on the same month it closes the details. Tapping elsewhere puts the chart back. This
+desktop; on the same month it closes the details. A month with no money has nothing to show, so it does
+not react. Tapping it, or anywhere else, puts the chart back. This
 follows the pointer, not the screen size
 ([`useChartPick`](../src/components/trends/useChartPick.ts)). The daily line shows the day
 under the pointer or finger in the same box

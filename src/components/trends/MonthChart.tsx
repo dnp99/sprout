@@ -19,6 +19,8 @@ export interface MonthColumn {
   /** What the month is made of, in the chart's own colours. */
   parts?: DetailPart[];
   mark: ReactNode;
+  /** No money at all, so it has nothing to show and does not react. */
+  empty: boolean;
 }
 
 /** One column per month. Each whole column shows its month's details, so a small month is
@@ -53,14 +55,14 @@ export function MonthChart({
       ))}
     >
       <div role="group" aria-label={label} className="absolute inset-0 flex">
-        {columns.map(({ key, name, mark }) => (
+        {columns.map(({ key, name, mark, empty }) => (
           <button
             key={key}
             type="button"
             aria-label={name}
             aria-describedby={key === picked ? detailsId : undefined}
-            {...pickProps(key)}
-            onFocus={() => setPicked(key)}
+            // Without these an empty month counts as elsewhere, so tapping it closes another's.
+            {...(empty ? {} : { ...pickProps(key), onFocus: () => setPicked(key) })}
             onBlur={() => setPicked(null)}
             className={`relative h-full min-w-0 flex-1 cursor-default rounded-[6px] ${trendsFocus}`}
           >

@@ -547,6 +547,26 @@ it("describes a month on the first tap and closes it on the second", () => {
   expect(onScopeChange).not.toHaveBeenCalled();
 });
 
+it("leaves a month with no money alone, by mouse, tap or keyboard", () => {
+  for (const side of ["both", "spending"] as const) {
+    render({ period: "6m", side });
+    const tooltip = () => host.querySelector('[role="tooltip"]');
+    const empty = button("July 2026");
+    act(() => {
+      const over = new MouseEvent("pointerover", { bubbles: true });
+      Object.defineProperty(over, "pointerType", { value: "mouse" });
+      empty.dispatchEvent(over);
+    });
+    act(() => empty.focus());
+    expect(tooltip()).toBeNull();
+    touch(button("September 2026"));
+    expect(tooltip()).not.toBeNull();
+    touch(empty);
+    expect(tooltip()).toBeNull();
+    expect(host.querySelector("[data-month-mark].opacity-30")).toBeNull();
+  }
+});
+
 it("closes one chart's details when another is tapped", () => {
   render({
     period: "6m",
