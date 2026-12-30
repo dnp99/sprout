@@ -51,7 +51,10 @@ desktop, so each chart has the full width.
    while a filter narrows the page, because it would no longer describe the same
    records.
 4. **Where it went / Where it came from:** one list with amount, share and
-   change. Spending has a ring above the list: the six largest rows each get a
+   change. A light bar behind each row is its share of the total, never of the
+   largest row, so it agrees with the ring. Shares under 10% keep one decimal
+   ([`share-label.ts`](../src/lib/share-label.ts)). Desktop sets change, amount and
+   share in columns on one line; phones put share and change under the amount. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour
    on each row; desktop puts the two side by side. Selecting a slice opens its records, like its row. One row alone
    has no ring. It can be grouped by category, place, Fixed / Flexible and,
