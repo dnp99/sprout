@@ -192,7 +192,10 @@ export function TrendsPage({
   };
 
   return (
-    <div className="trends-page grid gap-3 lg:gap-4" data-workspace="trends">
+    <div
+      className="trends-page mx-auto grid w-full max-w-[1200px] gap-3 lg:gap-4"
+      data-workspace="trends"
+    >
       <TrendsToolbar
         period={period}
         month={month}
@@ -204,38 +207,34 @@ export function TrendsPage({
       {loading ? (
         <SkeletonRows rows={6} />
       ) : (
-        <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-4">
-          <div className="grid min-w-0 gap-3 lg:gap-4">
-            <TrendsHero
-              chart={chart}
-              view={view}
-              comparable={comparable}
-              onSideChange={onSideChange}
-              onExpand={setFullScreen}
+        // One column everywhere, so every chart has the full width.
+        <>
+          <TrendsHero
+            chart={chart}
+            view={view}
+            comparable={comparable}
+            onSideChange={onSideChange}
+            onExpand={setFullScreen}
+          />
+          {!narrowed && (
+            <TrendsFigures
+              page={page}
+              both={view === "both"}
+              groupFigures={groupFigures}
+              onAddIncome={onAddIncome}
+              onOpenOther={() => setSelection("other")}
+              onOpenNet={() => setSelection("net")}
             />
-            {!narrowed && (
-              <TrendsFigures
-                page={page}
-                both={view === "both"}
-                groupFigures={groupFigures}
-                onAddIncome={onAddIncome}
-                onOpenOther={() => setSelection("other")}
-                onOpenNet={() => setSelection("net")}
-              />
-            )}
-          </div>
-          {/* Phones list it before Frequent spots; desktop gives it the second column. */}
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <TrendsBreakdown
-              // A long list folds again when the report underneath it changes.
-              key={`${period}:${month}:${side}:${grouping}`}
-              list={list}
-              totalCents={page.totalCents}
-              groupings={groupings}
-              onGroupingChange={setGrouping}
-              onExpand={() => setFullScreen("ring")}
-            />
-          </div>
+          )}
+          <TrendsBreakdown
+            // A long list folds again when the report underneath it changes.
+            key={`${period}:${month}:${side}:${grouping}`}
+            list={list}
+            totalCents={page.totalCents}
+            groupings={groupings}
+            onGroupingChange={setGrouping}
+            onExpand={() => setFullScreen("ring")}
+          />
           {side === "spending" && (
             <TrendsSpots
               rows={page.sideRows}
@@ -244,7 +243,7 @@ export function TrendsPage({
               groupLedger={!!payers}
             />
           )}
-        </div>
+        </>
       )}
       {filtersOpen && (
         <TrendsFilterDialog

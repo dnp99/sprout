@@ -6,6 +6,9 @@ went. There are no separate Cash flow and Spending modes.
 
 ## What is on the page
 
+The cards stack in one column in this order on every screen, up to 1200px wide on
+desktop, so each chart has the full width.
+
 1. **Controls:** Month / 6 months / 12 months / Year to date (short names on
    phones), one date control, Filters and
    Export CSV. On desktop the date control sits beside the page title, as on
@@ -41,7 +44,7 @@ went. There are no separate Cash flow and Spending modes.
 4. **Where it went / Where it came from:** one list with amount, share and
    change. Spending has a ring above the list: the six largest rows each get a
    slice, the rest share one, and the list is the legend, with the slice's colour
-   on each row. Selecting a slice opens its records, like its row. One row alone
+   on each row; desktop puts the two side by side. Selecting a slice opens its records, like its row. One row alone
    has no ring. It can be grouped by category, place, Fixed / Flexible and,
    in Groups, who paid. Income groups by source or place. Six rows show first;
    View all reveals the rest. A parent category shows its whole family's total, as
@@ -133,8 +136,8 @@ below three (`minVisitsFor`), and the card states it:
 
 Home always needs three visits. It counts the month being viewed while Trends counts the chosen period, so their
 figures can differ. Home's **See all** opens Trends on Spending and scrolls to this
-card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). On desktop
-the card sits under the main card; on phones it follows Where it went.
+card ([`spots-reveal.ts`](../src/components/overview/spots-reveal.ts)). It
+follows Where it went.
 
 ## Dates
 

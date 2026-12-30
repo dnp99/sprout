@@ -32,7 +32,7 @@ export function SpendingPie({
   const slice = hovered === null ? undefined : slices[hovered];
   return (
     <div
-      className={`relative mx-auto my-3 aspect-square ${full ? "w-[min(72vw,280px)] lg:w-[min(100%,62dvh,460px)]" : "w-[180px]"}`}
+      className={`relative mx-auto my-3 aspect-square ${full ? "w-[min(72vw,280px)] lg:w-[min(100%,62dvh,460px)]" : "w-[180px] lg:w-[280px]"}`}
       aria-hidden="true"
       data-spending-pie
     >
@@ -67,7 +67,7 @@ export function SpendingPie({
       </svg>
       <div className="pointer-events-none absolute inset-[18%] flex flex-col items-center justify-center text-center">
         <span
-          className={`${full ? "text-[24px] lg:text-[32px]" : "text-[17px]"} font-bold tracking-[-.02em] tabular-nums text-ink`}
+          className={`${full ? "text-[24px] lg:text-[32px]" : "text-[17px] lg:text-[24px]"} font-bold tracking-[-.02em] tabular-nums text-ink`}
         >
           {fmt.money(slice?.cents ?? totalCents)}
         </span>
