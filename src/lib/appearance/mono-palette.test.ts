@@ -33,8 +33,9 @@ describe.each([
     readable(["--rail-ink", "--sidebar-muted"], ["--sidebar", "--rail-soft", "--rail-hover"]);
     readable(
       ["--group-rail-ink", "--group-rail-accent", "--group-sidebar-muted"],
-      ["--group-sidebar", "--group-rail-soft", "--group-rail-hover", "--group-header"],
+      ["--group-sidebar", "--group-rail-soft", "--group-rail-hover"],
     );
+    readable(["--vibrant-ink", "--secondary-muted"], ["--group-header"]);
   });
   it("keeps filled buttons readable at rest, hovered and pressed", () => {
     readable(["--add-fg"], ["--vibrant-accent"]);
