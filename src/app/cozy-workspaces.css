@@ -137,7 +137,7 @@
 /* Remove decorative icon tiles while preserving real button/select hit areas.
    Lucide-only holders inherit the same ink as their surrounding label. State
    indicators (checkbox, completed import step, toast outcome) keep their fill: it carries meaning.
-   `.feature-icon` opts a deliberate feature tile (Why Sprout highlights) out too,
+   `.feature-icon` opts deliberate tiles (Why Sprout highlights, the bell's rows) out too,
    and `.origin-badge` keeps the disc that separates it from a category icon. */
 :is(span, div):not(.checkbox-indicator):not(.step-indicator):not(.feature-icon):not(
     .origin-badge

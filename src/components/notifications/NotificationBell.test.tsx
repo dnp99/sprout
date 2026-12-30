@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { InboxItem } from "@/lib/inbox/dto";
+import { CURRENT_RELEASE } from "@/lib/whats-new";
 import { NotificationBell } from "./NotificationBell";
 
 const mocks = vi.hoisted(() => ({
@@ -16,7 +17,16 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { count?: number }) =>
     values?.count === undefined ? key : `${key} ${values.count}`,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mocks.push }),
+  usePathname: () => "/groups/maple-house/home",
+}));
+vi.mock("@/lib/bank-sync/client", () => ({ fetchBankSync: async () => ({ enabled: true }) }));
+vi.mock("@/components/settings/AppearanceDialog", () => ({
+  AppearanceDialog: ({ onClose }: { onClose: () => void }) => (
+    <button data-appearance onClick={onClose} />
+  ),
+}));
 vi.mock("@/hooks/useDesktop", () => ({ useDesktop: () => mocks.desktop }));
 vi.mock("@/lib/inbox/client", () => ({
   fetchInbox: mocks.fetchInbox,
@@ -46,7 +56,7 @@ const item = (id: string, patch: Partial<InboxItem> = {}): InboxItem => ({
   href: "/groups/maple-house/transactions",
   ...patch,
 });
-const onOpen = vi.fn();
+const acknowledge = vi.fn();
 let root: ReturnType<typeof createRoot>, host: HTMLDivElement;
 
 beforeEach(() => {
@@ -55,9 +65,10 @@ beforeEach(() => {
   mocks.fetchInbox.mockReset();
   mocks.updateInboxReq.mockReset().mockResolvedValue(undefined);
   mocks.push.mockReset();
-  onOpen.mockReset();
+  acknowledge.mockReset().mockResolvedValue(undefined);
   mocks.state = {
-    user: { id: "alex" },
+    user: { id: "alex", whatsNewSeenVersion: 0 },
+    acknowledgeRelease: acknowledge,
     locale: "en-CA",
     inbox: null,
     set: (patch: object) => {
@@ -76,13 +87,7 @@ async function render(layout: "rail" | "phone" = "rail", onNavigate?: (href: str
   document.body.append(host);
   root = createRoot(host);
   await act(async () =>
-    root.render(
-      <NotificationBell
-        layout={layout}
-        settings={{ context: "personal", onOpen }}
-        onNavigate={onNavigate}
-      />,
-    ),
+    root.render(<NotificationBell layout={layout} context="personal" onNavigate={onNavigate} />),
   );
   return host.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;
 }
@@ -94,7 +99,7 @@ const press = (label: string) =>
       .click(),
   );
 
-it("marks what it shows as read, but keeps it under New until closed", async () => {
+it("marks what it shows as read, but keeps its dot until closed", async () => {
   mocks.fetchInbox.mockResolvedValue([item("b"), item("a", { unread: false })]);
   const bell = await render();
   expect(bell.getAttribute("aria-label")).toBe("titleUnread 1");
@@ -105,11 +110,9 @@ it("marks what it shows as read, but keeps it under New until closed", async () 
     through: item("b").at,
   });
   expect(bell.querySelector("[data-unread]")).toBeNull();
-  expect(
-    [...panel()!.querySelectorAll("section")].map(
-      (s) => s.ariaLabel ?? s.getAttribute("aria-label"),
-    ),
-  ).toEqual(["new", "read"]);
+  const [first, second] = panel()!.querySelectorAll("li");
+  expect(first.querySelector(".sr-only")!.textContent).toBe("new");
+  expect(second.querySelector(".sr-only")).toBeNull();
   await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
   expect(panel()).toBeNull();
   expect(document.activeElement).toBe(bell);
@@ -126,9 +129,41 @@ it("opens a message's page, through the group's own check when there is one", as
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith("/groups/maple-house/transactions");
   expect(mocks.push).not.toHaveBeenCalled();
   expect(panel()).toBeNull();
+});
+
+it("has What's new beside the notifications, and counts it as seen there", async () => {
+  mocks.fetchInbox.mockResolvedValue([item("a")]);
+  const onNavigate = vi.fn();
+  const bell = await render("rail", onNavigate);
   await act(async () => bell.click());
-  await press("settings");
-  expect(onOpen).toHaveBeenCalledExactlyOnceWith("notifications");
+  const tabs = () => [...panel()!.querySelectorAll('[role="tab"]')];
+  expect(tabs().map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false"]);
+  expect(acknowledge).not.toHaveBeenCalled();
+  await press("menu");
+  expect(acknowledge).toHaveBeenCalledExactlyOnceWith(CURRENT_RELEASE.version);
+  expect(panel()!.textContent).toContain("trends.title");
+  expect(panel()!.textContent).not.toContain("clearAll");
+  // Highlights leave through the same check as notifications.
+  await press("trends.action");
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith("/groups/maple-house/trends");
+  expect(panel()).toBeNull();
+  // It always opens on the notifications.
+  await act(async () => bell.click());
+  expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
+  await press("menu");
+  await press("themes.action");
+  expect(panel()).toBeNull();
+  await act(async () => document.querySelector<HTMLElement>("[data-appearance]")!.click());
+  expect(document.querySelector("[data-appearance]")).toBeNull();
+});
+
+it("keeps its name on phones, where the tabs are the dialog's title", async () => {
+  mocks.desktop = false;
+  mocks.fetchInbox.mockResolvedValue([]);
+  const bell = await render("phone");
+  await act(async () => bell.click());
+  expect(panel()!.getAttribute("aria-label")).toBe("title");
+  expect(panel()!.querySelectorAll('header [role="tab"]')).toHaveLength(2);
 });
 
 it("clears only once saved, and says so when it could not", async () => {

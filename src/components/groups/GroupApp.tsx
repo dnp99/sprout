@@ -192,7 +192,7 @@ export function GroupApp() {
   const settingsLink: SettingsLink = {
     context: id ? "group" : "personal",
     disabled: busy,
-    onOpen: (section) => void openSettings(section ?? null),
+    onOpen: () => void openSettings(null),
   };
   /** Transactions narrowed to these filters, in place of whatever it showed before. */
   const openLedger = (filters: GroupLedgerFilters) => {
@@ -285,7 +285,7 @@ export function GroupApp() {
             </Link>
             <NotificationBell
               layout="rail"
-              settings={settingsLink}
+              context={settingsLink.context}
               onNavigate={(href) => void navigate(href)}
             />
           </div>

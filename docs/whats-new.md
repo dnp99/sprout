@@ -4,9 +4,9 @@ Desktop and phones show a curated release announcement after sign-in/onboarding.
 On desktop it replaces the automatic Install Sprout offer. Phones keep that offer
 and show the announcement only once it is closed, since people on phones are often
 the ones whose controls moved. Installation remains optional in Personal and Group Settings on every surface.
-What’s new is also available after dismissal from Settings and from both account menus, where
-it opens over the current page. Shorter news that needs no release goes in the
-[notification bell](notification-bell.md).
+What’s new is also available after dismissal from Settings and as the second tab of the
+[notification bell](notification-bell.md), whose first tab takes shorter news that needs no
+release. Both places show the same list (`ReleaseHighlights`).
 
 ## Release publishing
 
@@ -53,8 +53,8 @@ Merging into `main` deploys, so the list is reviewed each time, before the merge
 ## Account acknowledgement
 
 `users.whats_new_seen_version` starts at zero. The app-facing User includes
-`whatsNewSeenVersion`. Dismissing the announcement (Got it, close or Escape), or
-following a highlight, PATCHes `/api/auth/me` with the current published version.
+`whatsNewSeenVersion`. Dismissing the announcement (Got it, close or Escape),
+following a highlight, or opening the bell’s What’s new tab, PATCHes `/api/auth/me` with the current published version.
 The server validates positive published integer versions and uses SQL `greatest`
 to prevent an older tab from reducing a newer acknowledgement. No other profile
 fields need to be included. Existing accounts receive the first release too.

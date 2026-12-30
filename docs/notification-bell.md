@@ -2,7 +2,16 @@
 
 A bell shows recent news in both ledgers: beside the Sprout name in the desktop rail, and
 left of the avatar on phones. A dot means something is unread. It opens a panel on desktop
-and a dialog on phones.
+and a dialog on phones, with two tabs: **Notifications**, always first, and
+[**What’s new**](whats-new.md). The tabs stand in for the title. Each name stays on one line, and
+the second moves below the first only when both cannot fit.
+
+Each row has its icon on a filled tile (`feature-icon`, which opts out of the app-wide reset of
+decorative icon backgrounds).
+
+Notifications are grouped as Today, This week (the six days before) and Last 30 days, by the
+person's own calendar days (`src/lib/inbox/sections.ts`). Push alerts are set up in Settings →
+Notifications, not here.
 
 ## What it shows
 
@@ -33,11 +42,13 @@ it showed, so news that arrives meanwhile stays unread.
 
 ## Behaviour
 
-- Opening the bell marks what it shows as read. Those items stay under **New** until it closes.
+- Opening the bell marks what it shows as read. Those items keep their dot until it closes.
+- Opening What’s new there counts as seeing the release, so its pop-up does not follow. A new
+  release still gets the pop-up, and puts no dot on the bell.
 - It asks for news when Sprout opens, when the person returns to it, and when the bell opens.
   There is no polling.
 - Phone and desktop layouts are both mounted; only the visible one asks (`useInbox(shown)`).
-- In a group, opening an item goes through the same leave check as the tabs.
+- In a group, opening an item goes through the same leave check as the tabs. So does a What’s new link.
 
 ## Publishing an announcement
 

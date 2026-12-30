@@ -4,7 +4,8 @@ export interface SelectionPresentation {
   shape?: "pill" | "rounded";
   /** `slim` is compact with a thinner look on phones; taps still get 44px. */
   size?: "slim" | "compact" | "regular";
-  appearance?: "standard" | "calendar" | "surface" | "choices";
+  /** `titles` stands in for a dialog's heading: words alone, the chosen one in full ink. */
+  appearance?: "standard" | "calendar" | "surface" | "choices" | "titles";
 }
 
 export function selectionPresentation({
