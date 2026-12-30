@@ -71,9 +71,6 @@ export function useRouteSync(authed: boolean) {
       if (!section) return; // /login, /logout, unknown — the auth guard owns these
       const params = new URLSearchParams(window.location.search);
       const cat = params.get("cat");
-      // Effects in this commit still see the previous store snapshot. Suppress
-      // its outbound push so returning from Groups cannot bounce between paths.
-      reconcilingUrl.current = true;
       set({
         webView: section,
         mobileScreen: sectionMobileScreen(section),
@@ -86,6 +83,9 @@ export function useRouteSync(authed: boolean) {
           : {}),
       });
     };
+    // The store→URL effect of this same commit still sees the previous store snapshot.
+    // Skip it once, so returning from Groups cannot bounce between paths.
+    reconcilingUrl.current = true;
     applyFromUrl();
     window.addEventListener("popstate", applyFromUrl);
     return () => window.removeEventListener("popstate", applyFromUrl);
@@ -95,14 +95,14 @@ export function useRouteSync(authed: boolean) {
   // category filter changes). Skip the first commit so mount-time hydration
   // isn't clobbered before it applies.
   useEffect(() => {
-    if (!authed || !activeSection) return;
+    // Cleared on every run. Both effects depend on `pathname`, so it never outlives its
+    // commit: left set, it swallowed the next click and the address fell a page behind.
+    const reconciling = reconcilingUrl.current;
+    reconcilingUrl.current = false;
+    if (reconciling || !authed || !activeSection) return;
     // Only drive section→section navigation; the auth guard places us onto a
     // section route first (from /login, /, or an unknown path).
     if (!sectionForPath(window.location.pathname)) return;
-    if (reconcilingUrl.current) {
-      reconcilingUrl.current = false;
-      return;
-    }
     let target = pathForSection(activeSection);
     if (activeSection === "transactions")
       target = transactionLocation(txnCategory, txnBusinessId, txnBusinessPeriod);
@@ -114,6 +114,7 @@ export function useRouteSync(authed: boolean) {
     }
   }, [
     authed,
+    pathname,
     activeSection,
     txnCategory,
     txnBusinessId,

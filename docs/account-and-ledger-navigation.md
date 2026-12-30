@@ -95,7 +95,9 @@ returns to the page the person was on rather than to Settings. See
 both entries while a group change is saving; Sign out stays available. The group
 directory has no open group, so its menu opens Personal's Settings.
 `showSettingsSection` moves a Settings page that is already open, because a router
-link to the current page would change nothing. Arrow keys, Home and End come from
+link to the current page would change nothing. For the same reason the address must follow
+every navigation: `useRouteSync` skips its own push only in the commit where it has just
+read the address, never on the next click. Arrow keys, Home and End come from
 `moveMenuFocus`, shared with the ledger switcher.
 
 ## Ledger settings and planning navigation
