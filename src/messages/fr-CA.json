@@ -1840,19 +1840,14 @@
       "action": "Choisir un thème"
     },
     "move": {
-      "title": "Déplacez un achat personnel vers un groupe",
-      "body": "Vous avez payé une dépense commune? Choisissez Déplacer vers un groupe sur l’achat. Il devient une dépense du groupe, et Personnel peut garder seulement votre part.",
+      "title": "Déplacez des achats vers un groupe",
+      "body": "Vous avez payé une dépense commune? Déplacez un achat depuis Personnel, ou sélectionnez-en plusieurs et déplacez-les ensemble. Personnel peut garder seulement votre part.",
       "action": "Aller aux transactions"
     },
     "trends": {
       "title": "Une nouvelle page Tendances",
       "body": "Voyez où sont allés vos revenus, et vos dépenses par jour, par mois et par catégorie. Ouvrez une catégorie pour voir ses détails, ou un graphique en plein écran.",
       "action": "Voir vos tendances"
-    },
-    "moveSeveral": {
-      "title": "Déplacez-en plusieurs à la fois",
-      "body": "Sélectionnez des achats dans Personnel et déplacez-les tous vers un groupe en une seule fois. Ce qui ne peut pas être déplacé, comme un revenu, reste en place.",
-      "action": "Sélectionner des achats"
     },
     "bell": {
       "title": "Cloche de notifications",

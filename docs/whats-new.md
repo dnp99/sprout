@@ -15,18 +15,17 @@ date. Increment the integer version
 only for meaningful user-facing releases, not every deployment. Update highlight
 copy in all four `whatsNew` message catalogs. Links lead to implemented features.
 
-Release 4 (December 30, 2026) covers the last two weeks in eight highlights:
+Release 4 (December 30, 2026) covers the last two weeks in seven highlights:
 
-| Highlight                                                                       | Opens                                                                            |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| New themes (Mono, Elegant)                                                      | [Appearance](appearance.md) over the current page, in place of the announcement  |
-| [Bank sync](bank-sync.md)                                                       | The Accounts page                                                                |
-| [Move a Personal purchase to a group](group-share-to-personal.md#move-to-group) | Personal Transactions, also from a group, because only Personal records can move |
-| [Move several at once](group-share-to-personal.md#move-several-at-once)         | Personal Transactions                                                            |
-| [The Trends page](trends-reports.md)                                            | Trends of the open ledger                                                        |
-| [Notification bell](notification-bell.md)                                       | Nothing: the bell is on the page behind                                          |
-| Emoji or line icons                                                             | [Appearance](appearance.md), as above                                            |
-| Custom split for one group expense                                              | Nothing: it is set on the expense                                                |
+| Highlight                                                                             | Opens                                                                            |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| New themes (Mono, Elegant)                                                            | [Appearance](appearance.md) over the current page, in place of the announcement  |
+| [Bank sync](bank-sync.md)                                                             | The Accounts page                                                                |
+| [Move purchases to a group](group-share-to-personal.md#move-to-group), one or several | Personal Transactions, also from a group, because only Personal records can move |
+| [The Trends page](trends-reports.md)                                                  | Trends of the open ledger                                                        |
+| [Notification bell](notification-bell.md)                                             | Nothing: the bell is on the page behind                                          |
+| Emoji or line icons                                                                   | [Appearance](appearance.md), as above                                            |
+| Custom split for one group expense                                                    | Nothing: it is set on the expense                                                |
 
 Bank sync is still invite-only. People who can use it get the button; others read that it is
 coming, with no button. The dialog asks `GET /api/bank-sync` before it opens. Someone invited

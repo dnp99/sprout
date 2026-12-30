@@ -152,7 +152,6 @@ it.each([
   ["/groups/maple/budget", "See your trends", "/groups/maple/trends"],
   ["/groups", "See your trends", "/trends"],
   ["/groups/maple", "Go to Transactions", "/transactions"],
-  ["/home", "Select purchases", "/transactions"],
 ])("from %s, %s opens %s", async (path, action, href) => {
   state.path = path;
   render();

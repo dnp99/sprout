@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   Bell,
   Landmark,
-  ListChecks,
   Palette,
   Shapes,
   Sparkles,
@@ -95,7 +94,6 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
       : { key: "banksSoon", icon: Landmark },
     // Only Personal records can move, so this leaves a group; Trends stays in it.
     { key: "move", icon: ArrowRightLeft, open: go("/transactions") },
-    { key: "moveSeveral", icon: ListChecks, open: go("/transactions") },
     { key: "trends", icon: TrendingUp, open: go(`${group ?? ""}/trends`) },
     { key: "bell", icon: Bell },
     { key: "icons", icon: Shapes, open: () => setAppearance(true) },

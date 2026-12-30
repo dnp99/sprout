@@ -1840,19 +1840,14 @@
       "action": "Choose a theme"
     },
     "move": {
-      "title": "Move a Personal purchase to a group",
-      "body": "Paid for something shared? Choose Move to group on the purchase. It becomes a group expense, and Personal can keep just your share.",
+      "title": "Move purchases to a group",
+      "body": "Paid for something shared? Move one purchase from Personal, or select several and move them together. Personal can keep just your share.",
       "action": "Go to Transactions"
     },
     "trends": {
       "title": "A new Trends page",
       "body": "See where your income went, and your spending by day, month and category. Open a category for its details, or any chart in full screen.",
       "action": "See your trends"
-    },
-    "moveSeveral": {
-      "title": "Move several at once",
-      "body": "Select purchases in Personal and move them all to a group in one go. Anything that can’t move, like income, stays where it is.",
-      "action": "Select purchases"
     },
     "bell": {
       "title": "Notification bell",
