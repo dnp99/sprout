@@ -39,6 +39,7 @@ export function TrendsMonthBars({
   // One category fills every bar, and the ring is left out then too.
   const layers = spending && spending.layers.length > 1 ? spending.layers : [];
   const inks = layers.map((key, index) => sliceInk(key === null ? null : index, slices));
+  const layerName = (key: string | null) => (key === null ? t("flowRest") : nameOf(key));
   const axis = buildMoneyAxis(
     Math.max(MIN_AXIS_CENTS, ...points.map((point) => point.cents)),
     2,
@@ -56,8 +57,19 @@ export function TrendsMonthBars({
           return {
             key,
             name: t("openMonth", { month, amount: fmt.money(cents) }),
-            tip: `${month} · ${fmt.money(cents)}`,
-            topPct: heightPct,
+            total: fmt.money(cents),
+            parts: layers
+              .map((layer, slot) => ({
+                key: layer ?? "rest",
+                label: layerName(layer),
+                cents: spending!.bars[index].layerCents[slot],
+                ink: inks[slot],
+              }))
+              .filter((part) => part.cents)
+              .sort(
+                (a, b) => Number(a.key === "rest") - Number(b.key === "rest") || b.cents - a.cents,
+              )
+              .map(({ cents: amount, ...part }) => ({ ...part, amount: fmt.money(amount) })),
             mark: layers.length ? (
               <LayeredMonthBar
                 heightPct={heightPct}
@@ -88,7 +100,7 @@ export function TrendsMonthBars({
                 style={{ background: inks[index] }}
                 aria-hidden="true"
               />
-              {key === null ? t("flowRest") : nameOf(key)}
+              {layerName(key)}
             </li>
           ))}
           {averageCents !== null && (

@@ -37,9 +37,14 @@ it("layers each month by the period's largest categories, then the rest", () => 
     2,
   );
   expect(layers).toEqual(["Rent", "Food", null]);
-  expect(bars.at(-2)).toEqual({ key: "2026-10", cents: 10000, shares: [0.6, 0.3, 0.1] });
+  expect(bars.at(-2)).toEqual({
+    key: "2026-10",
+    cents: 10000,
+    shares: [0.6, 0.3, 0.1],
+    layerCents: [6000, 3000, 1000],
+  });
   expect(bars.at(-1)!.shares).toEqual([1, 0, 0]);
-  expect(bars[0]).toEqual({ key: "2026-06", cents: 0, shares: [0, 0, 0] });
+  expect(bars[0]).toEqual({ key: "2026-06", cents: 0, shares: [0, 0, 0], layerCents: [0, 0, 0] });
 });
 
 it("keeps a bar at its month's total when a refund outweighs a category", () => {
@@ -52,7 +57,11 @@ it("keeps a bar at its month's total when a refund outweighs a category", () => 
     6,
   );
   expect(layers).toEqual(["Rent", "Food"]);
-  expect(bars.at(-1)).toMatchObject({ cents: 4000, shares: [1, 0, 0] });
+  expect(bars.at(-1)).toMatchObject({
+    cents: 4000,
+    shares: [1, 0, 0],
+    layerCents: [6000, -2000, 0],
+  });
 });
 
 it("averages two or more finished months since the first record", () => {

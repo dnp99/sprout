@@ -66,8 +66,21 @@ export function TrendsFlowBars({
           return {
             key: point.key,
             name: t("openFlowMonth", values),
-            tip: t("flowMonth", values),
-            topPct: zeroPct + height(point.incomeCents),
+            parts: [
+              {
+                key: "income",
+                label: trends("income"),
+                amount: values.income,
+                ink: CHART_INK,
+              },
+              {
+                key: "spending",
+                label: trends("spending"),
+                amount: values.spending,
+                ink: CHART_INK_SOFT,
+              },
+              { key: "net", label: trends("net"), amount: values.net, ink: "var(--fg)" },
+            ],
             mark: (
               <>
                 <MonthBar

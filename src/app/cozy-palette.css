@@ -25,6 +25,8 @@
   --header-bg: rgba(251, 247, 239, 0.92);
   --muted-bg: #f1eee3;
   --border: transparent;
+  /* Chart lines stay visible where cards need no outline. */
+  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
   --soft-border: transparent;
   --fg: #354b35;
   --muted: #40533b;
@@ -71,6 +73,7 @@
   --header-bg: rgba(51, 49, 45, 0.92);
   --muted-bg: #485a51;
   --border: transparent;
+  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
   --soft-border: transparent;
   --fg: #e9eeea;
   --muted: #c4d1c9;

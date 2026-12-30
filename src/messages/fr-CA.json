@@ -2034,7 +2034,6 @@
     "netIn": "Net · {period}",
     "chartFlow": "Revenus et dépenses par mois",
     "openFlowMonth": "Ouvrir {month} : revenus {income}, dépenses {spending}, net {net}",
-    "flowMonth": "{month} · Revenus {income} · Dépenses {spending} · Net {net}",
     "historyOf": "{name} par mois",
     "averageMonth": "Moyenne de {amount} par mois",
     "chartDays": "Dépenses par jour",

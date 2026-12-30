@@ -10,6 +10,8 @@ export const MIN_AXIS_CENTS = 1000;
 export const CHART_INK = "var(--chart-brand, var(--primary-ink))";
 /** The second series, or the months around the one in question. */
 export const CHART_INK_SOFT = `color-mix(in srgb, ${CHART_INK} 45%, var(--card))`;
+/** Lines behind a chart. Cozy and light Elegant hide ordinary borders but still need these. */
+export const CHART_GRID = "var(--chart-grid, var(--border))";
 /** Pie slices with a colour of their own; further rows share the last one. */
 export const PIE_SLICES = 6;
 /** Full screen has room for twice as many: the same hues again, lighter. */

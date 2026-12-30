@@ -18,7 +18,8 @@ desktop, so each chart has the full width.
 2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
-   opens that month. Spending bars are split by category in the ring's order and
+   opens that month. Pointing at a month fades the others and lists beside it what
+   the month is made of, largest first and everything else last, so nothing covers the bar. Spending bars are split by category in the ring's order and
    colours, whichever tab the list is on, with a legend and a dashed line at the
    average month. The average leaves out a month still running and any before the
    ledger's first record, and needs two finished months. With nothing recorded on

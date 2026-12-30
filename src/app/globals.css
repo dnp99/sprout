@@ -198,6 +198,8 @@ body {
   --header-bg: rgba(244, 240, 228, 0.92);
   --muted-bg: #e7e5d7;
   --border: transparent;
+  /* Chart lines stay visible where cards need no outline. */
+  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
   --soft-border: transparent;
   --fg: #2e4236;
   --muted: #52604f;
@@ -222,6 +224,7 @@ body {
   --elegant-secondary: #303b33;
   --muted-bg: var(--elegant-secondary);
   --border: #3a453e;
+  --chart-grid: var(--border);
   --soft-border: #3a453e;
   --control-border: #87988a;
   --fg: #f2f0e8;
