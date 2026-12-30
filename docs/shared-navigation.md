@@ -86,7 +86,7 @@ items and indicator inherit the same shape roles (`--choice-shape-track` and
 | Option | Values and use |
 | --- | --- |
 | `shape` | `pill` (999px track/item/indicator) or `rounded` (10px track, 7px items/indicator). Omit for the preset's existing geometry. |
-| `size` | `compact` uses label typography and 8px inline padding; `regular` uses body typography and 12px padding. Both retain 44px targets. |
+| `size` | `compact` uses label typography and 8px inline padding; `regular` uses body typography and 12px padding. `slim` is `compact` on desktop and a 46px-tall track on phones, where the gap around the fill is part of each button. All retain 44px targets. |
 | `appearance` | `standard` primary selection; `surface` existing neutral view-switch treatment; `calendar` existing palette-specific calendar geometry/colors; `choices` separate bordered appearance options. |
 | navigation layout | `rail`, `mobile`, `segments`, or weighted two-link `context`. Mobile keeps four equal slots with labels, icons only while scrolling down, and 44px targets. |
 
