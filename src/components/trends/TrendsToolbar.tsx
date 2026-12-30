@@ -43,7 +43,6 @@ export function TrendsToolbar({
     <div className="trends-toolbar flex flex-wrap items-center gap-2 lg:gap-3">
       <div className="w-full min-w-0 lg:w-auto">
         <TrendPeriodToggle
-          compact
           period={period}
           onChange={(next) => onScopeChange({ period: next, month })}
         />

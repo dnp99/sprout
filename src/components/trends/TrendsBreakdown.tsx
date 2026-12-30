@@ -38,16 +38,20 @@ export function TrendsBreakdown({
   const title = t(side === "income" ? "whereItCameFrom" : "whereItWent");
   return (
     <section className={trendsCard} data-cozy-surface="peach" aria-label={title}>
-      <h2 className="text-body font-semibold text-ink">{title}</h2>
-      <SegmentedControl
-        value={grouping}
-        onChange={onGroupingChange}
-        label={title}
-        options={groupings}
-        shape="rounded"
-        size="slim"
-        className="mb-1 mt-2 max-w-full"
-      />
+      {/* The tabs sit beside the title and drop below it only where they don't fit, as on
+          phones or with a group's extra "Paid by". */}
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="text-body font-semibold text-ink">{title}</h2>
+        <SegmentedControl
+          value={grouping}
+          onChange={onGroupingChange}
+          label={title}
+          options={groupings}
+          shape="rounded"
+          size="slim"
+          className="max-w-full"
+        />
+      </div>
       {!rows.length && (
         <p className="py-4 text-body text-muted">
           {side === "income" ? t("noIncomePeriod") : trends("noSpendingPeriod")}
