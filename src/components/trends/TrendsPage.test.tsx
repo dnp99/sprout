@@ -207,8 +207,13 @@ it("reads both months at a chosen day from one keyboard stop", () => {
   // The same day beside the line, until the chart is left.
   const details = () => host.querySelector('[role="tooltip"]')?.textContent;
   expect(details()).toBe("Oct 2Oct$250Sep$0");
+  // And on the axis under it, in place of the usual date it would run into.
+  const axisDay = () => host.querySelector("[data-axis-day]");
+  expect(axisDay()!.textContent).toBe("Oct 2");
+  expect(axisDay()!.parentElement!.firstElementChild!.className).toContain("invisible");
   press("Escape");
   expect(details()).toBeUndefined();
+  expect(axisDay()).toBeNull();
 });
 
 it("describes a month without leaving the page, and steps a range by its own length", () => {

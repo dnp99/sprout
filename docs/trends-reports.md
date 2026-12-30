@@ -129,7 +129,8 @@ follows the pointer, not the screen size
 ([`useChartPick`](../src/components/trends/useChartPick.ts)). The daily line shows the day
 under the pointer or finger in the same box
 ([`ChartDetails`](../src/components/trends/ChartDetails.tsx)), which on phones is only as wide as
-the room beside it.
+the room beside it. Its date is also filled in on the axis below, and a usual date too close to it
+steps aside.
 
 The total, income/spending/net figures and every list row open the transactions
 behind them in place. That list uses the page's own period and filters, so it
