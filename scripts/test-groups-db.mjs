@@ -6,6 +6,7 @@ const suites = {
   rules: "src/lib/groups/merchant-rules.integration.test.ts",
   "password-attempts": "src/lib/auth/passwordAttempts.integration.test.ts",
   notifications: "src/lib/notifications/notifications.integration.test.ts",
+  inbox: "src/lib/inbox/inbox.integration.test.ts",
   features: "src/lib/groups/features.integration.test.ts",
   "split-workspace": "src/lib/groups/split.integration.test.ts",
   "custom-split": "src/lib/groups/custom-split.integration.test.ts",

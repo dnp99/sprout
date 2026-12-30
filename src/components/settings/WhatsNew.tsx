@@ -15,7 +15,7 @@ import { openAccounts } from "@/components/accounts/open-accounts";
 const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
 /** One account acknowledgement covers both dismissal and following a release highlight. */
-function WhatsNewDialog({ onDone }: { onDone: () => void }) {
+export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   const t = useTranslations("whatsNew");
   const locale = useStore((s) => s.locale);
   const seen = useStore((s) => s.user.whatsNewSeenVersion);

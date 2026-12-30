@@ -1804,7 +1804,20 @@
     "scanCancel": "Cancel",
     "scanReading": "Reading receipt… The photo isn't saved."
   },
+  "inbox": {
+    "title": "Notifications",
+    "titleUnread": "{count, plural, one {Notifications, # new} other {Notifications, # new}}",
+    "new": "New",
+    "read": "Read",
+    "clearAll": "Clear all",
+    "settings": "Notification settings",
+    "empty": "Nothing new. Announcements, group changes and bank imports appear here.",
+    "loadFailed": "Could not load notifications.",
+    "clearFailed": "Could not clear notifications. Try again.",
+    "retry": "Try again"
+  },
   "whatsNew": {
+    "menu": "What’s new",
     "title": "What’s new in Sprout",
     "gotIt": "Got it",
     "saving": "Saving…",

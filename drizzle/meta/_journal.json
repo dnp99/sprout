@@ -330,6 +330,13 @@
       "when": 1798644730754,
       "tag": "0046_flimsy_shooting_star",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798646852684,
+      "tag": "0047_notification_bell",
+      "breakpoints": true
     }
   ]
 }

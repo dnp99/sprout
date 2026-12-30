@@ -4,7 +4,9 @@ Desktop and phones show a curated release announcement after sign-in/onboarding.
 On desktop it replaces the automatic Install Sprout offer. Phones keep that offer
 and show the announcement only once it is closed, since people on phones are often
 the ones whose controls moved. Installation remains optional in Personal and Group Settings on every surface.
-What’s new is also available from Settings on desktop and phones after dismissal.
+What’s new is also available after dismissal from Settings and from both account menus, where
+it opens over the current page. Shorter news that needs no release goes in the
+[notification bell](notification-bell.md).
 
 ## Release publishing
 

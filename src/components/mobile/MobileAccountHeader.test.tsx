@@ -40,6 +40,9 @@ vi.mock("@/components/shared/MonthStepper", () => ({ MonthStepper: () => <button
 vi.mock("@/components/shared/TransactionTools", () => ({
   TransactionTools: () => <button>transaction tools</button>,
 }));
+vi.mock("@/components/notifications/NotificationBell", () => ({
+  NotificationBell: () => <button aria-label="inbox.title" />,
+}));
 let root: ReturnType<typeof createRoot>, host: HTMLDivElement;
 afterEach(() => {
   act(() => root?.unmount());
@@ -135,7 +138,7 @@ it("leaves an account opened over Settings for the section chosen in the menu", 
   root = createRoot(host);
   act(() => root.render(<MobileAccountHeader screen="accountDetail" />));
   act(() => host.querySelector<HTMLButtonElement>(".account-avatar-button")!.click());
-  act(() => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
+  act(() => document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[1].click());
   expect(goMobile).toHaveBeenCalledExactlyOnceWith("settings");
   expect(push).not.toHaveBeenCalled();
   expect(window.location.hash).toBe("");

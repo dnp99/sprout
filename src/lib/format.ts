@@ -266,3 +266,19 @@ export function relativeShortDate(
   if (day === shiftCalendarDate(today, -1)) return words.yesterday;
   return formatShortDate(date, locale);
 }
+
+/** How long ago something happened, as briefly as the language allows: "3d ago". */
+export function formatTimeAgo(
+  date: Date,
+  locale: AppLocale = DEFAULT_LOCALE,
+  now = new Date(),
+): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60_000));
+  const words = new Intl.RelativeTimeFormat(locale, { style: "narrow", numeric: "auto" });
+  // Zero reads as "this minute". From one up, numbers: "yesterday" would mean 24 hours here.
+  if (minutes < 1) return words.format(0, "minute");
+  const count = new Intl.RelativeTimeFormat(locale, { style: "narrow" });
+  if (minutes < 60) return count.format(-minutes, "minute");
+  if (minutes < 1440) return count.format(-Math.floor(minutes / 60), "hour");
+  return count.format(-Math.floor(minutes / 1440), "day");
+}

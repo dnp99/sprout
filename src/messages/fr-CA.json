@@ -1804,7 +1804,20 @@
     "scanCancel": "Annuler",
     "scanReading": "Lecture du reçu… La photo n’est pas conservée."
   },
+  "inbox": {
+    "title": "Notifications",
+    "titleUnread": "{count, plural, one {Notifications, # nouvelle} other {Notifications, # nouvelles}}",
+    "new": "Nouvelles",
+    "read": "Lues",
+    "clearAll": "Tout effacer",
+    "settings": "Paramètres de notification",
+    "empty": "Rien de nouveau. Les annonces, les changements dans vos groupes et les importations bancaires s’affichent ici.",
+    "loadFailed": "Impossible de charger les notifications.",
+    "clearFailed": "Impossible d’effacer les notifications. Réessayez.",
+    "retry": "Réessayer"
+  },
   "whatsNew": {
+    "menu": "Nouveautés",
     "title": "Du nouveau dans Sprout",
     "gotIt": "Compris",
     "saving": "Enregistrement…",

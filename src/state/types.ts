@@ -8,6 +8,7 @@ import type { GroupSaveResult, GroupState, GroupWriteTarget } from "./groups";
 import type { GroupOperation } from "@/lib/groups/validation";
 import type { VisualTheme } from "@/lib/appearance";
 import type { BankSyncStatus } from "@/lib/bank-sync/dto";
+import type { InboxItem } from "@/lib/inbox/dto";
 import type {
   BacklogResult,
   BusinessInput,
@@ -78,6 +79,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   /** Banks and accounts as last fetched, and for whom. Shared so the sidebar, Settings
    *  and the Accounts page agree (see `useBankSync`). */
   bankSync: { userId: string; status: BankSyncStatus } | null;
+  /** The bell's items as last fetched, and for whom (see `useInbox`). */
+  inbox: { userId: string; items: InboxItem[] } | null;
 
   // Add flow (shared by mobile Add screen + web Add modal)
   addMode: AddMode;

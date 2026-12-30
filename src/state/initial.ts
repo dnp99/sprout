@@ -54,6 +54,7 @@ export const initialState = (): Omit<
   selectedTxnId: "",
   selectedAccountId: "",
   bankSync: null,
+  inbox: null,
   addMode: "expense",
   addAmountCents: 0,
   addMerchant: "",

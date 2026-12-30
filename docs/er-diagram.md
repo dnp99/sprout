@@ -517,3 +517,28 @@ erDiagram
 
 The tables live in `src/db/feature-flag-schema.ts` and are edited by hand in Neon.
 See [feature-flags.md](feature-flags.md).
+
+## Notification bell
+
+```mermaid
+erDiagram
+  users ||--o| inbox_progress : "has read and cleared"
+  inbox_progress {
+    uuid user_id PK "FK users, cascade"
+    timestamptz read_through
+    timestamptz cleared_through
+  }
+  announcements {
+    uuid id PK
+    text title
+    text body
+    text title_fr "and body_fr, *_zh_hans, *_zh_hant; empty = English"
+    text href "a page of Sprout (checked)"
+    timestamptz published_at
+    timestamptz ends_at
+  }
+```
+
+The tables live in `src/db/inbox-schema.ts`. Group and bank news is read from
+`group_activity` and `bank_transactions`, not copied. See
+[notification-bell.md](notification-bell.md).

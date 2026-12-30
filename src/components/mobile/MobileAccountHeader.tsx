@@ -29,13 +29,13 @@ export function MobileAccountHeader({ screen }: { screen: MobileScreen }) {
   const router = useRouter();
   const pathname = usePathname();
   const goMobile = useStore((s) => s.goMobile);
-  const openSettings = () => {
+  const openSettings = (section: string | null = null) => {
     if (screen === "settings" || pathname !== "/settings")
-      return openPersonalSettings(null, screen === "settings", router.push);
+      return openPersonalSettings(section, screen === "settings", router.push);
     // An account opened over Settings keeps its address, so a link would do nothing.
     abandonMobileHistoryLayers();
     goMobile("settings");
-    showSettingsSection(null);
+    showSettingsSection(section);
   };
   const title = titles[screen];
   const switcher = <ContextSwitch />;

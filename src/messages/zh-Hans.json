@@ -1804,7 +1804,20 @@
     "scanCancel": "取消",
     "scanReading": "正在读取收据…照片不会被保存。"
   },
+  "inbox": {
+    "title": "通知",
+    "titleUnread": "{count, plural, other {通知，# 条未读}}",
+    "new": "未读",
+    "read": "已读",
+    "clearAll": "全部清除",
+    "settings": "通知设置",
+    "empty": "暂无新通知。公告、群组变动和银行导入会显示在这里。",
+    "loadFailed": "无法加载通知。",
+    "clearFailed": "无法清除通知，请重试。",
+    "retry": "重试"
+  },
   "whatsNew": {
+    "menu": "新功能",
     "title": "Sprout 有哪些新变化",
     "gotIt": "知道了",
     "saving": "正在保存…",
