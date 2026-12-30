@@ -2037,6 +2037,7 @@
     "flowMonth": "{month} · Income {income} · Spending {spending} · Net {net}",
     "historyOf": "{name} by month",
     "averageMonth": "Average {amount} a month",
+    "chartDays": "Spending by day",
     "chartMonths": "Month by month",
     "chartMoneyFlow": "Where income went",
     "flowLeft": "Left over",

@@ -187,7 +187,7 @@ export function TrendsPage({
   const fullScreenTitle = {
     flow: t("chartMoneyFlow"),
     months: t("chartMonths"),
-    side: labels.headline,
+    side: view === "both" ? t("chartDays") : labels.headline,
     ring: t("whereItWent"),
   };
 

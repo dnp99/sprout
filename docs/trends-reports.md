@@ -26,9 +26,9 @@ went. There are no separate Cash flow and Spending modes.
    is animated unless the device asks for reduced motion.
    Percentages are of income, and spending that income did not cover is marked
    red. Longer periods add "Month by month" under it: income rises and spending
-   hangs from one zero line, with each month's net running across them. Both
-   charts are always shown rather than switched between. Month has only
-   the flow. Both is not offered, and Spending shows
+   hangs from one zero line, with each month's net running across them. Month
+   has "Spending by day" there instead, the same line as on the Spending side. Both
+   charts are always shown rather than switched between. Both is not offered, and Spending shows
    instead, when the period has no income or a category filter is on: there is
    then no net to report. The choice is remembered and returns once it applies.
 3. **Three figures:** Personal shows income (or spending on the Income side),

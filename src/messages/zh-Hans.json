@@ -2037,6 +2037,7 @@
     "flowMonth": "{month} · 收入 {income} · 支出 {spending} · 净额 {net}",
     "historyOf": "{name}每月金额",
     "averageMonth": "平均每月 {amount}",
+    "chartDays": "每日支出",
     "chartMonths": "逐月对比",
     "chartMoneyFlow": "收入去向",
     "flowLeft": "结余",

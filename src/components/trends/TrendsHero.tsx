@@ -163,6 +163,13 @@ export function TrendsHero({
         <>
           <ChartTitle text={t("chartMoneyFlow")} onExpand={() => onExpand("flow")} />
           <TrendsChart kind="flow" {...chart} />
+          {/* A single month runs day by day where a range runs month by month. */}
+          {page.days && charted && (
+            <>
+              <ChartTitle divided text={t("chartDays")} onExpand={() => onExpand("side")} />
+              <TrendsChart kind="side" {...chart} />
+            </>
+          )}
           {page.flow && (
             <>
               <ChartTitle divided text={t("chartMonths")} onExpand={() => onExpand("months")} />
