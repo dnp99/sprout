@@ -125,9 +125,10 @@ On phones the button fades out while the page scrolls down, so it doesn't cover
 amounts and row menus. Scrolling up, reaching the top or the end of the page, or
 moving keyboard focus to it brings it back (`src/hooks/useScrollingDown.ts`).
 The bottom bar stays and drops its labels at the same moment. The button stays in the tab order, and reduced-motion settings
-remove the fade. On phone Transactions the rows also fade out beneath the resting
-button (`.record-action-fade`), so no visible row menu is half covered; that fade
-leaves with the button.
+remove the fade. On phone Transactions the rows run to the bottom of the screen, so it is
+always clear that more follow. Only a narrow spot around the resting button fades
+(`.record-action-fade`), so the row menu beneath it is not half covered; the spot leaves
+with the button.
 
 This supersedes the earlier scroll-triggered floating-action behavior and the
 older Settings → Appearance navigation described in earlier design notes.

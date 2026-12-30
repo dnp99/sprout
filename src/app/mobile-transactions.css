@@ -199,28 +199,40 @@
   }
 }
 
-/* The resting Add button would otherwise cover one row's menu. Fading the rows
-   out from just above it down to the screen edge keeps every visible menu clear;
-   it leaves with the button on scrolling down. It sits below the bar and pager. */
+/* The resting Add button would otherwise half cover one row's menu. Only that menu fades
+   out, in the row's own colour: a fade across the list hid that more rows follow. It is
+   small enough to leave amounts and day totals alone, and goes with the button on scrolling down. */
 .record-action-fade {
   display: none;
 }
 @media (max-width: 1023px) {
   .mobile-app-frame:has([data-workspace="transactions"]) .record-action-fade {
+    --fade-height: 64px;
     position: fixed;
     inset-inline: 0;
-    bottom: 0;
-    z-index: 30;
-    display: block;
-    height: calc(
-      var(--mobile-nav-height, 80px) + var(--mobile-action-gap, 12px) +
-        var(--mobile-record-action-height, 44px) + 28px
+    /* Centred on the button, whose bottom edge the dock sets below. */
+    bottom: calc(
+      var(--mobile-nav-height, 80px) + 12px + var(--app-viewport-bottom, 0px) +
+        (var(--mobile-record-action-height, 44px) - var(--fade-height)) / 2
     );
+    z-index: 30;
+    display: flex;
+    justify-content: flex-end;
+    height: var(--fade-height);
     margin-inline: auto;
     max-width: 440px;
-    background: linear-gradient(to bottom, transparent, var(--bg) 24px);
+    padding-inline: 16px;
     pointer-events: none;
     transition: opacity 180ms ease-out;
+  }
+  .mobile-app-frame .record-action-fade::before {
+    content: "";
+    width: 52px;
+    background: radial-gradient(
+      closest-side ellipse,
+      var(--card) 68%,
+      color-mix(in srgb, var(--card) 0%, transparent)
+    );
   }
   .mobile-app-frame .record-action-fade[data-scroll-hidden="true"] {
     opacity: 0;
