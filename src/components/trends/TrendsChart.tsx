@@ -7,7 +7,8 @@ import { MoneyFlowChart } from "./MoneyFlowChart";
 import { MonthTable } from "./MonthTable";
 import { TrendsFlowBars } from "./TrendsFlowBars";
 import { TrendsLineChart } from "./TrendsLineChart";
-import { TrendsMonthBars } from "./TrendsMonthBars";
+import { FULL_PIE_SLICES, PIE_SLICES } from "./trends-ui";
+import { TrendsMonthBars, type SpendingLayers } from "./TrendsMonthBars";
 import type { useTrendsLabels } from "./useTrendsLabels";
 
 /** Income becoming spending, both sides by month, or one side over the period. */
@@ -18,6 +19,8 @@ export interface TrendsChartProps {
   labels: ReturnType<typeof useTrendsLabels>;
   /** Both only: what income became. */
   flow: MoneyFlow | null;
+  /** Spending over several months only: what each month is made of. */
+  spending: SpendingLayers | null;
   categoryName: (key: string, within?: boolean) => string;
   /** Categories opened in the money flow, on the card and in full screen alike. */
   openKeys: string[];
@@ -35,6 +38,7 @@ export function TrendsChart({
   page,
   labels,
   flow,
+  spending,
   categoryName,
   openKeys,
   onOpenKeysChange,
@@ -100,7 +104,13 @@ export function TrendsChart({
   const months = page.months ?? [];
   return (
     <>
-      <TrendsMonthBars points={months} onOpenMonth={onOpenMonth} />
+      <TrendsMonthBars
+        points={months}
+        spending={spending}
+        slices={full ? FULL_PIE_SLICES : PIE_SLICES}
+        nameOf={categoryName}
+        onOpenMonth={onOpenMonth}
+      />
       {full && (
         <MonthTable
           columns={[{ label: trends(page.side === "income" ? "income" : "spending") }]}

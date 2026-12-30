@@ -18,7 +18,10 @@ desktop, so each chart has the full width.
 2. **Main card:** the total, its comparison, a Both / Spending / Income switch and the
    chart. Month draws a running line for the selected month and a dashed line
    for the comparison. Longer periods draw one bar per month; selecting a bar
-   opens that month. With nothing recorded on either line the chart is left out.
+   opens that month. Spending bars are split by category in the ring's order and
+   colours, whichever tab the list is on, with a legend and a dashed line at the
+   average month. The average leaves out a month still running and any before the
+   ledger's first record. With nothing recorded on either line the chart is left out.
    **Both** comes first and is what Trends opens on. It sets the two sides against each other, and the headline becomes the
    period's net, with income and spending on one line under it. "Where income went" shows income
    becoming its five largest parent categories, everything else and what was left
@@ -159,7 +162,7 @@ through [`cashFlowCsv`](../src/lib/cash-flow.ts). It is created in the browser.
 
 | Area | Files |
 | --- | --- |
-| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), the money flow in [`money-flow.ts`](../src/lib/money-flow.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
+| Figures | [`trends-page.ts`](../src/lib/trends-page.ts), a category's months in [`trends-history.ts`](../src/lib/trends-history.ts), the layered bars and the average in [`spending-bars.ts`](../src/lib/spending-bars.ts), the money flow in [`money-flow.ts`](../src/lib/money-flow.ts), with periods from [`reports.ts`](../src/lib/reports.ts) and the CSV from [`cash-flow.ts`](../src/lib/cash-flow.ts) |
 | Page | [`src/components/trends/`](../src/components/trends/TrendsPage.tsx) |
 | Ledger wrappers | [`PersonalTrends`](../src/components/trends/PersonalTrends.tsx), [`GroupTrends`](../src/components/groups/GroupTrends.tsx) |
 | Wording | `trendsPage` in all four message catalogs |

@@ -84,6 +84,31 @@ export function MonthChart({
   );
 }
 
+/** One month in coloured layers, the largest at the bottom. `shares` add up to 1. */
+export function LayeredMonthBar({
+  heightPct,
+  shares,
+  inks,
+}: {
+  heightPct: number;
+  shares: number[];
+  inks: string[];
+}) {
+  return (
+    <span
+      className="absolute bottom-0 left-1/2 flex w-[72%] max-w-12 -translate-x-1/2 flex-col-reverse overflow-hidden rounded-t-[4px]"
+      style={{ height: `${heightPct}%`, minHeight: heightPct > 0 ? 3 : 0 }}
+      data-month-layers
+    >
+      {shares.map((share, index) =>
+        share > 0 ? (
+          <span key={index} style={{ height: `${share * 100}%`, background: inks[index] }} />
+        ) : null,
+      )}
+    </span>
+  );
+}
+
 /** A bar standing on, or hanging from, a line at `fromPct` of the plot's height. */
 export function MonthBar({
   heightPct,

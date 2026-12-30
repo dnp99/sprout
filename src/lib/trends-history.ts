@@ -1,4 +1,4 @@
-import type { SpendingRecord } from "./overview-insights";
+import { averageMonthCents } from "./spending-bars";
 import {
   buildTrendsPage,
   trendsRowHas,
@@ -29,27 +29,16 @@ export function categoryHistory(
     // Honours "Count up to", which only the single month understands.
     point.key === month ? { ...point, cents: current.totalCents } : point,
   );
-  // An unfinished month would drag the average down, and so would months from
-  // before the person kept records at all.
-  const first = firstMonth(transactions);
-  const averaged = months.filter(
-    ({ key: monthKey }) =>
-      monthKey >= first && (monthKey !== month || current.comparison.cutoffDay === null),
-  );
   return {
     months,
-    averageCents: averaged.length
-      ? Math.round(averaged.reduce((total, point) => total + point.cents, 0) / averaged.length)
-      : null,
+    averageCents: averageMonthCents(
+      months,
+      transactions,
+      current.comparison.cutoffDay === null ? null : month,
+    ),
     /** The month on screen on its own; its comparison is the change to report. */
     current,
     /** One month with money in it has no history to show yet. */
     worthShowing: months.filter((point) => point.cents !== 0).length > 1,
   };
-}
-
-function firstMonth(transactions: SpendingRecord[]): string {
-  return transactions
-    .reduce((first, row) => (row.occurredAt < first ? row.occurredAt : first), "9999")
-    .slice(0, 7);
 }

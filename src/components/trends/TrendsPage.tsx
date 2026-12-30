@@ -9,6 +9,7 @@ import { cashFlowCsv, cashFlowCsvFilename, monthlyCashFlow } from "@/lib/cash-fl
 import { downloadTextFile } from "@/lib/download";
 import { ALL_CATEGORIES, type SpendingPayer, type SpendingRecord } from "@/lib/overview-insights";
 import { moneyFlow } from "@/lib/money-flow";
+import { averageMonthCents, spendingBars } from "@/lib/spending-bars";
 import { placeNames } from "@/lib/places";
 import { recordName } from "@/lib/record-name";
 import { compareRecordOrder } from "@/lib/record-order";
@@ -37,6 +38,7 @@ import { FullRing, TrendsFullScreen } from "./TrendsFullScreen";
 import { TrendsHero } from "./TrendsHero";
 import { TrendsSpots } from "./TrendsSpots";
 import { TrendsToolbar, type TrendsScope } from "./TrendsToolbar";
+import { FULL_PIE_SLICES, PIE_SLICES } from "./trends-ui";
 import { useTrendsLabels } from "./useTrendsLabels";
 
 type Selection = "side" | "other" | "net" | { grouping: TrendsGrouping; key: string };
@@ -106,6 +108,19 @@ export function TrendsPage({
     const spent = trendsRows(page, "category", { categories, recurring });
     return { card: moneyFlow(page, spent), full: moneyFlow(page, spent, true) };
   }, [view, page, categories, recurring]);
+  // As with the flow, full screen has room to name more of them.
+  const layered = useMemo(() => {
+    if (view !== "spending" || !page.months) return null;
+    const context = { categories, recurring };
+    const spent = trendsRows(page, "category", context);
+    const unfinished = page.comparison.cutoffDay === null ? null : page.month;
+    const averageCents = averageMonthCents(page.months, transactions, unfinished);
+    const upTo = (slices: number) => ({
+      ...spendingBars(page, spent, context, slices),
+      averageCents,
+    });
+    return { card: upTo(PIE_SLICES), full: upTo(FULL_PIE_SLICES) };
+  }, [view, page, transactions, categories, recurring]);
   const labels = useTrendsLabels(page);
   // Comparison records too: a place can be listed only for what it dropped.
   const places = useMemo(
@@ -162,6 +177,7 @@ export function TrendsPage({
     page,
     labels,
     flow: flows?.card ?? null,
+    spending: layered?.card ?? null,
     categoryName,
     openKeys: openFlow,
     onOpenKeysChange: setOpenFlow,
@@ -273,7 +289,13 @@ export function TrendsPage({
           {fullScreen === "ring" ? (
             <FullRing {...list} totalCents={page.totalCents} />
           ) : (
-            <TrendsChart full kind={fullScreen} {...chart} flow={flows?.full ?? null} />
+            <TrendsChart
+              full
+              kind={fullScreen}
+              {...chart}
+              flow={flows?.full ?? null}
+              spending={layered?.full ?? null}
+            />
           )}
         </TrendsFullScreen>
       )}

@@ -345,6 +345,25 @@ it("gives the ring twice the slices and the whole list in full screen", () => {
   expect(dialog()!.querySelectorAll("[data-slice-ink]")).toHaveLength(14);
 });
 
+it("splits monthly spending into the ring's colours, with the usual month across it", () => {
+  const more = [
+    ...transactions,
+    row("trip", "2026-10-07", -5000, { categoryId: "travel", categoryName: "Travel" }),
+  ];
+  render({ period: "6m", transactions: more });
+  const inks = [...host.querySelectorAll<HTMLElement>("[data-month-layers]")]
+    .at(-1)!
+    .querySelectorAll("span");
+  const slices = [...host.querySelectorAll("[data-spending-pie] circle")] as SVGElement[];
+  expect([...inks].map((layer) => layer.style.background)).toEqual(
+    slices.map((slice) => slice.style.stroke),
+  );
+  // September and October only: nothing was recorded before them.
+  expect(host.textContent).toContain("Average $275 a month");
+  render({ period: "6m", transactions: more, side: "income" });
+  expect(host.querySelector("[data-month-layers],[data-month-average]")).toBeNull();
+});
+
 it("offers Both first, and shows spending when there is no income to compare", () => {
   const sides = () =>
     ["Both", "Spending", "Income"].filter((name) =>
