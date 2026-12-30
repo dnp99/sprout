@@ -43,6 +43,7 @@ export function TrendsHero({
   chart,
   view,
   comparable,
+  switchable,
   quiet,
   figures,
   onSideChange,
@@ -53,6 +54,8 @@ export function TrendsHero({
   view: TrendsView;
   /** Whether income and spending can be set against each other here. */
   comparable: boolean;
+  /** Whether there is another side to show; one category only has spending. */
+  switchable: boolean;
   /** Nothing on this side, here or in the period it would be compared with. */
   quiet: boolean;
   /** The numbers behind the headline, unless a filter makes them misleading. */
@@ -82,28 +85,36 @@ export function TrendsHero({
           switch between itself and the comparison that explains it. */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 lg:items-start">
         <span className="text-label font-medium text-muted" aria-hidden="true">
-          {headline}
+          {!both && labels.subject ? (
+            <>
+              <span className="font-semibold text-ink">{labels.subject}</span> · {labels.measure}
+            </>
+          ) : (
+            headline
+          )}
         </span>
-        <SegmentedControl
-          value={view}
-          onChange={onSideChange}
-          label={t("show")}
-          options={[
-            ...(comparable ? [{ value: "both" as const, label: t("both") }] : []),
-            { value: "spending", label: trends("spending") },
-            { value: "income", label: trends("income") },
-          ]}
-          shape="rounded"
-          size="slim"
-          // Three choices leave no room beside the period on a phone.
-          className={`lg:row-span-2 ${comparable ? "max-lg:order-first max-lg:col-span-2 max-lg:mb-1.5 max-lg:w-full" : ""}`}
-        />
+        {switchable && (
+          <SegmentedControl
+            value={view}
+            onChange={onSideChange}
+            label={t("show")}
+            options={[
+              ...(comparable ? [{ value: "both" as const, label: t("both") }] : []),
+              { value: "spending", label: trends("spending") },
+              { value: "income", label: trends("income") },
+            ]}
+            shape="rounded"
+            size="slim"
+            // Three choices leave no room beside the period on a phone.
+            className={`lg:row-span-2 ${comparable ? "max-lg:order-first max-lg:col-span-2 max-lg:mb-1.5 max-lg:w-full" : ""}`}
+          />
+        )}
         <button
           type="button"
           aria-haspopup="dialog"
           aria-label={`${headline} ${total}`}
           onClick={() => onOpen(both ? "net" : "side")}
-          className={`-mx-1.5 flex min-h-11 min-w-0 items-center gap-1 justify-self-start rounded-[8px] px-1.5 text-left text-[28px] font-bold leading-tight tracking-[-.02em] tabular-nums text-ink hover:bg-track max-lg:col-span-2 lg:text-[32px] ${trendsFocus}`}
+          className={`-mx-1.5 flex min-h-11 min-w-0 items-center gap-1 justify-self-start rounded-[8px] px-1.5 text-left text-[28px] font-bold leading-tight tracking-[-.02em] tabular-nums text-ink hover:bg-track lg:text-[32px] ${switchable ? "max-lg:col-span-2" : "col-span-2"} ${trendsFocus}`}
         >
           <span className="min-w-0 [overflow-wrap:anywhere]">{total}</span>
           <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />

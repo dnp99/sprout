@@ -89,3 +89,23 @@ it("hydrates business scope on refresh and restores it through browser history",
   expect(store.getState().txnBusinessPeriod).toBe("month");
   expect(routing.push).not.toHaveBeenCalled();
 });
+
+it("keeps the address in step on every navigation, not every other one", () => {
+  visit("/transactions");
+  for (const view of ["trends", "goals", "settings"]) {
+    act(() => store.setState({ webView: view }));
+    expect(routing.push).toHaveBeenLastCalledWith(`/${view}`, { scroll: false });
+    // The pushed address arrives while the store already shows that section.
+    visit(`/${view}`);
+  }
+  expect(routing.push).toHaveBeenCalledTimes(3);
+});
+
+it("still follows the next click after a Back that stays on the same section", () => {
+  visit("/settings");
+  act(() => {
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  act(() => store.setState({ webView: "transactions" }));
+  expect(routing.push).toHaveBeenCalledExactlyOnceWith("/transactions", { scroll: false });
+});

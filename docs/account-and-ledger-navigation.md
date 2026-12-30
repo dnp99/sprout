@@ -80,22 +80,24 @@ desktop. It is headed in this order, because the parts affect different people:
 2. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
 3. **Help & app**.
 
-Two menus lead there with the same three entries, **Settings**, **Appearance** and
+Two menus hold the same three entries, **Settings**, **Appearance** and
 **Sign out**: the avatar on phones (`MobileAccountMenu`) and the rail's bottom
 Account menu on desktop (`DesktopAccountMenu`), which has no avatar, name or greeting
-and keeps a user icon when collapsed. Appearance opens that section of the same
-page; it is in the menu as well because people change it often. Opened that way it has a
-**Back** button, on phones and desktop, that returns to the page the person was on
-rather than to Settings; opened from Settings it goes back to Settings as before. See
-`src/lib/return-link.ts`, also used by [Accounts](bank-sync.md#accounts-page). There is no
-separate account dialog.
+and keeps a user icon when collapsed. Settings leads to that page. Appearance opens the
+same controls in a dialog (`AppearanceDialog`) over the page the person is on, because people
+change it often and want to see the result there; it stays a section of Settings too. A
+Settings section opened from elsewhere in the app, such as Banks, has a **Back** button that
+returns to the page the person was on rather than to Settings. See
+`src/lib/return-link.ts`, also used by [Accounts](bank-sync.md#accounts-page).
 
 `SettingsLink` says how a menu reaches the page. Personal uses
 `openPersonalSettings`. Groups use the same leave guard as the tabs and disable
 both entries while a group change is saving; Sign out stays available. The group
 directory has no open group, so its menu opens Personal's Settings.
 `showSettingsSection` moves a Settings page that is already open, because a router
-link to the current page would change nothing. Arrow keys, Home and End come from
+link to the current page would change nothing. For the same reason the address must follow
+every navigation: `useRouteSync` skips its own push only in the commit where it has just
+read the address, never on the next click. Arrow keys, Home and End come from
 `moveMenuFocus`, shared with the ledger switcher.
 
 ## Ledger settings and planning navigation

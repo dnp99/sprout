@@ -45,6 +45,7 @@ export const users = pgTable("users", {
   colorMode: text("color_mode"),
   categoryIcons: text("category_icons"),
   transactionIcon: text("transaction_icon"),
+  language: text("language"),
   /** The starter list picked on first run ("simple" | "detailed"). Null means never asked. */
   categorySet: text("category_set"),
   // bcrypt hash; nullable so the pre-auth seed user can exist without one.

@@ -35,20 +35,20 @@ blocked.
 
 ### Saved with the account
 
-Both controls and the two [icon choices](#icons) are saved with the account, so every device shows the same:
-`users.visual_theme`, `color_mode`, `category_icons` and `transaction_icon`. They belong to the
+Both controls, the two [icon choices](#icons) and the [language](i18n.md#changing-language) are saved with the account, so every device shows the same:
+`users.visual_theme`, `color_mode`, `category_icons`, `transaction_icon` and `language`. They belong to the
 person: other group members keep their own. `src/lib/user/preferences.ts` lists the values,
 `PATCH /api/auth/me` checks them, and `src/state/preferences.ts` does the rest:
 
 - `savePreferences` shows a choice at once, then saves it. If that fails it goes back and Settings
   says so. A slow save never undoes a newer choice.
-- `followAccountTheme` draws the account's theme whenever the account loads. The copy in
+- `followAccount` uses the account's theme and language whenever the account loads. The copy in
   `localStorage` stays, because the page is painted before the account is known. So another device
   shows its old theme for a moment the first time it opens after a change.
-- Null means never chosen. A device keeps the theme it had until a theme is picked on some
+- Null means never chosen. A device keeps the theme or language it had until one is picked on some
   device; nothing is copied up from a device by itself, since two devices may differ.
-- Signing out leaves the device's theme as it is. Language, the edited-record highlight and the
-  daily note have their own storage and are not part of this.
+- Signing out leaves the device's theme and language as they are. The edited-record highlight and the
+  daily note stay on each device and are not part of this.
 
 ## Symbols and tokens
 
@@ -74,10 +74,12 @@ using semantic classes rather than branching on the selected palette.
 
 Settings → Appearance has two choices, in both ledgers and on phones and desktop:
 
-- **Category icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
+- **Icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
   exist for the emoji in `entity-symbol-catalog.ts`; any other emoji stays an emoji, because one
-  shared stand-in would make different categories look the same. The emoji picker, and the emoji of
-  groups and Personal, are always emoji.
+  shared stand-in would make different categories look the same. The icons of
+  Personal, groups and the rail's Account menu (`LedgerEmoji`) follow the choice too. Their
+  names are always beside them, so an emoji without a line icon shows a plain person or people
+  there. The emoji pickers always show emoji.
 - **Icon beside transactions:** Store logo or Category icon (`TransactionIcon`). Until someone
   chooses, desktop rows open with the [store's logo](merchant-logos.md) and phone rows with the
   category. A choice applies to both. It covers the transaction lists of Personal, groups and
@@ -226,7 +228,10 @@ and ink `#faefe4`. The selected blue/orange accents keep darker foregrounds on
 filled actions; links and selections use the lighter family ink. All surfaces,
 including contextual panels, borders, muted fills and text, adapt together.
 
-`globals.css` owns the token palettes. Context palettes resolve on every
+`globals.css` owns the shared tokens and their defaults. Each appearance keeps its own
+values, light and dark, in one file: `elegant-palette.css`, `cozy-palette.css` or
+`vibrant-theme.css`. Components use only the shared names, so changing one appearance
+means editing only its file. Context palettes resolve on every
 `data-ledger-context` shell, including mobile Personal, both outer canvases,
 and portaled select/confirmation/announcement wrappers. Components use semantic
 classes; none needs per-theme inline colors. The unchanged Cozy layout rules

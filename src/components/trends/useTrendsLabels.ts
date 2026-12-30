@@ -6,8 +6,9 @@ import { rangeLabel } from "@/lib/reports";
 import type { TrendsPageModel } from "@/lib/trends-page";
 
 /** Every localized period name on the page, so the headline, legend and
- * dialogs always describe the same window in the same words. */
-export function useTrendsLabels(page: TrendsPageModel) {
+ * dialogs always describe the same window in the same words. `subject` names the
+ * category the page is filtered to, so its total never reads as the whole. */
+export function useTrendsLabels(page: TrendsPageModel, subject?: string) {
   const t = useTranslations("trendsPage");
   const trends = useTranslations("trends");
   const fmt = useFormatters();
@@ -22,11 +23,16 @@ export function useTrendsLabels(page: TrendsPageModel) {
     fmt.shortDate(new Date(`${key}-${String(day).padStart(2, "0")}T12:00:00Z`));
 
   // "So far" would be untrue once the total includes records dated later on.
-  const headline = !page.live
-    ? t(side === "income" ? "incomeIn" : "spentIn", { period: range })
+  const measure = !page.live
+    ? period === "month" && comparison.cutoffDay !== null
+      ? // A month counted up to a chosen day.
+        t(side === "income" ? "incomeBy" : "spentBy", { date: dayLabel(comparison.cutoffDay) })
+      : t(side === "income" ? "incomeIn" : "spentIn", { period: range })
     : page.future.count
       ? trends(side === "income" ? "totalIncome" : "totalSpending")
       : t(side === "income" ? "incomeSoFar" : "spentSoFar");
+
+  const headline = subject ? `${subject} · ${measure}` : measure;
 
   // Short month names keep the chart's readout on one phone line; the year
   // appears only when the two months would otherwise look the same.
@@ -40,7 +46,7 @@ export function useTrendsLabels(page: TrendsPageModel) {
     compare: comparison.averaged ? compareName : short(compareWindow[0]),
   };
 
-  return { range, dayLabel, headline, legend, delta: deltaText() };
+  return { range, dayLabel, subject, measure, headline, legend, delta: deltaText() };
 
   function deltaText(): string {
     if (comparison.deltaCents === null)

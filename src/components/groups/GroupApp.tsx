@@ -184,13 +184,14 @@ export function GroupApp() {
     if (await prepareNavigation()) router.push(target, { scroll: false });
   };
   /** The group's Settings page. The directory has none, so it opens Personal's. */
+  const openSettings = async (section: string | null) => {
+    if (id && tab === "settings") showSettingsSection(section);
+    else if (await prepareNavigation()) goToSettings(section, router.push, id && `/groups/${id}`);
+  };
   const settingsLink: SettingsLink = {
     context: id ? "group" : "personal",
     disabled: busy,
-    onOpen: async (section) => {
-      if (id && tab === "settings") showSettingsSection(section);
-      else if (await prepareNavigation()) goToSettings(section, router.push, id && `/groups/${id}`);
-    },
+    onOpen: () => void openSettings(null),
   };
   /** Transactions narrowed to these filters, in place of whatever it showed before. */
   const openLedger = (filters: GroupLedgerFilters) => {
@@ -476,7 +477,7 @@ export function GroupApp() {
                     tab={tab}
                     run={run}
                     busy={busy}
-                    onManageCategories={() => settingsLink.onOpen("categories")}
+                    onManageCategories={() => void openSettings("categories")}
                     onOpenCategory={(categoryId) =>
                       openLedger({
                         scope: "month",

@@ -27,6 +27,8 @@ export function averageMonthCents(
 export interface SpendingBar extends TrendsMonthPoint {
   /** Each layer's part of the bar, 0–1, in the order of the layers. */
   shares: number[];
+  /** What each layer really came to, refunds included; adds up to the month. */
+  layerCents: number[];
 }
 
 /**
@@ -40,6 +42,8 @@ export function spendingBars(
   categoryRows: TrendsRow[],
   context: TrendsGroupingContext,
   max: number,
+  /** A page filtered to one category layers its subcategories instead. */
+  keyOf = (row: SpendingRecord) => trendsRowKey(row, "category", context),
 ): { layers: (string | null)[]; bars: SpendingBar[] } {
   const named = categoryRows
     .filter((row) => row.cents > 0)
@@ -51,16 +55,22 @@ export function spendingBars(
   );
   for (const row of page.sideRows) {
     const month = totals.get(row.occurredAt.slice(0, 7));
-    const key = trendsRowKey(row, "category", context);
+    const key = keyOf(row);
     month?.set(key, (month.get(key) ?? 0) + expenseContributionCents(row));
   }
   const bars = (page.months ?? []).map((point) => {
     const cents = Array.from({ length: named.length + 1 }, () => 0);
-    for (const [key, amount] of totals.get(point.key)!)
-      cents[slot.get(key) ?? named.length] += Math.max(0, amount);
+    const layerCents = [...cents];
+    for (const [key, amount] of totals.get(point.key)!) {
+      const layer = slot.get(key) ?? named.length;
+      cents[layer] += Math.max(0, amount);
+      layerCents[layer] += amount;
+    }
     const drawn = cents.reduce((total, amount) => total + amount, 0);
-    return { ...point, shares: cents.map((amount) => (drawn ? amount / drawn : 0)) };
+    return { ...point, layerCents, shares: cents.map((amount) => (drawn ? amount / drawn : 0)) };
   });
-  const rest = bars.some((bar) => bar.shares[named.length] > 0);
+  const rest = bars.some(
+    (bar) => bar.shares[named.length] > 0 || bar.layerCents[named.length] !== 0,
+  );
   return { layers: rest ? [...named, null] : named, bars };
 }

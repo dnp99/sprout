@@ -545,7 +545,8 @@ In every palette and layout, `EntitySymbol` shows the stored `emoji` of a catego
 income source, goal or business as the device's own emoji, or 🏷️ when there is none. People can
 choose line icons instead ([appearance.md](appearance.md#icons)). Where someone picks an emoji, and
 on public pages, `EmojiSymbol` always shows the emoji.
-Navigation, buttons and Sprout's own marks (wordmark, loading, empty and help screens)
+Personal, groups and the rail's Account menu follow the same choice through `LedgerEmoji`.
+Other navigation, buttons and Sprout's own marks (wordmark, loading, empty and help screens)
 are Lucide line icons; `LineSymbol` draws the ones keyed by an emoji. Native selects show
 text names; translated UI copy contains no decorative emoji. See
 [appearance.md](appearance.md).

@@ -25,6 +25,14 @@
   --header-bg: rgba(251, 247, 239, 0.92);
   --muted-bg: #f1eee3;
   --border: transparent;
+  /* Chart lines stay visible where cards need no outline. */
+  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
+  --chart-slice-1: #6f8f60;
+  --chart-slice-2: #523d31;
+  --chart-slice-3: #9a5235;
+  --chart-slice-4: #b28d4e;
+  --chart-slice-5: #436163;
+  --chart-slice-6: #b37a82;
   --soft-border: transparent;
   --fg: #354b35;
   --muted: #40533b;
@@ -71,6 +79,13 @@
   --header-bg: rgba(51, 49, 45, 0.92);
   --muted-bg: #485a51;
   --border: transparent;
+  --chart-grid: color-mix(in srgb, var(--fg) 14%, transparent);
+  --chart-slice-1: #b8e5c3;
+  --chart-slice-2: #d0a6aa;
+  --chart-slice-3: #8d915b;
+  --chart-slice-4: #e5c283;
+  --chart-slice-5: #c98566;
+  --chart-slice-6: #84b6b5;
   --soft-border: transparent;
   --fg: #e9eeea;
   --muted: #c4d1c9;

@@ -9,8 +9,9 @@ import { Select } from "@/components/ui/Select";
 import { ALL_CATEGORIES, UNCATEGORIZED, type SpendingPayer } from "@/lib/overview-insights";
 import type { TrendPeriod } from "@/lib/reports";
 import {
-  activeFilterCount,
+  activeFilters,
   DEFAULT_TRENDS_FILTERS,
+  throughDateOf,
   type TrendsCompare,
   type TrendsFilters,
 } from "@/lib/trends-page";
@@ -34,7 +35,8 @@ export function TrendsFilterDialog({
   categories: Category[];
   payers?: SpendingPayer[];
   onApply: (filters: TrendsFilters) => void;
-  onExport: () => void;
+  /** Takes the choices on screen, applied or not. */
+  onExport: (filters: TrendsFilters) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("trendsPage");
@@ -47,7 +49,7 @@ export function TrendsFilterDialog({
   const [year, monthNumber] = month.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
   // A day picked for another month no longer applies, so don't show it as active.
-  const throughDate = draft.throughDate?.startsWith(month) ? draft.throughDate : "";
+  const throughDate = throughDateOf(draft, period, month) ?? "";
   const compares: [TrendsCompare, string][] = [
     ["previous", t("comparePrevious")],
     ...(period === "month"
@@ -130,7 +132,7 @@ export function TrendsFilterDialog({
               ))}
             </Select>,
           )}
-        {activeFilterCount(draft, period, month) > 0 && (
+        {activeFilters(draft, period, month).length > 0 && (
           <button
             type="button"
             onClick={() => setDraft(DEFAULT_TRENDS_FILTERS)}
@@ -156,7 +158,11 @@ export function TrendsFilterDialog({
         </div>
         {/* Desktop keeps Export in the toolbar; phones have one tools button. */}
         <div className="border-t border-edge pt-4 lg:hidden">
-          <button type="button" onClick={onExport} className={`${trendsButton} w-full`}>
+          <button
+            type="button"
+            onClick={() => onExport(draft)}
+            className={`${trendsButton} w-full`}
+          >
             <Download size={16} aria-hidden="true" />
             {trends("exportCsv")}
           </button>

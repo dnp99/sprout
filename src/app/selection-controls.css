@@ -104,7 +104,11 @@
 .choice-track[data-appearance="choices"] {
   display: inline-flex;
   gap: 8px;
-  padding: 0;
+  /* The track scrolls when it runs out of room, so it clips whatever touches its edge:
+     the end buttons' corners and focus rings. This gives them room without moving them. */
+  padding: 4px;
+  margin: -4px;
+  max-width: calc(100% + 8px);
   border: 0;
   background: transparent;
 }
@@ -351,12 +355,17 @@
 :root[data-visual-theme] .everyday-calendar .calendar-day[aria-pressed="true"] {
   background: var(--primary-soft) !important;
 }
-:root[data-visual-theme] .everyday-calendar .calendar-day[aria-pressed="true"] .calendar-day-number {
+:root[data-visual-theme]
+  .everyday-calendar
+  .calendar-day[aria-pressed="true"]
+  .calendar-day-number {
   background: var(--primary);
   color: var(--add-fg) !important;
 }
 
-:root[data-visual-theme] .everyday-calendar .calendar-day { border-radius: 16px; }
+:root[data-visual-theme] .everyday-calendar .calendar-day {
+  border-radius: 16px;
+}
 
 /* Vibrant's dark desktop rail uses its existing high-contrast ink. Scoped to
    the navigation rail: Settings section menus reuse rail-layout items on the

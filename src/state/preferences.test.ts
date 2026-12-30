@@ -10,6 +10,7 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: false })));
 afterEach(() => {
   localStorage.clear();
+  document.cookie = "sprout-locale-pref=; max-age=0; path=/";
   vi.mocked(savePreferencesApi)
     .mockReset()
     .mockResolvedValue({} as never);
@@ -72,4 +73,23 @@ it("only changes the device while signed out", async () => {
   await store.getState().savePreferences({ colorMode: "dark" });
   expect(store.getState().theme).toBe("dark");
   expect(savePreferencesApi).not.toHaveBeenCalled();
+});
+
+it("follows the account's language, and keeps it for the next page load", () => {
+  const store = signedIn({ language: "fr-CA" });
+  expect(store.getState()).toMatchObject({ localePref: "fr-CA", locale: "fr-CA" });
+  expect(document.cookie).toContain("sprout-locale-pref=fr-CA");
+});
+
+it("saves a language, and goes back to the device's own when that fails", async () => {
+  const store = createAppStore({ localePref: "zh-Hant", locale: "zh-Hant" });
+  store.setState({ user: { ...store.getState().user, id: "alex", language: null } });
+  // Never chosen on the account, so the device keeps its own.
+  expect(store.getState().localePref).toBe("zh-Hant");
+  await store.getState().savePreferences({ language: "fr-CA" });
+  expect(savePreferencesApi).toHaveBeenCalledExactlyOnceWith({ language: "fr-CA" });
+  vi.mocked(savePreferencesApi).mockRejectedValueOnce(new Error("offline"));
+  await expect(store.getState().savePreferences({ language: "en-CA" })).rejects.toThrow();
+  expect(store.getState()).toMatchObject({ localePref: "fr-CA", locale: "fr-CA" });
+  expect(document.cookie).toContain("sprout-locale-pref=fr-CA");
 });

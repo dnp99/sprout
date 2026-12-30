@@ -2,6 +2,7 @@ import { PwaRuntime } from "@/components/settings/PwaRuntime";
 import { appearanceScript, DEFAULT_VISUAL_THEME } from "@/lib/appearance";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./elegant-palette.css";
 import "./controls.css";
 import "./cozy-workspaces.css";
 import "./date-controls.css";

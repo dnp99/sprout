@@ -88,7 +88,7 @@ export function Sidebar() {
           compact={collapsed}
           settings={{
             context: "personal",
-            onOpen: (section) => openPersonalSettings(section, webView === "settings", router.push),
+            onOpen: () => openPersonalSettings(null, webView === "settings", router.push),
           }}
         />
       </div>

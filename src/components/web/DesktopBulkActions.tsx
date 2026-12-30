@@ -8,7 +8,8 @@ import {
 } from "@/components/shared/DesktopSelectionToolbar";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 
-import { ChevronDown, CircleMinus, Search, Users } from "lucide-react";
+import { ChevronDown, CircleMinus, Search } from "lucide-react";
+import { BulkMoveButton, type BulkMove } from "@/components/groups/BulkMoveButton";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
@@ -28,8 +29,7 @@ interface Props {
   onExclude: (ids: string[]) => Promise<number>;
   onInclude: (ids: string[]) => Promise<number>;
   onDelete: (ids: string[]) => Promise<number>;
-  /** Left out when nothing selected can move, or there is no group to move to. */
-  onMove?: () => void;
+  move: BulkMove;
   onClear: () => void;
   selectAll: SelectAllState;
 }
@@ -47,7 +47,7 @@ export function DesktopBulkActions({
   onExclude,
   onInclude,
   onDelete,
-  onMove,
+  move,
   onClear,
   selectAll,
 }: Props) {
@@ -217,12 +217,12 @@ export function DesktopBulkActions({
         {busy === "exclude" ? t("excluding") : t("exclude")}
       </button>
       {/* After Exclude, so it never sits beside Delete. */}
-      {onMove && (
-        <button type="button" disabled={busy !== null} onClick={onMove} className={trigger}>
-          <Users size={14} aria-hidden="true" />
-          {t("moveToGroup")}
-        </button>
-      )}
+      <BulkMoveButton
+        move={move}
+        disabled={busy !== null}
+        className="flex items-center gap-2"
+        buttonClassName={trigger}
+      />
       {excludedIds.length > 0 && (
         <Popover
           open={menu === "more"}

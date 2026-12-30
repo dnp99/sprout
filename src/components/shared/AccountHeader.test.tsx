@@ -7,6 +7,13 @@ vi.mock("@/state/store", () => ({
   useStore: (select: (s: unknown) => unknown) =>
     select({ user: { name: "Alex", greetingName: "Alex" } }),
 }));
+vi.mock("@/components/settings/AppearanceDialog", () => ({
+  AppearanceDialog: ({ context, onClose }: { context: string; onClose: () => void }) => (
+    <div role="dialog" data-context={context}>
+      <button onClick={onClose}>close</button>
+    </div>
+  ),
+}));
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 const onOpen = vi.fn();
@@ -53,7 +60,9 @@ it.each([undefined, "nav.trends"])(
     );
     openMenu();
     choose("settingsPage.appearance");
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith("appearance");
+    // Over this page, instead of leaving it.
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
   },
 );
 it("offers Settings, Appearance and Sign out, holding the first two while saving", () => {
@@ -79,7 +88,7 @@ it("offers Settings, Appearance and Sign out, holding the first two while saving
   expect(document.activeElement).toBe(menuItems()[1]);
   choose("nav.settings");
   expect(document.querySelector('[role="menu"]')).toBeNull();
-  expect(onOpen).toHaveBeenCalledExactlyOnceWith(null);
+  expect(onOpen).toHaveBeenCalledOnce();
   render(true);
   openMenu();
   choose("nav.settings");

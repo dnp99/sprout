@@ -16,9 +16,9 @@ import { EditedHighlightSetting } from "./EditedHighlightSetting";
 import { HomeNotesSetting } from "./HomeNotesSetting";
 import { VisualThemePicker } from "./VisualThemePicker";
 
-/** Settings → Appearance. Themes and icons are saved with the account; the two switches
+/** Settings → Appearance, also in `AppearanceDialog`, which needs no frame of its own. Everything above the line is saved with the account; the two switches
  *  below them stay on this device. */
-export function AppearanceSettings() {
+export function AppearanceSettings({ framed = true }: { framed?: boolean }) {
   const t = useTranslations("settingsPage");
   const desktop = useDesktop();
   const themePref = useStore((s) => s.themePref);
@@ -32,7 +32,9 @@ export function AppearanceSettings() {
     void savePreferences(choice).catch(() => setFailed(true));
   };
   return (
-    <section className="space-y-4 rounded-[14px] border border-edge bg-card p-4">
+    <section
+      className={`space-y-4 ${framed ? "rounded-[14px] border border-edge bg-card p-4" : ""}`}
+    >
       <Setting label={t("visualTheme.label")}>
         <VisualThemePicker onChange={(visualTheme) => save({ visualTheme })} />
       </Setting>
@@ -72,14 +74,14 @@ export function AppearanceSettings() {
           size="compact"
         />
       </Setting>
+      <Setting label={t("language")}>
+        <LanguageToggle onChange={(language) => save({ language })} />
+      </Setting>
       {failed && (
         <p role="alert" className="text-xs text-danger">
           {t("profile.errSave")}
         </p>
       )}
-      <Setting label={t("language")}>
-        <LanguageToggle />
-      </Setting>
       <div className="border-t border-edge pt-2">
         <EditedHighlightSetting />
         <HomeNotesSetting />

@@ -41,6 +41,8 @@ it("accepts the offered appearance choices and nothing else", () => {
     { categoryIcons: "emoji" },
     { transactionIcon: "store" },
     { transactionIcon: "category" },
+    { language: "fr-CA" },
+    { language: "system" },
   ])
     expect(validateProfileUpdate(icons)).toEqual({ ok: true, value: icons });
   for (const icons of [
@@ -50,6 +52,8 @@ it("accepts the offered appearance choices and nothing else", () => {
     { categoryIcons: null },
     { transactionIcon: "" },
     { transactionIcon: null },
+    { language: "de-DE" },
+    { language: null },
   ])
     expect(validateProfileUpdate(icons).ok).toBe(false);
 });

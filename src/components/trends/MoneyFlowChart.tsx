@@ -11,10 +11,12 @@ import {
   splitFrom,
   strandCents,
   strandId,
+  strandRanks,
   type FlowStrand,
   type MoneyFlow,
 } from "@/lib/money-flow";
-import { CHART_INK, CHART_INK_SOFT, trendsFocus } from "./trends-ui";
+import { shareLabel } from "@/lib/share-label";
+import { CHART_INK, FULL_PIE_SLICES, PIE_SLICES, sliceInk, trendsFocus } from "./trends-ui";
 import { useFlowMotion } from "./useFlowMotion";
 
 /** Height of all the money, before labels ask for more room. */
@@ -25,7 +27,7 @@ const MIN_SLOT_PX = 44;
 
 /** Income on the left becoming categories and what was left on the right. Phones
  * leave out the sources, so every label keeps its full size, and full screen lists
- * them above instead. A category's arrow
+ * them above instead. Categories wear the ring's colours, and a category's arrow
  * splits its strand into subcategories. */
 export function MoneyFlowChart({
   flow,
@@ -71,7 +73,7 @@ export function MoneyFlowChart({
   const { height, hubTop, leftTop, places } = drawn;
   /** The category opened last: its labels fade in while its strand splits. */
   const [splitKey, setSplitKey] = useState<string | null>(null);
-  const percent = (cents: number) => `${Math.round((cents / incomeCents) * 100)}%`;
+  const percent = (cents: number) => shareLabel((cents / incomeCents) * 100, fmt.locale);
   const label = (strand: FlowStrand) => {
     if (strand.kind === "left") return t("flowLeft");
     if (strand.kind === "rest") return t("flowRest");
@@ -91,8 +93,11 @@ export function MoneyFlowChart({
       .find((strand) => strand.key === splitKey && strand.kind === "heading")
       ?.parts?.map(strandId),
   );
-  const ink = (kind: FlowStrand["kind"]) =>
-    kind === "left" ? "var(--pos)" : kind === "source" ? CHART_INK : CHART_INK_SOFT;
+  const ranks = strandRanks(flow.out);
+  const ink = (strand: FlowStrand) =>
+    strand.kind === "left"
+      ? "var(--pos)"
+      : sliceInk(ranks[strandId(strand)] ?? null, full ? FULL_PIE_SLICES : PIE_SLICES);
   const indent = (strand: FlowStrand) =>
     strand.kind === "part" || strand.kind === "partRest" ? "pl-11" : families ? "pl-9" : "pl-1.5";
   const amount = (strand: FlowStrand) => (
@@ -139,7 +144,7 @@ export function MoneyFlowChart({
               id: strandId(strand),
               from: [leftTop + left.slots[index].barTop, left.slots[index].barHeight],
               to: [hubTop + total(into.slice(0, index)) * scale, strand.cents * scale],
-              color: ink("source"),
+              color: CHART_INK,
             }))}
           />
           {into.map((strand, index) => (
@@ -147,7 +152,7 @@ export function MoneyFlowChart({
               <Bar
                 top={leftTop + left.slots[index].barTop}
                 height={left.slots[index].barHeight}
-                color={ink("source")}
+                color={CHART_INK}
               />
               <div
                 className="absolute left-0 right-2 flex flex-col justify-center pl-4"
@@ -184,7 +189,8 @@ export function MoneyFlowChart({
                   id: strandId(strand),
                   from: [place.hubTop, place.hubHeight],
                   to: [place.barTop, place.barHeight],
-                  color: ink(strand.kind),
+                  color: ink(strand),
+                  outlined: strand.kind === "left",
                 };
               })}
           />
@@ -223,7 +229,7 @@ export function MoneyFlowChart({
                 style={entering.has(strandId(strand)) ? { opacity: progress } : undefined}
               >
                 {strandCents(strand) > 0 && (
-                  <Bar top={place.barTop} height={place.barHeight} color={ink(strand.kind)} />
+                  <Bar top={place.barTop} height={place.barHeight} color={ink(strand)} />
                 )}
                 {/* Runs from the arrow down its subcategories, so they read as one family. */}
                 {end && (
@@ -284,7 +290,14 @@ function Bands({
 }: {
   height: number;
   /** Each end as its top and its height. */
-  strands: { id: string; from: [number, number]; to: [number, number]; color: string }[];
+  strands: {
+    id: string;
+    from: [number, number];
+    to: [number, number];
+    color: string;
+    /** Money left over: its green is also some themes' first category colour. */
+    outlined?: boolean;
+  }[];
 }) {
   return (
     <svg
@@ -293,12 +306,17 @@ function Bands({
       viewBox={`0 0 100 ${height}`}
       preserveAspectRatio="none"
     >
-      {strands.map(({ id, from: [a, aSize], to: [b, bSize], color }) => (
+      {strands.map(({ id, from: [a, aSize], to: [b, bSize], color, outlined }) => (
         <path
           key={id}
           d={`M0 ${a}C50 ${a} 50 ${b} 100 ${b}V${b + bSize}C50 ${b + bSize} 50 ${a + aSize} 0 ${a + aSize}Z`}
           style={{ fill: color }}
-          fillOpacity={0.3}
+          fillOpacity={outlined ? 0.1 : 0.3}
+          {...(outlined && {
+            stroke: color,
+            strokeWidth: 1.5,
+            vectorEffect: "non-scaling-stroke",
+          })}
         />
       ))}
     </svg>

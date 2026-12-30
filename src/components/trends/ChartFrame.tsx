@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { MoneyAxisTick } from "@/lib/chart-axis";
+import { CHART_GRID } from "./trends-ui";
 
 /** Money axis and gridlines shared by the daily line and the monthly bars, so
  * switching period never shifts the plot. */
@@ -41,8 +42,8 @@ export function ChartFrame({
           <span
             key={tick.value}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 border-t border-edge"
-            style={{ top: top(tick.value) }}
+            className="pointer-events-none absolute inset-x-0 border-t"
+            style={{ top: top(tick.value), borderColor: CHART_GRID }}
           />
         ))}
         {children}

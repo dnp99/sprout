@@ -21,7 +21,7 @@ muted companions in dark mode. The legacy `panel-peach`/`panel-rose` variable
 names now resolve to olive/linen tints to preserve component roles without
 renaming every consumer. Gold is an accent rather than a full-page wash.
 
-Tokens live in `src/app/globals.css`; `src/app/cozy-workspaces.css` maps them to
+Tokens live in `src/app/elegant-palette.css`; `src/app/cozy-workspaces.css` maps them to
 existing surfaces. Both ledgers and viewport sizes share the same palette.
 Phone record striping and quiet cards use mixtures of these tokens;
 there are no separate phone primary colors. Greetings use readable primary ink,
@@ -130,7 +130,7 @@ have a gold boundary and the current day has a separate ring around its date
 number. This supersedes the older desktop-only forest selection above for dark
 mode. Chart series retain distinct sage, olive, ochre and slate colors.
 
-Root tokens in `globals.css` cover portaled menus, forms, dialogs and tooltips.
+Root tokens in `elegant-palette.css` cover portaled menus, forms, dialogs and tooltips.
 `elegant-dark.css` loads after the shared Cozy/Elegant and desktop rules to
 resolve surface and navigation overrides, all scoped to
 `:root.dark[data-visual-theme="elegant"]`. Light Elegant, Cozy, Vibrant, layout,

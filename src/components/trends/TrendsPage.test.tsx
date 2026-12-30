@@ -371,6 +371,15 @@ it("splits monthly spending into the ring's colours, with the usual month across
   expect([...inks].map((layer) => layer.style.background)).toEqual(
     slices.map((slice) => slice.style.stroke),
   );
+  const october = button("Open October 2026");
+  act(() => october.focus());
+  expect(host.querySelector('[role="tooltip"]')!.textContent).toContain("October 2026$250");
+  expect(host.querySelector('[role="tooltip"]')!.textContent).toContain("Travel$50");
+  const faded = [...host.querySelectorAll("[data-month-mark].opacity-30")];
+  expect(faded).toHaveLength(5);
+  expect(october.querySelector(".opacity-30")).toBeNull();
+  act(() => october.blur());
+  expect(host.querySelector('[role="tooltip"], .opacity-30')).toBeNull();
   // September and October only: nothing was recorded before them.
   expect(host.textContent).toContain("Average $275 a month");
   render({ period: "6m", transactions: more, side: "income" });

@@ -412,7 +412,7 @@ export function Transactions() {
                     onExclude={bulkExclude}
                     onInclude={bulkInclude}
                     onDelete={bulkDelete}
-                    onMove={bulkMove.open}
+                    move={bulkMove}
                     selectAll={selectAll}
                     onClear={clearSelection}
                   />

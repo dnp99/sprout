@@ -323,6 +323,13 @@
       "when": 1798598157557,
       "tag": "0045_cold_zombie",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798644730754,
+      "tag": "0046_flimsy_shooting_star",
+      "breakpoints": true
     }
   ]
 }

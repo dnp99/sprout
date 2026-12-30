@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Transaction } from "@/lib/types";
+import { BulkMoveButton } from "./BulkMoveButton";
 import { useBulkMove } from "./useBulkMove";
 
 const mocks = vi.hoisted(() => ({
@@ -75,11 +76,11 @@ afterEach(() => {
 
 function render(selected: Transaction[], onMoved = vi.fn()) {
   function Page() {
-    const { open, dialog } = useBulkMove(selected, onMoved);
+    const move = useBulkMove(selected, onMoved);
     return (
       <>
-        {open && <button onClick={open}>open</button>}
-        {dialog}
+        <BulkMoveButton move={move} buttonClassName="" />
+        {move.dialog}
       </>
     );
   }
@@ -90,7 +91,7 @@ function render(selected: Transaction[], onMoved = vi.fn()) {
   return onMoved;
 }
 const openButton = () =>
-  [...container.querySelectorAll("button")].find((b) => b.textContent === "open");
+  [...container.querySelectorAll("button")].find((b) => b.textContent === "title");
 const submit = () =>
   act(async () => {
     document
@@ -99,10 +100,20 @@ const submit = () =>
   });
 const confirmation = () => document.querySelector('[role="alertdialog"]');
 
-it("is offered only with an active group and a purchase that can move", () => {
-  render([row("pay", { isIncome: true, amountCents: 5000 })]);
-  expect(openButton()).toBeUndefined();
-  act(() => root.unmount());
+it("stays, disabled, with the reason when nothing selected can move", () => {
+  render([row("share", { groupLink: {} as Transaction["groupLink"] })]);
+  expect(openButton()!.disabled).toBe(true);
+  const reason = document.getElementById(openButton()!.getAttribute("aria-describedby")!);
+  expect(reason!.textContent).toBe("blocked.inGroup");
+});
+
+it("is active without a reason when only some of the selection can move", () => {
+  render([row("a"), row("share", { groupLink: {} as Transaction["groupLink"] })]);
+  expect(openButton()!.disabled).toBe(false);
+  expect(container.textContent).not.toContain("blocked");
+});
+
+it("is left out without an active group", () => {
   mocks.groups = [{ id: "old", name: "Old", archivedAt: "2026-01-01" }];
   render([row("a")]);
   expect(openButton()).toBeUndefined();

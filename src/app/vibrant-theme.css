@@ -53,6 +53,12 @@
   --chart-category-4: #98a5b2;
   --chart-category-5: #718392;
   --chart-category-6: #a9b8c7;
+  --chart-slice-1: #4d6c94;
+  --chart-slice-2: #ad8c58;
+  --chart-slice-3: #8b77af;
+  --chart-slice-4: #1b6461;
+  --chart-slice-5: #6099c1;
+  --chart-slice-6: #9a6051;
 }
 :root.dark:not(:is([data-visual-theme="cozy"], [data-visual-theme="elegant"])) {
   --vibrant-accent: #a9bcd6;
@@ -92,6 +98,12 @@
   --chart-category-4: #b0bdc9;
   --chart-category-5: #93a6b6;
   --chart-category-6: #c1ccd6;
+  --chart-slice-1: #7f9fc4;
+  --chart-slice-2: #c9e0f4;
+  --chart-slice-3: #c28879;
+  --chart-slice-4: #7bc4ba;
+  --chart-slice-5: #816da4;
+  --chart-slice-6: #e0c595;
 }
 
 /* Existing navigation scopes override primary for Cozy. Vibrant restores its
