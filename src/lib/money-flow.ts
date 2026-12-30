@@ -13,9 +13,25 @@ const MAX_SOURCES = 3;
 export interface FlowStrand {
   /** A category or source key; the gathered rest and what was left have none. */
   key: string | null;
-  kind: "source" | "category" | "rest" | "left";
+  /** An opened category becomes a heading over its parts, which carry its money. */
+  kind: "source" | "category" | "heading" | "part" | "rest" | "left";
   cents: number;
+  /** A parent's subcategories and its own spending, when it has both. */
+  parts?: FlowStrand[];
 }
+
+/** The strands to draw, with each opened category replaced by its parts. */
+export function openStrands(strands: FlowStrand[], open: string[]): FlowStrand[] {
+  return strands.flatMap((strand) =>
+    strand.parts && strand.key !== null && open.includes(strand.key)
+      ? [{ ...strand, kind: "heading" as const }, ...strand.parts]
+      : [strand],
+  );
+}
+
+/** The money a strand carries itself. A refund larger than its category carries none. */
+export const strandCents = (strand: FlowStrand) =>
+  strand.kind === "heading" ? 0 : Math.max(0, strand.cents);
 
 export function moneyFlow(page: TrendsPageModel, categoryRows: TrendsRow[]) {
   const { incomeCents, expenseCents, netCents } = page.summary;
@@ -48,7 +64,7 @@ function sourceTotals(rows: SpendingRecord[]) {
 /** The largest few, then everything smaller as one strand. A lone leftover keeps
  * its own name, and refunds that outweigh their category reduce the rest. */
 function gather(
-  rows: { key: string; cents: number }[],
+  rows: Pick<TrendsRow, "key" | "cents" | "parts">[],
   max: number,
   kind: "source" | "category",
 ): FlowStrand[] {
@@ -59,7 +75,16 @@ function gather(
     sorted.length === max + 1 && positive.length > max ? max + 1 : max,
   );
   const restCents = sorted.slice(named.length).reduce((total, row) => total + row.cents, 0);
-  const strands: FlowStrand[] = named.map(({ key, cents }) => ({ key, kind, cents }));
+  const strands: FlowStrand[] = named.map(({ key, cents, parts }) => ({
+    key,
+    kind,
+    cents,
+    ...(parts && {
+      parts: parts
+        .filter((part) => part.cents !== 0)
+        .map((part) => ({ key: part.key, kind: "part" as const, cents: part.cents })),
+    }),
+  }));
   if (restCents > 0) strands.push({ key: null, kind: "rest", cents: restCents });
   return strands;
 }

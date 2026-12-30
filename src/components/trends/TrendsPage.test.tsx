@@ -231,6 +231,32 @@ it("shows what income became, by choice for a range and alone for one month", ()
   expect(dialog()!.textContent).toContain("Store credit");
 });
 
+it("opens a category in the money flow to its subcategories", () => {
+  const category = (id: string, name: string, parentId: string | null = null) =>
+    ({ id, name, parentId, emoji: "🛒", color: "" }) as Category;
+  render({
+    side: "both",
+    categories: [category("food", "Groceries"), category("snacks", "Groceries / Snacks", "food")],
+    transactions: [
+      ...transactions,
+      row("chips", "2026-10-06", -4000, { categoryId: "snacks", merchant: "Corner Pantry" }),
+    ],
+  });
+  const chart = host.querySelector("[data-money-flow]")!;
+  const find = (text: string) =>
+    [...chart.querySelectorAll("button")].find((node) =>
+      `${node.getAttribute("aria-label") ?? ""} ${node.textContent}`.includes(text),
+    )!;
+  expect(chart.textContent).not.toContain("Snacks");
+  act(() => find("Subcategories of Groceries").click());
+  expect(chart.textContent).toContain("Groceries$240 · 30%");
+  expect(chart.textContent).toContain("Groceries (general)$200 · 25%");
+  expect(chart.textContent).not.toContain("Groceries / Snacks");
+  act(() => find("Snacks$40 · 5%").click());
+  expect(dialog()!.textContent).toContain("Corner Pantry");
+  expect(dialog()!.textContent).not.toContain("Store credit");
+});
+
 it("offers Both first, and shows spending when there is no income to compare", () => {
   const sides = () =>
     ["Both", "Spending", "Income"].filter((name) =>

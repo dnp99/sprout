@@ -122,6 +122,13 @@ export function TrendsPage({
     if (key) return by === "merchant" ? recordName(places.get(key) ?? key, fmt.locale) : key;
     return side === "income" ? trends("unassignedIncome") : overview("categoryUncategorized");
   };
+  const categoryName = (key: string, within = false) => {
+    const name = nameOf(key, "category");
+    const { category, own } = categoryOf(key, "category");
+    const parent = categories.find((row) => row.id === category?.parentId);
+    // A group's subcategory is labelled with its parent, shown just above it.
+    return within && !own && parent ? name.replace(`${parent.name} / `, "") : name;
+  };
   const groupings: { value: TrendsGrouping; label: string }[] = [
     { value: "category", label: t(side === "income" ? "groupSources" : "groupCategories") },
     { value: "merchant", label: t("groupPlaces") },
@@ -169,7 +176,7 @@ export function TrendsPage({
               view={view}
               comparable={comparable}
               flow={flow}
-              categoryName={(key) => nameOf(key, "category")}
+              categoryName={categoryName}
               onOpenCategory={(key) => setSelection({ grouping: "category", key })}
               groupLedger={!!payers}
               onSideChange={onSideChange}
@@ -198,6 +205,7 @@ export function TrendsPage({
               groupings={groupings}
               onGroupingChange={setGrouping}
               nameOf={nameOf}
+              partName={(key) => categoryName(key, true)}
               emojiOf={(key) => categoryOf(key).category?.emoji}
               openFamilies={openFamilies}
               onOpenFamiliesChange={setOpenFamilies}

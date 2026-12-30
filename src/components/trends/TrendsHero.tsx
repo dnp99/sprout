@@ -42,7 +42,7 @@ export function TrendsHero({
   comparable: boolean;
   /** Both only: what income became. */
   flow: MoneyFlow | null;
-  categoryName: (key: string) => string;
+  categoryName: (key: string, within?: boolean) => string;
   groupLedger: boolean;
   onSideChange: (side: TrendsView) => void;
   onOpen: (figure: "side" | "other" | "net") => void;

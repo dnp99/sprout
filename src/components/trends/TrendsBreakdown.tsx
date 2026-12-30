@@ -22,6 +22,7 @@ export function TrendsBreakdown({
   groupings,
   onGroupingChange,
   nameOf,
+  partName,
   emojiOf,
   openFamilies,
   onOpenFamiliesChange,
@@ -33,6 +34,8 @@ export function TrendsBreakdown({
   groupings: { value: TrendsGrouping; label: string }[];
   onGroupingChange: (grouping: TrendsGrouping) => void;
   nameOf: (key: string) => string;
+  /** A subcategory's name under its parent's row. */
+  partName: (key: string) => string;
   emojiOf: (key: string) => string | undefined;
   /** Parents whose subcategories are shown. */
   openFamilies: string[];
@@ -108,8 +111,7 @@ export function TrendsBreakdown({
                         nested
                         row={part}
                         side={side}
-                        // A group's subcategory carries its parent's name, already shown above.
-                        name={nameOf(part.key).replace(`${nameOf(row.key)} / `, "")}
+                        name={partName(part.key)}
                         note={`${Math.round(part.pct)}%`}
                         onOpen={() => onOpen(part.key)}
                       />

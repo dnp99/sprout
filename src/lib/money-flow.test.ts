@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flowColumn, moneyFlow } from "./money-flow";
+import { flowColumn, moneyFlow, openStrands, strandCents } from "./money-flow";
 import type { SpendingRecord } from "./overview-insights";
 import { buildTrendsPage, trendsRows } from "./trends-page";
 
@@ -64,6 +64,27 @@ describe("moneyFlow", () => {
     expect(result.overCents).toBe(3000);
     expect(brief(result.out)).toEqual([["A", 8000]]);
   });
+});
+
+it("splits an opened category into parts that carry the same money", () => {
+  const strand = {
+    key: "food",
+    kind: "category" as const,
+    cents: 8000,
+    parts: [
+      { key: "own:food", kind: "part" as const, cents: 6000 },
+      { key: "snacks", kind: "part" as const, cents: 2000 },
+    ],
+  };
+  const left = { key: null, kind: "left" as const, cents: 500 };
+  expect(openStrands([strand, left], [])).toEqual([strand, left]);
+  const opened = openStrands([strand, left], ["food"]);
+  expect(opened.map((s) => [s.kind, strandCents(s)])).toEqual([
+    ["heading", 0],
+    ["part", 6000],
+    ["part", 2000],
+    ["left", 500],
+  ]);
 });
 
 it("gives thin strands room for a label", () => {
