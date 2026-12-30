@@ -22,7 +22,7 @@ Your account (`#settings-profile`, `-security`, `-appearance`, `-notifications`)
 comes first on both ledgers' pages, then the ledger's sections, then Help & app
 (`AREAS` in `SettingsWorkspace`), so desktop opens on Profile. `ProfileCard` shows what Edit can
 change, the Personal emoji, name and budget cycle, with the email. The
-avatar and desktop Account menus open this page, or its Appearance section. See
+avatar and desktop Account menus open this page, or Appearance in a dialog. See
 [account access](account-and-ledger-navigation.md#account-access).
 Appearance also contains the existing on-device edited-record highlight
 preference, now using the shared Toggle. Log out is only in those menus. Capture

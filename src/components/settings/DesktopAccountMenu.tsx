@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { AppearanceDialog } from "./AppearanceDialog";
 import { LogoutAction } from "./LogoutAction";
 import { ChevronUp, Palette, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -23,6 +24,7 @@ export function DesktopAccountMenu({
   const t = useTranslations("settingsPage");
   const nav = useTranslations("nav");
   const [open, setOpen] = useState(false);
+  const [appearance, setAppearance] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -34,8 +36,8 @@ export function DesktopAccountMenu({
     if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open]);
   const items = [
-    { section: null, label: nav("settings"), icon: Settings },
-    { section: "appearance", label: t("appearance"), icon: Palette },
+    { label: nav("settings"), icon: Settings, onSelect: settings.onOpen },
+    { label: t("appearance"), icon: Palette, onSelect: () => setAppearance(true) },
   ];
   return (
     <Popover open={open} onClose={close}>
@@ -67,7 +69,7 @@ export function DesktopAccountMenu({
           className="absolute bottom-full left-0 z-[60] mb-2 w-60 rounded-[14px] border border-edge bg-card p-1.5 text-ink shadow-lg"
           onKeyDown={(event) => moveMenuFocus(event, menu.current)}
         >
-          {items.map(({ section, label, icon: Icon }) => (
+          {items.map(({ label, icon: Icon, onSelect }) => (
             <button
               key={label}
               type="button"
@@ -75,7 +77,7 @@ export function DesktopAccountMenu({
               disabled={settings.disabled}
               onClick={() => {
                 close();
-                settings.onOpen(section);
+                onSelect();
               }}
               className={menuItemClassName}
             >
@@ -87,6 +89,9 @@ export function DesktopAccountMenu({
             <LogoutAction className={menuItemClassName} />
           </div>
         </div>
+      )}
+      {appearance && (
+        <AppearanceDialog context={settings.context} onClose={() => setAppearance(false)} />
       )}
     </Popover>
   );

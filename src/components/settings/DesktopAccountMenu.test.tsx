@@ -3,6 +3,13 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { DesktopAccountMenu } from "./DesktopAccountMenu";
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("./AppearanceDialog", () => ({
+  AppearanceDialog: ({ context, onClose }: { context: string; onClose: () => void }) => (
+    <div role="dialog" data-context={context}>
+      <button onClick={onClose}>close</button>
+    </div>
+  ),
+}));
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 const onOpen = vi.fn();
 afterEach(() => {
@@ -37,15 +44,23 @@ it("offers Settings, Appearance and the existing logout route, including in a co
   expect(container.querySelector('[role="menu"]')).toBeNull();
   expect(document.activeElement).toBe(trigger);
 });
-it("opens the Settings page or its Appearance section and returns focus", () => {
+it("opens the Settings page, or Appearance over the page the person is on", () => {
   const trigger = render();
-  for (const [index, section] of [null, "appearance"].entries()) {
+  const choose = (index: number) => {
     act(() => trigger.click());
     act(() => container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[index].click());
-    expect(onOpen).toHaveBeenLastCalledWith(section);
     expect(container.querySelector('[role="menu"]')).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-  }
+  };
+  choose(0);
+  expect(onOpen).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(trigger);
+  choose(1);
+  const dialog = container.querySelector<HTMLElement>('[role="dialog"]')!;
+  expect(dialog.dataset.context).toBe("group");
+  // Nobody left the page for it.
+  expect(onOpen).toHaveBeenCalledOnce();
+  act(() => dialog.querySelector("button")!.click());
+  expect(container.querySelector('[role="dialog"]')).toBeNull();
 });
 it("holds navigation while a group change is saving, but still signs out", () => {
   const trigger = render(false, true);
