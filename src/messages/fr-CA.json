@@ -1827,12 +1827,45 @@
     "viewUpdates": "Voir les nouveautés",
     "banks": {
       "title": "Synchronisation bancaire automatique",
-      "body": "Connectez une banque et vos achats sont ajoutés pour vous dès que la banque les inscrit.",
+      "body": "Connectez une banque et vos achats sont ajoutés pour vous dès que la banque les inscrit. Vos soldes et votre activité se trouvent dans la page Comptes.",
       "action": "Connecter une banque"
     },
     "banksSoon": {
       "title": "La synchronisation bancaire arrive",
       "body": "Vous pourrez bientôt connecter une banque pour que vos achats soient ajoutés automatiquement. Nous la testons d’abord avec un petit groupe."
+    },
+    "themes": {
+      "title": "Nouveaux thèmes",
+      "body": "Essayez Mono, en noir et blanc, ou Elegant. Les deux offrent un mode clair et un mode sombre, et votre choix vous suit sur vos autres appareils.",
+      "action": "Choisir un thème"
+    },
+    "move": {
+      "title": "Déplacez un achat personnel vers un groupe",
+      "body": "Vous avez payé une dépense commune? Choisissez Déplacer vers un groupe sur l’achat. Il devient une dépense du groupe, et Personnel peut garder seulement votre part.",
+      "action": "Aller aux transactions"
+    },
+    "trends": {
+      "title": "Une nouvelle page Tendances",
+      "body": "Voyez où sont allés vos revenus, et vos dépenses par jour, par mois et par catégorie. Ouvrez une catégorie pour voir ses détails, ou un graphique en plein écran.",
+      "action": "Voir vos tendances"
+    },
+    "moveSeveral": {
+      "title": "Déplacez-en plusieurs à la fois",
+      "body": "Sélectionnez des achats dans Personnel et déplacez-les tous vers un groupe en une seule fois. Ce qui ne peut pas être déplacé, comme un revenu, reste en place.",
+      "action": "Sélectionner des achats"
+    },
+    "bell": {
+      "title": "Cloche de notifications",
+      "body": "Les annonces, les changements dans vos groupes et les importations bancaires, au même endroit. Cherchez la cloche en haut de l’application."
+    },
+    "icons": {
+      "title": "Des icônes à votre goût",
+      "body": "Utilisez des emojis ou de simples icônes au trait pour vos catégories et vos transactions.",
+      "action": "Choisir les icônes"
+    },
+    "split": {
+      "title": "Partagez une dépense autrement",
+      "body": "Changez le partage d’une seule dépense de groupe sans modifier le partage habituel du groupe."
     }
   },
   "mobileReports": {

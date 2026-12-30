@@ -5,12 +5,25 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Landmark, Sparkles } from "lucide-react";
+import {
+  ArrowRightLeft,
+  ArrowUpRight,
+  Bell,
+  Landmark,
+  ListChecks,
+  Palette,
+  Shapes,
+  Sparkles,
+  Split,
+  TrendingUp,
+} from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
 import { fetchBankSync } from "@/lib/bank-sync/client";
 import { CURRENT_RELEASE, hasUnseenRelease } from "@/lib/whats-new";
+import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { useStore } from "@/state/store";
 import { openAccounts } from "@/components/accounts/open-accounts";
+import { AppearanceDialog } from "./AppearanceDialog";
 
 const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
@@ -37,15 +50,15 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
       live = false;
     };
   }, []);
-  const finish = async (then?: () => void) => {
+  const [appearance, setAppearance] = useState(false);
+  const finish = async (then: () => void = onDone) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError(false);
     try {
       if (hasUnseenRelease(seen)) await acknowledge(CURRENT_RELEASE.version);
-      onDone();
-      then?.();
+      then();
     } catch {
       setError(true);
     } finally {
@@ -60,34 +73,68 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
     timeZone: "UTC",
   });
   if (canConnect === null) return null;
-  const text = canConnect ? "banks" : "banksSoon";
+  const group = /^\/groups\/[^/]+/.exec(pathname)?.[0];
+  const context = pathname.startsWith("/groups") ? "group" : "personal";
+  if (appearance) return <AppearanceDialog context={context} onClose={onDone} />;
+  const go = (href: string) => () => {
+    onDone();
+    abandonMobileHistoryLayers();
+    router.push(href);
+  };
+  const highlights = [
+    { key: "themes", icon: Palette, open: () => setAppearance(true) },
+    canConnect
+      ? {
+          key: "banks",
+          icon: Landmark,
+          open: () => {
+            onDone();
+            openAccounts(router.push);
+          },
+        }
+      : { key: "banksSoon", icon: Landmark },
+    // Only Personal records can move, so this leaves a group; Trends stays in it.
+    { key: "move", icon: ArrowRightLeft, open: go("/transactions") },
+    { key: "moveSeveral", icon: ListChecks, open: go("/transactions") },
+    { key: "trends", icon: TrendingUp, open: go(`${group ?? ""}/trends`) },
+    { key: "bell", icon: Bell },
+    { key: "icons", icon: Shapes, open: () => setAppearance(true) },
+    { key: "split", icon: Split },
+  ];
   // Keep the overlay outside responsive Settings trees when the viewport changes.
   return createPortal(
-    <div data-ledger-context={pathname.startsWith("/groups") ? "group" : "personal"}>
+    <div data-ledger-context={context}>
       <Modal title={t("title")} subtitle={date} width={480} onClose={() => void finish()}>
-        <section className="mt-3 flex items-start gap-3 rounded-[14px] border border-edge bg-track p-4">
-          <Landmark
-            size={17}
-            strokeWidth={2}
-            className="mt-0.5 shrink-0 text-primary"
-            aria-hidden
-          />
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-ink">{t(`${text}.title`)}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted">{t(`${text}.body`)}</p>
-            {canConnect && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void finish(() => openAccounts(router.push))}
-                className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
-              >
-                {t("banks.action")}
-                <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
-              </button>
-            )}
-          </div>
-        </section>
+        <div className="mt-3 space-y-3">
+          {highlights.map(({ key, icon: Icon, open }) => (
+            <section
+              key={key}
+              className="flex items-start gap-3 rounded-[14px] border border-edge bg-track p-4"
+            >
+              <Icon
+                size={17}
+                strokeWidth={2}
+                className="mt-0.5 shrink-0 text-primary"
+                aria-hidden
+              />
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-ink">{t(`${key}.title`)}</h3>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{t(`${key}.body`)}</p>
+                {open && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void finish(open)}
+                    className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
+                  >
+                    {t(`${key}.action`)}
+                    <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+                  </button>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
         {error && (
           <p role="alert" className="mt-3 text-sm text-danger">
             {t("saveFailed")}
@@ -113,7 +160,8 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
 export function WhatsNewPrompt() {
   const userId = useStore((s) => s.user.id);
   const seen = useStore((s) => s.user.whatsNewSeenVersion);
-  const [open, setOpen] = useState(false);
+  // Whose announcement is open. It outlives the acknowledgement, so Appearance can follow it.
+  const [openFor, setOpenFor] = useState<string | null>(null);
   const unseen = hasUnseenRelease(seen);
   useEffect(() => {
     if (!unseen) return;
@@ -121,13 +169,13 @@ export function WhatsNewPrompt() {
     const offer = () => {
       if (document.hidden || document.querySelector(BUSY)) {
         timer = setTimeout(offer, 3000);
-      } else setOpen(true);
+      } else setOpenFor(userId);
     };
     timer = setTimeout(offer, 3000);
     return () => clearTimeout(timer);
   }, [unseen, userId]);
-  if (!unseen || !open) return null;
-  return <WhatsNewDialog key={userId} onDone={() => setOpen(false)} />;
+  if (openFor !== userId) return null;
+  return <WhatsNewDialog key={userId} onDone={() => setOpenFor(null)} />;
 }
 
 /** Manual access stays available after dismissal, on desktop and phones. */

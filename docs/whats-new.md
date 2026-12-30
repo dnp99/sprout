@@ -15,10 +15,22 @@ date. Increment the integer version
 only for meaningful user-facing releases, not every deployment. Update highlight
 copy in all four `whatsNew` message catalogs. Links lead to implemented features.
 
-Release 3 announces [bank sync](bank-sync.md) to everyone. People who can use it get a
-button to the Accounts page; others read that it is coming, with no button. The dialog asks
-`GET /api/bank-sync` before it opens. Someone invited after dismissing it is not told
-again, so publish a new release when bank sync opens to everyone.
+Release 4 (December 30, 2026) covers the last two weeks in eight highlights:
+
+| Highlight                                                                       | Opens                                                                            |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| New themes (Mono, Elegant)                                                      | [Appearance](appearance.md) over the current page, in place of the announcement  |
+| [Bank sync](bank-sync.md)                                                       | The Accounts page                                                                |
+| [Move a Personal purchase to a group](group-share-to-personal.md#move-to-group) | Personal Transactions, also from a group, because only Personal records can move |
+| [Move several at once](group-share-to-personal.md#move-several-at-once)         | Personal Transactions                                                            |
+| [The Trends page](trends-reports.md)                                            | Trends of the open ledger                                                        |
+| [Notification bell](notification-bell.md)                                       | Nothing: the bell is on the page behind                                          |
+| Emoji or line icons                                                             | [Appearance](appearance.md), as above                                            |
+| Custom split for one group expense                                              | Nothing: it is set on the expense                                                |
+
+Bank sync is still invite-only. People who can use it get the button; others read that it is
+coming, with no button. The dialog asks `GET /api/bank-sync` before it opens. Someone invited
+after dismissing it is not told again, so publish a new release when bank sync opens to everyone.
 
 The authenticated shell waits three seconds, deferring while another
 dialog, menu or the install offer is open or the document is hidden. It never opens before authentication
@@ -49,5 +61,5 @@ records or PWA installation identity change.
 
 Tests cover desktop install suppression without consuming the phone cooldown,
 unseen/seen release gating, active-dialog deferral, replay, acknowledgement errors,
-version validation, and both bank sync messages. Browser QA additionally verifies
+version validation, both bank sync messages, and where each highlight leads. Browser QA additionally verifies
 cross-session persistence, themes, responsive sizing and real API writes.
