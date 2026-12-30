@@ -383,8 +383,8 @@
     "budgetCycle": "预算周期",
     "appearance": "外观",
     "icons": {
-      "category": "分类图标",
-      "categoryHint": "没有对应线条图标的表情符号会保持不变。",
+      "category": "图标",
+      "categoryHint": "没有对应线条图标的分类表情符号会保持不变。",
       "emoji": "表情符号",
       "line": "线条图标",
       "transaction": "交易旁的图标",

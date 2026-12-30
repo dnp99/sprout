@@ -74,7 +74,7 @@ using semantic classes rather than branching on the selected palette.
 
 Settings → Appearance has two choices, in both ledgers and on phones and desktop:
 
-- **Category icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
+- **Icons:** Emoji (default) or Line icons. The stored emoji never changes. Line icons
   exist for the emoji in `entity-symbol-catalog.ts`; any other emoji stays an emoji, because one
   shared stand-in would make different categories look the same. The icons of
   Personal, groups and the rail's Account menu (`LedgerEmoji`) follow the choice too. Their

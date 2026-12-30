@@ -383,8 +383,8 @@
     "budgetCycle": "Budget cycle",
     "appearance": "Appearance",
     "icons": {
-      "category": "Category icons",
-      "categoryHint": "An emoji with no matching line icon stays an emoji.",
+      "category": "Icons",
+      "categoryHint": "A category emoji with no matching line icon stays an emoji.",
       "emoji": "Emoji",
       "line": "Line icons",
       "transaction": "Icon beside transactions",

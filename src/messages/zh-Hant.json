@@ -383,8 +383,8 @@
     "budgetCycle": "預算週期",
     "appearance": "外觀",
     "icons": {
-      "category": "分類圖示",
-      "categoryHint": "沒有對應線條圖示的表情符號會維持不變。",
+      "category": "圖示",
+      "categoryHint": "沒有對應線條圖示的分類表情符號會維持不變。",
       "emoji": "表情符號",
       "line": "線條圖示",
       "transaction": "交易旁的圖示",
