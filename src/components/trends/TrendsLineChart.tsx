@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import { buildMoneyAxis } from "@/lib/chart-axis";
 import type { TrendsDayPoint } from "@/lib/trends-page";
+import { ChartDetails } from "./ChartDetails";
 import { ChartFrame } from "./ChartFrame";
 import { CHART_INK, MIN_AXIS_CENTS } from "./trends-ui";
+import { useChartPick } from "./useChartPick";
 
-/** This month's running total against the comparison's. The legend doubles as
- * the readout, so a finger on the plot never hides the numbers. One keyboard
+/** This month's running total against the comparison's. The day pointed at has its amounts
+ * beside it, and in the legend, where a finger on the plot never hides them. One keyboard
  * stop covers the whole month instead of thirty-one separate buttons. */
 export function TrendsLineChart({
   points,
@@ -26,7 +28,7 @@ export function TrendsLineChart({
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
-  const [picked, setPicked] = useState<number | null>(null);
+  const { picked, setPicked, mark } = useChartPick<number>();
   const reported = points.filter((point) => point.currentCents !== null);
   const lastReported = Math.max(0, reported.length - 1);
   const active = Math.min(picked ?? lastReported, points.length - 1);
@@ -70,6 +72,8 @@ export function TrendsLineChart({
     setPicked(Math.min(points.length - 1, Math.max(0, next)));
   };
 
+  // A day still to come has nothing recorded yet.
+  const currentAmount = point.currentCents === null ? "—" : fmt.money(point.currentCents);
   const ticks = [0, 9, 19, points.length - 1];
   return (
     <>
@@ -89,6 +93,7 @@ export function TrendsLineChart({
         <div
           role="slider"
           tabIndex={0}
+          {...mark}
           aria-label={t("chartByDay")}
           aria-valuemin={1}
           aria-valuemax={points.length}
@@ -108,6 +113,7 @@ export function TrendsLineChart({
                 : `${name(active)}: ${fmt.money(point.currentCents)}`
           }
           onKeyDown={onKeyDown}
+          onBlur={() => setPicked(null)}
           onPointerDown={pick}
           onPointerMove={pick}
           onPointerLeave={(event) => {
@@ -165,6 +171,32 @@ export function TrendsLineChart({
             />
           )}
         </div>
+        {picked !== null && (
+          <ChartDetails
+            title={name(active)}
+            total={showCompare ? undefined : currentAmount}
+            parts={
+              showCompare
+                ? [
+                    {
+                      key: "current",
+                      label: currentLabel,
+                      amount: currentAmount,
+                      ink: CHART_INK,
+                    },
+                    {
+                      key: "compare",
+                      label: compareLabel,
+                      amount: fmt.money(point.compareCents),
+                      ink: "var(--muted)",
+                    },
+                  ]
+                : []
+            }
+            atPct={x(active)}
+            clearPx={{ phone: 14, desktop: 14 }}
+          />
+        )}
       </ChartFrame>
       <dl
         className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-muted"
@@ -176,9 +208,7 @@ export function TrendsLineChart({
             <span className="h-0.5 w-3.5 rounded-full" style={{ background: CHART_INK }} />
             {currentLabel}
           </dt>
-          <dd className="font-semibold tabular-nums text-ink">
-            {point.currentCents === null ? "—" : fmt.money(point.currentCents)}
-          </dd>
+          <dd className="font-semibold tabular-nums text-ink">{currentAmount}</dd>
         </div>
         {showCompare && (
           <div className="flex items-center gap-1.5">

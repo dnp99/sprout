@@ -45,3 +45,40 @@
     padding: 12px 16px max(16px, env(safe-area-inset-bottom));
   }
 }
+
+/* Rows of "Where it went". Pointing at one fills its share bar, turns the words over the bar to
+   the fill's own text colour, and enlarges the three amounts, so a tiny share is noticed too. */
+.trends-row { --amount-growth: 1.15; container-type: inline-size; }
+/* Narrow rows have little room between a name and its amounts. */
+@container (max-width: 480px) {
+  .trends-row-amounts { --amount-growth: 1.06; }
+}
+.trends-row-bar {
+  width: calc(var(--row-share) * 1%);
+  background: color-mix(in srgb, var(--row-ink) 22%, transparent);
+}
+.trends-row-light {
+  pointer-events: none;
+  color: var(--add-fg);
+  opacity: 0;
+  /* Cut where the bar ends, measured from the row's edge rather than this copy's. */
+  clip-path: inset(0 calc(100% - var(--row-share) * 1cqw + var(--row-inset, 0px)) 0 0);
+}
+/* Wrappers of a lone icon inherit their colour app-wide, so the arrow is coloured itself. */
+.trends-row-light > .lucide { color: var(--add-fg); }
+.trends-row-amounts { transform-origin: right center; }
+@media (hover: none) {
+  .trends-row { border-radius: 8px; }
+  .trends-row:hover { background: var(--track); }
+}
+@media (hover: hover) {
+  .trends-row:is(:hover, :focus-visible, :has(:focus-visible)) {
+    & .trends-row-bar { background: var(--primary); }
+    & .trends-row-light { opacity: 1; }
+    & .trends-row-amounts { transform: scale(var(--amount-growth)); }
+    & .trends-row-amount { color: var(--primary-ink); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trends-row-amounts { transition: transform 150ms ease-out; }
+}

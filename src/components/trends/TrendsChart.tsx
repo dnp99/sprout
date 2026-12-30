@@ -27,7 +27,6 @@ export interface TrendsChartProps {
   onOpenKeysChange: (keys: string[]) => void;
   onOpen: (figure: "side" | "other" | "net") => void;
   onOpenCategory: (key: string) => void;
-  onOpenMonth: (month: string) => void;
 }
 
 /** One chart for both the page and full screen, where it also spells out what
@@ -44,7 +43,6 @@ export function TrendsChart({
   onOpenKeysChange,
   onOpen,
   onOpenCategory,
-  onOpenMonth,
 }: TrendsChartProps & { kind: TrendsChartKind; full?: boolean }) {
   const trends = useTranslations("trends");
   if (kind === "flow")
@@ -69,7 +67,6 @@ export function TrendsChart({
           <TrendsFlowBars
             points={page.flow}
             summary={page.summary}
-            onOpenMonth={onOpenMonth}
             onOpenIncome={() => onOpen("other")}
             onOpenSpending={() => onOpen("side")}
           />
@@ -109,7 +106,6 @@ export function TrendsChart({
         spending={spending}
         slices={full ? FULL_PIE_SLICES : PIE_SLICES}
         nameOf={categoryName}
-        onOpenMonth={onOpenMonth}
       />
       {full && (
         <MonthTable
