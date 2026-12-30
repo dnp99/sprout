@@ -3,6 +3,7 @@
 Desktop transaction rows, in Personal and groups, open with the store's logo, or its first
 letter when Sprout has none (`MerchantMark`). They used to repeat the category's emoji, which
 is in the next column. Phone rows have no such column and keep the emoji.
+People can choose either for both layouts in [Appearance](appearance.md#icons).
 
 ## Where logos come from
 

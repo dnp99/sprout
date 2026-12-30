@@ -39,6 +39,12 @@ export const users = pgTable("users", {
   whatsNewSeenVersion: integer("whats_new_seen_version").notNull().default(0),
   /** Icon of the Personal space. Null shows the default, so it can change centrally. */
   personalEmoji: text("personal_emoji"),
+  // Appearance choices, the same on every device. Null means never chosen; the values are in
+  // src/lib/user/preferences.ts.
+  visualTheme: text("visual_theme"),
+  colorMode: text("color_mode"),
+  categoryIcons: text("category_icons"),
+  transactionIcon: text("transaction_icon"),
   // bcrypt hash; nullable so the pre-auth seed user can exist without one.
   passwordHash: text("password_hash"),
   /** Stable verified Google subject; email alone never links an existing account. */

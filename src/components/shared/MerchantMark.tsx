@@ -6,8 +6,8 @@ import { recordName } from "@/lib/record-name";
 /** Logos drawn before, so a row scrolled back into view doesn't flash its letter. */
 const drawn = new Set<string>();
 
-/** A store's logo, or its first letter until that has loaded and where there is none. For
- *  desktop rows, whose category column already has the emoji. */
+/** A store's logo, or its first letter until that has loaded and where there is none.
+ *  Rows draw it through `TransactionIcon`. */
 export function MerchantMark({ name }: { name: string }) {
   const logo = useMerchantLogo(name);
   const [loaded, setLoaded] = useState<string | null>(null);

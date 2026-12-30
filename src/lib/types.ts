@@ -1,8 +1,9 @@
+import type { Preferences } from "@/lib/user/preferences";
 import type { TransactionGroupLink } from "@/lib/group-personal/dto";
 /** App-facing types. Money is signed integer cents everywhere (negative =
  *  expense, positive = income); only `formatMoney` renders it. */
 
-export interface User {
+export interface User extends Preferences {
   id: string;
   name: string;
   greetingName: string;

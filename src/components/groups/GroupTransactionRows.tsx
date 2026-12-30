@@ -7,7 +7,7 @@ import { Popover } from "@/components/ui/Popover";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/overlays";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
-import { MerchantMark } from "@/components/shared/MerchantMark";
+import { TransactionIcon } from "@/components/shared/TransactionIcon";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { RecordSummary } from "@/components/shared/RecordSummary";
 import { RowArrow } from "@/components/web/DesktopTransactionRow";
@@ -144,7 +144,7 @@ export function GroupTransactionRow({
               selecting ? t("bulkSelectRecord", { name }) : `${t("recordDetails")}: ${name}`
             }
           >
-            <MerchantMark name={name} />
+            <TransactionIcon merchant={name} emoji={icon} desktop />
             {merchant}
           </button>
           {linked && !selecting && <PersonalShareMark />}
@@ -204,7 +204,7 @@ export function GroupTransactionRow({
         aria-description={linked ? personalText("inPersonal") : undefined}
       >
         <span className="transaction-row-icon shrink-0">
-          <EntitySymbol emoji={icon} size={20} />
+          <TransactionIcon merchant={name} emoji={icon} />
         </span>
         <span className="min-w-0 flex-1 text-body">
           {merchant}

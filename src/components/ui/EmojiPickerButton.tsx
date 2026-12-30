@@ -6,7 +6,7 @@ import { useDesktop } from "@/hooks/useDesktop";
 import { useModalFocus } from "@/hooks/useModalFocus";
 import { pickerPosition, type PickerPosition } from "@/lib/picker-position";
 import { EmojiPicker } from "./EmojiPicker";
-import { EntitySymbol } from "./EntitySymbol";
+import { EmojiSymbol } from "./EmojiSymbol";
 import { Modal } from "./overlays";
 
 type Choices = {
@@ -57,7 +57,7 @@ export function EmojiPickerButton({
         }}
         className={`flex flex-none items-center justify-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${joined ? "min-h-11 w-12 rounded-l-[9px] border-r border-edge hover:bg-track focus-visible:-outline-offset-2" : "h-11 w-11 rounded-[10px] border border-edge bg-track hover:border-primary"}`}
       >
-        <EntitySymbol emoji={value} size={20} />
+        <EmojiSymbol emoji={value} size={20} />
       </button>
       {open &&
         (desktop ? (

@@ -364,6 +364,16 @@
     "currency": "Currency",
     "budgetCycle": "Budget cycle",
     "appearance": "Appearance",
+    "icons": {
+      "category": "Category icons",
+      "categoryHint": "An emoji with no matching line icon stays an emoji.",
+      "emoji": "Emoji",
+      "line": "Line icons",
+      "transaction": "Icon beside transactions",
+      "transactionHint": "A store without a logo shows its first letter.",
+      "store": "Store logo",
+      "categoryIcon": "Category icon"
+    },
     "visualTheme": {
       "label": "Visual theme",
       "vibrant": "Vibrant",

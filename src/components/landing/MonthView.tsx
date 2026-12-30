@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { EmojiSymbol } from "@/components/ui/EmojiSymbol";
 import { formatMoney } from "@/lib/format";
 import { PreviewBar } from "./preview";
 import { Container, SectionIntro } from "./ui";
@@ -39,7 +39,7 @@ export function MonthView() {
               {CATEGORIES.map((c) => (
                 <div key={c.name}>
                   <div className="mb-2 flex items-center gap-2 text-[14px]">
-                    <EntitySymbol emoji={c.emoji} size={16} />
+                    <EmojiSymbol emoji={c.emoji} size={16} />
                     <span className="flex-1 font-medium">{c.name}</span>
                     <span className="tabular-nums text-muted">
                       {formatMoney(c.budget - c.spent)} left

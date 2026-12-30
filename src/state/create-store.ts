@@ -41,13 +41,6 @@ import {
 import { initAnalytics, identifyUser, trackEvent, resetAnalytics } from "@/lib/analytics";
 import { toRecurringInput } from "@/lib/recurring/input";
 import { reconcileTransactionPatch } from "@/lib/transactions/reconcile";
-import {
-  applyTheme,
-  resolveTheme,
-  persistPref,
-  applyVisualTheme,
-  persistVisualTheme,
-} from "@/lib/appearance";
 import { createPersonalLoader } from "./personal-loader";
 import { createTransactionRemover } from "./remove-transactions";
 import { businessLedgerSlice } from "./business-ledger";
@@ -55,6 +48,7 @@ import { groupSlice } from "./groups";
 import { budgetPlanActions } from "./budget-plan";
 import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
+import { followAccountTheme, preferenceActions } from "./preferences";
 import type { AppState, AppStore } from "./types";
 
 type AppStoreApi = StoreApi<AppStore>;
@@ -65,7 +59,7 @@ type AppStoreApi = StoreApi<AppStore>;
  *  which is why no `stateRef` mirror is needed anymore. `seed` lets the localized
  *  layout inject the request-resolved locale so SSR + hydration agree (plan 013). */
 export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
-  return createStore<AppStore>()((set, get) => {
+  const store = createStore<AppStore>()((set, get) => {
     const deleted = new Set<string>();
     const personal = createPersonalLoader(set, get, deleted);
     const load = personal.load;
@@ -91,17 +85,7 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
         set({ balancesHidden: hidden });
         persistBalancesHidden(hidden);
       },
-      setThemePref: (pref) => {
-        const resolved = resolveTheme(pref);
-        set({ themePref: pref, theme: resolved });
-        applyTheme(resolved);
-        persistPref(pref);
-      },
-      setVisualTheme: (visualTheme) => {
-        set({ visualTheme });
-        applyVisualTheme(visualTheme);
-        persistVisualTheme(visualTheme);
-      },
+      ...preferenceActions(set, get),
       goMobile: (screen) =>
         set((prev) =>
           // Remember where the Add flow was launched from so it returns there.
@@ -491,4 +475,6 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       },
     };
   });
+  followAccountTheme(store);
+  return store;
 }

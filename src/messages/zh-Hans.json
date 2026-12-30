@@ -364,6 +364,16 @@
     "currency": "货币",
     "budgetCycle": "预算周期",
     "appearance": "外观",
+    "icons": {
+      "category": "分类图标",
+      "categoryHint": "没有对应线条图标的表情符号会保持不变。",
+      "emoji": "表情符号",
+      "line": "线条图标",
+      "transaction": "交易旁的图标",
+      "transactionHint": "没有徽标的商家显示首字。",
+      "store": "商家徽标",
+      "categoryIcon": "分类图标"
+    },
     "visualTheme": {
       "label": "视觉主题",
       "vibrant": "明快",

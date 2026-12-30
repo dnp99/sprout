@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { UserRow } from "@/db/schema";
 import type { User } from "@/lib/types";
+import { toPreferences } from "@/lib/user/preferences";
 import { SESSION_COOKIE } from "./session";
 import { findUserByToken } from "./sessionRepository";
 
@@ -15,6 +16,7 @@ export function toUser(row: UserRow): User {
     budgetCycle: (row.budgetCycle as User["budgetCycle"]) ?? "monthly",
     budgetPoolCents: row.budgetPoolCents,
     personalEmoji: row.personalEmoji,
+    ...toPreferences(row),
     whatsNewSeenVersion: row.whatsNewSeenVersion ?? 0,
   };
 }

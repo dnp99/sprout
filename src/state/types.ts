@@ -1,3 +1,4 @@
+import type { Preferences } from "@/lib/user/preferences";
 import type { IncomeSourceInput } from "@/lib/api";
 import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
@@ -191,10 +192,6 @@ export interface AppActions {
   setHomeNotes: (enabled: boolean) => void;
   setBalancesHidden: (hidden: boolean) => void;
   set: (patch: Partial<AppState>) => void;
-  /** Set the theme preference, persist it, and update the `.dark` class on
-   *  <html>. "system" resumes following the device setting. */
-  setVisualTheme: (theme: VisualTheme) => void;
-  setThemePref: (pref: "system" | "light" | "dark") => void;
   goMobile: (screen: MobileScreen) => void;
   openCategory: (id: string, own?: boolean) => void;
   openTransaction: (id: string) => void;
@@ -224,6 +221,9 @@ export interface AppActions {
     group: GroupWriteTarget,
   ) => Promise<GroupSaveResult>;
   updateProfile: (input: ProfileInput) => Promise<void>;
+  /** Show appearance choices at once and save them to the account; a failed save goes back
+   *  and rejects. */
+  savePreferences: (choice: Preferences) => Promise<void>;
   acknowledgeRelease: (version: number) => Promise<void>;
   saveGoal: (input: GoalInput, id?: string) => Promise<void>;
   removeGoal: (id: string) => Promise<void>;

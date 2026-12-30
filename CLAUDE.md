@@ -78,8 +78,8 @@ surfaces, hairline borders, a terracotta accent, and full **light + dark** mode.
    theme; just use the tokens.
 2. **Dark mode** is class-based (`darkMode: "class"`). The store holds a
    `themePref` (`"system"` default, or `"light"`/`"dark"`) and the resolved
-   `theme`; `setThemePref` persists the choice to `localStorage` (`sprout-theme`;
-   "system" removes the key). **System is the default and follows the device's
+   `theme`; `savePreferences` saves the choice to the account and keeps a copy in
+   `localStorage` (`sprout-theme`; "system" removes the key). **System is the default and follows the device's
    `prefers-color-scheme` live** until the user overrides it. A no-FOUC script in
    [`root-document.tsx`](src/app/root-document.tsx) applies the `.dark` class before hydration.
    The System/Light/Dark toggle lives in Settings → Appearance.

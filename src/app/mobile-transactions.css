@@ -166,6 +166,12 @@
     width: 20px;
     justify-content: center;
   }
+  /* Store logos are wider; every row in the list follows, so names stay in line. */
+  [data-workspace="transactions"]
+    .record-list-connected:has([data-merchant-mark])
+    .transaction-row-icon {
+    width: 32px;
+  }
   [data-workspace="transactions"] .transaction-row-amount {
     flex-shrink: 1;
     max-width: 45%;

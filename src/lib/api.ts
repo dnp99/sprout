@@ -1,4 +1,5 @@
 import type { EarlierAnswer, MerchantRule } from "@/lib/rules/history";
+import type { Preferences } from "@/lib/user/preferences";
 import { localCalendarDate } from "@/lib/calendar";
 import type { BudgetChange } from "@/lib/budget-plan/history";
 import type { BudgetPlanPatch } from "@/lib/budget-plan/validation";
@@ -252,6 +253,9 @@ async function patchMe(body: Record<string, unknown>): Promise<User> {
 
 /** Update the signed-in user's profile. */
 export const updateProfile = (input: ProfileInput) => patchMe({ ...input });
+
+/** Save appearance choices for the signed-in account. */
+export const savePreferencesApi = (choice: Preferences) => patchMe({ ...choice });
 
 /** Acknowledge a curated release for the signed-in account, without editing profile fields. */
 export const acknowledgeReleaseApi = (version: number) => patchMe({ whatsNewSeenVersion: version });

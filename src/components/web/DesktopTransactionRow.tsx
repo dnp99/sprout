@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useRowNote } from "@/components/shared/row-account";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { InlineCategoryPicker } from "@/components/shared/InlineCategoryPicker";
-import { MerchantMark } from "@/components/shared/MerchantMark";
+import { TransactionIcon } from "@/components/shared/TransactionIcon";
 import { TxnTags } from "@/components/ui/TxnTags";
 import { RowNote, TxnSymbol } from "@/components/ui/GroupShareMarks";
 import type { Transaction } from "@/lib/types";
@@ -89,9 +89,8 @@ export function DesktopTransactionRow({
         title={selectionMode ? t("clickToSelect") : t("clickToEdit")}
         className="flex h-full min-w-0 items-center gap-[11px] pr-2 text-left"
       >
-        {/* The store, not the category: its emoji is in the next column. */}
         <TxnSymbol txn={txn}>
-          <MerchantMark name={txn.merchant} />
+          <TransactionIcon merchant={txn.merchant} emoji={txn.emoji} desktop />
         </TxnSymbol>
         <span className="min-w-0">
           <span className="block truncate text-[13.5px] font-semibold">

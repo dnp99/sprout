@@ -1,4 +1,4 @@
-import { EntitySymbol } from "@/components/ui/EntitySymbol";
+import { EmojiSymbol } from "@/components/ui/EmojiSymbol";
 import { formatMoney } from "@/lib/format";
 import type { AppLocale } from "@/lib/locale";
 
@@ -25,7 +25,7 @@ export function PreviewRow({
   return (
     <div className={`flex items-center gap-3 px-4 py-3 ${isNew ? "landing-row-new" : ""}`}>
       <span className="flex w-6 flex-none justify-center text-ink">
-        <EntitySymbol emoji={emoji} size={17} />
+        <EmojiSymbol emoji={emoji} size={17} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold text-ink">{name}</span>

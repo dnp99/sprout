@@ -108,7 +108,8 @@ Rules of thumb:
 
 `visualTheme` (Vibrant / Cozy) is independent of `themePref` and resolved `theme`
 (System / Light / Dark). Shared preference helpers and the pre-paint script live
-in `src/lib/appearance/`; `setVisualTheme` applies and persists only the palette.
+in `src/lib/appearance/`; `savePreferences` (`src/state/preferences.ts`)
+saves themes and icon choices to the account.
 See [appearance.md](appearance.md).
 
 ## Group financial context

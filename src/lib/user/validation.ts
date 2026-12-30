@@ -1,11 +1,12 @@
 import { isEmoji } from "@/lib/emoji";
 import { validReleaseVersion } from "@/lib/whats-new";
+import { isPreference, PREFERENCE_KEYS, type Preferences } from "./preferences";
 
 /** Validation for a profile edit. Pure — no DB access. Partial: only the fields
  *  present in the body are validated and returned, so callers can update just
  *  one thing (e.g. the budget pool) without touching the rest. */
 
-export interface ProfilePatch {
+export interface ProfilePatch extends Preferences {
   name?: string;
   whatsNewSeenVersion?: number;
   personalEmoji?: string | null;
@@ -37,6 +38,12 @@ export function validateProfileUpdate(body: unknown): ProfileValidationResult {
     if (emoji === null || (typeof emoji === "string" && emoji.length <= 16 && isEmoji(emoji)))
       patch.personalEmoji = emoji;
     else errors.push("personalEmoji must be a single emoji");
+  }
+
+  for (const key of PREFERENCE_KEYS) {
+    if (input[key] === undefined) continue;
+    if (isPreference(key, input[key])) Object.assign(patch, { [key]: input[key] });
+    else errors.push(`${key} is invalid`);
   }
 
   if (input.currency !== undefined) {

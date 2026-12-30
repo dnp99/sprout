@@ -3,6 +3,7 @@
 import { useRowNote } from "@/components/shared/row-account";
 import type { ReactNode } from "react";
 import { RecordSummary } from "@/components/shared/RecordSummary";
+import { TransactionIcon } from "@/components/shared/TransactionIcon";
 import { RecordedTime } from "@/components/shared/RecordedTime";
 import { EntitySymbol } from "@/components/ui/EntitySymbol";
 
@@ -60,7 +61,7 @@ export function TransactionCard({
       )}
       <span className="transaction-row-icon shrink-0 text-xl leading-none">
         <TxnSymbol txn={txn}>
-          <EntitySymbol emoji={txn.emoji} />
+          <TransactionIcon merchant={txn.merchant} emoji={txn.emoji} />
         </TxnSymbol>
       </span>
       <div className="min-w-0 flex-1">

@@ -364,6 +364,16 @@
     "currency": "Devise",
     "budgetCycle": "Cycle budgétaire",
     "appearance": "Apparence",
+    "icons": {
+      "category": "Icônes des catégories",
+      "categoryHint": "Un emoji sans icône correspondante reste un emoji.",
+      "emoji": "Emoji",
+      "line": "Icônes au trait",
+      "transaction": "Icône des transactions",
+      "transactionHint": "Un commerce sans logo affiche sa première lettre.",
+      "store": "Logo du commerce",
+      "categoryIcon": "Icône de catégorie"
+    },
     "visualTheme": {
       "label": "Thème visuel",
       "vibrant": "Vibrant",
