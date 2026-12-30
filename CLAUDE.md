@@ -197,7 +197,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
   only responsive layout and interaction sizing differ. Do not introduce a
   separate mobile dark palette.
 - Outside single-record detail/edit views, use compact accessible pencil/trash
-  actions for Edit/Delete. Keep explicit labels in individual editors and
+  actions for Edit/Delete; in Settings → Categories the row itself edits, without a
+  pencil. Keep explicit labels in individual editors and
   destructive confirmations. UI text is non-selectable; editable form text
   retains selection/copy/paste. Both ledgers share the two-level category
   organizer for multiple children, drag ordering and attaching/detaching.

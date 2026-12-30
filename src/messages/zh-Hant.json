@@ -366,7 +366,6 @@
   },
   "settingsPage": {
     "categoryManagement": "分類管理",
-    "categoryScope": "每個帳本都有自己的分類。此處的修改僅用於目前帳本。",
     "title": "設定",
     "editProfileModal": "編輯個人資料",
     "editProfile": "編輯個人資料",
@@ -1865,6 +1864,8 @@
     "details": "群組資訊",
     "members": "成員與邀請",
     "activity": "活動記錄",
+    "organizeShort": "整理",
+    "addShort": "新增",
     "searchCategories": "搜尋分類",
     "noCategories": "沒有符合的分類。",
     "ruleHelp": "規則如何運作",

@@ -16,29 +16,12 @@ export function PersonalCategorySettings() {
   const settings = useTranslations("settingsPage");
   const [organizing, setOrganizing] = useState(false);
   const [editing, setEditing] = useState<Category | null | undefined>();
-  const buttonClass =
-    "min-h-11 rounded-[10px] border border-edge bg-card px-3 text-sm font-semibold text-ink";
   return (
     <section className="surface-mint rounded-[14px] border border-edge p-4">
-      <h2 className="font-bold text-ink">{settings("categoryManagement")}</h2>
-      <p className="mt-2 text-sm text-muted">{settings("categoryScope")}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={`action-button ${buttonClass}`}
-          onClick={() => setOrganizing(true)}
-        >
-          {t("treeTitle")}
-        </button>
-        <button
-          type="button"
-          className={`action-button ${buttonClass}`}
-          onClick={() => setEditing(null)}
-        >
-          {t("addCategory")}
-        </button>
-      </div>
       <CategorySettingsList
+        title={settings("categoryManagement")}
+        onOrganize={() => setOrganizing(true)}
+        onAdd={() => setEditing(null)}
         categories={categories}
         onEdit={(id) => setEditing(categories.find((category) => category.id === id))}
       />

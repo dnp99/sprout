@@ -366,7 +366,6 @@
   },
   "settingsPage": {
     "categoryManagement": "分类管理",
-    "categoryScope": "每个账本都有自己的分类。此处的修改仅用于当前账本。",
     "title": "设置",
     "editProfileModal": "编辑个人资料",
     "editProfile": "编辑个人资料",
@@ -1865,6 +1864,8 @@
     "details": "群组信息",
     "members": "成员与邀请",
     "activity": "活动记录",
+    "organizeShort": "整理",
+    "addShort": "添加",
     "searchCategories": "搜索分类",
     "noCategories": "没有匹配的分类。",
     "ruleHelp": "规则如何运作",

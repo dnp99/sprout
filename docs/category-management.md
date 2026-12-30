@@ -148,8 +148,11 @@ Deleting a parent first checks the promoted child names. If promotion would
 collide with an existing root/path, move or rename that child before deleting
 the parent; the deletion fails before changing any records.
 
-Category management lists now share `CategorySettingsList` across Personal and
-Group. Each parent is a semibold row with its children below an indented branch
-line in lighter, smaller text. Child labels omit repeated parent prefixes; edit
-buttons retain full paths for accessibility and repeated names. Both layouts
-and appearances use the same hierarchy.
+## Settings list
+
+Settings → Categories is `CategorySettingsList` in both ledgers, on phones and desktop.
+Organize and Add sit beside the title. Each category takes one row: pressing it opens the
+edit dialog, so there is no pencil. A parent also shows how many subcategories it has, with
+an arrow that opens them below, indented and lighter. A search opens whatever it finds.
+Child labels omit the parent's name; the edit buttons' accessible names keep the full path,
+because names can repeat. An archived group's list can be opened but not edited.

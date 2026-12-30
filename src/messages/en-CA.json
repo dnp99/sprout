@@ -366,7 +366,6 @@
   },
   "settingsPage": {
     "categoryManagement": "Categories",
-    "categoryScope": "Each ledger keeps its own categories. Changes here stay in this ledger.",
     "title": "Settings",
     "editProfileModal": "Edit profile",
     "editProfile": "Edit profile",
@@ -1865,6 +1864,8 @@
     "details": "Group details",
     "members": "Members & invitations",
     "activity": "Activity",
+    "organizeShort": "Organize",
+    "addShort": "Add",
     "searchCategories": "Search categories",
     "noCategories": "No matching categories.",
     "ruleHelp": "How rules work",
