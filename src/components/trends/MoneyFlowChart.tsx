@@ -66,6 +66,8 @@ export function MoneyFlowChart({
     );
   const ink = (kind: FlowStrand["kind"]) =>
     kind === "left" ? "var(--pos)" : kind === "source" ? CHART_INK : CHART_INK_SOFT;
+  const indent = (strand: FlowStrand) =>
+    strand.kind === "part" ? "pl-11" : families ? "pl-9" : "pl-1.5";
   const amount = (strand: FlowStrand) => (
     <>
       <span className="line-clamp-2 break-words text-meta leading-tight text-muted">
@@ -139,7 +141,16 @@ export function MoneyFlowChart({
             }))}
           />
         </span>
-        <ul className="relative w-[63%] flex-none lg:w-[36%]">
+        <ul className="relative w-max max-w-[63%] flex-none lg:max-w-[45%]">
+          {/* The labels are placed by hand, so this unseen copy gives the column the width
+              of the longest one and leaves the rest of the card to the strands. */}
+          <li className="invisible h-0 overflow-hidden" aria-hidden="true">
+            {out.map((strand) => (
+              <div key={`${strand.kind}:${strand.key}`} className={`ml-3 pr-1.5 ${indent(strand)}`}>
+                {amount(strand)}
+              </div>
+            ))}
+          </li>
           {out.map((strand, index) => {
             const slot = right.slots[index];
             const open =
@@ -171,7 +182,7 @@ export function MoneyFlowChart({
                   type={open ? "button" : undefined}
                   aria-haspopup={open ? "dialog" : undefined}
                   onClick={open}
-                  className={`absolute left-3 right-0 flex min-w-0 flex-col justify-center rounded-[8px] pr-1.5 text-left ${strand.kind === "part" ? "pl-11" : families ? "pl-9" : "pl-1.5"} ${open ? `hover:bg-track ${trendsFocus}` : ""}`}
+                  className={`absolute left-3 right-0 flex min-w-0 flex-col justify-center rounded-[8px] pr-1.5 text-left ${indent(strand)} ${open ? `hover:bg-track ${trendsFocus}` : ""}`}
                   style={slotStyle(slot, rightTop)}
                 >
                   <span className="block w-full min-w-0">{amount(strand)}</span>
