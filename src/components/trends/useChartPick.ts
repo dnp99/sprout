@@ -50,5 +50,17 @@ export function useChartPick<Key>() {
       open();
     },
   });
-  return { picked, setPicked, mark, pickProps };
+
+  /** For something beside the chart that stands for one of its marks, such as a legend row. Only
+   * a mouse picks with it. Moving rather than entering, so a press, which clears the chart like
+   * one anywhere else, does not leave it cleared under a pointer that is still there. */
+  const pointProps = (key: Key) => ({
+    onPointerMove: (event: PointerEvent) => {
+      if (event.pointerType === "mouse") setPicked(key);
+    },
+    onPointerLeave: (event: PointerEvent) => {
+      if (event.pointerType === "mouse") setPicked(null);
+    },
+  });
+  return { picked, setPicked, mark, pickProps, pointProps };
 }

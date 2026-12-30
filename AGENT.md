@@ -181,8 +181,8 @@ All colour and CSS changes must respect the active theme and light/dark mode.
 - Settings is one page per ledger: Your account first, then the open ledger under
   its name, then Help & app; there is no separate account dialog, except that Appearance in the account menus opens over the current page (`AppearanceDialog`). The phone avatar
   and the desktop rail's bottom Account menu (no avatar, name or greeting in the
-  rail) hold the same four entries: What’s new, Settings, Appearance and a separated Sign
-  out. The notification bell sits beside that avatar, and beside the Sprout name in the
+  rail) hold the same three entries: Settings, Appearance and a separated Sign
+  out. The notification bell, which also holds What’s new, sits beside that avatar, and beside the Sprout name in the
   desktop rail ([`docs/notification-bell.md`](docs/notification-bell.md)). The mobile tabs are Home, Transactions (labelled "Records" in the bar
   only), Trends, Budget; Settings is not a tab there, and stays in the desktop
   rail.

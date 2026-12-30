@@ -75,20 +75,42 @@ export function TrendsLineChart({
   // A day still to come has nothing recorded yet.
   const currentAmount = point.currentCents === null ? "—" : fmt.money(point.currentCents);
   const ticks = [0, 9, 19, points.length - 1];
+  /** A usual date too close to the picked one steps aside. Phones have less room for both, and
+   * the first and last reach further, being set inwards from the edge. */
+  const aside = (index: number, edge: boolean) => {
+    if (picked === null) return "";
+    const gap = Math.abs(x(index) - x(active));
+    if (gap < (edge ? 8 : 6)) return "invisible";
+    return gap < (edge ? 27 : 21) ? "invisible lg:visible" : "";
+  };
   return (
     <>
       <ChartFrame
         ticks={axis.ticks}
         maxCents={axis.maxCents}
-        labels={ticks.map((index, position) => (
-          <span
-            key={index}
-            className={`absolute whitespace-nowrap ${position === 0 ? "" : position === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`}
-            style={{ left: `${x(index)}%` }}
-          >
-            {name(index)}
-          </span>
-        ))}
+        labels={
+          <>
+            {ticks.map((index, position) => (
+              <span
+                key={index}
+                className={`absolute whitespace-nowrap ${aside(index, position === 0 || position === ticks.length - 1)} ${position === 0 ? "" : position === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`}
+                style={{ left: `${x(index)}%` }}
+              >
+                {name(index)}
+              </span>
+            ))}
+            {picked !== null && (
+              <span
+                className="absolute -top-0.5 -translate-x-1/2 whitespace-nowrap rounded-[6px] bg-primary px-1.5 py-0.5 text-onprimary"
+                // Under its line, but never past the ends of the axis.
+                style={{ left: `clamp(28px, ${x(active)}%, 100% - 28px)` }}
+                data-axis-day
+              >
+                {name(active)}
+              </span>
+            )}
+          </>
+        }
       >
         <div
           role="slider"

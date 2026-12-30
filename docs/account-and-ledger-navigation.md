@@ -80,7 +80,7 @@ desktop. It is headed in this order, because the parts affect different people:
 2. **The open ledger**, by name: Personal, or the group's name (then Leave or archive).
 3. **Help & app**.
 
-Two menus hold the same four entries, **What’s new**, **Settings**, **Appearance** and
+Two menus hold the same three entries, **Settings**, **Appearance** and
 **Sign out**: the avatar on phones (`MobileAccountMenu`) and the rail's bottom
 Account menu on desktop (`DesktopAccountMenu`), which has no avatar, name or greeting
 and keeps a user icon when collapsed. Settings leads to that page. Appearance opens the

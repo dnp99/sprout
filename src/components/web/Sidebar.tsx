@@ -33,7 +33,7 @@ export function Sidebar() {
   const banks = hasBankAccess(useBankSync(useDesktop()).status);
   const settings: SettingsLink = {
     context: "personal",
-    onOpen: (section) => openPersonalSettings(section ?? null, webView === "settings", router.push),
+    onOpen: () => openPersonalSettings(null, webView === "settings", router.push),
   };
   return (
     <div
@@ -53,7 +53,7 @@ export function Sidebar() {
             <span className="text-lg font-bold tracking-[-0.01em] text-primary">Sprout</span>
           )}
         </Link>
-        <NotificationBell layout="rail" settings={settings} />
+        <NotificationBell layout="rail" context={settings.context} />
       </div>
 
       <button

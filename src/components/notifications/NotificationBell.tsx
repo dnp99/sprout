@@ -3,33 +3,41 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Bell, Settings } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { SettingsLink } from "@/components/settings/MobileAccountMenu";
+import { openAccounts } from "@/components/accounts/open-accounts";
+import { AppearanceDialog } from "@/components/settings/AppearanceDialog";
+import type { HighlightTarget } from "@/components/settings/ReleaseHighlights";
 import { LoadingStatus } from "@/components/ui/LoadingIndicator";
 import { Modal } from "@/components/ui/overlays";
 import { Popover } from "@/components/ui/Popover";
+import { TabList, TabPanel, Tabs } from "@/components/ui/Tabs";
 import { useDesktop } from "@/hooks/useDesktop";
 import type { InboxItem } from "@/lib/inbox/dto";
 import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { InboxList } from "./InboxList";
+import { ReleaseNews } from "./ReleaseNews";
 import { useInbox } from "./useInbox";
 
 const PANEL_WIDTH = 400;
+const TABS = ["inbox", "news"] as const;
+type BellTab = (typeof TABS)[number];
 
-/** The bell: a panel beside the desktop rail, a dialog on phones. Both layouts are mounted
+/** The bell: notifications and What's new, in a panel beside the desktop rail and a dialog on
+ *  phones. Both layouts are mounted
  *  at once, so only the one on screen asks for news or opens. */
 export function NotificationBell({
   layout,
-  settings,
+  context,
   onNavigate,
 }: {
   layout: "rail" | "phone";
-  settings: SettingsLink;
+  context: "personal" | "group";
   /** A group checks for unsaved work before leaving a page. */
   onNavigate?: (href: string) => void;
 }) {
   const t = useTranslations("inbox");
+  const news = useTranslations("whatsNew");
   const router = useRouter();
   const shown = useDesktop() === (layout === "rail");
   const { items, reload, markRead, clear } = useInbox(shown);
@@ -38,6 +46,9 @@ export function NotificationBell({
   const [position, setPosition] = useState<{ left: number; top: number; maxHeight: number }>();
   const [failed, setFailed] = useState<"load" | "clear" | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [tab, setTab] = useState<BellTab>("inbox");
+  const [appearance, setAppearance] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const opening = useRef(0);
@@ -79,6 +90,7 @@ export function NotificationBell({
 
   function toggle(anchor: HTMLButtonElement) {
     if (open) return close();
+    setTab("inbox");
     const rect = anchor.getBoundingClientRect();
     const top = rect.bottom + 8;
     setPosition({
@@ -110,33 +122,33 @@ export function NotificationBell({
     abandonMobileHistoryLayers();
     go();
   }
-  const openItem = (href: string) =>
-    leave(() => (onNavigate ? onNavigate(href) : router.push(href, { scroll: false })));
+  const push = (href: string) =>
+    onNavigate ? onNavigate(href) : router.push(href, { scroll: false });
+  const openItem = (href: string) => leave(() => push(href));
+  function openHighlight(target: HighlightTarget) {
+    if (target === "appearance") {
+      dismiss();
+      setAppearance(true);
+    } else if (target === "accounts") leave(() => openAccounts(push));
+    else openItem(target.href);
+  }
+  function selectTab(next: BellTab) {
+    setTab(next);
+    // The tabs share one scrolling area, which would keep the last one's place.
+    scroller.current?.closest(".overflow-y-auto")?.scrollTo?.({ top: 0 });
+  }
 
-  const settingsButton = (
+  const clearButton = tab === "inbox" && !!view?.length && (
     <button
       type="button"
-      aria-label={t("settings")}
-      title={t("settings")}
-      disabled={settings.disabled}
-      onClick={() => leave(() => settings.onOpen("notifications"))}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-muted hover:bg-track hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 lg:h-9 lg:w-9"
+      disabled={clearing}
+      onClick={() => void clearAll()}
+      className="action-button w-full rounded-[10px] border border-edge font-semibold text-ink disabled:opacity-50 lg:min-h-10 lg:text-label"
     >
-      <Settings size={17} strokeWidth={2} aria-hidden="true" />
+      {t("clearAll")}
     </button>
   );
-  const clearButton = (className: string) =>
-    !!view?.length && (
-      <button
-        type="button"
-        disabled={clearing}
-        onClick={() => void clearAll()}
-        className={`border border-edge font-semibold text-ink disabled:opacity-50 ${className}`}
-      >
-        {t("clearAll")}
-      </button>
-    );
-  const content = (
+  const inbox = (
     <>
       {failed && (
         <div role="alert" className="px-4 py-3 text-label text-danger">
@@ -164,6 +176,24 @@ export function NotificationBell({
         )
       )}
     </>
+  );
+
+  const heading = (
+    <TabList
+      options={[
+        { value: "inbox", label: t("title") },
+        { value: "news", label: news("menu") },
+      ]}
+      label={t("title")}
+      appearance="titles"
+    />
+  );
+  const content = (
+    <div ref={scroller}>
+      <TabPanel values={TABS}>
+        {tab === "inbox" ? inbox : <ReleaseNews onOpen={openHighlight} />}
+      </TabPanel>
+    </div>
   );
 
   return (
@@ -198,38 +228,40 @@ export function NotificationBell({
       {open &&
         createPortal(
           // Portaled content sits outside its ledger, so it restates the ledger's tokens.
-          <div data-ledger-context={settings.context}>
-            {layout === "rail" ? (
-              <div
-                ref={panel}
-                id={id}
-                role="dialog"
-                aria-label={t("title")}
-                tabIndex={-1}
-                className="fixed z-[80] flex flex-col overflow-hidden rounded-[14px] border border-edge bg-card text-ink shadow-lg outline-none"
-                style={{ ...position, width: PANEL_WIDTH }}
-              >
-                <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-                  <h2 className="flex-1 text-[17px] font-bold">{t("title")}</h2>
-                  {clearButton("h-9 rounded-[10px] px-3 text-label hover:bg-track")}
-                  {settingsButton}
+          <div data-ledger-context={context}>
+            <Tabs value={tab} onChange={selectTab}>
+              {layout === "rail" ? (
+                <div
+                  ref={panel}
+                  id={id}
+                  role="dialog"
+                  aria-label={t("title")}
+                  tabIndex={-1}
+                  className="fixed z-[80] flex flex-col overflow-hidden rounded-[14px] border border-edge bg-card text-ink shadow-lg outline-none"
+                  style={{ ...position, width: PANEL_WIDTH }}
+                >
+                  <div className="shrink-0 border-b border-edge px-4 py-1.5">{heading}</div>
+                  <div className="min-h-0 overflow-y-auto overscroll-contain">{content}</div>
+                  {clearButton && (
+                    <div className="shrink-0 border-t border-edge px-4 py-3">{clearButton}</div>
+                  )}
                 </div>
-                <div className="min-h-0 overflow-y-auto overscroll-contain">{content}</div>
-              </div>
-            ) : (
-              <Modal
-                title={t("title")}
-                onClose={close}
-                headerAction={settingsButton}
-                footer={clearButton("action-button") || undefined}
-              >
-                {/* Rows run to the dialog's edges, like the panel's. */}
-                <div className="-mx-6 -mb-6 -mt-4">{content}</div>
-              </Modal>
-            )}
+              ) : (
+                <Modal
+                  title={heading}
+                  label={t("title")}
+                  onClose={close}
+                  footer={clearButton || undefined}
+                >
+                  {/* Rows run to the dialog's edges, like the panel's. */}
+                  <div className="-mx-6 -mb-6 -mt-4">{content}</div>
+                </Modal>
+              )}
+            </Tabs>
           </div>,
           document.body,
         )}
+      {appearance && <AppearanceDialog context={context} onClose={() => setAppearance(false)} />}
     </Popover>
   );
 }

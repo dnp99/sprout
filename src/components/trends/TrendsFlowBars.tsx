@@ -63,6 +63,7 @@ export function TrendsFlowBars({
           return {
             key: point.key,
             name: t("flowMonth", values),
+            empty: !point.incomeCents && !point.spendingCents,
             parts: [
               {
                 key: "income",

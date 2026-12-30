@@ -138,7 +138,7 @@ it("leaves an account opened over Settings for the section chosen in the menu", 
   root = createRoot(host);
   act(() => root.render(<MobileAccountHeader screen="accountDetail" />));
   act(() => host.querySelector<HTMLButtonElement>(".account-avatar-button")!.click());
-  act(() => document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[1].click());
+  act(() => document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[0].click());
   expect(goMobile).toHaveBeenCalledExactlyOnceWith("settings");
   expect(push).not.toHaveBeenCalled();
   expect(window.location.hash).toBe("");

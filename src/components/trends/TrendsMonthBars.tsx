@@ -55,6 +55,8 @@ export function TrendsMonthBars({
             key,
             name: t("monthAmount", { month, amount: fmt.money(cents) }),
             total: fmt.money(cents),
+            // Refunds can bring a month to zero that still has categories to show.
+            empty: !cents && !spending?.bars[index].layerCents.some(Boolean),
             parts: layers
               .map((layer, slot) => ({
                 key: layer ?? "rest",

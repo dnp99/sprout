@@ -9,6 +9,7 @@ import { BreakdownList, type BreakdownListProps } from "./BreakdownList";
 import { ExpandButton } from "./ExpandButton";
 import { SpendingPie } from "./SpendingPie";
 import { PIE_SLICES, trendsCard, trendsFocus } from "./trends-ui";
+import { useRingPick } from "./useRingPick";
 
 /** The rows shown first are the ones with a slice of their own. */
 const INITIAL_ROWS = PIE_SLICES;
@@ -22,7 +23,7 @@ export function TrendsBreakdown({
   onGroupingChange,
   onExpand,
 }: {
-  list: Omit<BreakdownListProps, "slices">;
+  list: Omit<BreakdownListProps, "slices" | "linkRow">;
   totalCents: number;
   groupings: { value: TrendsGrouping; label: string }[];
   onGroupingChange: (grouping: TrendsGrouping) => void;
@@ -35,6 +36,7 @@ export function TrendsBreakdown({
   const group = useTranslations("groupTrends");
   const [expanded, setExpanded] = useState(false);
   const slices = side === "spending" ? pieSlices(rows, PIE_SLICES) : [];
+  const { pick, linkRow } = useRingPick(slices);
   // One full circle would say nothing.
   const pie = slices.length > 1;
   const title = t(side === "income" ? "whereItCameFrom" : "whereItWent");
@@ -64,7 +66,13 @@ export function TrendsBreakdown({
       <div className={pie ? "lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-8" : ""}>
         {pie && (
           <div className="relative lg:static">
-            <SpendingPie slices={slices} totalCents={totalCents} nameOf={nameOf} onOpen={onOpen} />
+            <SpendingPie
+              slices={slices}
+              totalCents={totalCents}
+              nameOf={nameOf}
+              onOpen={onOpen}
+              pick={pick}
+            />
             {/* In the card's corner on desktop, like the other charts' buttons. */}
             <ExpandButton
               chart={title}
@@ -78,6 +86,7 @@ export function TrendsBreakdown({
             {...list}
             rows={expanded ? rows : rows.slice(0, INITIAL_ROWS)}
             slices={pie ? PIE_SLICES : 0}
+            linkRow={pie ? linkRow : undefined}
           />
           {rows.length > INITIAL_ROWS && (
             <button

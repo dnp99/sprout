@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useFormatters } from "@/i18n/useFormatters";
 import type { PieSlice } from "@/lib/pie-slices";
 import { FULL_PIE_SLICES, PIE_SLICES, sliceInk } from "./trends-ui";
-import { useChartPick } from "./useChartPick";
+import type { RingPick } from "./useRingPick";
 
 /** Half the gap between neighbouring slices, in hundredths of a turn. */
 const GAP = 0.3;
@@ -18,18 +18,20 @@ export function SpendingPie({
   totalCents,
   nameOf,
   onOpen,
+  pick: { picked, pickProps },
   full = false,
 }: {
   slices: PieSlice[];
   totalCents: number;
   nameOf: (key: string) => string;
   onOpen: (key: string) => void;
+  /** Shared with the list, whose rows light up with their slices. */
+  pick: RingPick["pick"];
   /** Larger, with more slices of their own. */
   full?: boolean;
 }) {
   const t = useTranslations("trendsPage");
   const fmt = useFormatters();
-  const { picked, pickProps } = useChartPick<number>();
   const slice = picked === null ? undefined : slices[picked];
   return (
     <div
@@ -42,6 +44,7 @@ export function SpendingPie({
           const turn = share * 100;
           // A slice too thin for its gaps keeps its true width, never a neighbour's.
           const length = Math.max(Math.min(turn, 0.4), turn - GAP * 2);
+          const ink = sliceInk(key === null ? null : index, full ? FULL_PIE_SLICES : PIE_SLICES);
           return (
             <circle
               key={key ?? "rest"}
@@ -54,9 +57,10 @@ export function SpendingPie({
               strokeDasharray={`${length} ${100 - length}`}
               // Counted back from a full turn: older Safari ignores negative offsets.
               strokeDashoffset={100 - start * 100 - (turn - length) / 2}
-              className={`transition-opacity ${key === null ? "" : "cursor-pointer"} ${picked === null || picked === index ? "" : "opacity-40"}`}
+              className={`transition-opacity ${key === null ? "" : "cursor-pointer"} ${picked === null || picked === index ? "" : "opacity-25"}`}
               style={{
-                stroke: sliceInk(key === null ? null : index, full ? FULL_PIE_SLICES : PIE_SLICES),
+                // Mono fills the picked slice, as its own grey can be paler than a faded black.
+                stroke: picked === index ? `var(--chart-slice-picked, ${ink})` : ink,
                 pointerEvents: "stroke",
               }}
               {...pickProps(index, key === null ? undefined : () => onOpen(key))}

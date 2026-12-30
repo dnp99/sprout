@@ -207,8 +207,13 @@ it("reads both months at a chosen day from one keyboard stop", () => {
   // The same day beside the line, until the chart is left.
   const details = () => host.querySelector('[role="tooltip"]')?.textContent;
   expect(details()).toBe("Oct 2Oct$250Sep$0");
+  // And on the axis under it, in place of the usual date it would run into.
+  const axisDay = () => host.querySelector("[data-axis-day]");
+  expect(axisDay()!.textContent).toBe("Oct 2");
+  expect(axisDay()!.parentElement!.firstElementChild!.className).toContain("invisible");
   press("Escape");
   expect(details()).toBeUndefined();
+  expect(axisDay()).toBeNull();
 });
 
 it("describes a month without leaving the page, and steps a range by its own length", () => {
@@ -542,6 +547,26 @@ it("describes a month on the first tap and closes it on the second", () => {
   expect(onScopeChange).not.toHaveBeenCalled();
 });
 
+it("leaves a month with no money alone, by mouse, tap or keyboard", () => {
+  for (const side of ["both", "spending"] as const) {
+    render({ period: "6m", side });
+    const tooltip = () => host.querySelector('[role="tooltip"]');
+    const empty = button("July 2026");
+    act(() => {
+      const over = new MouseEvent("pointerover", { bubbles: true });
+      Object.defineProperty(over, "pointerType", { value: "mouse" });
+      empty.dispatchEvent(over);
+    });
+    act(() => empty.focus());
+    expect(tooltip()).toBeNull();
+    touch(button("September 2026"));
+    expect(tooltip()).not.toBeNull();
+    touch(empty);
+    expect(tooltip()).toBeNull();
+    expect(host.querySelector("[data-month-mark].opacity-30")).toBeNull();
+  }
+});
+
 it("closes one chart's details when another is tapped", () => {
   render({
     period: "6m",
@@ -557,6 +582,46 @@ it("closes one chart's details when another is tapped", () => {
   expect(host.querySelector('[role="tooltip"]')).not.toBeNull();
   touch(host.querySelector("[data-spending-pie] circle")!);
   expect(host.querySelector('[role="tooltip"]')).toBeNull();
+});
+
+it("marks a slice's row and a row's slice, but nothing for everything else", () => {
+  const many = Array.from({ length: 9 }, (_, index) =>
+    row(`c${index}`, "2026-10-06", -1000 * (20 - index), {
+      categoryId: `c${index}`,
+      categoryName: `Category ${index}`,
+    }),
+  );
+  render({ transactions: many });
+  click("View all (9)");
+  const pie = host.querySelector("[data-spending-pie]")!;
+  const slices = pie.querySelectorAll("circle");
+  const rows = host.querySelectorAll(".trends-row-filled");
+  const marked = () => [...rows].flatMap((item, at) => (item.matches("[data-picked]") ? at : []));
+  const mouse = (type: string, target: Element) =>
+    act(() => {
+      const event = new MouseEvent(type, { bubbles: true });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      target.dispatchEvent(event);
+    });
+  mouse("pointerover", slices[1]);
+  expect(marked()).toEqual([1]);
+  mouse("pointerout", slices[1]);
+  expect(marked()).toEqual([]);
+  // The last slice gathers rows 7 to 9; the seventh row must not pass for it.
+  mouse("pointerover", slices[6]);
+  expect(pie.textContent).toContain("Everything else");
+  expect(marked()).toEqual([]);
+  mouse("pointerout", slices[6]);
+  mouse("pointermove", rows[6]);
+  expect(pie.textContent).toContain("Total");
+  mouse("pointermove", rows[2]);
+  expect(pie.textContent).toBe("$180Category 2");
+  mouse("pointerout", rows[2]);
+  expect(pie.textContent).toContain("Total");
+  touch(slices[0]);
+  expect(marked()).toEqual([0]);
+  touch(host.querySelector("h2")!);
+  expect(marked()).toEqual([]);
 });
 
 it("names a slice on the first tap and opens its records on the second", () => {

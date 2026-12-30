@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 export function Modal({
   onClose,
   title,
+  label = typeof title === "string" ? title : undefined,
   titleAccessory,
   subtitle,
   children,
@@ -22,6 +23,8 @@ export function Modal({
 }: {
   onClose: () => void;
   title: React.ReactNode;
+  /** The dialog's name when its title is more than text, such as tabs. */
+  label?: string;
   /** Rendered inline beside the title (e.g. a context switcher on desktop). */
   titleAccessory?: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -60,7 +63,7 @@ export function Modal({
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === "string" ? title : undefined}
+        aria-label={label}
         // Cap the height and scroll internally so tall content (e.g. the
         // category icon/color picker) stays usable on short viewports.
         className={`flex max-h-[calc(var(--app-viewport-height,100dvh)-max(1rem,env(safe-area-inset-top))-max(1rem,env(safe-area-inset-bottom)))] min-h-0 w-full flex-col overflow-hidden rounded-[16px] border border-edge bg-card shadow-2xl ${className}`}

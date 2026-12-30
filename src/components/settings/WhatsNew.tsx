@@ -5,31 +5,25 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  ArrowRightLeft,
-  ArrowUpRight,
-  Bell,
-  Landmark,
-  Palette,
-  Shapes,
-  Sparkles,
-  Split,
-  TrendingUp,
-} from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
-import { fetchBankSync } from "@/lib/bank-sync/client";
 import { CURRENT_RELEASE, hasUnseenRelease } from "@/lib/whats-new";
 import { abandonMobileHistoryLayers } from "@/lib/pwa/mobile-history";
 import { useStore } from "@/state/store";
 import { openAccounts } from "@/components/accounts/open-accounts";
 import { AppearanceDialog } from "./AppearanceDialog";
+import {
+  ReleaseHighlights,
+  useCanConnectBank,
+  useReleaseDate,
+  type HighlightTarget,
+} from "./ReleaseHighlights";
 
 const BUSY = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-install-offer]';
 
 /** One account acknowledgement covers both dismissal and following a release highlight. */
 export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   const t = useTranslations("whatsNew");
-  const locale = useStore((s) => s.locale);
   const seen = useStore((s) => s.user.whatsNewSeenVersion);
   const acknowledge = useStore((s) => s.acknowledgeRelease);
   const router = useRouter();
@@ -37,18 +31,8 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const lock = useRef(false);
-  // Bank sync is invite-only for now. Everyone hears about it, but only people who
-  // can use it are sent to it. Null until known, so the text never changes in view.
-  const [canConnect, setCanConnect] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetchBankSync()
-      .then(({ enabled }) => live && setCanConnect(enabled))
-      .catch(() => live && setCanConnect(false));
-    return () => {
-      live = false;
-    };
-  }, []);
+  const canConnect = useCanConnectBank();
+  const date = useReleaseDate();
   const [appearance, setAppearance] = useState(false);
   const finish = async (then: () => void = onDone) => {
     if (lock.current) return;
@@ -65,75 +49,26 @@ export function WhatsNewDialog({ onDone }: { onDone: () => void }) {
       setBusy(false);
     }
   };
-  const date = new Date(`${CURRENT_RELEASE.publishedOn}T12:00:00Z`).toLocaleDateString(locale, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
   if (canConnect === null) return null;
-  const group = /^\/groups\/[^/]+/.exec(pathname)?.[0];
   const context = pathname.startsWith("/groups") ? "group" : "personal";
   if (appearance) return <AppearanceDialog context={context} onClose={onDone} />;
-  const go = (href: string) => () => {
+  const follow = (target: HighlightTarget) => () => {
+    if (target === "appearance") return setAppearance(true);
     onDone();
+    if (target === "accounts") return openAccounts(router.push);
     abandonMobileHistoryLayers();
-    router.push(href);
+    router.push(target.href);
   };
-  const highlights = [
-    { key: "themes", icon: Palette, open: () => setAppearance(true) },
-    canConnect
-      ? {
-          key: "banks",
-          icon: Landmark,
-          open: () => {
-            onDone();
-            openAccounts(router.push);
-          },
-        }
-      : { key: "banksSoon", icon: Landmark },
-    // Only Personal records can move, so this leaves a group; Trends stays in it.
-    { key: "move", icon: ArrowRightLeft, open: go("/transactions") },
-    { key: "trends", icon: TrendingUp, open: go(`${group ?? ""}/trends`) },
-    { key: "bell", icon: Bell },
-    { key: "icons", icon: Shapes, open: () => setAppearance(true) },
-    { key: "split", icon: Split },
-  ];
   // Keep the overlay outside responsive Settings trees when the viewport changes.
   return createPortal(
     <div data-ledger-context={context}>
       <Modal title={t("title")} subtitle={date} width={480} onClose={() => void finish()}>
-        <div className="space-y-2">
-          {highlights.map(({ key, icon: Icon, open }) => (
-            <section
-              key={key}
-              className="flex items-start gap-3 rounded-[14px] border border-edge bg-track px-4 py-3"
-            >
-              <Icon
-                size={17}
-                strokeWidth={2}
-                className="mt-0.5 shrink-0 text-primary"
-                aria-hidden
-              />
-              <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-ink">{t(`${key}.title`)}</h3>
-                <p className="mt-0.5 text-[13px] leading-normal text-muted">{t(`${key}.body`)}</p>
-                {/* The 44px tap area reaches into the spacing around the link. */}
-                {open && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void finish(open)}
-                    className="-mb-3 -mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-primary disabled:opacity-50"
-                  >
-                    {t(`${key}.action`)}
-                    <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
-                  </button>
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
+        <ReleaseHighlights
+          look="cards"
+          canConnect={canConnect}
+          disabled={busy}
+          onOpen={(target) => void finish(follow(target))}
+        />
         {error && (
           <p role="alert" className="mt-3 text-sm text-danger">
             {t("saveFailed")}

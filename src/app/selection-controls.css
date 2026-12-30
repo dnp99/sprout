@@ -326,6 +326,34 @@
   word-break: normal;
 }
 
+/* Tabs in the place of a heading. Each name stays whole on one line; only when both cannot
+   fit does the second move below the first. */
+.choice-track[data-layout="segments"][data-appearance="titles"] {
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.choice-track[data-appearance="titles"] > .choice-item {
+  flex: none;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.choice-track[data-appearance="titles"] > .choice-item[data-active="true"] {
+  color: var(--fg);
+  font-weight: 700;
+}
+/* Cozy's muted ink is almost its full ink, which would hide which tab is open. */
+:root[data-visual-theme="cozy"]:not(.dark) .choice-track[data-appearance="titles"] {
+  --choice-idle: color-mix(in srgb, var(--muted) 84%, var(--card));
+}
+.choice-track[data-appearance="titles"] > .choice-item:is([data-active="true"], :hover) {
+  background: transparent !important;
+}
+
 /* Slim tracks on phones: the gap around the fill belongs to the 44px button
    instead of the track, so the control loses height but the tap area doesn't.
    !important because the hover and active fills reset background-clip. */

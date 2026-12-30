@@ -63,7 +63,7 @@ export function AccountHeader({
         )
       )}
       <div className="flex shrink-0 items-center">
-        <NotificationBell layout="phone" settings={settings} onNavigate={onNavigate} />
+        <NotificationBell layout="phone" context={settings.context} onNavigate={onNavigate} />
         <MobileAccountMenu settings={settings} />
       </div>
     </div>
