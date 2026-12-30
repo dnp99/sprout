@@ -259,3 +259,47 @@ it("points to Settings for changing categories, unless the group is archived", (
   render(data("2026-12-01"));
   expect(button("Settings → Categories")).toBeUndefined();
 });
+
+it("lists categories with and without subcategories in one card, opening parents in place", () => {
+  const categories = [...data().categories, { ...category("wifi", "Wi-Fi", null) }];
+  render({
+    ...data(),
+    categories,
+    summary: { categorySpending: { groceries: 2500, wifi: 5600 }, spendingCents: 8100 },
+  } as unknown as GroupSnapshot);
+  expect(host.querySelectorAll(".budget-section-rows")).toHaveLength(1);
+  const row = (name: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>(".budget-section-rows button")].find((b) =>
+      b.textContent!.includes(name),
+    )!;
+  expect(row("Wi-Fi").hasAttribute("aria-expanded")).toBe(false);
+  act(() => row("Food").click());
+  expect(row("Food").getAttribute("aria-expanded")).toBe("true");
+  expect(row("Groceries")).toBeDefined();
+  expect(onOpenCategory).not.toHaveBeenCalled();
+  act(() => row("Wi-Fi").click());
+  expect(onOpenCategory).toHaveBeenCalledWith("wifi", false);
+});
+
+it("keeps a parent's unused subcategories inside it", () => {
+  const categories = [
+    category("car", "Car", null),
+    category("fuel", "Fuel", "car"),
+    category("car-tickets", "Tickets", "car"),
+    category("travel", "Travel", null),
+    category("travel-tickets", "Tickets", "travel"),
+  ];
+  render({
+    ...data(),
+    categories,
+    budget: { poolCents: 100000, allocations: {}, exists: true },
+    summary: { categorySpending: { fuel: 2500 }, spendingCents: 2500 },
+  } as unknown as GroupSnapshot);
+  // Travel and its Tickets are not in use at all, so they wait at the end of the card.
+  expect(button("Show 2 unused categories")).toBeDefined();
+  expect(button("Show 1 unused category")).toBeUndefined();
+  openFamily();
+  act(() => button("Show 1 unused category")!.click());
+  expect(host.textContent).toContain("Tickets");
+  expect(host.textContent).not.toContain("Travel");
+});

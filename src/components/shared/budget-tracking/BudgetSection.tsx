@@ -8,14 +8,13 @@ import {
   familyOverCount,
   keepOrder,
   organizeBudgetRows,
-  type BudgetCluster,
 } from "@/lib/budget-organize";
 import type { BudgetCategoryRow, BudgetGroup } from "@/lib/budget-view";
 import { formatMoney } from "@/lib/format";
 import { useStore } from "@/state/store";
 import { BudgetColumnsHeading, BudgetColumnsRow } from "./BudgetColumns";
 import type { FamilyDisclosure } from "./FamilyToggle";
-import { BudgetLeft, BudgetRow, SetBudgetLink } from "./BudgetRow";
+import { BudgetLeft, BudgetRow } from "./BudgetRow";
 import type { BudgetPlanning } from "./usePlannedAmount";
 
 export interface BudgetRowActions {
@@ -56,6 +55,33 @@ export function UnusedToggle({
   );
 }
 
+/** Rows with nothing planned or spent, behind their own Show / Hide row when `fold` is set. */
+function UnusedRows({
+  rows,
+  fold,
+  children,
+}: {
+  rows: BudgetCategoryRow[];
+  fold: boolean;
+  children: (row: BudgetCategoryRow) => ReactNode;
+}) {
+  const t = useTranslations("budget");
+  const [shown, setShown] = useState(false);
+  if (!rows.length) return null;
+  return (
+    <>
+      {(!fold || shown) && rows.map(children)}
+      {fold && (
+        <div className="border-t border-edge">
+          <UnusedToggle open={shown} onToggle={() => setShown(!shown)}>
+            {shown ? t("hideUnused") : t("showUnused", { count: rows.length })}
+          </UnusedToggle>
+        </div>
+      )}
+    </>
+  );
+}
+
 interface RowPlace {
   nested?: boolean;
   general?: boolean;
@@ -63,7 +89,7 @@ interface RowPlace {
   family?: FamilyDisclosure;
 }
 
-/** One collapsible section: a plain heading on the page, and its categories in one card
+/** One collapsible section, or a group's whole list, which has no heading: a plain heading on the page, and its categories in one card
  *  below. The heading has the section's totals and over-budget count, so a closed section
  *  cannot hide a problem. */
 export function BudgetSection({
@@ -86,11 +112,10 @@ export function BudgetSection({
 }) {
   const t = useTranslations("budget");
   const locale = useStore((s) => s.locale);
-  const [showUnused, setShowUnused] = useState(false);
   // Set by the first amount edited here; until then what needs attention comes first.
   const [order, setOrder] = useState<string[] | null>(null);
   const organized = useMemo(() => {
-    const rows = organizeBudgetRows(group.rows, group.familyId);
+    const rows = organizeBudgetRows(group.rows, group.whole);
     return order ? keepOrder(rows, order) : rows;
   }, [group, order]);
   const { clusters, unused, overCount } = organized;
@@ -100,13 +125,8 @@ export function BudgetSection({
   const amounts = planned
     ? t("budgetAndSpent", { budget: money(group.budgetCents), spent: money(group.spentCents) })
     : t("spentAmount", { amount: money(group.spentCents) });
-  // In a group the section heading is the family's, so it carries its link.
-  const sectionFamily = clusters.find(
-    (cluster) => cluster.family?.categoryId === group.familyId,
-  )?.family;
-  const isFamily = ({ family }: BudgetCluster) => !!family && family.categoryId !== group.familyId;
   // Every row keeps the chevron's space once one has it, so names line up.
-  const gutter = clusters.some(isFamily);
+  const gutter = clusters.some((cluster) => cluster.family);
   const row = (
     item: BudgetCategoryRow,
     { nested = false, general = false, family }: RowPlace = {},
@@ -126,39 +146,45 @@ export function BudgetSection({
         {...shared}
         hasBudget={hasBudget}
         onSetBudget={actions.onSetBudget}
+        stacked={group.whole}
       />
     ) : (
       <BudgetColumnsRow
         key={item.categoryId}
         {...shared}
-        // A group section's own family is edited on the section heading.
-        general={general || item.categoryId === group.familyId}
         onEdit={actions.onEdit}
         planning={actions.planning}
         onStartEdit={holdOrder}
       />
     );
   };
+  const familySize = (id: string) =>
+    group.rows.filter((item) => item.categoryId === id || item.parentId === id).length;
+  // In a group's one list, a parent keeps its own unused subcategories: two parents can each
+  // have a "Tickets". Only families with nothing in use fold away at the end.
+  const unusedIn = (id: string) =>
+    group.whole ? unused.filter((item) => item.categoryId === id || item.parentId === id) : [];
+  const kept = new Set(
+    clusters.flatMap(({ family }) => (family ? unusedIn(family.categoryId) : [])),
+  );
+  const loose = unused.filter((item) => !kept.has(item));
   // With nothing in use there is no list to shorten, so show the rows directly.
-  const foldUnused = clusters.length > 0 && unused.length > 0;
+  const foldUnused = clusters.length > 0;
 
   return (
     <section>
-      {!compact && (
+      {!group.whole && !compact && (
         <BudgetColumnsHeading
           group={group}
-          family={sectionFamily}
           open={open}
           onToggle={() => onToggle(!open)}
           overLabel={
             hasBudget && overCount > 0 ? t("overBudgetCount", { count: overCount }) : undefined
           }
-          planning={actions.planning}
-          onStartEdit={holdOrder}
           pencil={!!actions.onEdit}
         />
       )}
-      {compact && (
+      {!group.whole && compact && (
         <div className="flex items-center">
           <button
             type="button"
@@ -194,14 +220,6 @@ export function BudgetSection({
               </span>
             </span>
           </button>
-          {hasBudget && sectionFamily?.canBudget && actions.onSetBudget && (
-            <span className="pr-3.5">
-              <SetBudgetLink
-                name={group.label}
-                onClick={() => actions.onSetBudget?.(sectionFamily.categoryId)}
-              />
-            </span>
-          )}
         </div>
       )}
       {open && (
@@ -210,7 +228,7 @@ export function BudgetSection({
         >
           {clusters.map((cluster) => {
             const { family, rows } = cluster;
-            if (!family || !isFamily(cluster)) return rows.map((item) => row(item));
+            if (!family) return rows.map((item) => row(item));
             const shown = familyOpen(family.categoryId);
             return (
               <div
@@ -224,6 +242,7 @@ export function BudgetSection({
                     open: shown,
                     onToggle: () => onToggleFamily(family.categoryId, !shown),
                     overCount: hasBudget ? familyOverCount(cluster) : 0,
+                    count: group.whole ? familySize(family.categoryId) : undefined,
                   },
                 })}
                 {shown && (
@@ -231,19 +250,23 @@ export function BudgetSection({
                     {rows.map((item) =>
                       row(item, { nested: true, general: item.categoryId === family.categoryId }),
                     )}
+                    <UnusedRows rows={unusedIn(family.categoryId)} fold={rows.length > 0}>
+                      {(item) =>
+                        row(item, { nested: true, general: item.categoryId === family.categoryId })
+                      }
+                    </UnusedRows>
                   </div>
                 )}
               </div>
             );
           })}
-          {(!foldUnused || showUnused) && unused.map((item) => row(item))}
-          {foldUnused && (
-            <div className="border-t border-edge">
-              <UnusedToggle open={showUnused} onToggle={() => setShowUnused(!showUnused)}>
-                {showUnused ? t("hideUnused") : t("showUnused", { count: unused.length })}
-              </UnusedToggle>
-            </div>
-          )}
+          <UnusedRows rows={loose} fold={foldUnused}>
+            {(item) =>
+              row(item, {
+                nested: group.whole && loose.some((other) => other.categoryId === item.parentId),
+              })
+            }
+          </UnusedRows>
         </div>
       )}
     </section>

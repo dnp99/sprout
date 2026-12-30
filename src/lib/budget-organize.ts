@@ -28,9 +28,9 @@ const urgency = ({ family, rows }: BudgetCluster) =>
   Math.min(...[...(family ? [family] : []), ...rows].map((row) => RANK[row.status]));
 
 /** Order rows so what needs attention comes first, keeping families together.
- *  Ties keep the ledger's own order (sort is stable). `familyId` names the parent
- *  when the whole section is one family (groups), whose heading is the section's. */
-export function organizeBudgetRows(rows: BudgetCategoryRow[], familyId?: string): OrganizedRows {
+ *  Ties keep the ledger's own order (sort is stable). `keepParents` gives every
+ *  parent in use its heading, however few of its subcategories are (groups). */
+export function organizeBudgetRows(rows: BudgetCategoryRow[], keepParents = false): OrganizedRows {
   const nodes = buildBudgetTree(
     rows.map((row) => ({ id: row.categoryId, parentId: row.parentId, row })),
     {},
@@ -40,10 +40,12 @@ export function organizeBudgetRows(rows: BudgetCategoryRow[], familyId?: string)
   const clusters = nodes.flatMap(({ root: { row: root }, children }): BudgetCluster[] => {
     const all = children.map((child) => child.row);
     const active = all.filter((row) => row.status !== "unused");
-    const section = root.categoryId === familyId;
     const used = root.status !== "unused";
     const family =
-      section || (active.length > 0 && (used || active.length > 1)) ? familyRow(root, all) : null;
+      (keepParents && used && all.length > 0) ||
+      (active.length > 0 && (keepParents || used || active.length > 1))
+        ? familyRow(root, all)
+        : null;
     if (!family) {
       const single = used ? [root] : active;
       overCount += single.filter((row) => row.status === "over").length;
@@ -60,13 +62,8 @@ export function organizeBudgetRows(rows: BudgetCategoryRow[], familyId?: string)
       ...active.map((row) => ({ ...row, ...quiet })),
     ].sort((a, b) => RANK[a.status] - RANK[b.status]);
     // One problem counts once: the family, or the subcategories when it is fine.
-    // A group's section heading already says that it is over.
     overCount +=
-      family.status === "over"
-        ? section
-          ? 0
-          : 1
-        : members.filter((row) => row.status === "over").length;
+      family.status === "over" ? 1 : members.filter((row) => row.status === "over").length;
     return [{ family, rows: members }];
   });
   return {
@@ -119,7 +116,7 @@ export function organizeSections(groups: BudgetGroup[]): {
 /** Which sections start open: single categories and Fixed, whose families start closed.
  *  Flexible opens too when there is no Fixed, or the page would list nothing. */
 export function startsOpen(group: BudgetGroup, groups: readonly BudgetGroup[]): boolean {
-  if (group.startCollapsed || group.familyId) return false;
+  if (group.startCollapsed) return false;
   return group.id !== "flexible" || !groups.some((other) => other.id === "fixed");
 }
 

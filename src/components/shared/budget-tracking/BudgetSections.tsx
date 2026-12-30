@@ -62,7 +62,7 @@ export function BudgetSections({
         <BudgetSection
           key={`${monthKey}:${group.id}`}
           group={group}
-          open={sections.isOpen(group.id, startsOpen(group, groups))}
+          open={!!group.whole || sections.isOpen(group.id, startsOpen(group, groups))}
           onToggle={(open) => sections.setOpen(group.id, open)}
           familyOpen={(id) => sections.isOpen(`family:${id}`, false)}
           onToggleFamily={(id, open) => sections.setOpen(`family:${id}`, open)}

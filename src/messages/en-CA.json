@@ -189,7 +189,6 @@
     "budgetAndSpent": "{spent} of {budget}",
     "spentAmount": "{amount} spent",
     "categoryCount": "{count, plural, one {# category} other {# categories}}",
-    "otherCategories": "Other categories",
     "noBudgetYet": "No budget for {month} yet",
     "spentSoFar": "{amount} spent so far. Set a budget to see what’s left.",
     "setBudget": "Set a budget",

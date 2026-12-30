@@ -137,14 +137,18 @@ it("skips the heading when only one row of a family is in use", () => {
   expect(clusters[0].family).toBeNull();
 });
 
-it("leaves the family verdict to a group's section heading", () => {
+it("keeps a group's parent as the heading of its only used subcategory", () => {
   const { clusters, overCount } = organizeBudgetRows(
-    [row("food", 100, 0), covered("cafes", 200, "food")],
-    "food",
+    [row("food", 0, 0), row("cafes", 100, 200, "food"), row("wifi", 0, 0)],
+    true,
   );
-  expect(clusters[0].family?.status).toBe("over");
+  expect(clusters).toHaveLength(1);
+  expect(clusters[0].family?.categoryId).toBe("food");
   expect(clusters[0].rows.map((r) => r.categoryId)).toEqual(["cafes"]);
-  expect(overCount).toBe(0);
+  expect(overCount).toBe(1);
+  // A budget on the parent alone is enough to keep its subcategories under it.
+  const planned = organizeBudgetRows([row("food", 100, 0), covered("cafes", 0, "food")], true);
+  expect(planned.clusters[0]).toMatchObject({ family: { categoryId: "food" }, rows: [] });
 });
 
 it("folds unused sections unless every section is unused", () => {
