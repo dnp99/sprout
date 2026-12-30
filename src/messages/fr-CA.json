@@ -228,6 +228,24 @@
     "yesterday": "Hier",
     "recordedAt": "Saisi le {time}"
   },
+  "categorySet": {
+    "title": "Quel niveau de détail pour vos catégories?",
+    "intro": "Chaque achat va dans une catégorie, pour que vous voyiez où va votre argent.",
+    "simple": {
+      "name": "Simple",
+      "body": "{count} catégories courantes. Rapides à choisir et faciles à budgéter. Idéal pour commencer."
+    },
+    "detailed": {
+      "name": "Détaillé",
+      "body": "{count} catégories et {children} sous-catégories. Montre précisément où va l’argent, mais il y a plus de choix chaque fois."
+    },
+    "example": "Par exemple :",
+    "later": "Vous pouvez ajouter, renommer ou supprimer des catégories en tout temps dans Paramètres → Catégories.",
+    "failed": "Votre choix n’a pas été enregistré. Vérifiez votre connexion et réessayez.",
+    "saving": "Enregistrement…",
+    "group": "Catégories de départ",
+    "continue": "Continuer"
+  },
   "checklist": {
     "captureTools": "Outils de saisie",
     "voiceText": "Voix et texte",
@@ -348,7 +366,7 @@
   },
   "settingsPage": {
     "categoryManagement": "Catégories",
-    "categoryScope": "Les registres personnels et de groupe commencent avec les mêmes catégories par défaut. Les ajouts et modifications restent propres à chaque registre.",
+    "categoryScope": "Chaque registre a ses propres catégories. Les modifications faites ici restent dans ce registre.",
     "title": "Réglages",
     "editProfileModal": "Modifier le profil",
     "editProfile": "Modifier le profil",

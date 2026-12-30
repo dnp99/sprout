@@ -58,6 +58,8 @@ export interface SummaryData {
   incomeSources: IncomeSource[];
   budgetChanges: BudgetChange[];
   businesses: Business[];
+  /** First run: ask how detailed the categories should be before showing the ledger. */
+  askCategorySet: boolean;
 }
 
 /** Phase 1 of the two-phase load: the fast summary payload. Time-boxed so a
@@ -75,6 +77,7 @@ export async function fetchSummary(signal?: AbortSignal): Promise<SummaryData> {
     incomeSources: body.incomeSources ?? [],
     budgetChanges: body.budgetChanges ?? [],
     businesses: body.businesses ?? [],
+    askCategorySet: body.askCategorySet ?? false,
   };
 }
 

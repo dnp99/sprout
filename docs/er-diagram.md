@@ -19,6 +19,7 @@ are signed integer **cents**.
 │ personal_emoji   (nullable = 👤) │
 │ visual_theme, color_mode (nullable = not chosen) │
 │ category_icons, transaction_icon (nullable = default) │
+│ category_set     (nullable = never asked) │
 │ password_hash    (nullable)  │
 │ google_subject   (unique, nullable) │
 │ created_at, updated_at       │

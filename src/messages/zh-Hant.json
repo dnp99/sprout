@@ -228,6 +228,24 @@
     "yesterday": "昨天",
     "recordedAt": "記錄於 {time}"
   },
+  "categorySet": {
+    "title": "您希望分類有多詳細？",
+    "intro": "每筆消費都會歸入一個分類，方便您了解錢花在哪裡。",
+    "simple": {
+      "name": "簡單",
+      "body": "{count} 個日常分類。選擇快捷，便於做預算，適合剛開始使用。"
+    },
+    "detailed": {
+      "name": "詳細",
+      "body": "{count} 個分類，含 {children} 個子分類。能準確顯示錢花在哪裡，但每次可選項目更多。"
+    },
+    "example": "例如：",
+    "later": "您可以隨時在「設定 → 分類」中新增、重新命名或刪除分類。",
+    "failed": "未能儲存您的選擇。請檢查網路連線後重試。",
+    "saving": "正在儲存…",
+    "group": "初始分類",
+    "continue": "繼續"
+  },
   "checklist": {
     "captureTools": "記帳工具",
     "voiceText": "語音與文字",
@@ -348,7 +366,7 @@
   },
   "settingsPage": {
     "categoryManagement": "分類管理",
-    "categoryScope": "個人與群組帳本使用相同的初始預設分類。自行新增的分類及後續修改僅用於各自帳本，不會互相同步。",
+    "categoryScope": "每個帳本都有自己的分類。此處的修改僅用於目前帳本。",
     "title": "設定",
     "editProfileModal": "編輯個人資料",
     "editProfile": "編輯個人資料",

@@ -23,6 +23,7 @@ import {
 import { keepPrivateDetails, takePurchases } from "@/lib/group-personal/move";
 import { syncGroupPersonal } from "@/lib/group-personal/sync";
 import { groupPersonalContext } from "@/lib/group-personal/repository";
+import type { CategorySet } from "@/lib/categories/category-set";
 import { buildDefaultCategories } from "@/lib/categories/default-tree";
 import { groupContext, lockUser, activity, type GroupTx } from "./context";
 import { balances, transfers, monthlySummary } from "./accounting";
@@ -75,10 +76,16 @@ export async function listGroups(userId: string): Promise<GroupListItem[]> {
   }));
 }
 /** Account locking makes a retried create safe before its owner membership exists. */
-export async function createGroup(userId: string, name: string, key: string = randomUUID()) {
+export async function createGroup(
+  userId: string,
+  name: string,
+  key: string = randomUUID(),
+  /** Absent from pages opened before the choice existed; they still get the full list. */
+  categorySet?: CategorySet,
+) {
   return getDb().transaction(async (tx) => {
     const user = await lockUser(tx, userId);
-    const digest = hashToken(JSON.stringify({ type: "create", name }));
+    const digest = hashToken(JSON.stringify({ type: "create", name, categorySet }));
     const [receipt] = await tx
       .select({ mutation: groupMutations })
       .from(groupMutations)
@@ -100,15 +107,17 @@ export async function createGroup(userId: string, name: string, key: string = ra
       .values({ groupId: group.id, userId, name: user.name, role: "owner" })
       .returning();
     await tx.insert(groupCategories).values(
-      buildDefaultCategories(randomUUID).map(({ id, parentId, sortOrder, name, emoji, color }) => ({
-        id,
-        parentId,
-        sortOrder,
-        groupId: group.id,
-        name,
-        emoji,
-        color,
-      })),
+      buildDefaultCategories(randomUUID, categorySet).map(
+        ({ id, parentId, sortOrder, name, emoji, color }) => ({
+          id,
+          parentId,
+          sortOrder,
+          groupId: group.id,
+          name,
+          emoji,
+          color,
+        }),
+      ),
     );
     await activity(tx, group.id, member.id, "created", group.id);
     await tx.insert(groupMutations).values({

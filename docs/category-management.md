@@ -65,8 +65,30 @@ the existing membership flow; there is no new hard-delete household endpoint.
 
 ## Shared default tree
 
-New personal accounts and new groups receive 20 root categories and 60 children,
-with independent generated IDs, sibling order and zero allocated budgets. The
+A new ledger starts with one of two lists (`src/lib/categories/category-set.ts`):
+
+- **Simple:** 10 roots and no children: Housing, Groceries, Dining, Transportation,
+  Shopping, Healthcare, Fun, Travel, Apps & Subs and Other Expenses. It is part of the
+  full tree and includes every CSV preset target, so imports still find their category.
+- **Detailed:** the full tree below, 20 roots and 60 children.
+
+**Personal** asks once, before the ledger opens (`CategorySetup`), with Simple selected.
+Sign-up still creates the full tree, so an account is usable even if the question is never
+answered. `GET /api/summary` returns `askCategorySet` when `users.category_set` is null and
+the ledger is unused: no transactions, recurring items, rules, goals, budget amounts or
+group category choices, and exactly the categories it was created with (no row edited since).
+Existing accounts that fit are asked too, including those with the older six-category list.
+`POST /api/categories/setup` checks the same again under the account lock, then replaces the
+categories and saves the answer in one transaction; a late or repeated answer changes nothing.
+Someone who arrives by a group invitation joins first and is asked on opening Personal.
+
+**Groups** ask in the create form for each group, also with Simple selected. A create request
+without `categorySet` (a page opened before this existed) gets the full tree.
+
+To go from Simple to Detailed later, use Apply default categories (below); the reverse is
+deleting the ones not wanted.
+
+Both lists have independent generated IDs, sibling order and zero allocated budgets. The
 shared definition is `src/lib/auth/defaultCategories.ts`; both initializers use
 `buildDefaultCategories`. Names remain the confirmed English labels. Category
 icons are stored emoji shown by `EntitySymbol`;

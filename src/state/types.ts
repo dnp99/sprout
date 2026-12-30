@@ -1,3 +1,4 @@
+import type { CategorySet } from "@/lib/categories/category-set";
 import type { Preferences } from "@/lib/user/preferences";
 import type { IncomeSourceInput } from "@/lib/api";
 import type { BudgetChange } from "@/lib/budget-plan/history";
@@ -58,6 +59,8 @@ export interface AppState extends GroupState, BusinessLedgerState {
   /** Amounts of the Personal budget that changed, by month. */
   budgetChanges: BudgetChange[];
   businesses: Business[];
+  /** The first-run category question is waiting for an answer (see CategorySetup). */
+  askCategorySet: boolean;
 
   // Mobile navigation
   mobileScreen: MobileScreen;
@@ -227,6 +230,8 @@ export interface AppActions {
   acknowledgeRelease: (version: number) => Promise<void>;
   saveGoal: (input: GoalInput, id?: string) => Promise<void>;
   removeGoal: (id: string) => Promise<void>;
+  /** Answer the first-run question; rejects until the ledger shows the new categories. */
+  chooseCategorySet: (set: CategorySet) => Promise<void>;
   sweepRoundups: () => Promise<RoundupSweepResult>;
   saveRecurring: (input: RecurringInput, id?: string) => Promise<void>;
   removeRecurring: (id: string) => Promise<void>;

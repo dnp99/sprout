@@ -228,6 +228,24 @@
     "yesterday": "Yesterday",
     "recordedAt": "Recorded {time}"
   },
+  "categorySet": {
+    "title": "How detailed should your categories be?",
+    "intro": "Every purchase goes into a category, so you can see where your money goes.",
+    "simple": {
+      "name": "Simple",
+      "body": "{count} everyday categories. Quick to choose from and easy to budget. A good place to start."
+    },
+    "detailed": {
+      "name": "Detailed",
+      "body": "{count} categories with {children} subcategories. Shows exactly where money goes, but there is more to choose from each time."
+    },
+    "example": "For example:",
+    "later": "You can add, rename or remove categories any time in Settings → Categories.",
+    "failed": "Your choice wasn’t saved. Check your connection and try again.",
+    "saving": "Saving…",
+    "group": "Starting categories",
+    "continue": "Continue"
+  },
   "checklist": {
     "captureTools": "Transaction tools",
     "voiceText": "Voice & text",
@@ -348,7 +366,7 @@
   },
   "settingsPage": {
     "categoryManagement": "Categories",
-    "categoryScope": "Personal and group ledgers start with the same default categories. Added categories and later edits stay within their own ledger.",
+    "categoryScope": "Each ledger keeps its own categories. Changes here stay in this ledger.",
     "title": "Settings",
     "editProfileModal": "Edit profile",
     "editProfile": "Edit profile",

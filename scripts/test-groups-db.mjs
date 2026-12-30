@@ -14,6 +14,7 @@ const suites = {
   splits: "src/lib/groups/splits.integration.test.ts",
   move: "src/lib/group-personal/move.integration.test.ts",
   bulk: "src/lib/groups/bulk.integration.test.ts",
+  "category-set": "src/lib/categories/category-set.integration.test.ts",
   "category-tree": "src/lib/groups/category-tree.integration.test.ts",
 };
 const requested = process.argv.slice(2);

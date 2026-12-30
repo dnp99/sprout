@@ -1,15 +1,18 @@
 import { DEFAULT_CATEGORIES } from "@/lib/auth/defaultCategories";
 import type { CategoryTreeDraft } from "@/lib/groups/category-tree";
+import { defaultCategories, type CategorySet } from "./category-set";
 
 /** Allocate parents before children so both SQL writers can insert one valid tree. */
-export function buildDefaultCategories(createId: () => string) {
-  return DEFAULT_CATEGORIES.flatMap(({ children, ...parent }) => {
-    const id = createId();
-    return [
-      { ...parent, id, parentId: null as string | null },
-      ...children.map((child) => ({ ...parent, ...child, id: createId(), parentId: id })),
-    ];
-  }).map((category, sortOrder) => ({ ...category, sortOrder }));
+export function buildDefaultCategories(createId: () => string, set: CategorySet = "detailed") {
+  return defaultCategories(set)
+    .flatMap(({ children, ...parent }) => {
+      const id = createId();
+      return [
+        { ...parent, id, parentId: null as string | null },
+        ...children.map((child) => ({ ...parent, ...child, id: createId(), parentId: id })),
+      ];
+    })
+    .map((category, sortOrder) => ({ ...category, sortOrder }));
 }
 
 const legacyNames: Record<string, string> = {

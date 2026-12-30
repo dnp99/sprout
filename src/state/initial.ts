@@ -44,6 +44,7 @@ export const initialState = (): Omit<
   incomeSources: [],
   budgetChanges: [],
   businesses: [],
+  askCategorySet: false,
   mobileScreen: "home",
   txnReturnTo: "history",
   categoryReturnTo: "categories",

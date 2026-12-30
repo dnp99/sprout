@@ -46,6 +46,7 @@ import { createTransactionRemover } from "./remove-transactions";
 import { businessLedgerSlice } from "./business-ledger";
 import { groupSlice } from "./groups";
 import { budgetPlanActions } from "./budget-plan";
+import { groupFetch } from "./groups";
 import { incomeSourceActions } from "./income-sources";
 import { initialState } from "./initial";
 import { followAccountTheme, preferenceActions } from "./preferences";
@@ -369,6 +370,11 @@ export function createAppStore(seed?: Partial<AppState>): AppStoreApi {
       removeGoal: async (id) => {
         await deleteGoalApi(id);
         await load();
+      },
+
+      chooseCategorySet: async (set) => {
+        await groupFetch("/api/categories/setup", { set });
+        if ((await load()) === "failed") throw new Error("Couldn't reload your categories.");
       },
 
       sweepRoundups: async () => {
