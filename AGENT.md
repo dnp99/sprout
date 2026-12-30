@@ -336,6 +336,21 @@ npm run build   # Next.js production build (also type-checks)
 
 Never push with failing lint, tests, or build.
 
+## What’s new review before `main` (mandatory)
+
+**Every time `develop` is about to be merged into `main`, review What’s new first**
+and update its list if needed.
+
+1. Read what the merge would ship (`git log origin/main..develop`) next to the
+   current entries in `src/lib/whats-new.ts` and the `whatsNew` message catalogs.
+2. If people would notice something that is not listed, or an entry is out of date,
+   show the user the proposed list and wording and wait for their approval. Then
+   update it as described in [`docs/whats-new.md`](docs/whats-new.md).
+3. If nothing needs to change, say so and why. Fixes, refactors and small polish
+   need no entry, and not every merge needs a new version.
+4. Record the result in the release pull request: “What’s new: updated” or
+   “What’s new: no change needed”, with the reason.
+
 ## Stack
 
 - **App:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS

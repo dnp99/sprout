@@ -38,6 +38,19 @@ or onboarding is complete. The shared modal consumes ledger context and semantic
 tokens for Vibrant/Cozy and light/dark, traps focus, restores focus on close, and
 keeps content scrollable on short screens.
 
+## Review before every merge into `main`
+
+Merging into `main` deploys, so the list is reviewed each time, before the merge:
+
+1. Compare `git log origin/main..develop` with the current entries.
+2. Propose any change to the list for approval before editing it.
+3. If the current version is already on `main`, a new announcement needs the next
+   version number, or people who closed the last one never see it. If the version has not
+   reached `main` yet, edit it in place. Correcting wording needs no new version.
+4. Set `publishedOn` to the day it goes live, and update all four catalogs, the tests and the
+   highlights table above.
+5. Note the result in the release pull request, also when nothing changed.
+
 ## Account acknowledgement
 
 `users.whats_new_seen_version` starts at zero. The app-facing User includes

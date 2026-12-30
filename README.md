@@ -96,15 +96,21 @@ plans/              # design/implementation plans and roadmap
 - [`DEPLOYMENT.md`](DEPLOYMENT.md) — Vercel + Neon deployment
 - [`plans/`](plans/) — plans for upcoming work
 
+## Releasing
+
+Work happens on `develop`, and merging it into `main` deploys to production. Before
+every merge into `main`, review [What’s new](docs/whats-new.md#review-before-every-merge-into-main)
+and update its list if people would notice something that is missing.
+
 ## Scripts
 
-| Script                                                               | Purpose                                                               |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`                                                        | Local dev server                                                      |
-| `npm run build` / `start`                                            | Production build / serve                                              |
-| `npm run lint`                                                       | ESLint + ES-compatibility check                                       |
-| `npm test`                                                           | Vitest unit tests                                                     |
-| `npm run db:generate` / `db:migrate` / `db:seed`                     | Drizzle schema + Neon seed                                            |
-| `npm run db:import -- <csv> [--preset monarch\|--map f.json] [--ai]` | Import a CSV export ([docs](docs/csv-import.md))                      |
+| Script                                                               | Purpose                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------ |
+| `npm run dev`                                                        | Local dev server                                 |
+| `npm run build` / `start`                                            | Production build / serve                         |
+| `npm run lint`                                                       | ESLint + ES-compatibility check                  |
+| `npm test`                                                           | Vitest unit tests                                |
+| `npm run db:generate` / `db:migrate` / `db:seed`                     | Drizzle schema + Neon seed                       |
+| `npm run db:import -- <csv> [--preset monarch\|--map f.json] [--ai]` | Import a CSV export ([docs](docs/csv-import.md)) |
 
 Optional [Google sign-in](docs/google-sign-in.md) uses server-verified Google identities and Sprout sessions on web, mobile and PWA.
